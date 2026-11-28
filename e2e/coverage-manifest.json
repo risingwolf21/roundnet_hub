@@ -561,6 +561,14 @@
           "title": "Navigation auf dem Handy"
         },
         {
+          "id": "misc.back.dialog",
+          "title": "Handy: Zurück-Taste schließt das offene Fenster"
+        },
+        {
+          "id": "misc.scroll.back",
+          "title": "Handy: Zurück zur Liste an die alte Stelle"
+        },
+        {
           "id": "misc.wide.events",
           "title": "Laptop: Termintabelle, Antwort in der Zeile, Termin im Seitenbereich"
         },

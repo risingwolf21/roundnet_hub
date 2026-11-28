@@ -6,10 +6,11 @@ import * as React from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
+import { useCloseOnBack } from "@/hooks/useCloseOnBack"
 import { cn } from "@/lib/utils"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+  return <SheetPrimitive.Root data-slot="sheet" {...props} {...useCloseOnBack(props)} />
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {

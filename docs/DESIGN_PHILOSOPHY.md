@@ -61,6 +61,7 @@ If you need a pattern that more than one screen will use (e.g. a section card), 
 - Icons come from `lucide-react`, size 16 px in rows and chips. Icons support text; they never replace it for important actions. Icon-only buttons need an `aria-label`.
 - Write labels as short noun phrases or verbs ("Ort auswählen", "Event erstellen"). Buttons say what will happen, not "OK" or "Submit". Use "Speichern" only when editing.
 - Interaction feedback: toast on success and on failure (`sonner`), one toast per user action, never two.
+- Feel native on phones: `Dialog`, `Sheet` and `AlertDialog` close on Android's back button by themselves, so build overlays on them. Tappable `Item` rows get a pressed state when they are links or carry `cursor-pointer`. Going back restores the page scroll (`ScrollRestorer`), so don't move the page from an effect (no `scrollIntoView` on mount).
 
 ## Internationalisation
 

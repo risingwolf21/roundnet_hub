@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Navigate, Outlet, RouteObject, RouterNavigateOptions, RouterProvider, To, useLocation } from 'react-router';
 import { useApplication } from './features/auth/ApplicationContext';
 import { SplitRoute } from './components/layout/SplitView';
+import { ScrollRestorer } from './components/ScrollRestorer';
 import { Swords, Trophy, Users } from 'lucide-react';
 
 import { Has } from './hooks/useGrants';
@@ -55,6 +56,7 @@ const PrivateRoute = () => {
       <Pages.MainLayout>
         <Outlet />
       </Pages.MainLayout>
+      <ScrollRestorer />
     </Pages.DialogsProvider>
   </GrantsProvider>
 };
