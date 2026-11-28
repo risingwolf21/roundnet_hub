@@ -110,7 +110,9 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
   };
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (next) swipe.reset(); onOpenChange(next); }}>
+    // The swipe offset stays during the close animation (it starts where the finger let go) and is cleared once
+    // the panel is gone, so the next open starts at the top again.
+    <Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={(isOpen) => { if (!isOpen) swipe.reset(); }}>
       <DialogContent variant='drawer' className='bg-background md:hidden' style={swipe.style} {...swipe.handlers}>
         <div aria-hidden className='bg-muted-foreground/30 mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full' />
         <div className='flex flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-2 pb-4'>

@@ -83,6 +83,12 @@ test.describe('Allgemein', () => {
 
     await expect(panel).toBeHidden();
     await expect(page).toHaveURL(/\/home/);
+
+    // Opened again, it starts fully open, not where the finger let go.
+    await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Mehr' }).click();
+    await expect(panel).toBeVisible();
+    await expect(panel).not.toHaveAttribute('style', /translateY/);
+    await expect.poll(async () => (await panel.boundingBox())!.y).toBe(box.y);
   });
 
   test.afterAll(async () => {
