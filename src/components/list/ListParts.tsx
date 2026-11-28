@@ -31,8 +31,14 @@ export function SegmentedControl<T extends string>({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
+  // Scroll only the bar sideways: scrollIntoView would also move the page, which undid going back to a scrolled list.
   useEffect(() => {
-    ref.current?.querySelector('[aria-checked="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    const bar = ref.current;
+    const active = bar?.querySelector('[aria-checked="true"]')?.getBoundingClientRect();
+    if (!bar || !active) return;
+    const { left, right } = bar.getBoundingClientRect();
+    if (active.left < left) bar.scrollLeft += active.left - left;
+    else if (active.right > right) bar.scrollLeft += active.right - right;
   }, [value, options.length]);
 
   return (

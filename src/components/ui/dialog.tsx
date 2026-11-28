@@ -4,13 +4,14 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import * as React from "react"
 
 import { Button } from "@/components/ui/button"
+import { useCloseOnBack } from "@/hooks/useCloseOnBack"
 import { cn } from "@/lib/utils"
 import { cva, VariantProps } from "class-variance-authority"
 import { XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  return <DialogPrimitive.Root data-slot="dialog" {...props} {...useCloseOnBack(props)} />
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

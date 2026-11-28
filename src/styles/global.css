@@ -10,6 +10,18 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Native apps don't flash grey on tap or select their buttons and links on a long press. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+[role="button"],
+[data-slot="item"].cursor-pointer {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 
 /* PWA update page (features/pwa/AppUpdate.tsx) */
 @keyframes update-ring {
