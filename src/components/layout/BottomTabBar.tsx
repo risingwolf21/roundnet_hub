@@ -1,0 +1,165 @@
+import { Has } from '@/hooks/useGrants';
+import { useSwipeToClose } from '@/hooks/useSwipeToClose';
+import { cn } from '@/lib/utils';
+import { Bell, CalendarDays, ChevronRight, Home, Menu, User } from 'lucide-react';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import { appVersion, formatBadge, NavGate, NavItem, useNavCategories, useOpenJoinRequests, useUnreadNotifications } from './navigation';
+
+// Pages that have their own tab, so the "Mehr" panel leaves them out.
+const TAB_PATHS = ['home', 'training/list', 'notifications', 'user'];
+
+const isOn = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+
+const CountBadge = ({ count, className }: { count: number; className?: string }) => (
+  <span className={cn('bg-destructive ring-background absolute flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-semibold text-white ring-2', className)}>
+    {formatBadge(count)}
+  </span>
+);
+
+type TabProps = {
+  label: string;
+  icon: React.ReactNode;
+  active: boolean;
+  badge?: React.ReactNode;
+} & ({ to: string; onClick?: never } | { to?: never; onClick: () => void });
+
+const Tab = ({ label, icon, active, badge, to, onClick }: TabProps) => {
+  const className = cn(
+    'flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium select-none',
+    active ? 'text-primary font-semibold' : 'text-muted-foreground',
+  );
+  const content = <>
+    <span className={cn('relative flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-[22px]', active && 'bg-primary/10')}>
+      {icon}
+      {badge}
+    </span>
+    <span className='max-w-full truncate px-0.5'>{label}</span>
+  </>;
+  return to
+    ? <Link to={to} aria-current={active ? 'page' : undefined} className={className}>{content}</Link>
+    : <button type='button' onClick={onClick} aria-haspopup='dialog' className={className}>{content}</button>;
+};
+
+/** Tab bar at the bottom of the screen on phones. Wider screens use the sidebar instead. */
+export function BottomTabBar() {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const unread = useUnreadNotifications();
+  const joinRequests = useOpenJoinRequests();
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const onHome = isOn(pathname, '/home');
+  const onEvents = isOn(pathname, '/training');
+  const onNotifications = isOn(pathname, '/notifications');
+  const onAccount = isOn(pathname, '/user');
+
+  return (
+    <>
+      <nav
+        aria-label={t('navigation.tabs.label')}
+        className='bg-header/80 fixed inset-x-0 bottom-0 z-40 flex border-t pb-safe-bottom pl-safe-left pr-safe-right backdrop-blur-md md:hidden'
+      >
+        <Tab to='/home' label={t('navigation.tabs.home')} icon={<Home />} active={onHome && !moreOpen} />
+        <Has feat='events'>
+          <Tab to='/training/list' label={t('navigation.tabs.events')} icon={<CalendarDays />} active={onEvents && !moreOpen} />
+        </Has>
+        <Tab
+          to='/notifications'
+          label={t('navigation.tabs.notifications')}
+          icon={<Bell />}
+          active={onNotifications && !moreOpen}
+          badge={unread > 0 && <CountBadge count={unread} className='-top-1 left-8' />}
+        />
+        <Tab to='/user' label={t('navigation.tabs.account')} icon={<User />} active={onAccount && !moreOpen} />
+        <Tab
+          onClick={() => setMoreOpen(true)}
+          label={t('navigation.tabs.more')}
+          icon={<Menu />}
+          // Pages without a tab of their own (drinks, groups, admin, …) belong to "Mehr".
+          active={moreOpen || !(onHome || onEvents || onNotifications || onAccount)}
+          badge={joinRequests > 0 && <span aria-label={t('navigation.tabs.moreAttention')} className='bg-destructive ring-background absolute top-0.5 left-9 size-2.5 rounded-full ring-2' />}
+        />
+      </nav>
+      <MorePanel open={moreOpen} onOpenChange={setMoreOpen} />
+    </>
+  );
+}
+
+/** Everything without a tab, as a panel that slides up from the bottom. Drag it down to close it. */
+function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const categories = useNavCategories();
+  const swipe = useSwipeToClose(() => onOpenChange(false));
+
+  const byKey = (key: string) => categories.find((c) => c.key === key)!;
+  const features = ['drinksList', 'mainList'].map(byKey);
+  const admin = byKey('adminList');
+  const [help, refresh] = byKey('infoList').children;
+
+  const go = (item: NavItem) => {
+    if (item.path) {
+      onOpenChange(false);
+      navigate(`/${item.path}`);
+    } else {
+      item.onClick?.();
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => { if (next) swipe.reset(); onOpenChange(next); }}>
+      <DialogContent variant='drawer' className='bg-background md:hidden' style={swipe.style} {...swipe.handlers}>
+        <div aria-hidden className='bg-muted-foreground/30 mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full' />
+        <div className='flex flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-2 pb-4'>
+          <div className='flex flex-col'>
+            <DialogTitle className='text-base'>{t('navigation.tabs.more')}</DialogTitle>
+            <DialogDescription className='sr-only'>{t('navigation.tabs.moreDescription')}</DialogDescription>
+          </div>
+
+          <div className='grid grid-cols-4 gap-x-1 gap-y-4'>
+            {features.map((category) => (
+              <NavGate key={category.key} permission={category.permission}>
+                {category.children.filter((item) => !TAB_PATHS.includes(item.path ?? '')).map((item) => (
+                  <NavGate key={item.path} permission={item.permission}>
+                    <button type='button' onClick={() => go(item)} className='flex min-w-0 flex-col items-center gap-1.5 text-center text-xs font-medium'>
+                      <span className='bg-primary/10 text-primary relative flex size-13 items-center justify-center rounded-2xl [&_svg]:size-[22px]'>
+                        {item.icon}
+                        {!!item.badge && <CountBadge count={item.badge} className='-top-1.5 -right-1.5' />}
+                      </span>
+                      <span className='w-full truncate'>{item.title}</span>
+                    </button>
+                  </NavGate>
+                ))}
+              </NavGate>
+            ))}
+          </div>
+
+          <NavGate permission={admin.permission}>
+            {admin.children.map((item) => (
+              <NavGate key={item.path} permission={item.permission}>
+                <PanelRow item={item} onClick={() => go(item)} className='rounded-xl border px-3' chevron />
+              </NavGate>
+            ))}
+          </NavGate>
+
+          <div className='flex flex-col border-t pt-1'>
+            <PanelRow item={help} onClick={() => go(help)} chevron />
+            <PanelRow item={refresh} onClick={() => go(refresh)} end={<span className='text-muted-foreground text-xs'>{appVersion()}</span>} />
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const PanelRow = ({ item, onClick, className, chevron, end }: { item: NavItem; onClick: () => void; className?: string; chevron?: boolean; end?: React.ReactNode }) => (
+  <button type='button' onClick={onClick} className={cn('flex min-h-12 items-center gap-3 text-left text-sm font-medium', className)}>
+    <span className='bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4'>{item.icon}</span>
+    <span className='min-w-0 flex-1 truncate'>{item.title}</span>
+    {end}
+    {chevron && <ChevronRight className='text-muted-foreground size-4' />}
+  </button>
+);

@@ -3,7 +3,7 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { test, expect, flow } from './fixtures';
 import { adminClient, ensureUser, grantGroup, logPageOnFailure, signIn } from './helpers';
 
-// Start page, help page and the phone navigation (sidebar drawer).
+// Start page, help page and the phone navigation (tab bar and "Mehr" panel).
 const stamp = Date.now();
 const GROUP = randomUUID();
 const EVENT = randomUUID();
@@ -48,13 +48,41 @@ test.describe('Allgemein', () => {
     await expect(page.getByText('Nach unten ziehen')).toBeVisible();
   });
 
-  test('on a phone the menu opens as a drawer and navigates @mobile', { annotation: flow('misc.nav.mobile') }, async ({ page }, testInfo) => {
+  test('on a phone the tab bar and the "Mehr" panel navigate @mobile', { annotation: flow('misc.nav.mobile') }, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'phone layout only');
     await signIn(page, ME.email);
     await page.goto('/home');
-    await page.getByRole('button', { name: 'Seitenleiste umschalten' }).first().click();
-    await page.getByRole('link', { name: 'Gruppen' }).or(page.getByRole('button', { name: 'Gruppen' })).first().click();
+    const tabs = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    await tabs.getByRole('link', { name: 'Termine' }).click();
+    await expect(page).toHaveURL(/\/training\/list/);
+    await expect(tabs.getByRole('link', { name: 'Termine' })).toHaveAttribute('aria-current', 'page');
+
+    await tabs.getByRole('button', { name: 'Mehr' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Gruppen' }).click();
     await expect(page).toHaveURL(/\/groups/);
+    await expect(page.getByRole('dialog')).toBeHidden();
+  });
+
+  test('on a phone the "Mehr" panel closes when dragged down @mobile', { annotation: flow('misc.nav.swipe') }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'phone layout only');
+    await signIn(page, ME.email);
+    await page.goto('/home');
+    await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Mehr' }).click();
+    const panel = page.getByRole('dialog');
+    await expect(panel).toBeVisible();
+
+    const box = (await panel.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + 20;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let step = 1; step <= 10; step++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + step * 20 }] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+    await expect(panel).toBeHidden();
+    await expect(page).toHaveURL(/\/home/);
   });
 
   test.afterAll(async () => {

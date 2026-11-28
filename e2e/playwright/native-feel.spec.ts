@@ -50,7 +50,7 @@ test.describe('Native app feel', () => {
     });
     await signIn(page, ME.email);
     await page.goto('/home');
-    await page.getByRole('button', { name: 'Seitenleiste umschalten' }).first().click();
+    await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Mehr' }).click();
     const menu = page.getByRole('dialog');
     await expect(menu).toBeVisible();
 
