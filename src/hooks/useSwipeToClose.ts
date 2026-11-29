@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 /** How far (px) a panel must be dragged down to close, or how fast (px/ms) a shorter flick must be. */
 export const SWIPE_CLOSE_DISTANCE = 96;
@@ -14,6 +14,15 @@ export function useSwipeToClose(onClose: () => void) {
   const [dragging, setDragging] = useState(false);
   const start = useRef<{ y: number; time: number } | null>(null);
 
+  // While the finger pulls the panel down, the browser must not also pull its content: iOS rubber-bands it and
+  // Android stretches it, and that springs back up on release, so the closing panel seemed to bounce.
+  // React's touch listeners are passive and can't prevent this, so a native one runs for the length of a drag.
+  const blockPull = useRef((e: TouchEvent) => {
+    if (start.current && e.touches[0].clientY > start.current.y) e.preventDefault();
+  });
+  const stopBlocking = () => document.removeEventListener('touchmove', blockPull.current);
+  useEffect(() => () => document.removeEventListener('touchmove', blockPull.current), []);
+
   // Is anything between the finger and the panel scrolled away from the top? (The page behind doesn't count.)
   const scrolledDown = (e: React.TouchEvent) => {
     for (let el = e.target as HTMLElement | null; el; el = el.parentElement) {
@@ -27,6 +36,7 @@ export function useSwipeToClose(onClose: () => void) {
     onTouchStart: (e: React.TouchEvent) => {
       start.current = scrolledDown(e) ? null : { y: e.touches[0].clientY, time: e.timeStamp };
       setDragging(!!start.current);
+      if (start.current) document.addEventListener('touchmove', blockPull.current, { passive: false });
     },
     onTouchMove: (e: React.TouchEvent) => {
       if (!start.current) return;
@@ -36,6 +46,7 @@ export function useSwipeToClose(onClose: () => void) {
       if (!start.current) return;
       const velocity = offset / Math.max(1, e.timeStamp - start.current.time);
       start.current = null;
+      stopBlocking();
       setDragging(false);
       // Closing keeps the offset, so the exit animation continues from where the finger let go.
       if (offset > SWIPE_CLOSE_DISTANCE || (offset > 24 && velocity > SWIPE_CLOSE_VELOCITY)) onClose();
@@ -43,6 +54,7 @@ export function useSwipeToClose(onClose: () => void) {
     },
     onTouchCancel: () => {
       start.current = null;
+      stopBlocking();
       setDragging(false);
       setOffset(0);
     },

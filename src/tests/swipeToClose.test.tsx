@@ -72,6 +72,20 @@ describe('swipe down to close', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('stops the browser from also pulling the content down, but not from scrolling it up', () => {
+    render(<Panel onClose={vi.fn()} />);
+    const panel = screen.getByTestId('panel');
+    const move = (y: number) => {
+      const event = new Event('touchmove', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'touches', { value: [{ clientY: y }] });
+      panel.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    touch(panel, 'touchStart', 100, 1);
+    expect(move(140)).toBe(true);
+    expect(move(80)).toBe(false);
+  });
+
   it('does not move upwards', () => {
     render(<Panel onClose={vi.fn()} />);
     const panel = screen.getByTestId('panel');

@@ -95,7 +95,7 @@ export const ServiceWorkerGate = ({ children }: PropsWithChildren) => {
   }, [activate]);
 
   // Block the whole app once the new version is installed and activates.
-  if (!needRefresh) return <UpdatePage onUpdate={updateNow} />;
+  if (needRefresh) return <UpdatePage onUpdate={updateNow} />;
 
   return (
     <UpdateDownloadContext value={downloadProgress}>
