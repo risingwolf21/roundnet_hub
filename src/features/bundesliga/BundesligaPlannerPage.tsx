@@ -16,11 +16,12 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { useProfile } from '@/tanstack/user';
-import { AlertTriangle, ChevronDown, RotateCcw, Trophy } from 'lucide-react';
+import { AlertTriangle, ChevronDown, RotateCcw, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EncounterEditor } from './components/EncounterEditor';
 import { PublishLineupCard } from './components/PublishLineupCard';
+import { TeamSearch } from './components/TeamSearch';
 import {
   emptyLineup,
   type Encounter,
@@ -265,50 +266,54 @@ const BundesligaPlannerPage = () => {
             )}
 
             {!isLoading && !isError && (
-              <div className="flex flex-col gap-1">
-                <label className="text-xs text-muted-foreground">{t('bundesliga.myTeam')}</label>
-                <Select
-                  items={Object.fromEntries(teams.map((t) => [t.teamId, t.name]))}
-                  value={state.ownTeamId ?? ''}
-                  onValueChange={(v) => v && selectOwnTeam(v)}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder={t('bundesliga.selectTeam')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {teams.map((t) => (
-                      <SelectItem key={t.teamId} value={t.teamId}>
-                        {t.name}
-                        {t.rgxTotal ? <span className="text-muted-foreground"> · {t.rgxTotal}</span> : null}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs text-muted-foreground" htmlFor="bl-own-team">{t('bundesliga.myTeam')}</label>
+                {ownTeamCard && (
+                  <div className="flex min-w-0 items-center gap-2 rounded-lg border bg-primary/5 px-3 py-2 text-sm font-medium">
+                    <Avatar className="size-6 shrink-0">
+                      {ownTeamCard.logoUrl ? <AvatarImage src={ownTeamCard.logoUrl} alt="" /> : null}
+                      <AvatarFallback className="text-[10px]">{ownTeamCard.name.slice(0, 2)}</AvatarFallback>
+                    </Avatar>
+                    <span className="min-w-0 flex-1 truncate">{ownTeamCard.name}</span>
+                    {ownTeamCard.rgxTotal ? <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{ownTeamCard.rgxTotal}</span> : null}
+                  </div>
+                )}
+                <TeamSearch
+                  id="bl-own-team"
+                  teams={teams}
+                  placeholder={ownTeamCard ? t('bundesliga.search.otherTeam') : t('bundesliga.search.team')}
+                  onPick={selectOwnTeam}
+                />
               </div>
             )}
 
             {state.ownTeamId && (
-              <div className="flex flex-col gap-2">
-                <label className="text-xs text-muted-foreground">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs text-muted-foreground" htmlFor="bl-opponents">
                   {t('bundesliga.opponents')} {state.matchDayName ? `· ${state.matchDayId === 'manual' ? t('bundesliga.manual') : state.matchDayName}` : ''}
                 </label>
-                <div className="flex flex-wrap gap-2">
-                  {teams
-                    .filter((t) => t.teamId !== state.ownTeamId)
-                    .map((t) => {
-                      const on = state.opponentIds.includes(t.teamId);
-                      return (
-                        <Button
-                          key={t.teamId}
-                          size="sm"
-                          variant={on ? 'default' : 'outline'}
-                          onClick={() => toggleOpponent(t.teamId)}
-                        >
-                          {t.name}
-                        </Button>
-                      );
-                    })}
-                </div>
+                {opponents.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {opponents.map((o) => (
+                      <Button
+                        key={o.id}
+                        size="sm"
+                        className="max-w-full"
+                        aria-label={t('bundesliga.search.remove', { name: o.name })}
+                        onClick={() => toggleOpponent(o.id)}
+                      >
+                        <span className="truncate">{o.name}</span>
+                        <X />
+                      </Button>
+                    ))}
+                  </div>
+                )}
+                <TeamSearch
+                  id="bl-opponents"
+                  teams={teams.filter((tm) => tm.teamId !== state.ownTeamId && !state.opponentIds.includes(tm.teamId))}
+                  placeholder={t('bundesliga.search.opponent')}
+                  onPick={toggleOpponent}
+                />
               </div>
             )}
           </CardContent>

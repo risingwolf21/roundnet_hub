@@ -1885,6 +1885,15 @@
       "title": "Bundesliga · Match day {{number}}",
       "games_one": "you play {{count}} game",
       "games_other": "you play {{count}} games"
+    },
+    "search": {
+      "team": "Search team",
+      "otherTeam": "Search another team",
+      "opponent": "Search and add opponent",
+      "remove": "Remove {{name}}",
+      "noMatch": "No team found",
+      "more_one": "… and {{count}} more, keep typing",
+      "more_other": "… and {{count}} more, keep typing"
     }
   },
   "home": {

@@ -118,12 +118,12 @@ test.describe('Bundesliga', () => {
     await page.getByRole('button', { name: 'Aufstellung planen' }).click();
     await expect(page.getByText('Spieltag einrichten')).toBeVisible();
 
-    await page.getByRole('combobox').filter({ hasText: /Team wählen|E2E Team/ }).first().click();
-    await page.getByRole('option', { name: TEAM_A.name }).click();
+    await page.getByRole('searchbox', { name: 'Mein Team' }).fill(TEAM_A.name);
+    await page.getByRole('button', { name: TEAM_A.name }).click();
 
     await expect(page.getByText(PLAYER_1, { exact: true }).first()).toBeVisible();
     await expect(page.getByText(PLAYER_2, { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: TEAM_B.name })).toBeVisible();
+    await expect(page.getByRole('button', { name: `${TEAM_B.name} entfernen` })).toBeVisible();
     expect(liveCalls).toEqual([]);
   });
 
@@ -131,8 +131,8 @@ test.describe('Bundesliga', () => {
     const liveCalls = await forbidLiveScrape(page);
     await signIn(page, EMAIL);
     await page.goto('/bundesliga/planner');
-    await page.getByRole('combobox').filter({ hasText: /Team wählen|E2E Team/ }).first().click();
-    await page.getByRole('option', { name: TEAM_A.name }).click();
+    await page.getByRole('searchbox', { name: 'Mein Team' }).fill(TEAM_A.name);
+    await page.getByRole('button', { name: TEAM_A.name }).click();
 
     await expect(page.getByText('Spiele pro Spieler')).toBeVisible();
     await expect(page.getByText(`${PLAYER_1}: 0`)).toBeVisible();
@@ -146,8 +146,8 @@ test.describe('Bundesliga', () => {
     const liveCalls = await forbidLiveScrape(page);
     const openPlanner = async () => {
       await page.goto('/bundesliga/planner');
-      await page.getByRole('combobox').filter({ hasText: /Team wählen|E2E Team/ }).first().click();
-      await page.getByRole('option', { name: TEAM_A.name }).click();
+      await page.getByRole('searchbox', { name: 'Mein Team' }).fill(TEAM_A.name);
+      await page.getByRole('button', { name: TEAM_A.name }).click();
     };
 
     // Not a captain yet: publishing is explained, not offered.

@@ -1885,6 +1885,15 @@
       "title": "Bundesliga · {{number}}. Spieltag",
       "games_one": "du spielst {{count}} Spiel",
       "games_other": "du spielst {{count}} Spiele"
+    },
+    "search": {
+      "team": "Team suchen",
+      "otherTeam": "Anderes Team suchen",
+      "opponent": "Gegner suchen und hinzufügen",
+      "remove": "{{name}} entfernen",
+      "noMatch": "Kein Team gefunden",
+      "more_one": "… und {{count}} weiteres, weitertippen",
+      "more_other": "… und {{count}} weitere, weitertippen"
     }
   },
   "home": {
