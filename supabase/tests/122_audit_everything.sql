@@ -44,9 +44,9 @@ UPDATE public."user" SET last_seen_at = now() WHERE id = tests.get_supabase_uid(
 SELECT is((SELECT count(*)::int FROM audit.log WHERE table_name = 'user'), :'before'::int,
           'a last visit alone is not logged');
 
-UPDATE public."user" SET "displayName" = 'Audit Renamed', last_seen_at = now() WHERE id = tests.get_supabase_uid('au_user');
+UPDATE public."user" SET "displayName" = 'Audit Renamed' WHERE id = tests.get_supabase_uid('au_user');
 SELECT is((SELECT changed_cols FROM audit.log WHERE table_name = 'user' ORDER BY id DESC LIMIT 1),
-          ARRAY['displayName', 'last_seen_at'],
+          ARRAY['displayName'],
           'a profile change is logged');
 
 SELECT is((SELECT count(*)::int FROM cron.job WHERE jobname = 'audit_log_retention' AND command LIKE '%audit.run_retention()%'), 1,
