@@ -18,13 +18,9 @@ const renderEditor = (lineup: Lineup, onChange = vi.fn()) => {
     <EncounterEditor
       opponent={{ id: 'b', name: 'Gegner', players: [] }}
       myPlayers={mine}
-      opponentPlayers={[]}
       lineup={lineup}
-      opponentLineup={emptyLineup()}
       issues={validateEncounter(lineup, toPlayerMap(mine))}
-      opponentIssues={[]}
       onChange={onChange}
-      onOpponentChange={vi.fn()}
     />
   );
   return onChange;

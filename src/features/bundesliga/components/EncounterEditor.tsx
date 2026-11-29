@@ -134,29 +134,20 @@ function BoardSide({
 export interface EncounterEditorProps {
   opponent: Team;
   myPlayers: Player[];
-  opponentPlayers: Player[];
   lineup: Lineup;
-  opponentLineup: Lineup;
   issues: LineupIssue[];
-  opponentIssues: LineupIssue[];
   onChange: (lineup: Lineup) => void;
-  onOpponentChange: (lineup: Lineup) => void;
 }
 
 export function EncounterEditor({
   opponent,
   myPlayers,
-  opponentPlayers,
   lineup,
-  opponentLineup,
   issues,
-  opponentIssues,
   onChange,
-  onOpponentChange,
 }: EncounterEditorProps) {
   const { t } = useTranslation();
   const myMap = toPlayerMap(myPlayers);
-  const oppMap = toPlayerMap(opponentPlayers);
 
   const setSeat = (
     current: Lineup,
@@ -186,7 +177,6 @@ export function EncounterEditor({
 
   const forBoard = (list: LineupIssue[], boardId: BoardId) => list.filter((i) => i.board === boardId);
   const crossMine = issues.filter((i) => i.board === null);
-  const crossOpp = opponentIssues.filter((i) => i.board === null);
 
   return (
     <div className="flex flex-col gap-3">
@@ -204,7 +194,7 @@ export function EncounterEditor({
           <CardHeader className="pb-2">
             <CardTitle className="text-base">{board.label}</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-3">
+          <CardContent>
             <BoardSide
               label={t('bundesliga.we')}
               accent="text-primary"
@@ -216,33 +206,16 @@ export function EncounterEditor({
               onSeat={(seat, id) => setSeat(lineup, onChange, board.id, seat, id)}
               swap={swapFor(lineup, myMap, onChange, board.id)}
             />
-            <BoardSide
-              label={opponent.name}
-              accent="text-muted-foreground"
-              seats={opponentLineup[board.id]}
-              players={opponentPlayers}
-              rgx={combinedRgx(opponentLineup[board.id], oppMap)}
-              issues={forBoard(opponentIssues, board.id)}
-              taken={takenFor(opponentLineup, board.id)}
-              onSeat={(seat, id) => setSeat(opponentLineup, onOpponentChange, board.id, seat, id)}
-              swap={swapFor(opponentLineup, oppMap, onOpponentChange, board.id)}
-            />
           </CardContent>
         </Card>
       ))}
 
-      {(crossMine.length > 0 || crossOpp.length > 0) && (
+      {crossMine.length > 0 && (
         <div className="flex flex-col gap-1 rounded-md border border-destructive/50 bg-destructive/5 p-3">
           {crossMine.map((i, k) => (
             <p key={`m${k}`} className="flex items-start gap-1 text-xs text-destructive">
               <XCircle className="size-3.5 mt-0.5 shrink-0" />
               {t('bundesliga.issuePrefixed', { team: t('bundesliga.we'), message: i.message })}
-            </p>
-          ))}
-          {crossOpp.map((i, k) => (
-            <p key={`o${k}`} className="flex items-start gap-1 text-xs text-destructive">
-              <XCircle className="size-3.5 mt-0.5 shrink-0" />
-              {t('bundesliga.issuePrefixed', { team: opponent.name, message: i.message })}
             </p>
           ))}
         </div>

@@ -155,18 +155,6 @@ const BundesligaPlannerPage = () => {
       },
     }));
 
-  const getOpponentLineup = (oppId: string): Lineup =>
-    (state.ownTeamId && state.opponentLineups[lineupKey(state.leagueId, state.ownTeamId, oppId)]) ||
-    emptyLineup();
-
-  const setOpponentLineup = (oppId: string, lineup: Lineup) =>
-    patch((prev) => ({
-      opponentLineups: {
-        ...prev.opponentLineups,
-        [lineupKey(prev.leagueId, prev.ownTeamId!, oppId)]: lineup,
-      },
-    }));
-
   const encounters: Encounter[] = opponents.map((o) => ({
     opponentTeamId: o.id,
     lineup: getLineup(o.id),
@@ -174,9 +162,6 @@ const BundesligaPlannerPage = () => {
   const counts = gameCountsForDay(encounters);
   const issuesByOpp = Object.fromEntries(
     opponents.map((o) => [o.id, validateEncounter(getLineup(o.id), myPlayerMap)])
-  );
-  const oppIssuesByOpp = Object.fromEntries(
-    opponents.map((o) => [o.id, validateEncounter(getOpponentLineup(o.id), toPlayerMap(o.players))])
   );
 
   const [activeOpp, setActiveOpp] = useState<string | null>(null);
@@ -429,7 +414,7 @@ const BundesligaPlannerPage = () => {
               {opponents.map((o) => (
                 <TabsTrigger key={o.id} value={o.id} className="flex-1">
                   {o.name}
-                  {(hasErrors(issuesByOpp[o.id] ?? []) || hasErrors(oppIssuesByOpp[o.id] ?? [])) && (
+                  {hasErrors(issuesByOpp[o.id] ?? []) && (
                     <AlertTriangle className="size-3 ml-1 text-destructive" />
                   )}
                 </TabsTrigger>
@@ -443,7 +428,6 @@ const BundesligaPlannerPage = () => {
                     variant="ghost"
                     onClick={() => {
                       setLineup(o.id, emptyLineup());
-                      setOpponentLineup(o.id, emptyLineup());
                     }}
                   >
                     <RotateCcw className="size-4 mr-1" /> {t('bundesliga.reset')}
@@ -452,13 +436,9 @@ const BundesligaPlannerPage = () => {
                 <EncounterEditor
                   opponent={o}
                   myPlayers={myPlayers}
-                  opponentPlayers={o.players}
                   lineup={getLineup(o.id)}
-                  opponentLineup={getOpponentLineup(o.id)}
                   issues={issuesByOpp[o.id] ?? []}
-                  opponentIssues={oppIssuesByOpp[o.id] ?? []}
                   onChange={(l) => setLineup(o.id, l)}
-                  onOpponentChange={(l) => setOpponentLineup(o.id, l)}
                 />
               </TabsContent>
             ))}
