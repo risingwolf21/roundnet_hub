@@ -74,6 +74,9 @@ test.describe('Allgemein', () => {
     await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Mehr' }).click();
     const panel = page.getByRole('dialog');
     await expect(panel).toBeVisible();
+    // Measure once it has finished sliding in; mid-animation the finger could land beside it.
+    const slidIn = () => panel.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    await slidIn();
 
     const box = (await panel.boundingBox())!;
     const x = box.x + box.width / 2;
@@ -91,6 +94,7 @@ test.describe('Allgemein', () => {
     // Opened again, it starts fully open, not where the finger let go.
     await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Mehr' }).click();
     await expect(panel).toBeVisible();
+    await slidIn();
     await expect(panel).not.toHaveAttribute('style', /translateY/);
     await expect.poll(async () => (await panel.boundingBox())!.y).toBe(box.y);
   });
