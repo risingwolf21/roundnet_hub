@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Select,
@@ -8,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { AlertTriangle, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowUpDown, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   BOARDS,
@@ -17,8 +18,9 @@ import {
   type Lineup,
   type Player,
   type Team,
+  boardDef,
 } from '../types';
-import { combinedRgx, type LineupIssue, toPlayerMap } from '../lineup';
+import { combinedRgx, type LineupIssue, ORDERED_PAIRS, orderWrong, type PlayerMap, swapBoards, takenForBoard, toPlayerMap } from '../lineup';
 
 const NONE = '__none__';
 
@@ -28,11 +30,14 @@ const genderDot = (g: Player['gender']) =>
 function SeatSelect({
   value,
   players,
+  taken,
   onChange,
   placeholder,
 }: {
   value: string | null;
   players: Player[];
+  /** Players who already play a board this seat rules out, with that board. */
+  taken: Record<string, string>;
   onChange: (id: string | null) => void;
   placeholder: string;
 }) {
@@ -53,11 +58,14 @@ function SeatSelect({
       <SelectContent>
         <SelectItem value={NONE}>{t('bundesliga.freeSeat')}</SelectItem>
         {players.map((p) => (
-          <SelectItem key={p.id} value={p.id}>
+          <SelectItem key={p.id} value={p.id} disabled={!!taken[p.id]}>
             <span className="flex items-center gap-2">
               <span className={`inline-block size-2 rounded-full ${genderDot(p.gender)}`} />
               {p.name}
               <span className="text-muted-foreground">{p.rgIndex ?? '—'}</span>
+              {taken[p.id] && (
+                <span className="text-xs text-muted-foreground">{t('bundesliga.playsAlready', { board: taken[p.id] })}</span>
+              )}
             </span>
           </SelectItem>
         ))}
@@ -73,7 +81,9 @@ function BoardSide({
   players,
   rgx,
   issues,
+  taken,
   onSeat,
+  swap,
   accent,
 }: {
   label: string;
@@ -81,7 +91,10 @@ function BoardSide({
   players: Player[];
   rgx: number;
   issues: LineupIssue[];
+  taken: [Record<string, string>, Record<string, string>];
   onSeat: (seat: 0 | 1, id: string | null) => void;
+  /** Shown when this board is stronger than its board 1: exchanges the two pairs. */
+  swap?: { label: string; onSwap: () => void };
   accent: string;
 }) {
   const { t } = useTranslation();
@@ -93,8 +106,8 @@ function BoardSide({
           RGX {rgx}
         </Badge>
       </div>
-      <SeatSelect value={seats[0]} players={players} placeholder={t('bundesliga.player1')} onChange={(id) => onSeat(0, id)} />
-      <SeatSelect value={seats[1]} players={players} placeholder={t('bundesliga.player2')} onChange={(id) => onSeat(1, id)} />
+      <SeatSelect value={seats[0]} players={players} taken={taken[0]} placeholder={t('bundesliga.player1')} onChange={(id) => onSeat(0, id)} />
+      <SeatSelect value={seats[1]} players={players} taken={taken[1]} placeholder={t('bundesliga.player2')} onChange={(id) => onSeat(1, id)} />
       {issues.map((i, k) => (
         <p
           key={k}
@@ -108,6 +121,12 @@ function BoardSide({
           {i.message}
         </p>
       ))}
+      {swap && (
+        <Button size="sm" variant="outline" className="w-full" onClick={swap.onSwap}>
+          <ArrowUpDown />
+          {swap.label}
+        </Button>
+      )}
     </div>
   );
 }
@@ -151,6 +170,20 @@ export function EncounterEditor({
     emit({ ...current, [boardId]: next });
   };
 
+  // Board 2 of Open/Mixed stronger than board 1: offer to exchange the two pairs.
+  const swapFor = (current: Lineup, map: PlayerMap, emit: (l: Lineup) => void, boardId: BoardId) => {
+    const pair = ORDERED_PAIRS.find(([, b2]) => b2 === boardId);
+    if (!pair || !orderWrong(current, pair[0], pair[1], map)) return undefined;
+    return {
+      label: t('bundesliga.swapBoards', { board1: boardDef(pair[0]).label, board2: boardDef(pair[1]).label }),
+      onSwap: () => emit(swapBoards(current, pair[0], pair[1])),
+    };
+  };
+  const takenFor = (current: Lineup, boardId: BoardId): [Record<string, string>, Record<string, string>] => [
+    takenForBoard(current, boardId, 0),
+    takenForBoard(current, boardId, 1),
+  ];
+
   const forBoard = (list: LineupIssue[], boardId: BoardId) => list.filter((i) => i.board === boardId);
   const crossMine = issues.filter((i) => i.board === null);
   const crossOpp = opponentIssues.filter((i) => i.board === null);
@@ -179,7 +212,9 @@ export function EncounterEditor({
               players={myPlayers}
               rgx={combinedRgx(lineup[board.id], myMap)}
               issues={forBoard(issues, board.id)}
+              taken={takenFor(lineup, board.id)}
               onSeat={(seat, id) => setSeat(lineup, onChange, board.id, seat, id)}
+              swap={swapFor(lineup, myMap, onChange, board.id)}
             />
             <BoardSide
               label={opponent.name}
@@ -188,7 +223,9 @@ export function EncounterEditor({
               players={opponentPlayers}
               rgx={combinedRgx(opponentLineup[board.id], oppMap)}
               issues={forBoard(opponentIssues, board.id)}
+              taken={takenFor(opponentLineup, board.id)}
               onSeat={(seat, id) => setSeat(opponentLineup, onOpponentChange, board.id, seat, id)}
+              swap={swapFor(opponentLineup, oppMap, onOpponentChange, board.id)}
             />
           </CardContent>
         </Card>

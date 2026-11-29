@@ -47,6 +47,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
+import { BundesligaHomeRow } from '../bundesliga/BundesligaHomeRow';
 import { EventItem } from '../events/components/EventItem';
 import { PlaceType } from '../events/types';
 
@@ -468,6 +469,10 @@ const HomePage = () => {
             </Has>
 
             <div className="flex flex-col gap-5">
+            <Has feat="bundesliga">
+              <BundesligaHomeRow />
+            </Has>
+
             <Has feat="drinks" perm="drinks.select">
               <DrinksSection />
             </Has>

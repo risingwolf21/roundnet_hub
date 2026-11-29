@@ -20,6 +20,7 @@ import { AlertTriangle, ChevronDown, RotateCcw, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EncounterEditor } from './components/EncounterEditor';
+import { PublishLineupCard } from './components/PublishLineupCard';
 import {
   emptyLineup,
   type Encounter,
@@ -462,6 +463,16 @@ const BundesligaPlannerPage = () => {
               </TabsContent>
             ))}
           </Tabs>
+        )}
+
+        {myPlayers.length > 0 && opponents.length > 0 && leagueData && state.ownTeamId && (
+          <PublishLineupCard
+            leagueId={leagueData.leagueDbId}
+            groupId={state.matchDayId && state.matchDayId !== 'manual' ? state.matchDayId : null}
+            teamId={state.ownTeamId}
+            lineups={Object.fromEntries(opponents.map((o) => [o.id, getLineup(o.id)]))}
+            hasErrors={totalErrors > 0}
+          />
         )}
 
         {!isLoading && !isError && myPlayers.length === 0 && (

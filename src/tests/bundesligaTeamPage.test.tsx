@@ -8,6 +8,8 @@ const { state } = vi.hoisted(() => ({
     rgId: 'KAR7' as string | null,
     teamsOfPlayer: [] as { league_id: number; pz_team_id: string }[],
     leagues: [] as unknown[],
+    published: null as unknown,
+    lineupQueries: [] as unknown[][],
   },
 }));
 
@@ -52,6 +54,13 @@ vi.mock('@/features/bundesliga/useBundesliga', () => ({
   useBundesligaSeason: () => ({ data: { id: 1, tournament_slug: 's', name: 'DRL', leagues: state.leagues }, isLoading: false, isError: false }),
   useTeamsOfPlayer: () => ({ data: state.teamsOfPlayer, isLoading: false, isError: false }),
   useLeagueView: (id: number | null) => ({ data: id ? view : undefined, isLoading: false, isError: false }),
+  usePublishedLineup: (...args: unknown[]) => {
+    state.lineupQueries.push(args);
+    return { data: args[0] ? state.published : undefined };
+  },
+  useRosters: () => ({
+    data: { '1': [{ id: '7', name: 'Karl' }, { id: '8', name: 'Tom' }, { id: '9', name: 'Lena' }, { id: '10', name: 'Mia' }] },
+  }),
 }));
 
 import BundesligaTeamPage from '@/features/bundesliga/BundesligaTeamPage';
@@ -63,6 +72,8 @@ beforeEach(() => {
   state.rgId = 'KAR7';
   state.teamsOfPlayer = [{ league_id: 1, pz_team_id: '1' }];
   state.leagues = [league];
+  state.published = null;
+  state.lineupQueries = [];
 });
 
 describe('BundesligaTeamPage', () => {
@@ -96,6 +107,37 @@ describe('BundesligaTeamPage', () => {
     expect(screen.getByText('13')).toBeInTheDocument();
     expect(screen.getByText('15')).toBeInTheDocument();
     expect(screen.getByText('bundesliga.team.myGame')).toBeInTheDocument();
+  });
+
+  test('the published lineup of the next match day shows my games, and the whole lineup on demand', async () => {
+    state.published = {
+      published_at: '2026-11-28T17:04:00Z',
+      lineups: { '3': { open1: ['7', '8'], open2: [null, null], women: ['9', '10'], mixed1: ['8', '10'], mixed2: ['9', '7'] } },
+    };
+    render(<BundesligaTeamPage />);
+
+    // Asked for the next match day's group (g3) of my team.
+    expect(state.lineupQueries).toContainEqual([1, 'g3', '1']);
+    expect(screen.getByText(/bundesliga\.lineup\.myGames .*"count":2/)).toBeInTheDocument();
+    expect(screen.getByText(/bundesliga\.lineup\.versus .*MRC I/)).toBeInTheDocument();
+    expect(screen.getByText(/bundesliga\.lineup\.with .*Tom/)).toBeInTheDocument();
+    expect(screen.getByText(/bundesliga\.lineup\.with .*Lena/)).toBeInTheDocument();
+    expect(screen.queryByText('Mia · Lena')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'bundesliga.lineup.showAll' }));
+    expect(screen.getByText('Tom · Mia')).toBeInTheDocument();
+    expect(screen.getByText('bundesliga.lineup.free · bundesliga.lineup.free')).toBeInTheDocument();
+  });
+
+  test('without a published lineup the next match day stays as it was', () => {
+    render(<BundesligaTeamPage />);
+    expect(screen.queryByText(/bundesliga\.lineup\./)).not.toBeInTheDocument();
+  });
+
+  test('another team’s lineup is not asked for', async () => {
+    localStorage.setItem('bundesliga-team-v1', JSON.stringify({ leagueId: 1, teamId: '3' }));
+    render(<BundesligaTeamPage />);
+    expect(state.lineupQueries.every(([leagueId]) => !leagueId)).toBe(true);
   });
 
   test('a player in no roster gets an explanation, the team picker and the planner', () => {

@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   combinedRgx,
   gameCountsForDay,
+  gamesOfPlayer,
   hasErrors,
+  orderWrong,
+  sameLineups,
+  swapBoards,
+  takenForBoard,
   toPlayerMap,
   validateEncounter,
 } from '@/features/bundesliga/lineup';
@@ -102,5 +107,73 @@ describe('gameCountsForDay', () => {
     expect(counts['m1']).toBe(4);
     // w1 plays women in each -> 2
     expect(counts['w1']).toBe(2);
+  });
+});
+
+describe('gamesOfPlayer', () => {
+  const lineups = {
+    b: { ...emptyLineup(), open1: ['me', 'm2'] as [string, string], mixed2: ['w1', 'me'] as [string, string] },
+    c: { ...emptyLineup(), open2: ['me', null] as [string, null] },
+    d: { ...emptyLineup(), women: ['w1', 'w2'] as [string, string] },
+  };
+
+  it('lists my boards with my partner, per opponent in the given order', () => {
+    expect(gamesOfPlayer(lineups, ['c', 'b', 'd'], 'me')).toEqual([
+      { opponentTeamId: 'c', board: 'open2', partnerId: null },
+      { opponentTeamId: 'b', board: 'open1', partnerId: 'm2' },
+      { opponentTeamId: 'b', board: 'mixed2', partnerId: 'w1' },
+    ]);
+  });
+
+  it('skips opponents without a lineup and boards missing from an old lineup', () => {
+    expect(gamesOfPlayer({ b: { open1: ['me', 'm2'] } }, ['x', 'b'], 'me')).toEqual([
+      { opponentTeamId: 'b', board: 'open1', partnerId: 'm2' },
+    ]);
+  });
+
+  it('is empty for a player not in the lineup', () => {
+    expect(gamesOfPlayer(lineups, ['b', 'c', 'd'], 'nobody')).toEqual([]);
+  });
+});
+
+describe('takenForBoard', () => {
+  it('blocks the other Open board and Women for an Open seat, not the Mixed boards', () => {
+    const l: Lineup = { ...emptyLineup(), open1: ['m1', 'm2'], women: ['w1', null], mixed1: ['m3', 'w2'] };
+    expect(takenForBoard(l, 'open2', 0)).toEqual({ m1: 'Open 1', m2: 'Open 1', w1: 'Women' });
+  });
+
+  it('blocks the other Mixed board and the other seat of the same board', () => {
+    const l: Lineup = { ...emptyLineup(), open1: ['m1', 'm2'], mixed1: ['m3', 'w2'], mixed2: ['m4', null] };
+    expect(takenForBoard(l, 'mixed2', 1)).toEqual({ m3: 'Mixed 1', w2: 'Mixed 1', m4: 'Mixed 2' });
+  });
+});
+
+describe('orderWrong / swapBoards', () => {
+  it('flags board 2 stronger than board 1 and swapping fixes it', () => {
+    const l: Lineup = { ...validLineup(), open1: ['m3', 'm4'], open2: ['m1', 'm2'] };
+    expect(orderWrong(l, 'open1', 'open2', players)).toBe(true);
+    const swapped = swapBoards(l, 'open1', 'open2');
+    expect(swapped.open1).toEqual(['m1', 'm2']);
+    expect(swapped.open2).toEqual(['m3', 'm4']);
+    expect(orderWrong(swapped, 'open1', 'open2', players)).toBe(false);
+    expect(validateEncounter(swapped, players).filter((i) => i.level === 'error')).toEqual([]);
+  });
+
+  it('does not flag boards that are not full', () => {
+    const l: Lineup = { ...emptyLineup(), open1: ['m4', null], open2: ['m1', 'm2'] };
+    expect(orderWrong(l, 'open1', 'open2', players)).toBe(false);
+  });
+});
+
+describe('sameLineups', () => {
+  const a = { b: validLineup(), c: emptyLineup() };
+  it('ignores the order of opponents and boards', () => {
+    const { open1, ...rest } = validLineup();
+    expect(sameLineups(a, { c: emptyLineup(), b: { ...rest, open1 } })).toBe(true);
+  });
+  it('sees a changed seat, a missing opponent and an extra one', () => {
+    expect(sameLineups(a, { b: { ...validLineup(), open2: ['m3', 'w4'] }, c: emptyLineup() })).toBe(false);
+    expect(sameLineups(a, { b: validLineup() })).toBe(false);
+    expect(sameLineups(a, { b: validLineup(), d: emptyLineup() })).toBe(false);
   });
 });

@@ -10,12 +10,13 @@ import { useGrants } from '@/features/auth/GrantsContext';
 import { cn } from '@/lib/utils';
 import { useProfile } from '@/tanstack/user';
 import { CalendarDays, ChevronDown, ClipboardList, MapPin, Shield, Trophy } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { BundesligaTeam, LeagueView } from './repository';
 import { teamOverview, type TeamEncounter, type TeamGame, type TeamMatchday } from './teamView';
-import { useBundesligaSeason, useLeagueView, useTeamsOfPlayer } from './useBundesliga';
+import { PublishedLineup } from './components/PublishedLineup';
+import { useBundesligaSeason, useLeagueView, usePublishedLineup, useRosters, useTeamsOfPlayer } from './useBundesliga';
 
 const CHOICE_KEY = 'bundesliga-team-v1';
 
@@ -83,6 +84,14 @@ const BundesligaTeamPage = () => {
     [view.data, shown, myPlayerId]
   );
   const league = leagues.find((l) => l.id === viewLeagueId) ?? null;
+
+  // The captain's lineup of the next match day; only my own team's players can read it.
+  const published = usePublishedLineup(isMine ? viewLeagueId : null, overview?.next?.group.pz_group_id, shown?.teamId);
+  const roster = useRosters(published.data ? viewLeagueId ?? undefined : undefined, shown ? [shown.teamId] : []);
+  const names = useMemo(
+    () => Object.fromEntries((shown ? roster.data?.[shown.teamId] ?? [] : []).map((p) => [p.id, p.name])),
+    [roster.data, shown]
+  );
 
   const choose = (next: TeamChoice | null) => {
     setChoice(next);
@@ -233,7 +242,18 @@ const BundesligaTeamPage = () => {
             {picking && picker}
 
             {/* Next match day */}
-            {overview.next && <NextMatchday matchday={overview.next} formatDate={formatDate} />}
+            {overview.next && (
+              <NextMatchday matchday={overview.next} formatDate={formatDate}>
+                {published.data && (
+                  <PublishedLineup
+                    published={published.data}
+                    opponents={overview.next.encounters.map((e) => e.opponent)}
+                    names={names}
+                    myPlayerId={myPlayerId}
+                  />
+                )}
+              </NextMatchday>
+            )}
 
             {/* All match days */}
             <ListSectionHeader title={t('bundesliga.team.matchdays')} count={overview.matchdays.length} icon={<CalendarDays />} />
@@ -351,7 +371,15 @@ const MatchdayMeta = ({ matchday, formatDate }: { matchday: TeamMatchday; format
   </div>
 );
 
-const NextMatchday = ({ matchday, formatDate }: { matchday: TeamMatchday; formatDate: (d: string | null) => string | null }) => {
+const NextMatchday = ({
+  matchday,
+  formatDate,
+  children,
+}: {
+  matchday: TeamMatchday;
+  formatDate: (d: string | null) => string | null;
+  children?: ReactNode;
+}) => {
   const { t } = useTranslation();
   return (
     <section className={cn('flex flex-col gap-2 rounded-xl border bg-card p-4', sideBar('info'))}>
@@ -360,6 +388,7 @@ const NextMatchday = ({ matchday, formatDate }: { matchday: TeamMatchday; format
       <div className="text-xs text-muted-foreground">
         {t('bundesliga.team.opponents', { names: matchday.encounters.map((e) => e.opponent.name).join(', ') })}
       </div>
+      {children}
     </section>
   );
 };
