@@ -1,3 +1,5 @@
+import { useAdminAttention } from '@/features/admin/useAdminAttention';
+import { useAdminTools } from '@/features/admin/useAdminTools';
 import { Has } from '@/hooks/useGrants';
 import { useSwipeToClose } from '@/hooks/useSwipeToClose';
 import { cn } from '@/lib/utils';
@@ -49,6 +51,7 @@ export function BottomTabBar() {
   const { pathname } = useLocation();
   const unread = useUnreadNotifications();
   const joinRequests = useOpenJoinRequests();
+  const { payments } = useAdminAttention();
   const [moreOpen, setMoreOpen] = useState(false);
 
   const onHome = isOn(pathname, '/home');
@@ -80,7 +83,7 @@ export function BottomTabBar() {
           icon={<Menu />}
           // Pages without a tab of their own (drinks, groups, admin, …) belong to "Mehr".
           active={moreOpen || !(onHome || onEvents || onNotifications || onAccount)}
-          badge={joinRequests > 0 && <span aria-label={t('navigation.tabs.moreAttention')} className='bg-destructive ring-background absolute top-0.5 left-9 size-2.5 rounded-full ring-2' />}
+          badge={joinRequests + payments > 0 && <span aria-label={t('navigation.tabs.moreAttention')} className='bg-destructive ring-background absolute top-0.5 left-9 size-2.5 rounded-full ring-2' />}
         />
       </nav>
       <MorePanel open={moreOpen} onOpenChange={setMoreOpen} />
@@ -98,16 +101,21 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
 
   const byKey = (key: string) => categories.find((c) => c.key === key)!;
   const features = ['drinksList', 'mainList'].map(byKey);
-  const admin = byKey('adminList');
+  const adminOverview = byKey('adminList').children[0];
+  const adminTools = useAdminTools().flatMap((group) => group.items);
   const [help, refresh] = byKey('infoList').children;
 
   // The page you are on is marked, like in the sidebar (sub-pages count, e.g. /admin/users → Übersicht).
   const isCurrent = (item: NavItem) => !!item.path && isOn(pathname, `/${item.path}`);
 
+  const openPage = (path: string) => {
+    onOpenChange(false);
+    navigate(path);
+  };
+
   const go = (item: NavItem) => {
     if (item.path) {
-      onOpenChange(false);
-      navigate(`/${item.path}`);
+      openPage(`/${item.path}`);
     } else {
       item.onClick?.();
     }
@@ -148,13 +156,43 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
             ))}
           </div>
 
-          <NavGate permission={admin.permission}>
-            {admin.children.map((item) => (
-              <NavGate key={item.path} permission={item.permission}>
-                <PanelRow item={item} current={isCurrent(item)} onClick={() => go(item)} className='rounded-xl border px-3' chevron />
-              </NavGate>
-            ))}
-          </NavGate>
+          {adminTools.length > 0 && (
+            <section className='flex flex-col gap-3 border-t pt-3'>
+              <div className='flex items-center justify-between'>
+                <h3 className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>{t('navigation.adminHeader')}</h3>
+                <button
+                  type='button'
+                  onClick={() => go(adminOverview)}
+                  aria-current={pathname === '/admin' ? 'page' : undefined}
+                  className='text-primary flex min-h-10 items-center gap-0.5 text-xs font-medium aria-[current=page]:font-bold'
+                >
+                  {adminOverview.title}
+                  <ChevronRight className='size-3.5' />
+                </button>
+              </div>
+              <div className='grid grid-cols-4 gap-x-1 gap-y-4'>
+                {adminTools.map(({ title, icon: Icon, path, badge }) => {
+                  const current = isOn(pathname, path);
+                  return (
+                    <button
+                      key={path}
+                      type='button'
+                      onClick={() => openPage(path)}
+                      aria-current={current ? 'page' : undefined}
+                      className='aria-[current=page]:text-primary flex min-w-0 flex-col items-center gap-1.5 text-center text-xs font-medium aria-[current=page]:font-semibold'
+                    >
+                      {/* Grey, so admin tools read as their own section next to the club-coloured features. */}
+                      <span className={cn('relative flex size-13 items-center justify-center rounded-2xl [&_svg]:size-[22px]', current ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground')}>
+                        <Icon />
+                        {!!badge && <CountBadge count={badge} className='-top-1.5 -right-1.5' />}
+                      </span>
+                      <span className='line-clamp-2 w-full hyphens-auto'>{title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <div className='flex flex-col border-t pt-1'>
             <PanelRow item={help} current={isCurrent(help)} onClick={() => go(help)} chevron />
@@ -166,12 +204,12 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
   );
 }
 
-const PanelRow = ({ item, onClick, className, chevron, end, current }: { item: NavItem; onClick: () => void; className?: string; chevron?: boolean; end?: React.ReactNode; current?: boolean }) => (
+const PanelRow = ({ item, onClick, chevron, end, current }: { item: NavItem; onClick: () => void; chevron?: boolean; end?: React.ReactNode; current?: boolean }) => (
   <button
     type='button'
     onClick={onClick}
     aria-current={current ? 'page' : undefined}
-    className={cn('aria-[current=page]:text-primary flex min-h-12 items-center gap-3 text-left text-sm font-medium aria-[current=page]:font-semibold', className)}
+    className='aria-[current=page]:text-primary flex min-h-12 items-center gap-3 text-left text-sm font-medium aria-[current=page]:font-semibold'
   >
     <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4', current ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary')}>{item.icon}</span>
     <span className='min-w-0 flex-1 truncate'>{item.title}</span>

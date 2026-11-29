@@ -593,7 +593,7 @@
       "notifications": "Inbox",
       "account": "Account",
       "more": "More",
-      "moreAttention": "Open requests",
+      "moreAttention": "Open tasks",
       "moreDescription": "All other sections of the app"
     }
   },

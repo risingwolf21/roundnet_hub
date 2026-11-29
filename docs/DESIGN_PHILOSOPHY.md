@@ -14,7 +14,7 @@ The app is a mobile-first PWA and Capacitor store app used by sports clubs. Most
 6. **Always show the state of the whole.** Show totals, counts and summaries ("12 permissions · 3 features", "x/y active"), badges for things needing attention, and where a value is inherited from ("über Gruppe X"). The user should never have to open something to learn what it contains.
 7. **Make danger obvious and separate.** Destructive actions live in their own "danger zone" box (`border-destructive/50 bg-destructive/10`, `TriangleAlert` icon, explanation, destructive button), never next to a harmless action. Always confirm.
 8. **Don't make mistakes easy, don't punish them.** Validate inline next to the field (`FieldHint error`, `aria-invalid`) after the first submit attempt, not on every keystroke. Disable Save until something changed when editing a diff. Highlight unsaved changes (`bg-primary/5`). Still keep the server-side check and a toast for failures.
-9. **Hub and spoke for admin.** Admin has one overview with a "Needs attention" list on top (counts, with badges that are repeated in the sidebar), then grouped tool lists. Do not add a sidebar entry per tool.
+9. **Hub and spoke for admin.** Admin has one overview with a "Needs attention" list on top (counts, with badges that are repeated in the sidebar), then grouped tool lists. Do not add a sidebar entry per tool. The one exception is the phone's "Mehr" panel, which shows the tools as tiles from the same list (`useAdminTools`), so admins reach them in one tap.
 10. **Empty, loading and error states are part of the design.** Every list has an empty state with a hint on what to do next, a skeleton or spinner while loading, and a clear error toast with a retry path.
 
 ## Building blocks
