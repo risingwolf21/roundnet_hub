@@ -36,9 +36,8 @@ SELECT bundesliga.replace_league(pg_temp.league(), pg_temp.league_data());
 UPDATE games.players SET rg_id = 'SAR221' WHERE linked_user_id = tests.get_supabase_uid('user_1a');
 UPDATE games.players SET rg_id = 'TOM7' WHERE linked_user_id = tests.get_supabase_uid('user_2a');
 INSERT INTO public.user_direct_grants("user", kind, key)
-VALUES (tests.get_supabase_uid('user_1a')::text, 'perm', 'bundesliga.captain')
+VALUES (tests.get_supabase_uid('user_1a'), 'perm', 'bundesliga.captain')
 ON CONFLICT DO NOTHING;
-SELECT public.refresh_user_grants(tests.get_supabase_uid('user_1a')::text);
 
 -- Without the permission nobody publishes.
 SELECT tests.authenticate_as('user_2a');
