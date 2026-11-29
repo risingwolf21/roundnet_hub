@@ -251,6 +251,21 @@ a,
   -webkit-background-clip: text;
   background-clip: text;
 }
+/*
+ * Height of the phone tab bar (BottomTabBar), including the home indicator below it. Set on MainLayout,
+ * 0 from md up where the sidebar takes over. Bottom-fixed buttons and bars sit above it:
+ * `bottom: var(--tab-bar, 0px)`, or `calc(1.5rem + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))` for floating buttons.
+ */
+.with-tab-bar {
+  --tab-bar: calc(4rem + 1px + env(safe-area-inset-bottom));
+}
+
+@media (width >= 48rem) {
+  .with-tab-bar {
+    --tab-bar: 0px;
+  }
+}
+
 /* Page navigations cross-fade (View Transitions, see AppRoutes.tsx); a short fade keeps taps feeling instant. */
 ::view-transition-old(root),
 ::view-transition-new(root) {

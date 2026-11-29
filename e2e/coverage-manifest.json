@@ -530,6 +530,10 @@
           "title": "Admin-Seiten: Zurück zur Übersicht, Übersicht in der Seitenleiste markiert"
         },
         {
+          "id": "admin.nav.mobile",
+          "title": "Handy: Admin-Werkzeuge im „Mehr“-Panel"
+        },
+        {
           "id": "admin.notify",
           "title": "Benutzer benachrichtigen",
           "boundary": true
@@ -558,7 +562,11 @@
         },
         {
           "id": "misc.nav.mobile",
-          "title": "Navigation auf dem Handy"
+          "title": "Navigation auf dem Handy (Leiste unten und „Mehr“)"
+        },
+        {
+          "id": "misc.nav.swipe",
+          "title": "Handy: „Mehr“ nach unten wischen schließt es"
         },
         {
           "id": "misc.back.dialog",
