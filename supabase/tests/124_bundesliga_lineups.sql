@@ -1,4 +1,4 @@
--- Tests for published Bundesliga lineups (20261129140000_bundesliga_lineups).
+-- Tests for published Bundesliga lineups (20261129160000_bundesliga_lineups).
 --
 -- Only a captain (permission bundesliga.captain) whose RG ID is on the team's roster may publish;
 -- only the team's own players read it; the nightly replace_league keeps the published lineup.
