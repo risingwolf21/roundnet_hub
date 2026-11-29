@@ -42,6 +42,7 @@ export type Permission =
   | 'admin.notify_users'
   | 'users.manage'
   | 'admin.analytics.view'
+  | 'admin.audit.view'
   | 'games.create.guest-player'
   | 'games.create.guest-player.with_index'
   | 'testlab'

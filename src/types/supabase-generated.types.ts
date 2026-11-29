@@ -3317,6 +3317,28 @@ export type Database = {
           group_name: string
         }[]
       }
+      admin_audit_log: {
+        Args: {
+          p_before_id?: number
+          p_important_only?: boolean
+          p_person?: string
+          p_person_role?: string
+          p_limit?: number
+        }
+        Returns: {
+          id: number
+          at: string
+          actor_id: string
+          actor_name: string | null
+          subject_id: string | null
+          subject_name: string | null
+          table_name: string
+          op: string
+          changed_cols: string[]
+          old_data: Json | null
+          new_data: Json | null
+        }[]
+      }
       admin_user_push_devices: {
         Args: Record<PropertyKey, never>
         Returns: {

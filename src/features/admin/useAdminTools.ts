@@ -1,5 +1,5 @@
 import { Permission } from '@/generated/supabase-types';
-import { ChartArea, Euro, GitMerge, History, KeyRound, RefreshCw, Send, Trophy, Users } from 'lucide-react';
+import { ChartArea, Euro, GitMerge, History, KeyRound, RefreshCw, ScrollText, Send, Trophy, Users } from 'lucide-react';
 import { ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGrants } from '../auth/GrantsContext';
@@ -39,6 +39,7 @@ export const useAdminTools = () => {
       items: [
         { title: t('browse.permissions'), description: t('admin.dashboard.tools.permissions'), icon: KeyRound, path: '/admin/grants', perm: 'grants.manage' },
         { title: t('browse.analytics'), description: t('admin.dashboard.tools.analytics'), icon: ChartArea, path: '/admin/analytics', perm: 'admin.analytics.view' },
+        { title: t('browse.auditLog'), description: t('admin.dashboard.tools.auditLog'), icon: ScrollText, path: '/admin/audit_log', perm: 'admin.audit.view' },
       ],
     },
   ];

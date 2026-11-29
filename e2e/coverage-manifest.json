@@ -534,6 +534,10 @@
           "title": "Admin-Seiten: Zurück zur Übersicht, Übersicht in der Seitenleiste markiert"
         },
         {
+          "id": "admin.audit",
+          "title": "Änderungsprotokoll: wer hat was geändert, nach Person filtern"
+        },
+        {
           "id": "admin.nav.mobile",
           "title": "Handy: Admin-Werkzeuge im „Mehr“-Panel"
         },

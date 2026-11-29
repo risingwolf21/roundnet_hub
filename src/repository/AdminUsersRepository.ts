@@ -6,6 +6,10 @@ import { PostgrestSingleResponse } from '@supabase/supabase-js';
 
 export type RpcName = keyof Database['public']['Functions'];
 export type PushDevice = Database['public']['Functions']['admin_user_push_devices']['Returns'][number];
+export type AuditEntry = Database['public']['Functions']['admin_audit_log']['Returns'][number];
+export type AuditFilter = { importantOnly: boolean; person?: string; personRole: 'subject' | 'actor' };
+
+const AUDIT_PAGE_SIZE = 50;
 
 export const fetchGroupWithUsers = () =>
   supabase.from('event_group').select('*, mapping: group_user_mapping ( user: user(*), group, role, trial_started_at, trial_event_limit )');
@@ -59,6 +63,20 @@ export const AdminUsersRepository = {
         groups: x.groups.map((x: any) => x.group) ?? [],
       })) ?? []
     );
+  },
+
+  async fetchAuditLog(filter: AuditFilter, beforeId?: number) {
+    const { data } = await supabase
+      .rpc('admin_audit_log', {
+        p_before_id: beforeId,
+        p_important_only: filter.importantOnly,
+        p_person: filter.person,
+        p_person_role: filter.personRole,
+        p_limit: AUDIT_PAGE_SIZE,
+      })
+      .throwOnError();
+    const rows = data ?? [];
+    return { data: rows, nextBefore: rows.length === AUDIT_PAGE_SIZE ? rows[rows.length - 1].id : undefined };
   },
 
   async fetchPushDevices(): Promise<PushDevice[]> {
