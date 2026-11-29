@@ -178,7 +178,7 @@ test.describe('Bundesliga', () => {
     await expect(page.getByText('Dein Spiel · 1')).toBeVisible();
     await expect(page.getByText(`gegen ${TEAM_B.name}`, { exact: true })).toBeVisible();
     await expect(page.getByText('Partner noch offen')).toBeVisible();
-    await page.goto('/');
+    await page.goto('/home');
     await expect(page.getByText('Bundesliga · 2. Spieltag')).toBeVisible();
     await expect(page.getByText('Bonn · du spielst 1 Spiel')).toBeVisible();
     expect(liveCalls).toEqual([]);
