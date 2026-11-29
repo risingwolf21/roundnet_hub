@@ -61,6 +61,10 @@ test.describe('Allgemein', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Gruppen' }).click();
     await expect(page).toHaveURL(/\/groups/);
     await expect(page.getByRole('dialog')).toBeHidden();
+
+    // Opened again, the panel marks the page you are on.
+    await tabs.getByRole('button', { name: 'Mehr' }).click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Gruppen' })).toHaveAttribute('aria-current', 'page');
   });
 
   test('on a phone the "Mehr" panel closes when dragged down @mobile', { annotation: flow('misc.nav.swipe') }, async ({ page }, testInfo) => {

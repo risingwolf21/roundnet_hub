@@ -92,6 +92,7 @@ export function BottomTabBar() {
 function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const categories = useNavCategories();
   const swipe = useSwipeToClose(() => onOpenChange(false));
 
@@ -99,6 +100,9 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
   const features = ['drinksList', 'mainList'].map(byKey);
   const admin = byKey('adminList');
   const [help, refresh] = byKey('infoList').children;
+
+  // The page you are on is marked, like in the sidebar (sub-pages count, e.g. /admin/users → Übersicht).
+  const isCurrent = (item: NavItem) => !!item.path && isOn(pathname, `/${item.path}`);
 
   const go = (item: NavItem) => {
     if (item.path) {
@@ -126,8 +130,13 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
               <NavGate key={category.key} permission={category.permission}>
                 {category.children.filter((item) => !TAB_PATHS.includes(item.path ?? '')).map((item) => (
                   <NavGate key={item.path} permission={item.permission}>
-                    <button type='button' onClick={() => go(item)} className='flex min-w-0 flex-col items-center gap-1.5 text-center text-xs font-medium'>
-                      <span className='bg-primary/10 text-primary relative flex size-13 items-center justify-center rounded-2xl [&_svg]:size-[22px]'>
+                    <button
+                      type='button'
+                      onClick={() => go(item)}
+                      aria-current={isCurrent(item) ? 'page' : undefined}
+                      className='aria-[current=page]:text-primary flex min-w-0 flex-col items-center gap-1.5 text-center text-xs font-medium aria-[current=page]:font-semibold'
+                    >
+                      <span className={cn('relative flex size-13 items-center justify-center rounded-2xl [&_svg]:size-[22px]', isCurrent(item) ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary')}>
                         {item.icon}
                         {!!item.badge && <CountBadge count={item.badge} className='-top-1.5 -right-1.5' />}
                       </span>
@@ -142,13 +151,13 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
           <NavGate permission={admin.permission}>
             {admin.children.map((item) => (
               <NavGate key={item.path} permission={item.permission}>
-                <PanelRow item={item} onClick={() => go(item)} className='rounded-xl border px-3' chevron />
+                <PanelRow item={item} current={isCurrent(item)} onClick={() => go(item)} className='rounded-xl border px-3' chevron />
               </NavGate>
             ))}
           </NavGate>
 
           <div className='flex flex-col border-t pt-1'>
-            <PanelRow item={help} onClick={() => go(help)} chevron />
+            <PanelRow item={help} current={isCurrent(help)} onClick={() => go(help)} chevron />
             <PanelRow item={refresh} onClick={() => go(refresh)} end={<span className='text-muted-foreground text-xs'>{appVersion()}</span>} />
           </div>
         </div>
@@ -157,9 +166,14 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
   );
 }
 
-const PanelRow = ({ item, onClick, className, chevron, end }: { item: NavItem; onClick: () => void; className?: string; chevron?: boolean; end?: React.ReactNode }) => (
-  <button type='button' onClick={onClick} className={cn('flex min-h-12 items-center gap-3 text-left text-sm font-medium', className)}>
-    <span className='bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4'>{item.icon}</span>
+const PanelRow = ({ item, onClick, className, chevron, end, current }: { item: NavItem; onClick: () => void; className?: string; chevron?: boolean; end?: React.ReactNode; current?: boolean }) => (
+  <button
+    type='button'
+    onClick={onClick}
+    aria-current={current ? 'page' : undefined}
+    className={cn('aria-[current=page]:text-primary flex min-h-12 items-center gap-3 text-left text-sm font-medium aria-[current=page]:font-semibold', className)}
+  >
+    <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4', current ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary')}>{item.icon}</span>
     <span className='min-w-0 flex-1 truncate'>{item.title}</span>
     {end}
     {chevron && <ChevronRight className='text-muted-foreground size-4' />}
