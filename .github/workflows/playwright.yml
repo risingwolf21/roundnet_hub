@@ -2,6 +2,9 @@ name: Playwright tests
 
 on:
   workflow_call:
+  # TEMPORARY: verify e2e on this branch before merge; remove before merging.
+  push:
+    branches: [claude/project-thread-eznp5t]
 
 jobs:
   playwright-tests:
