@@ -144,10 +144,21 @@ test.describe('Bundesliga', () => {
 
   test('a captain publishes the lineup and the player sees their games', { annotation: flow('bundesliga.publish') }, async ({ page }) => {
     const liveCalls = await forbidLiveScrape(page);
+    const openPlanner = async () => {
+      await page.goto('/bundesliga/planner');
+      await page.getByRole('combobox').filter({ hasText: /Team wählen|E2E Team/ }).first().click();
+      await page.getByRole('option', { name: TEAM_A.name }).click();
+    };
+
+    // Not a captain yet: publishing is explained, not offered.
     await signIn(page, EMAIL);
-    await page.goto('/bundesliga/planner');
-    await page.getByRole('combobox').filter({ hasText: /Team wählen|E2E Team/ }).first().click();
-    await page.getByRole('option', { name: TEAM_A.name }).click();
+    await openPlanner();
+    await expect(page.getByText(/Nur Captains können die Aufstellung/)).toBeVisible();
+
+    // signIn clears the planner's local draft, so plan after signing in as captain.
+    await grantUser(admin, userId, { perms: ['bundesliga.captain'] });
+    await signIn(page, EMAIL);
+    await openPlanner();
 
     // Me on Open 1; the other seat of that board no longer offers me.
     await page.getByRole('combobox').filter({ hasText: '— frei —' }).first().click();
@@ -157,11 +168,6 @@ test.describe('Bundesliga', () => {
     await expect(page.getByRole('option').filter({ hasText: PLAYER_1 })).toContainText('spielt Open 1');
     await page.keyboard.press('Escape');
 
-    // Not a captain yet: publishing is explained, not offered.
-    await expect(page.getByText(/Nur Captains können die Aufstellung/)).toBeVisible();
-    await grantUser(admin, userId, { perms: ['bundesliga.captain'] });
-    await signIn(page, EMAIL);
-    await page.goto('/bundesliga/planner');
     await expect(page.getByText('Noch nicht veröffentlicht')).toBeVisible();
     await page.getByRole('button', { name: 'Aufstellung veröffentlichen' }).click();
     await expect(page.getByText('Aufstellung veröffentlicht')).toBeVisible();
