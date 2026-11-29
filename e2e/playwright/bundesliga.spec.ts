@@ -176,7 +176,7 @@ test.describe('Bundesliga', () => {
     // The player's view: my game in the next match day, and on the home page.
     await page.goto('/bundesliga');
     await expect(page.getByText('Dein Spiel · 1')).toBeVisible();
-    await expect(page.getByText(`gegen ${TEAM_B.name}`)).toBeVisible();
+    await expect(page.getByText(`gegen ${TEAM_B.name}`, { exact: true })).toBeVisible();
     await expect(page.getByText('Partner noch offen')).toBeVisible();
     await page.goto('/');
     await expect(page.getByText('Bundesliga · 2. Spieltag')).toBeVisible();
