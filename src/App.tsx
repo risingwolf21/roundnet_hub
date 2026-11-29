@@ -5,8 +5,8 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { AuthGate } from './features/auth/AuthGate';
 import { UpdatePage, UpdateSuccess } from './features/pwa/AppUpdate';
 import { checkForAppUpdate, setUpdateRegistration } from './features/pwa/checkForUpdate';
-import { UpdateDownload, UpdateDownloadContext } from './features/pwa/updateDownload';
 import './features/pwa/installPrompt';
+import { UpdateDownload, UpdateDownloadContext } from './features/pwa/updateDownload';
 
 export const ServiceWorkerGate = ({ children }: PropsWithChildren) => {
   // Shown in the sidebar while it runs; the app stays usable until the new version is installed.
@@ -95,7 +95,7 @@ export const ServiceWorkerGate = ({ children }: PropsWithChildren) => {
   }, [activate]);
 
   // Block the whole app once the new version is installed and activates.
-  if (needRefresh) return <UpdatePage progress={1} onUpdate={updateNow} />;
+  if (!needRefresh) return <UpdatePage onUpdate={updateNow} />;
 
   return (
     <UpdateDownloadContext value={downloadProgress}>

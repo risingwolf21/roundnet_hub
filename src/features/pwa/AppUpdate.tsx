@@ -12,9 +12,8 @@ const SUCCESS_VISIBLE_MS = 3200; // keep in sync with the update-badge keyframes
 
 // Full-screen, blocking page once a new version is installed and activates: the old app must not keep
 // running against an already migrated database. The download itself runs in the background (SidebarUpdateDownload).
-// `progress` is 0..1, or null while the number of files is not known yet. `onUpdate` is set once the new version is
 // installed: activation runs automatically, the button is a manual fallback.
-export const UpdatePage = ({ progress, onUpdate }: { progress: number | null; onUpdate?: () => void }) => {
+export const UpdatePage = ({ onUpdate }: { onUpdate?: () => void }) => {
   const { t } = useTranslation();
 
   return (
@@ -45,10 +44,6 @@ export const UpdatePage = ({ progress, onUpdate }: { progress: number | null; on
         <p className='text-muted-foreground'>
           {t('pwa.updateReady.description')}
         </p>
-      </div>
-
-      <div className='w-full max-w-xs'>
-        <DownloadProgress progress={progress} />
       </div>
 
       {onUpdate && (
