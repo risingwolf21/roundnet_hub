@@ -2,9 +2,6 @@ name: Playwright tests
 
 on:
   workflow_call:
-  # TEMPORARY: run the suite on this branch to verify the new specs. Remove before merging.
-  push:
-    branches: [claude/project-thread-963z84]
 
 jobs:
   playwright-tests:
