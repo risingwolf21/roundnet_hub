@@ -16,11 +16,17 @@ const entries = [
   {
     id: 2, at: now, actor_id: 'a1', actor_name: 'Lena', subject_id: 'u2', subject_name: 'Max',
     table_name: 'payments', op: 'UPDATE', changed_cols: ['paymentState'],
-    old_data: { paymentState: 'Open', amountToPay: 14.5 }, new_data: { paymentState: 'Fulfilled', amountToPay: 14.5 },
+    old_data: { paymentState: 'Open', amountToPay: 14.5 }, new_data: { paymentState: 'Fulfilled', amountToPay: 14.5 }, names: {},
+  },
+  {
+    id: 3, at: now, actor_id: 'a1', actor_name: 'Lena', subject_id: 'u2', subject_name: 'Max',
+    table_name: 'group_user_mapping', op: 'UPDATE', changed_cols: ['role'],
+    old_data: { user: 'u2', group: 'g1', role: 'user' }, new_data: { user: 'u2', group: 'g1', role: 'admin' },
+    names: { u2: 'Max', g1: 'Training Karlsruhe' },
   },
   {
     id: 1, at: now, actor_id: 'system', actor_name: null, subject_id: null, subject_name: null,
-    table_name: 'events', op: 'INSERT', changed_cols: ['id', 'title'], old_data: null, new_data: { id: 'e1', title: 'Training' },
+    table_name: 'events', op: 'INSERT', changed_cols: ['id', 'title'], old_data: null, new_data: { id: 'e1', title: 'Training' }, names: {},
   },
 ];
 
@@ -47,6 +53,18 @@ describe('AuditLogScreen', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Alles' }));
     expect(lastFilter.current).toMatchObject({ importantOnly: false });
+  });
+
+  test('shows names instead of ids', async () => {
+    render(<AuditLogScreen />);
+    const row = screen.getByText('Lena hat eine Mitgliedschaft geändert').closest('[data-slot="item"]') as HTMLElement;
+    expect(within(row).getByText(/Training Karlsruhe · betrifft Max/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Lena hat eine Mitgliedschaft geändert'));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByText('Training Karlsruhe')).toBeInTheDocument();
+    expect(within(sheet).getByText('Rolle')).toBeInTheDocument();
+    expect(within(sheet).queryByText('g1')).toBeNull();
   });
 
   test('search narrows the list by person or topic', () => {
