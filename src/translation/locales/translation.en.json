@@ -586,7 +586,17 @@
     "account": "Account",
     "adminHeader": "Admin",
     "help": "Help and information",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "tabs": {
+      "label": "Main navigation",
+      "home": "Home",
+      "events": "Events",
+      "notifications": "Inbox",
+      "account": "Account",
+      "more": "More",
+      "moreAttention": "Open tasks",
+      "moreDescription": "All other sections of the app"
+    }
   },
   "search": {
     "title": "Search players",

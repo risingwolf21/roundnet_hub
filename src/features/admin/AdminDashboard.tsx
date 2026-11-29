@@ -3,19 +3,18 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Has } from '@/hooks/useGrants';
-import { Permission } from '@/generated/supabase-types';
 import { useAdminAnalytics } from '@/tanstack/admin';
 import { useEvents } from '@/tanstack/events';
 import { format, startOfMonth, subDays } from 'date-fns';
 import {
-  AlertCircle, CalendarClock, ChartArea, ChevronRight, CircleCheck, Euro, GitMerge,
-  History, KeyRound, RefreshCw, ScrollText, Send, Trophy, Users, Volleyball
+  AlertCircle, CalendarClock, ChevronRight, CircleCheck, Euro, Users, Volleyball
 } from 'lucide-react';
 import { ElementType, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useGrants } from '../auth/GrantsContext';
 import { useAdminAttention } from './useAdminAttention';
+import { useAdminTools } from './useAdminTools';
 
 const AttentionRow = ({
   icon: Icon,
@@ -182,38 +181,7 @@ const AdminDashboard = () => {
     .filter(e => !e.isCancelled && new Date(e.startingDateTime) >= cutoff)
     .toSorted((a, b) => a.startingDateTime.localeCompare(b.startingDateTime));
 
-  const toolGroups = [
-    {
-      key: 'community',
-      title: t('admin.dashboard.groups.community'),
-      items: [
-        { title: t('browse.manageUsers'), description: t('admin.dashboard.tools.users'), icon: Users, path: '/admin/users', perm: 'users.manage' },
-        { title: t('browse.merge_accounts'), description: t('admin.dashboard.tools.mergeAccounts'), icon: GitMerge, path: '/admin/merge_accounts', perm: 'games.admin.merge_accounts' },
-        { title: t('browse.playerzone'), description: t('admin.dashboard.tools.playerzone'), icon: RefreshCw, path: '/admin/playerzone', perm: 'playerzone.refresh' },
-        { title: t('browse.bundesliga'), description: t('admin.dashboard.tools.bundesliga'), icon: Trophy, path: '/admin/bundesliga', perm: 'bundesliga.admin' },
-        { title: t('browse.notifyUsers'), description: t('admin.dashboard.tools.notify'), icon: Send, path: '/admin/notify_users', perm: 'admin.notify_users' },
-      ],
-    },
-    {
-      key: 'drinks',
-      title: t('admin.dashboard.groups.drinks'),
-      items: [
-        { title: t('browse.managePayments'), description: t('admin.dashboard.tools.payments'), icon: Euro, path: '/admin/drinks/payments', perm: 'drinks.confirm.payments', badge: attention.payments },
-        { title: t('browse.completeHistory'), description: t('admin.dashboard.tools.history'), icon: History, path: '/admin/drinks/history', perm: 'drinks.history.admin' },
-      ],
-    },
-    {
-      key: 'access',
-      title: t('admin.dashboard.groups.access'),
-      items: [
-        { title: t('browse.permissions'), description: t('admin.dashboard.tools.permissions'), icon: KeyRound, path: '/admin/grants', perm: 'grants.manage' },
-        { title: t('browse.analytics'), description: t('admin.dashboard.tools.analytics'), icon: ChartArea, path: '/admin/analytics', perm: 'admin.analytics.view' },
-        { title: t('browse.auditLog'), description: t('admin.dashboard.tools.auditLog'), icon: ScrollText, path: '/admin/audit_log', perm: 'admin.audit.view' },
-      ],
-    },
-  ]
-    .map((group) => ({ ...group, items: group.items.filter((item) => hasPerm(item.perm as Permission)) }))
-    .filter((group) => group.items.length > 0);
+  const toolGroups = useAdminTools();
 
   const attentionVisible = hasPerm('drinks.confirm.payments') || hasPerm('groups.manage.admin');
 

@@ -85,6 +85,22 @@ test.describe('Administration', () => {
     await expect(page).toHaveURL(/\/admin$/);
   });
 
+  test('on a phone the "Mehr" panel lists the admin tools @mobile', { annotation: flow('admin.nav.mobile') }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'phone layout only');
+    await signIn(page, BOSS.email);
+    await page.goto('/home');
+    // The open payment puts a dot on "Mehr".
+    const more = page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Mehr' });
+    await expect(more.getByLabel('Offene Aufgaben')).toBeVisible();
+    await more.click();
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByRole('button', { name: /Benutzer verwalten/ })).toBeVisible();
+    // Only the tools the admin may use.
+    await expect(panel.getByRole('button', { name: /Berechtigungen/ })).toHaveCount(0);
+    await panel.getByRole('button', { name: /Zahlungen verwalten/ }).click();
+    await expect(page).toHaveURL(/\/admin\/drinks\/payments/);
+  });
+
   test('an admin notifies a whole group', { annotation: flow('admin.notify') }, async ({ page }) => {
     await signIn(page, BOSS.email);
     await page.goto('/admin/notify_users');

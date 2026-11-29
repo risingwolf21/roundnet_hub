@@ -9,7 +9,6 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
-import { SidebarTrigger } from "./sidebar";
 
 interface AppBarProps extends React.HTMLAttributes<HTMLElement> {
   title?: string;
@@ -40,8 +39,8 @@ export function AppBar({
 }: AppBarProps) {
   const { t } = useTranslation();
   const isOffline = useIsOffline();
-  // A new app version downloading in the background: on phones the sidebar (with its progress) is closed,
-  // so the menu button gets a dot and the bar's bottom edge shows the progress.
+  // A new app version downloading in the background: phones have no sidebar (with its progress),
+  // so the bar's bottom edge shows the progress.
   const download = useUpdateDownload();
   const downloadPercent = typeof download === "number" ? Math.round(download * 100) : null;
   const [scrolled, setScrolled] = useState(false);
@@ -68,15 +67,6 @@ export function AppBar({
     >
       <div className="relative flex h-14 w-full items-center gap-4 px-4 md:px-4">
         <div className="flex items-center gap-2 md:gap-4 @3xl:w-1/3">
-          {primaryAction === "default" && (
-            // GEFIXT: bg-foreground/50 entfernt. Der Trigger hat meist ein eigenes sauberes Hover-Styling
-            <div className="relative -ml-1 md:hidden">
-              <SidebarTrigger />
-              {download !== undefined && (
-                <span aria-hidden className="bg-primary ring-header pointer-events-none absolute top-0.5 right-0.5 size-2 rounded-full ring-2" />
-              )}
-            </div>
-          )}
           {primaryAction === "back" && (
             <Button
               variant="ghost"

@@ -319,8 +319,9 @@ const DrinkListScreen = () => {
       <Has perm={'drinks.purchase'}>
         {totalCount > 0 && (
           <div
-            className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] pt-3 shadow-lg backdrop-blur"
-            style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+            className="fixed inset-x-0 z-50 border-t bg-background/95 pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] pt-3 shadow-lg backdrop-blur"
+            // Above the phone tab bar, which already covers the home indicator.
+            style={{ bottom: 'var(--tab-bar, 0px)', paddingBottom: 'calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))' }}
           >
             <div className="mx-auto flex max-w-2xl items-center gap-3">
               <div className="min-w-0 flex-1">

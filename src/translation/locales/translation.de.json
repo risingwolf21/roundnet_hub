@@ -586,7 +586,17 @@
     "account": "Account",
     "adminHeader": "Admin",
     "help": "Hilfe und Information",
-    "refresh": "Aktualisieren"
+    "refresh": "Aktualisieren",
+    "tabs": {
+      "label": "Hauptnavigation",
+      "home": "Start",
+      "events": "Termine",
+      "notifications": "Mitteilungen",
+      "account": "Konto",
+      "more": "Mehr",
+      "moreAttention": "Offene Aufgaben",
+      "moreDescription": "Alle weiteren Bereiche der App"
+    }
   },
   "search": {
     "title": "Spieler suchen",

@@ -33,7 +33,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as React.CSSProperties
       }
       offset={{ top: 'calc(24px + env(safe-area-inset-top))', right: 'calc(24px + env(safe-area-inset-right))', bottom: 'calc(24px + env(safe-area-inset-bottom))', left: 'calc(24px + env(safe-area-inset-left))' }}
-      mobileOffset={{ top: 'calc(16px + env(safe-area-inset-top))', right: 'calc(16px + env(safe-area-inset-right))', bottom: 'calc(16px + env(safe-area-inset-bottom))', left: 'calc(16px + env(safe-area-inset-left))' }}
+      mobileOffset={{ top: 'calc(16px + env(safe-area-inset-top))', right: 'calc(16px + env(safe-area-inset-right))', bottom: 'calc(16px + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))', left: 'calc(16px + env(safe-area-inset-left))' }}
       toastOptions={{
         classNames: {
           toast: "group backdrop-blur-md"

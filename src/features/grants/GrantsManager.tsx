@@ -198,7 +198,7 @@ const UserTab = ({ search, selectedId, onSelect }: TabProps) => {
         {/* Wide screens keep the button in the list pane so it does not cover the editor's save bar. */}
         <div
           className={onSelect ? 'sticky bottom-6 flex justify-end pr-4' : 'fixed right-[calc(1.5rem+env(safe-area-inset-right))] z-50'}
-          style={onSelect ? undefined : { bottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+          style={onSelect ? undefined : { bottom: 'calc(1.5rem + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))' }}
         >
           <Button
             size="icon"
