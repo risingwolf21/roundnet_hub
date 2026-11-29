@@ -213,6 +213,7 @@ SELECT set_eq(
     'public.admin_user_effective_grants',
     'public.calendar_feed_token',
     'public.admin_user_push_devices',
+    'public.admin_audit_log',
     'public._sum_challenge_points_for_self',
     'public.increase_challenge_stats_count',
     'public.admin_analytics_attendance_ranking',

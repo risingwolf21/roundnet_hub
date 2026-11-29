@@ -9,7 +9,7 @@ import { useEvents } from '@/tanstack/events';
 import { format, startOfMonth, subDays } from 'date-fns';
 import {
   AlertCircle, CalendarClock, ChartArea, ChevronRight, CircleCheck, Euro, GitMerge,
-  History, KeyRound, RefreshCw, Send, Trophy, Users, Volleyball
+  History, KeyRound, RefreshCw, ScrollText, Send, Trophy, Users, Volleyball
 } from 'lucide-react';
 import { ElementType, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -208,6 +208,7 @@ const AdminDashboard = () => {
       items: [
         { title: t('browse.permissions'), description: t('admin.dashboard.tools.permissions'), icon: KeyRound, path: '/admin/grants', perm: 'grants.manage' },
         { title: t('browse.analytics'), description: t('admin.dashboard.tools.analytics'), icon: ChartArea, path: '/admin/analytics', perm: 'admin.analytics.view' },
+        { title: t('browse.auditLog'), description: t('admin.dashboard.tools.auditLog'), icon: ScrollText, path: '/admin/audit_log', perm: 'admin.audit.view' },
       ],
     },
   ]

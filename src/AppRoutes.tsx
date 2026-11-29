@@ -382,6 +382,14 @@ const createRouter = (user: UserWithGroups | null) =>
                   ),
                 },
                 {
+                  path: 'audit_log',
+                  element: (
+                    <Has perm={'admin.audit.view'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.AuditLogScreen />
+                    </Has>
+                  ),
+                },
+                {
                   path: 'notify_users',
                   element: (
                     <Has perm={'admin.notify_users'} fallback={<Pages.UnauthorizedRouteElement />}>
