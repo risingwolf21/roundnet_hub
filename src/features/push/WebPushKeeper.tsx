@@ -32,6 +32,30 @@ function arrayBufferToBase64(buf: ArrayBuffer) {
 export default function WebPushKeeper({ children, session, vapidPublicKey }: Props) {
   const deviceId = getDeviceId();
 
+  async function upsertToDb(sub: PushSubscription) {
+    const p_p256dh = arrayBufferToBase64(sub.getKey('p256dh')!);
+    const p_auth = arrayBufferToBase64(sub.getKey('auth')!);
+    if (!p_p256dh || !p_auth) {
+      throw new Error('missing_keys');
+    }
+    const { data } = await supabase
+      .schema('notifications')
+      .rpc('upsert_webpush_subscription', {
+        p_endpoint: sub.endpoint,
+        p_p256dh,
+        p_auth,
+        p_device_id: deviceId,
+        p_user_agent: navigator.userAgent,
+        p_platform: /Android/i.test(navigator.userAgent)
+          ? 'android'
+          : /iPhone|iPad|iPod/i.test(navigator.userAgent)
+            ? 'ios'
+            : 'desktop',
+      })
+      .throwOnError();
+    return data;
+  }
+
   useEffect(() => {
     (async () => {
       try {
@@ -67,16 +91,20 @@ export default function WebPushKeeper({ children, session, vapidPublicKey }: Pro
           });
         }
 
-        const endpoint = sub.endpoint;
-        const p256dh = arrayBufferToBase64(sub.getKey('p256dh')!);
-        const auth = arrayBufferToBase64(sub.getKey('auth')!);
-        if (!p256dh || !auth) {
-          throw new Error('missing_keys');
-        }
-
         // Saved on every app start (not just once): this restores a device the server revoked and moves it to
         // whoever is logged in now, e.g. after an account switch on a shared phone.
-        await upsertToDb(endpoint, p256dh, auth);
+        const saved = await upsertToDb(sub);
+
+        // The push worker stores it when the push service rejected this subscription (400-403). The browser can't
+        // tell, so swap it for a new one; permission is already granted, so the person sees nothing.
+        if (saved?.last_status && saved.last_status >= 400 && saved.last_status <= 403) {
+          await sub.unsubscribe();
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+          });
+          await upsertToDb(sub);
+        }
       } catch (e) {
         captureException(e, {
           extra: {
@@ -88,24 +116,6 @@ export default function WebPushKeeper({ children, session, vapidPublicKey }: Pro
       }
     })();
   }, [session?.user?.id, vapidPublicKey]);
-
-  async function upsertToDb(p_endpoint: string, p_p256dh: string, p_auth: string) {
-    await supabase
-      .schema('notifications')
-      .rpc('upsert_webpush_subscription', {
-        p_endpoint,
-        p_p256dh,
-        p_auth,
-        p_device_id: deviceId,
-        p_user_agent: navigator.userAgent,
-        p_platform: /Android/i.test(navigator.userAgent)
-          ? 'android'
-          : /iPhone|iPad|iPod/i.test(navigator.userAgent)
-            ? 'ios'
-            : 'desktop',
-      })
-      .throwOnError();
-  }
 
   return children;
 }

@@ -38,6 +38,7 @@ type TargetRow = {
     p256dh: string;
     auth: string;
     revoked_at: string | null;
+    last_status: number | null;
   } | null;
 };
 
@@ -153,7 +154,7 @@ async function fetchPendingTargets(jobId: number): Promise<TargetRow[]> {
       last_error,
       next_attempt_at,
       web_push_subscriptions (
-        id, endpoint, p256dh, auth, revoked_at
+        id, endpoint, p256dh, auth, revoked_at, last_status
       )
     `,
     )
@@ -209,6 +210,16 @@ async function backoffTarget(jobId: number, subId: string, attemptsNext: number,
     .eq("outbox_id", jobId)
     .eq("subscription_id", subId);
 
+  if (error) throw error;
+}
+
+// The app reads last_status on its next start and silently gets a new subscription when it is 400-403.
+async function setSubscriptionStatus(subId: string, status: number | null, message: string | null) {
+  const { error } = await supabase
+    .schema("notifications")
+    .from("web_push_subscriptions")
+    .update({ last_status: status, last_error: message })
+    .eq("id", subId);
   if (error) throw error;
 }
 
@@ -314,6 +325,7 @@ async function processJob(job: NotificationOutbox) {
 
           // res has statusCode; web-push resolves on 201/204 typically
           await markTargetSent(job.id, sub.id, (res as any)?.statusCode ?? 201);
+          if (sub.last_status !== null) await setSubscriptionStatus(sub.id, null, null);
           results.push({ subId: sub.id, ok: true, status: (res as any)?.statusCode ?? 201 });
         } catch (e: any) {
           // Extract status code and coerce to number — the Deno HTTP layer may return
@@ -335,6 +347,7 @@ async function processJob(job: NotificationOutbox) {
             // Revoking here once wiped every device when the VAPID keys were broken; the device is fine, we are not.
             const attemptsNext = Math.min(t.attempt_count + 1, MAX_TARGET_ATTEMPTS);
             await backoffTarget(job.id, sub.id, attemptsNext, status, msg);
+            await setSubscriptionStatus(sub.id, status, msg);
             results.push({ subId: sub.id, ok: false, status, action: "backoff", attemptsNext, reason: "auth_failure" });
           } else if (status === 404 || status === 410) {
             // Endpoint gone or subscription expired — expected outcome, revoke and move on
