@@ -1923,6 +1923,49 @@
       "oneGameOpenWomen": "{{name}} is assigned to {{labels}} — only one game per Open/Women block is allowed.",
       "oneGameMixed": "{{name}} is assigned to {{labels}} — only one game per Mixed block is allowed.",
       "rgxOrder": "{{label}} 1 must have a higher (or equal) combined RGX than {{label}} 2."
+    },
+    "playsAlready": "plays {{board}}",
+    "swapBoards": "Swap {{board1}} and {{board2}}",
+    "publish": {
+      "title": "Publish for the team",
+      "hint": "Players in the lineup see their games in the Bundesliga tab and on the home page. No push notification is sent.",
+      "published": "Published",
+      "notPublished": "Not published yet",
+      "changed": "Changes not published",
+      "publish": "Publish lineup",
+      "publishChanges": "Publish changes",
+      "hasErrors": "The lineup still has errors. You can publish it anyway.",
+      "noCaptain": "Only captains can publish the lineup for the team. An admin can give you the \"bundesliga.captain\" permission.",
+      "noMatchDay": "The opponents were picked by hand. You can only publish for your team's detected next match day.",
+      "success": "Lineup published",
+      "error": "Publishing failed: {{error}}"
+    },
+    "lineup": {
+      "myGames_one": "Your game · {{count}}",
+      "myGames_other": "Your games · {{count}}",
+      "notSet": "You are not in the captain's lineup.",
+      "versus": "vs. {{name}}",
+      "with": "with {{name}}",
+      "partnerOpen": "Partner still open",
+      "free": "free",
+      "block": "Block {{block}}",
+      "showAll": "Show whole lineup",
+      "hideAll": "Hide whole lineup",
+      "publishedAt": "Published by the captain on {{date}}"
+    },
+    "home": {
+      "title": "Bundesliga · Match day {{number}}",
+      "games_one": "you play {{count}} game",
+      "games_other": "you play {{count}} games"
+    },
+    "search": {
+      "team": "Search team",
+      "otherTeam": "Search another team",
+      "opponent": "Search and add opponent",
+      "remove": "Remove {{name}}",
+      "noMatch": "No team found",
+      "more_one": "… and {{count}} more, keep typing",
+      "more_other": "… and {{count}} more, keep typing"
     }
   },
   "home": {

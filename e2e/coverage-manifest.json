@@ -448,6 +448,10 @@
           "title": "Aufstellung planen"
         },
         {
+          "id": "bundesliga.publish",
+          "title": "Captain veröffentlicht die Aufstellung, Spieler sehen ihre Spiele (Bundesliga-Tab und Startseite)"
+        },
+        {
           "id": "bundesliga.scrape",
           "title": "Alle Ligen von Playerzone neu laden",
           "boundary": true

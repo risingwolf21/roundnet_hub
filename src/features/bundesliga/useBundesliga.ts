@@ -1,6 +1,7 @@
 import { queryClient } from '@/lib/queryClient';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { BundesligaRepository, type BundesligaLeague, type LeagueView } from './repository';
+import type { Lineup } from './types';
 import { plannerMatchDays, type PlannerMatchDay } from './teamView';
 
 export const bundesligaKeys = {
@@ -9,6 +10,7 @@ export const bundesligaKeys = {
   league: (leagueId: number) => [...bundesligaKeys.all, 'league', leagueId] as const,
   teamsOfPlayer: (pzPlayerId: string) => [...bundesligaKeys.all, 'teams_of_player', pzPlayerId] as const,
   rosters: (leagueId: number, teamIds: string[]) => [...bundesligaKeys.all, 'rosters', leagueId, ...teamIds] as const,
+  lineup: (leagueId: number, groupId: string, teamId: string) => [...bundesligaKeys.all, 'lineup', leagueId, groupId, teamId] as const,
 };
 
 const STALE = 10 * 60 * 1000;
@@ -84,6 +86,24 @@ export const useRosters = (leagueDbId: number | undefined, teamIds: string[]) =>
     staleTime: STALE,
   });
 };
+
+/** The published lineup of a team for a match-day group; only the team's own players get one. */
+export const usePublishedLineup = (leagueId: number | null | undefined, groupId: string | null | undefined, teamId: string | null | undefined) =>
+  useQuery({
+    queryKey: bundesligaKeys.lineup(leagueId ?? 0, groupId ?? '', teamId ?? ''),
+    enabled: !!leagueId && !!groupId && !!teamId,
+    queryFn: () => BundesligaRepository.fetchPublishedLineup(leagueId!, groupId!, teamId!),
+    staleTime: 60 * 1000,
+  });
+
+/** Captain: publish a match day's lineups for the team. */
+export const usePublishLineup = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: (v: { leagueId: number; groupId: string; teamId: string; lineups: Record<string, Lineup> }) =>
+      BundesligaRepository.publishLineup(v.leagueId, v.groupId, v.teamId, v.lineups),
+    onSuccess: (_at, v) => queryClient.invalidateQueries({ queryKey: bundesligaKeys.lineup(v.leagueId, v.groupId, v.teamId) }),
+  });
 
 // ---- admin -----------------------------------------------------------------
 

@@ -118,12 +118,12 @@ test.describe('Bundesliga', () => {
     await page.getByRole('button', { name: 'Aufstellung planen' }).click();
     await expect(page.getByText('Spieltag einrichten')).toBeVisible();
 
-    await page.getByRole('combobox').filter({ hasText: /Team wählen|E2E Team/ }).first().click();
-    await page.getByRole('option', { name: TEAM_A.name }).click();
+    await page.getByRole('searchbox', { name: 'Mein Team' }).fill(TEAM_A.name);
+    await page.getByRole('button', { name: TEAM_A.name }).click();
 
     await expect(page.getByText(PLAYER_1, { exact: true }).first()).toBeVisible();
     await expect(page.getByText(PLAYER_2, { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: TEAM_B.name })).toBeVisible();
+    await expect(page.getByRole('button', { name: `${TEAM_B.name} entfernen` })).toBeVisible();
     expect(liveCalls).toEqual([]);
   });
 
@@ -131,14 +131,56 @@ test.describe('Bundesliga', () => {
     const liveCalls = await forbidLiveScrape(page);
     await signIn(page, EMAIL);
     await page.goto('/bundesliga/planner');
-    await page.getByRole('combobox').filter({ hasText: /Team wählen|E2E Team/ }).first().click();
-    await page.getByRole('option', { name: TEAM_A.name }).click();
+    await page.getByRole('searchbox', { name: 'Mein Team' }).fill(TEAM_A.name);
+    await page.getByRole('button', { name: TEAM_A.name }).click();
 
     await expect(page.getByText('Spiele pro Spieler')).toBeVisible();
     await expect(page.getByText(`${PLAYER_1}: 0`)).toBeVisible();
     await page.getByRole('combobox').filter({ hasText: '— frei —' }).first().click();
     await page.getByRole('option').filter({ hasText: PLAYER_1 }).first().click();
     await expect(page.getByText(`${PLAYER_1}: 1`)).toBeVisible();
+    expect(liveCalls).toEqual([]);
+  });
+
+  test('a captain publishes the lineup and the player sees their games', { annotation: flow('bundesliga.publish') }, async ({ page }) => {
+    const liveCalls = await forbidLiveScrape(page);
+    const openPlanner = async () => {
+      await page.goto('/bundesliga/planner');
+      await page.getByRole('searchbox', { name: 'Mein Team' }).fill(TEAM_A.name);
+      await page.getByRole('button', { name: TEAM_A.name }).click();
+    };
+
+    // Not a captain yet: publishing is explained, not offered.
+    await signIn(page, EMAIL);
+    await openPlanner();
+    await expect(page.getByText(/Nur Captains können die Aufstellung/)).toBeVisible();
+
+    // signIn clears the planner's local draft, so plan after signing in as captain.
+    await grantUser(admin, userId, { perms: ['bundesliga.captain'] });
+    await signIn(page, EMAIL);
+    await openPlanner();
+
+    // Me on Open 1; the other seat of that board no longer offers me.
+    await page.getByRole('combobox').filter({ hasText: '— frei —' }).first().click();
+    await page.getByRole('option').filter({ hasText: PLAYER_1 }).first().click();
+    await page.getByRole('combobox').filter({ hasText: '— frei —' }).first().click();
+    await expect(page.getByRole('option').filter({ hasText: PLAYER_1 })).toHaveAttribute('data-disabled');
+    await expect(page.getByRole('option').filter({ hasText: PLAYER_1 })).toContainText('spielt Open 1');
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByText('Noch nicht veröffentlicht')).toBeVisible();
+    await page.getByRole('button', { name: 'Aufstellung veröffentlichen' }).click();
+    await expect(page.getByText('Aufstellung veröffentlicht')).toBeVisible();
+    await expect(page.getByText('Veröffentlicht', { exact: true })).toBeVisible();
+
+    // The player's view: my game in the next match day, and on the home page.
+    await page.goto('/bundesliga');
+    await expect(page.getByText('Dein Spiel · 1')).toBeVisible();
+    await expect(page.getByText(`gegen ${TEAM_B.name}`, { exact: true })).toBeVisible();
+    await expect(page.getByText('Partner noch offen')).toBeVisible();
+    await page.goto('/home');
+    await expect(page.getByText('Bundesliga · 2. Spieltag')).toBeVisible();
+    await expect(page.getByText('Bonn · du spielst 1 Spiel')).toBeVisible();
     expect(liveCalls).toEqual([]);
   });
 

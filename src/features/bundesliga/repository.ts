@@ -3,6 +3,7 @@
 import { supabase } from '@/lib/supabase';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import i18n from 'i18next';
+import type { Lineup } from './types';
 
 // The bundesliga schema is not in the generated types yet.
 const db = (supabase as unknown as SupabaseClient).schema('bundesliga');
@@ -93,6 +94,13 @@ export interface LeagueView {
   groups: BundesligaGroup[];
   encounters: BundesligaEncounter[];
   games: BundesligaGame[];
+}
+
+/** A captain's published lineup of one team for one match-day group (readable by that team only). */
+export interface PublishedLineup {
+  /** Opponent team id → our boards (team_players ids, null = free seat). */
+  lineups: Record<string, Partial<Lineup>>;
+  published_at: string;
 }
 
 export type ScrapedGender = 'male' | 'female' | 'unknown';
@@ -204,6 +212,31 @@ export const BundesligaRepository = {
       });
     }
     return rosters;
+  },
+
+  /** The published lineup of a team for a match-day group, or null (none yet, or not my team). */
+  async fetchPublishedLineup(leagueId: number, groupId: string, teamId: string): Promise<PublishedLineup | null> {
+    const { data, error } = await db
+      .from('lineups')
+      .select('lineups, published_at')
+      .eq('league_id', leagueId)
+      .eq('pz_group_id', groupId)
+      .eq('pz_team_id', teamId)
+      .maybeSingle();
+    if (error) throw error;
+    return (data as PublishedLineup | null) ?? null;
+  },
+
+  /** Captain: publish the lineups of a match day for the team; returns when it was published. */
+  async publishLineup(leagueId: number, groupId: string, teamId: string, lineups: Record<string, Lineup>): Promise<string> {
+    const { data, error } = await db.rpc('publish_lineup', {
+      p_league_id: leagueId,
+      p_group_id: groupId,
+      p_team_id: teamId,
+      p_lineups: lineups,
+    });
+    if (error) throw error;
+    return data as string;
   },
 
   /** Admin: make a playerzone tournament the active season (its leagues are found automatically). */

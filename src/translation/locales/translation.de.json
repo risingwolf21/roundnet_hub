@@ -1923,6 +1923,49 @@
       "oneGameOpenWomen": "{{name}} ist in {{labels}} eingeteilt — pro Open/Women-Block ist nur ein Spiel erlaubt.",
       "oneGameMixed": "{{name}} ist in {{labels}} eingeteilt — pro Mixed-Block ist nur ein Spiel erlaubt.",
       "rgxOrder": "{{label}} 1 muss einen höheren (oder gleichen) kombinierten RGX als {{label}} 2 haben."
+    },
+    "playsAlready": "spielt {{board}}",
+    "swapBoards": "{{board1}} und {{board2}} tauschen",
+    "publish": {
+      "title": "Für das Team veröffentlichen",
+      "hint": "Eingeplante Spieler sehen ihre Spiele im Bundesliga-Tab und auf der Startseite. Es wird keine Push-Nachricht gesendet.",
+      "published": "Veröffentlicht",
+      "notPublished": "Noch nicht veröffentlicht",
+      "changed": "Änderungen nicht veröffentlicht",
+      "publish": "Aufstellung veröffentlichen",
+      "publishChanges": "Änderungen veröffentlichen",
+      "hasErrors": "Die Aufstellung hat noch Fehler. Du kannst sie trotzdem veröffentlichen.",
+      "noCaptain": "Nur Captains können die Aufstellung für das Team veröffentlichen. Ein Admin kann dir die Berechtigung „bundesliga.captain“ geben.",
+      "noMatchDay": "Die Gegner sind von Hand gewählt. Veröffentlichen geht nur für den erkannten nächsten Spieltag deines Teams.",
+      "success": "Aufstellung veröffentlicht",
+      "error": "Veröffentlichen fehlgeschlagen: {{error}}"
+    },
+    "lineup": {
+      "myGames_one": "Dein Spiel · {{count}}",
+      "myGames_other": "Deine Spiele · {{count}}",
+      "notSet": "Du bist in der Aufstellung des Captains nicht eingeplant.",
+      "versus": "gegen {{name}}",
+      "with": "mit {{name}}",
+      "partnerOpen": "Partner noch offen",
+      "free": "frei",
+      "block": "Block {{block}}",
+      "showAll": "Ganze Aufstellung ansehen",
+      "hideAll": "Ganze Aufstellung ausblenden",
+      "publishedAt": "Vom Captain veröffentlicht am {{date}}"
+    },
+    "home": {
+      "title": "Bundesliga · {{number}}. Spieltag",
+      "games_one": "du spielst {{count}} Spiel",
+      "games_other": "du spielst {{count}} Spiele"
+    },
+    "search": {
+      "team": "Team suchen",
+      "otherTeam": "Anderes Team suchen",
+      "opponent": "Gegner suchen und hinzufügen",
+      "remove": "{{name}} entfernen",
+      "noMatch": "Kein Team gefunden",
+      "more_one": "… und {{count}} weiteres, weitertippen",
+      "more_other": "… und {{count}} weitere, weitertippen"
     }
   },
   "home": {

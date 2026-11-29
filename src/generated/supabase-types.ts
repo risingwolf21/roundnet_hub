@@ -2,6 +2,7 @@
 
 export type Permission =
   | 'bundesliga.admin'
+  | 'bundesliga.captain'
   | 'challenge.manage'
   | 'grants.manage'
   | 'challenges.create.own-group'
