@@ -1,4 +1,4 @@
-import { UpdatePage, UpdateSuccess } from '@/features/pwa/AppUpdate';
+import { DownloadProgress, UpdatePage, UpdateSuccess } from '@/features/pwa/AppUpdate';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +11,7 @@ afterEach(() => vi.useRealTimers());
 describe('UpdatePage', () => {
   it('asks the user to refresh and does nothing until they tap', () => {
     const onUpdate = vi.fn();
-    render(<UpdatePage progress={1} onUpdate={onUpdate} />);
+    render(<UpdatePage onUpdate={onUpdate} />);
 
     expect(screen.getByRole('alertdialog', { name: 'Neue Version bereit' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Jetzt aktualisieren' })).toBeInTheDocument();
@@ -48,16 +48,16 @@ describe('UpdateSuccess', () => {
   });
 });
 
-describe('UpdatePage download progress', () => {
+describe('DownloadProgress', () => {
   it('shows the percentage and a progress bar while the new version downloads', () => {
-    render(<UpdatePage progress={0.42} />);
+    render(<DownloadProgress progress={0.42} />);
 
     expect(screen.getByText('42 %')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '42');
   });
 
   it('shows an indeterminate bar while the number of files is not known yet', () => {
-    render(<UpdatePage progress={null} />);
+    render(<DownloadProgress progress={null} />);
 
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow');
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
