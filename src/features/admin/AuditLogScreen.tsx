@@ -34,8 +34,26 @@ const areaOf = (table: string) =>
 
 const TONE = { INSERT: 'success', UPDATE: 'neutral', DELETE: 'error' } as const;
 
-const formatValue = (value: unknown) =>
-  value === null || value === undefined || value === '' ? null : typeof value === 'object' ? JSON.stringify(value) : String(value);
+const formatValue = (value: unknown, names: Record<string, string> = {}) => {
+  if (value === null || value === undefined || value === '') return null;
+  if (typeof value === 'object') return JSON.stringify(value);
+  return names[String(value)] ?? String(value);
+};
+
+const namesOf = (x: AuditEntry) => (x.names ?? {}) as Record<string, string>;
+
+/** What the change is about besides the person: the row's own title or name, else its group, event, drink or item. */
+const contextOf = (x: AuditEntry) => {
+  const data = (x.new_data ?? x.old_data ?? {}) as Record<string, unknown>;
+  const own = x.table_name === 'user' ? null : (data.title ?? data.name);
+  if (typeof own === 'string' && own) return own;
+  const names = namesOf(x);
+  for (const key of ['group', 'event', 'event_id', 'drink', 'key', 'challenge', 'series_id']) {
+    const name = data[key] != null ? names[String(data[key])] : undefined;
+    if (name) return name;
+  }
+  return null;
+};
 
 type Person = { id: string; name: string };
 
@@ -71,7 +89,7 @@ const AuditLogScreen = () => {
     const term = search.trim().toLowerCase();
     if (!term) return all;
     return all.filter((x) =>
-      [actorName(x), x.subject_name ?? '', what(x), t(`admin.audit.areas.${areaOf(x.table_name)}`)]
+      [actorName(x), x.subject_name ?? '', contextOf(x) ?? '', what(x), t(`admin.audit.areas.${areaOf(x.table_name)}`)]
         .some((s) => s.toLowerCase().includes(term))
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -182,7 +200,7 @@ const AuditLogScreen = () => {
                       <ItemContent>
                         <ItemTitle className="line-clamp-2">{sentence(x)}</ItemTitle>
                         <ItemDescription className="truncate">
-                          {[format(new Date(x.at), 'HH:mm'), t(`admin.audit.areas.${area}`), x.subject_name && t('admin.audit.concerns', { name: x.subject_name })]
+                          {[format(new Date(x.at), 'HH:mm'), contextOf(x) ?? t(`admin.audit.areas.${area}`), x.subject_name && t('admin.audit.concerns', { name: x.subject_name })]
                             .filter(Boolean)
                             .join(' · ')}
                         </ItemDescription>
@@ -205,7 +223,7 @@ const AuditLogScreen = () => {
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(undefined)}>
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-xl pb-safe-bottom">
-          {open && <AuditDetail entry={open} title={sentence(open)} actor={actorName(open)} onPerson={filterBy} />}
+          {open && <AuditDetail entry={open} title={sentence(open)} context={contextOf(open)} actor={actorName(open)} onPerson={filterBy} />}
         </SheetContent>
       </Sheet>
     </div>
@@ -215,17 +233,20 @@ const AuditLogScreen = () => {
 const AuditDetail = ({
   entry,
   title,
+  context,
   actor,
   onPerson,
 }: {
   entry: AuditEntry;
   title: string;
+  context: string | null;
   actor: string;
   onPerson: (p: Person) => void;
 }) => {
   const { t, i18n } = useTranslation();
   const oldData = (entry.old_data ?? {}) as Record<string, unknown>;
   const newData = (entry.new_data ?? {}) as Record<string, unknown>;
+  const names = namesOf(entry);
   const fields =
     entry.op === 'UPDATE'
       ? entry.changed_cols
@@ -262,6 +283,12 @@ const AuditDetail = ({
           <span className="text-muted-foreground">{t('admin.audit.area')}</span>
           <span className="font-medium">{t(`admin.audit.areas.${areaOf(entry.table_name)}`)}</span>
         </div>
+        {context && (
+          <div className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
+            <span className="shrink-0 text-muted-foreground">{t('admin.audit.about')}</span>
+            <span className="min-w-0 truncate font-medium">{context}</span>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -270,11 +297,16 @@ const AuditDetail = ({
         </div>
         <div className="divide-y rounded-xl border">
           {fields.map((key) => {
-            const before = formatValue(oldData[key]);
-            const after = formatValue(newData[key]);
+            const before = formatValue(oldData[key], names);
+            const after = formatValue(newData[key], names);
+            const label = t(`admin.audit.fields.${key}`, { defaultValue: '' });
             return (
               <div key={key} className="flex min-w-0 flex-col gap-0.5 px-3 py-2">
-                <code className="text-xs text-muted-foreground">{key}</code>
+                {label ? (
+                  <span className="text-xs text-muted-foreground">{label}</span>
+                ) : (
+                  <code className="text-xs text-muted-foreground">{key}</code>
+                )}
                 <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
                   {entry.op === 'UPDATE' ? (
                     <>

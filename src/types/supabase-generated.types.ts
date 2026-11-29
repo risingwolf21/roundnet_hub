@@ -3337,6 +3337,7 @@ export type Database = {
           changed_cols: string[]
           old_data: Json | null
           new_data: Json | null
+          names: Json
         }[]
       }
       admin_user_push_devices: {

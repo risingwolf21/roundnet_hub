@@ -1,6 +1,6 @@
--- Regression tests for 20261129150000_admin_audit_log_screen.sql
+-- Regression tests for 20261129150000_admin_audit_log_screen.sql and 20261129170000_audit_log_names.sql
 BEGIN;
-SELECT plan(7);
+SELECT plan(8);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
@@ -33,6 +33,10 @@ SELECT is((SELECT count(*)::int FROM public.admin_audit_log(p_limit => 200) WHER
 SELECT is((SELECT count(*)::int FROM public.admin_audit_log(p_important_only => false, p_limit => 200)
             WHERE table_name = 'events' AND new_data->>'key' = 'al-ev'), 1,
   'everything with p_important_only => false');
+
+SELECT is((SELECT names->>:'grp' FROM public.admin_audit_log(p_limit => 200)
+            WHERE table_name = 'group_user_mapping' AND subject_id = pg_temp.u('al_member')), 'AuditScreenGrp',
+  'ids are resolved to names');
 
 SELECT is((SELECT count(*)::int FROM public.admin_audit_log(p_person => pg_temp.u('al_member'))), 1,
   'filtering by person returns what concerns them');
