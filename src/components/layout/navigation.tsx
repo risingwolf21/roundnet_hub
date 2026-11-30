@@ -282,5 +282,4 @@ export function useNavCategories(): NavCategory[] {
   ]
 }
 
-export const appVersion = () =>
-  [import.meta.env.VITE_APP_VERSION, import.meta.env.VITE_GIT_COMMIT?.slice(0, 6)].filter(Boolean).join('.');
+export const appVersion = () => import.meta.env.VITE_APP_VERSION;

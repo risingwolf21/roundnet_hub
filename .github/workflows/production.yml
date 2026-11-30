@@ -41,13 +41,30 @@ jobs:
   load-hash:
     runs-on: ubuntu-latest
     needs: [e2e, db-test]
-    name: "Load latest hash"
+    name: "Load latest hash and release version"
     outputs:
       short_sha: ${{ steps.vars.outputs.sha_short }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Get short SHA
         id: vars
         run: echo "sha_short=$(echo ${GITHUB_SHA} | cut -c1-7)" >> $GITHUB_OUTPUT
+
+      - uses: actions/checkout@v6
+        with:
+          # Full history: the patch is counted from the commit that last set the version.
+          fetch-depth: 0
+
+      # Every merge into production adds one to the patch of the version in package.json, counted
+      # from the commit that last changed it. Nothing is committed back to the protected production
+      # branch; a re-run of the same commit keeps its number.
+      - name: Release version
+        id: version
+        run: |
+          base=$(git log -1 --format=%H -G'"version"' -- package.json)
+          releases=$(git rev-list --count --first-parent "$base..HEAD")
+          version=$(node -p "const [a, b, c] = require('./package.json').version.split('.'); [a, b, +c + $releases].join('.')")
+          echo "version=$version" >> $GITHUB_OUTPUT
 
   build-karlsruhe:
     name: "Build Karlsruhe"
@@ -74,6 +91,10 @@ jobs:
 
       - name: Unit tests (vitest)
         run: yarn test --run
+
+      # The build reads the version from package.json (shown in the app and used as Sentry release).
+      - name: Use the release version
+        run: npm pkg set version=${{ needs.load-hash.outputs.version }}
 
       - name: Build
         run: |
@@ -125,6 +146,10 @@ jobs:
 
       - name: Unit tests (vitest)
         run: yarn test --run
+
+      # The build reads the version from package.json (shown in the app and used as Sentry release).
+      - name: Use the release version
+        run: npm pkg set version=${{ needs.load-hash.outputs.version }}
 
       - name: Build
         run: |

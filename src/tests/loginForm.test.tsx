@@ -9,7 +9,6 @@ const { signInWithPassword, captureException } = vi.hoisted(() => ({
 
 vi.mock('@/lib/supabase', () => ({ supabase: { auth: { signInWithPassword, setSession: vi.fn() } } }));
 vi.mock('@sentry/react', () => ({ captureException }));
-vi.mock('@/features/auth/ApplicationContext', () => ({ useApplication: () => ({ version: undefined }) }));
 
 import LoginForm from '@/features/auth/LoginForm';
 
@@ -29,6 +28,11 @@ beforeEach(() => {
 });
 
 describe('LoginForm', () => {
+  test('shows the release version without a commit hash', () => {
+    render(<MemoryRouter><LoginForm /></MemoryRouter>);
+    expect(screen.getByText(`Version ${APP_VERSION}`)).toBeInTheDocument();
+  });
+
   test('a network failure (Safari "Load failed") shows the error but is not reported to Sentry', async () => {
     failWith({ status: 0, message: 'Load failed (example.supabase.co)' });
     submit();
