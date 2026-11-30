@@ -86,10 +86,23 @@ test.describe('Allgemein', () => {
     for (let step = 1; step <= 10; step++) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + step * 20 }] });
     }
+    // Record the dimmed backdrop while the panel closes: once it starts fading it must not come back (it flickered).
+    await page.evaluate(() => {
+      const seen: number[] = ((window as unknown as { backdrop: number[] }).backdrop = []);
+      const tick = () => {
+        const el = document.querySelector('[data-slot=dialog-overlay]');
+        if (!el) return;
+        seen.push(Number(getComputedStyle(el).opacity));
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 
     await expect(panel).toBeHidden();
     await expect(page).toHaveURL(/\/home/);
+    const backdrop = await page.evaluate(() => (window as unknown as { backdrop: number[] }).backdrop);
+    expect(backdrop.slice(backdrop.findIndex((o) => o < 1)).every((o, i, all) => i === 0 || o <= all[i - 1])).toBe(true);
 
     // Opened again, it starts fully open, not where the finger let go.
     await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Mehr' }).click();
