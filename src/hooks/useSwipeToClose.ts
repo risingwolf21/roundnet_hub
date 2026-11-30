@@ -12,7 +12,9 @@ export const SWIPE_CLOSE_VELOCITY = 0.5;
 export function useSwipeToClose(onClose: () => void) {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const start = useRef<{ y: number; time: number } | null>(null);
+  // The finger's start and its recent positions (offset + time). Kept in a ref, not read from `offset`: a fast
+  // finger lifts before React has rendered the last move, so that state can be stale on release.
+  const start = useRef<{ y: number; moves: { offset: number; time: number }[] } | null>(null);
 
   // While the finger pulls the panel down, the browser must not also pull its content: iOS rubber-bands it and
   // Android stretches it, and that springs back up on release, so the closing panel seemed to bounce.
@@ -34,22 +36,27 @@ export function useSwipeToClose(onClose: () => void) {
 
   const handlers = {
     onTouchStart: (e: React.TouchEvent) => {
-      start.current = scrolledDown(e) ? null : { y: e.touches[0].clientY, time: e.timeStamp };
+      start.current = scrolledDown(e) ? null : { y: e.touches[0].clientY, moves: [{ offset: 0, time: e.timeStamp }] };
       setDragging(!!start.current);
       if (start.current) document.addEventListener('touchmove', blockPull.current, { passive: false });
     },
     onTouchMove: (e: React.TouchEvent) => {
       if (!start.current) return;
-      setOffset(Math.max(0, e.touches[0].clientY - start.current.y));
+      const move = { offset: Math.max(0, e.touches[0].clientY - start.current.y), time: e.timeStamp };
+      // Only the last 100 ms count for the speed, like a native sheet: a pause before the flick must not slow it down.
+      start.current.moves = [...start.current.moves.filter((m) => m.time >= move.time - 100), move];
+      setOffset(move.offset);
     },
     onTouchEnd: (e: React.TouchEvent) => {
       if (!start.current) return;
-      const velocity = offset / Math.max(1, e.timeStamp - start.current.time);
+      const { moves } = start.current;
+      const distance = moves[moves.length - 1].offset;
+      const velocity = (distance - moves[0].offset) / Math.max(1, e.timeStamp - moves[0].time);
       start.current = null;
       stopBlocking();
       setDragging(false);
       // Closing keeps the offset, so the exit animation continues from where the finger let go.
-      if (offset > SWIPE_CLOSE_DISTANCE || (offset > 24 && velocity > SWIPE_CLOSE_VELOCITY)) onClose();
+      if (distance > SWIPE_CLOSE_DISTANCE || (distance > 24 && velocity > SWIPE_CLOSE_VELOCITY)) onClose();
       else setOffset(0);
     },
     onTouchCancel: () => {

@@ -1,5 +1,5 @@
 import { useSwipeToClose } from '@/hooks/useSwipeToClose';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 const Panel = ({ onClose }: { onClose: () => void }) => {
@@ -43,6 +43,30 @@ describe('swipe down to close', () => {
     const onClose = vi.fn();
     render(<Panel onClose={onClose} />);
     drag(screen.getByTestId('panel'), 50, 50);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('closes after a flick that ends before the last move was rendered', () => {
+    const onClose = vi.fn();
+    render(<Panel onClose={onClose} />);
+    const panel = screen.getByTestId('panel');
+    touch(panel, 'touchStart', 100, 1);
+    // A fast finger lifts before React renders the move, so the release must not rely on rendered state.
+    act(() => {
+      touch(panel, 'touchMove', 160, 31);
+      touch(panel, 'touchEnd', 160, 31);
+    });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('closes after a flick that follows a pause', () => {
+    const onClose = vi.fn();
+    render(<Panel onClose={onClose} />);
+    const panel = screen.getByTestId('panel');
+    touch(panel, 'touchStart', 100, 1);
+    touch(panel, 'touchMove', 105, 300);
+    touch(panel, 'touchMove', 170, 360);
+    touch(panel, 'touchEnd', 170, 360);
     expect(onClose).toHaveBeenCalledOnce();
   });
 
