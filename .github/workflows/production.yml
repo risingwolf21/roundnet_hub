@@ -52,11 +52,12 @@ jobs:
 
       - uses: actions/checkout@v6
 
-      # Major.minor come from package.json, the patch is this workflow's run number: it goes up
+      # Major.minor come from package.json, the patch counts this workflow's runs: it goes up by one
       # on every release without committing to the protected production branch.
+      # Run 79 (the first with this step) continues the hand-kept 2.0.14 as 2.0.15.
       - name: Release version
         id: version
-        run: echo "version=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')").${{ github.run_number }}" >> $GITHUB_OUTPUT
+        run: echo "version=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')").$(( ${{ github.run_number }} - 64 ))" >> $GITHUB_OUTPUT
 
   build-karlsruhe:
     name: "Build Karlsruhe"
