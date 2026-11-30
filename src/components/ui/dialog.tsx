@@ -44,8 +44,11 @@ function DialogOverlay({
   )
 }
 
+// data-closed:fill-mode-forwards: once the exit animation ends, the popup must stay where it ended until it is removed.
+// Otherwise it falls back to its inline style, and iOS animates that change: a swiped-away panel slid back up to where
+// the finger let go before it disappeared.
 const dialogContentVariants = cva(
-  "fixed z-50 bg-popover duration-300 data-open:animate-in data-closed:animate-out data-open:fade-in-0 data-closed:fade-out-0 outline-none shadow-lg",
+  "fixed z-50 bg-popover duration-300 data-open:animate-in data-closed:animate-out data-open:fade-in-0 data-closed:fade-out-0 data-closed:fill-mode-forwards outline-none shadow-lg",
   {
     variants: {
       variant: {
