@@ -14,7 +14,6 @@ import i18n from 'i18next';
 import { EyeIcon, EyeOffIcon, InfoIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useApplication } from './ApplicationContext';
 
 
 const SignUpForm = () => {
@@ -28,7 +27,6 @@ const SignUpForm = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [hidePassword, setHidePassword] = useState(true)
 
-  const { version } = useApplication();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -222,7 +220,7 @@ const SignUpForm = () => {
       </form>
       <Separator className={"my-4"} />
       <div className='flex justify-center'>
-        {t('auth.version', { version: `${APP_VERSION}${version ? `-${version.slice(0, 8)}` : ''}` })}
+        {t('auth.version', { version: APP_VERSION })}
       </div>
     </CardContent>
   </Card>

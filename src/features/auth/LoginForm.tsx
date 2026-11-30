@@ -13,7 +13,6 @@ import { captureException } from '@sentry/react';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useApplication } from './ApplicationContext';
 
 
 const LoginForm = () => {
@@ -23,7 +22,6 @@ const LoginForm = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [hidePassword, setHidePassword] = useState(true)
 
-  const { version } = useApplication();
   const { t } = useTranslation();
 
   const navigate = useNavigate();
@@ -122,7 +120,7 @@ const LoginForm = () => {
       </form>
       <Separator className={"my-4"} />
       <div className='flex justify-center'>
-        {t('auth.version', { version: `${APP_VERSION}${version ? `-${version.slice(0, 8)}` : ''}` })}
+        {t('auth.version', { version: APP_VERSION })}
       </div>
     </CardContent>
   </Card>

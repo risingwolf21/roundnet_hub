@@ -26,7 +26,7 @@ Sentry.init({
     !['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname),
   environment: import.meta.env.VITE_WEBSITE_NAME + '-' + import.meta.env.VITE_ENV,
   release: import.meta.env.VITE_APP_VERSION,
-  // The release is only the npm version, shared by every deploy: the commit tells which build produced an event.
+  // The release is the npm version, bumped by the Production workflow on every deploy; the commit tag names the exact build.
   initialScope: { tags: { commit: import.meta.env.VITE_GIT_COMMIT } },
   enableLogs: true,
   integrations: [

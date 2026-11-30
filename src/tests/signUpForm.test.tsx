@@ -6,7 +6,6 @@ const { signUp, navigate } = vi.hoisted(() => ({ signUp: vi.fn(), navigate: vi.f
 
 vi.mock('@/lib/supabase', () => ({ supabase: { auth: { signUp, setSession: vi.fn() } } }));
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
-vi.mock('@/features/auth/ApplicationContext', () => ({ useApplication: () => ({ version: undefined }) }));
 vi.mock('react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-router')>()),
   useNavigate: () => navigate,

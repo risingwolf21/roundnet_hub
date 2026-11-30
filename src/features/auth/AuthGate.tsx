@@ -54,7 +54,6 @@ export const AuthGate = () => {
         user: currentUser,
         signOut,
         deviceId,
-        version: import.meta.env.VITE_GIT_COMMIT,
       }}
     >
       <React.Suspense fallback={<LoadingScreen />}>
