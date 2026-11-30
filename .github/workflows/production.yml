@@ -56,14 +56,14 @@ jobs:
           fetch-depth: 0
 
       # Every merge into production adds one to the patch of the version in package.json, counted
-      # from the commit that last changed it (that release keeps the version as written). Nothing is
-      # committed back to the protected production branch; a re-run of the same commit keeps its number.
+      # from the commit that last changed it. Nothing is committed back to the protected production
+      # branch; a re-run of the same commit keeps its number.
       - name: Release version
         id: version
         run: |
           base=$(git log -1 --format=%H -G'"version"' -- package.json)
           releases=$(git rev-list --count --first-parent "$base..HEAD")
-          version=$(node -p "const [a, b, c] = require('./package.json').version.split('.'); [a, b, +c + $releases - 1].join('.')")
+          version=$(node -p "const [a, b, c] = require('./package.json').version.split('.'); [a, b, +c + $releases].join('.')")
           echo "version=$version" >> $GITHUB_OUTPUT
 
   build-karlsruhe:
