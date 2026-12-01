@@ -111,8 +111,8 @@ SELECT is(
   '2-test-liga', 'activating a season deactivates the others');
 
 SELECT is(
-  (SELECT count(*)::int FROM cron.job WHERE jobname = 'bundesliga_nightly_refresh'),
-  1, 'the nightly refresh is scheduled');
+  (SELECT schedule FROM cron.job WHERE jobname = 'bundesliga_nightly_refresh'),
+  '*/5 0 * * *', 'the nightly refresh runs in 5-minute steps from 00:00 UTC');
 
 SELECT * FROM finish();
 ROLLBACK;
