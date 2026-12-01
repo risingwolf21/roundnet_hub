@@ -238,9 +238,10 @@ export const NotificationsTab = ({ user }: { user: UserWithGroups }) => {
       : t('profile.notifications.installHintAndroid')
     : undefined;
 
-  // The optimistic update appends, so the newest entry for a topic wins.
+  // The optimistic update appends, so the newest entry for a topic wins. Rows for a single
+  // event or series (scope_id set) belong to the event page, not to these global switches.
   const isEnabled = (topic: (typeof topics)[number]) =>
-    notificationTags.findLast(tag => tag.topic === topic.topic)?.enabled ?? topic.default_enabled ?? true;
+    notificationTags.findLast(tag => tag.topic === topic.topic && !tag.scope_id)?.enabled ?? topic.default_enabled ?? true;
 
   const categories = [
     ...CATEGORIES,

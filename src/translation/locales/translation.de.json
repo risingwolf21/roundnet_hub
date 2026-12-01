@@ -528,7 +528,12 @@
       "emptyDescription": "Stell eine Frage oder sag den anderen etwas zu diesem Event.",
       "send": "Nachricht senden",
       "cancelReply": "Antwort abbrechen",
-      "closed": "Das Event ist vorbei, der Chat ist geschlossen."
+      "closed": "Das Event ist vorbei, der Chat ist geschlossen.",
+      "seriesPush": "Push bei neuen Nachrichten in dieser Terminserie",
+      "seriesPushHint": "Gilt für alle Termine dieser Serie, bei denen du zugesagt hast.",
+      "seriesPushOn": "Push für Nachrichten in dieser Serie ist an.",
+      "seriesPushOff": "Push für Nachrichten in dieser Serie ist aus.",
+      "seriesPushError": "Einstellung konnte nicht gespeichert werden."
     },
     "detailsTab": {
       "noDescription": "Keine Beschreibung angegeben.",

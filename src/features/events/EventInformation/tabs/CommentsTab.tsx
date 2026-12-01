@@ -6,7 +6,9 @@ import { TabsContent } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
+import { ToggleRow } from '@/features/events/dialogs/EventFormParts';
 import { useAddCommentMutation } from '@/tanstack/events';
+import { useNotificationTags, useUpdateNotificationPreferences } from '@/tanstack/notifications';
 import { eventInThePast, EventsUserView, FullComment } from '@/types/supabaseTypes';
 import { getInitials } from '@/utils';
 import { MessageSquare, SendHorizontal, X } from 'lucide-react';
@@ -50,6 +52,44 @@ const Message = ({
         {children}
       </div>
     </article>
+  );
+};
+
+const COMMENT_TOPIC = 'event.comment.created';
+
+/** Push for new comments in every event of this series; falls back to the global setting. */
+const SeriesCommentsSwitch = ({ seriesId, user }: { seriesId: string; user: User }) => {
+  const { t } = useTranslation();
+  const { data: prefs = [], isLoading } = useNotificationTags(user);
+  const updatePreference = useUpdateNotificationPreferences(user);
+  if (isLoading) return null;
+
+  const pref =
+    prefs.findLast((p) => p.topic === COMMENT_TOPIC && p.scope_type === 'event_series' && p.scope_id === seriesId) ??
+    prefs.findLast((p) => p.topic === COMMENT_TOPIC && !p.scope_id);
+  const enabled = pref?.enabled ?? true;
+
+  const change = (value: boolean) =>
+    updatePreference.mutate(
+      { topic: COMMENT_TOPIC, enabled: value, scopeType: 'event_series', scopeId: seriesId },
+      {
+        onSuccess: () => toast.success(t(value ? 'events.commentsTab.seriesPushOn' : 'events.commentsTab.seriesPushOff')),
+        onError: () => toast.error(t('events.commentsTab.seriesPushError')),
+      },
+    );
+
+  return (
+    <Card size="sm">
+      <CardContent>
+        <ToggleRow
+          id="series-comment-push"
+          title={t('events.commentsTab.seriesPush')}
+          description={t('events.commentsTab.seriesPushHint')}
+          checked={enabled}
+          onCheckedChange={change}
+        />
+      </CardContent>
+    </Card>
   );
 };
 
@@ -158,6 +198,8 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
       {!readOnly && isOver && (
         <p className="px-1 text-center text-xs text-muted-foreground">{t('events.commentsTab.closed')}</p>
       )}
+
+      {!readOnly && event.series_id && <SeriesCommentsSwitch seriesId={event.series_id} user={user} />}
     </TabsContent>
   );
 };

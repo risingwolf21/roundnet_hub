@@ -133,6 +133,7 @@ export type EventsUserView = {
   user_state: Database['public']['Enums']['EventAttendance'] | null;
   user_group_role: GroupRole | null;
   constellations_enabled: boolean;
+  series_id: string | null;
 };
 
 export type EventGroupsView = {

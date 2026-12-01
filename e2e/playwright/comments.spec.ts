@@ -9,6 +9,8 @@ const stamp = Date.now();
 const GROUP = randomUUID();
 const EVENT = randomUUID();
 const PAST_EVENT = randomUUID();
+const SERIES = randomUUID();
+const SERIES_EVENT = randomUUID();
 const WRITER = { email: `e2e_cm_writer_${stamp}@test.com`, name: `E2E Kommentator ${stamp}` };
 const REPLIER = { email: `e2e_cm_reply_${stamp}@test.com`, name: `E2E Antworter ${stamp}` };
 const SILENT = { email: `e2e_cm_silent_${stamp}@test.com`, name: `E2E Stumm ${stamp}` };
@@ -45,6 +47,10 @@ test.describe('Kommentare', () => {
       { id: PAST_EVENT, title: `E2E Vergangen ${stamp}`, description: '—', group: GROUP,
         startingDateTime: new Date(now - 2 * 864e5).toISOString(), endDateTime: new Date(now - 2 * 864e5 + 36e5).toISOString() },
     ]).throwOnError();
+    await admin.from('event_series').insert({ id: SERIES, group: GROUP, title: `E2E Serie ${stamp}`,
+      rrule: 'FREQ=WEEKLY;INTERVAL=1', dtstart: new Date(now + 3 * 864e5).toISOString(), duration: '2 hours' }).throwOnError();
+    await admin.from('events').insert({ id: SERIES_EVENT, title: `E2E Serie ${stamp}`, description: '—', group: GROUP, series_id: SERIES,
+      startingDateTime: new Date(now + 3 * 864e5).toISOString(), endDateTime: new Date(now + 3 * 864e5 + 36e5).toISOString() }).throwOnError();
   });
 
   test.afterEach(async ({ page }, testInfo) => logPageOnFailure(page, testInfo));
@@ -93,10 +99,31 @@ test.describe('Kommentare', () => {
     await expect(page.getByRole('button', { name: 'Nachricht senden' })).toHaveCount(0);
   });
 
+  test('comment pushes can be switched off for a whole series', { annotation: flow('comments.seriesMute') }, async ({ page }) => {
+    // A single event has no series switch.
+    await signIn(page, WRITER.email);
+    await openComments(page);
+    await expect(page.getByRole('switch', { name: /Terminserie/ })).toHaveCount(0);
+
+    await openComments(page, SERIES_EVENT);
+    const toggle = page.getByRole('switch', { name: /Terminserie/ });
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await expect.poll(async () => {
+      const { data } = await admin.schema('notifications').from('user_notification_preferences')
+        .select('enabled').eq('user', ids.WRITER).eq('topic', 'event.comment.created')
+        .eq('scope_type', 'event_series').eq('scope_id', SERIES);
+      return (data ?? []).map((r) => (r as { enabled: boolean }).enabled);
+    }).toEqual([false]);
+  });
+
   test.afterAll(async () => {
     try {
-      await admin.from('event_comments').delete().in('event', [EVENT, PAST_EVENT]);
-      await admin.from('events').delete().in('id', [EVENT, PAST_EVENT]);
+      await admin.schema('notifications').from('user_notification_preferences').delete().in('user', Object.values(ids));
+      await admin.from('event_comments').delete().in('event', [EVENT, PAST_EVENT, SERIES_EVENT]);
+      await admin.from('events').delete().in('id', [EVENT, PAST_EVENT, SERIES_EVENT]);
+      await admin.from('event_series').delete().eq('id', SERIES);
       await admin.from('group_user_mapping').delete().eq('group', GROUP);
       await admin.from('group_features').delete().eq('group', GROUP);
       await admin.from('group_permissions').delete().eq('group', GROUP);
