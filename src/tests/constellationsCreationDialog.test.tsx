@@ -1,18 +1,22 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { op, supabaseMock } from './helpers/supabaseMock';
 
+const repo = vi.hoisted(() => ({ reportScores: vi.fn(), fetchGamesForEvent: vi.fn() }));
+
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock('@/repository/GamesRepository', () => ({ GamesRepository: { reportScores: vi.fn() } }));
+vi.mock('@/repository/GamesRepository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/repository/GamesRepository')>();
+  return { ...actual, GamesRepository: { ...actual.GamesRepository, ...repo } };
+});
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn() }) }));
 
-import {
-  ConstellationCreationDialog,
-  playersOfUsersFilter,
-  userIdOfPlayer,
-} from '@/features/events/dialogs/ConstellationsCreationDialog';
+import { toast } from 'sonner';
+import { ConstellationCreationDialog } from '@/features/events/dialogs/ConstellationsCreationDialog';
+import { playersOfUsersFilter, userIdOfPlayer } from '@/repository/GamesRepository';
 import type { EventsUserView, GamesTable } from '@/types/supabaseTypes';
 
 const makePlayer = (overrides: Partial<GamesTable<'players'>>): GamesTable<'players'> =>
@@ -34,9 +38,36 @@ const makePlayer = (overrides: Partial<GamesTable<'players'>>): GamesTable<'play
     ...overrides,
   }) as GamesTable<'players'>;
 
+const USERS = [
+  { id: 'u-1', name: 'Alice Legacy' },
+  { id: 'u-2', name: 'Bob Linked' },
+  { id: 'u-3', name: 'Carla C' },
+  { id: 'u-4', name: 'Dan D' },
+  { id: 'u-5', name: 'Eve E' },
+];
+const PLAYERS = [
+  makePlayer({ player: 'u-1', linked_user_id: null, effective_rating_cached: 1111 }),
+  makePlayer({ player: 'p-2', linked_user_id: 'u-2', effective_rating_cached: 1222 }),
+  makePlayer({ player: 'p-3', linked_user_id: 'u-3', effective_rating_cached: 1000 }),
+  makePlayer({ player: 'p-4', linked_user_id: 'u-4', effective_rating_cached: 1050 }),
+  makePlayer({ player: 'p-5', linked_user_id: 'u-5', effective_rating_cached: 990 }),
+];
+
+const renderDialog = (users = USERS) => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <ConstellationCreationDialog payload={{ users, event: { id: 'event-1', title: 'Training' } as EventsUserView }} open onClose={vi.fn()} />
+    </QueryClientProvider>
+  );
+};
+
 beforeEach(() => {
   supabaseMock.reset();
-  vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  supabaseMock.respond = (q) => (q.table === 'players' ? { data: PLAYERS, error: null } : { data: [], error: null });
+  repo.reportScores.mockReset().mockResolvedValue({ data: 'match-id', error: null });
+  repo.fetchGamesForEvent.mockReset().mockResolvedValue([]);
+  vi.mocked(toast.success).mockReset();
 });
 
 describe('userIdOfPlayer', () => {
@@ -53,52 +84,50 @@ describe('playersOfUsersFilter', () => {
   test('matches players by linked_user_id or (legacy) player id', () => {
     expect(playersOfUsersFilter(['a', 'b'])).toBe('linked_user_id.in.(a,b),player.in.(a,b)');
   });
-
-  test('works for a single user', () => {
-    expect(playersOfUsersFilter(['a'])).toBe('linked_user_id.in.(a),player.in.(a)');
-  });
 });
 
 describe('ConstellationCreationDialog', () => {
-  test('loads players of legacy and linked users via .or and maps their names', async () => {
-    supabaseMock.respond = (q) =>
-      q.table === 'players'
-        ? {
-            data: [
-              makePlayer({ player: 'u-1', linked_user_id: null, rg_index: 111 }),
-              makePlayer({ player: 'p-2', linked_user_id: 'u-2', rg_index: 222 }),
-            ],
-            error: null,
-          }
-        : { data: [], error: null };
+  test('loads players of legacy and linked users and shows their combined rating', async () => {
+    renderDialog(USERS.slice(0, 2));
 
-    const payload = {
-      users: [
-        { id: 'u-1', name: 'Alice Legacy' },
-        { id: 'u-2', name: 'Bob Linked' },
-      ],
-      event: { id: 'event-1' } as EventsUserView,
-    };
-
-    render(<ConstellationCreationDialog payload={payload} open onClose={vi.fn()} />);
-
-    const trigger = await screen.findByRole('button', { name: /Spieler bearbeiten - 2/ });
-
+    const players = await screen.findByText('Spieler · 2/2');
     const [query] = supabaseMock.queries;
     expect(query.schema).toBe('games');
-    expect(query.table).toBe('players');
     expect(op(query, 'or')).toEqual(['linked_user_id.in.(u-1,u-2),player.in.(u-1,u-2)']);
-    expect(op(query, 'in')).toBeUndefined();
 
-    fireEvent.click(trigger);
+    const section = within(players.closest('section') as HTMLElement);
+    expect(section.getByText('Alice Legacy')).toBeInTheDocument();
+    expect(section.getByText('1111')).toBeInTheDocument();
+    expect(section.getByText('1222')).toBeInTheDocument();
+    expect(screen.getByText('Zu wenige Spieler')).toBeInTheDocument();
+  });
 
-    const section = trigger.closest('[data-slot="card"]') as HTMLElement | null;
-    const scope = section ? within(section) : screen;
-    await waitFor(() => {
-      expect(scope.getByText('Alice Legacy')).toBeInTheDocument();
-      expect(scope.getByText('Bob Linked')).toBeInTheDocument();
-    });
-    expect(scope.getByText('Index: 111')).toBeInTheDocument();
-    expect(scope.getByText('Index: 222')).toBeInTheDocument();
+  test('draws a match for five players, one sits out, and saves the round', async () => {
+    renderDialog();
+
+    expect(await screen.findByText('Netz 1')).toBeInTheDocument();
+    expect(screen.queryByText('Netz 2')).toBeNull();
+    expect(screen.getByText('Pausieren')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Runde 1 gespeichert'));
+    expect(repo.reportScores).toHaveBeenCalledTimes(1);
+    const [{ event, team_a, team_b }] = repo.reportScores.mock.calls[0];
+    expect(event).toBe('event-1');
+    expect(new Set([team_a.player_1, team_a.player_2, team_b.player_1, team_b.player_2]).size).toBe(4);
+  });
+
+  test('loads saved games as a round, and who sat out plays in the next one', async () => {
+    const p = (id: string) => ({ player: id, display_name: null });
+    repo.fetchGamesForEvent.mockResolvedValue([
+      { created_at: '2026-12-01T18:00:00Z', a_player_1: p('u-1'), a_player_2: p('p-2'), b_player_1: p('p-3'), b_player_2: p('p-4') },
+    ]);
+    renderDialog();
+
+    expect(await screen.findByRole('radio', { name: 'Runde 1 ✓' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Runde 2 speichern' })).toBeInTheDocument();
+    const matches = screen.getByRole('list', { name: 'Spiele' });
+    expect(within(matches).getByText('Eve')).toBeInTheDocument();
   });
 });

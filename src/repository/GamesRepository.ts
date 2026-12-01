@@ -14,7 +14,17 @@ export const fetchMatch = () =>
       sets(*)
   `);
 
+// Legacy users have player = user id, newer users are linked via linked_user_id.
+export const userIdOfPlayer = (player: GamesTable<'players'>) => player.linked_user_id ?? player.player;
+export const playersOfUsersFilter = (userIds: string[]) =>
+  `linked_user_id.in.(${userIds.join(',')}),player.in.(${userIds.join(',')})`;
+
 export const GamesRepository = {
+
+  async fetchPlayersOfUsers(userIds: string[]) {
+    const result = await supabase.schema('games').from('players').select('*').or(playersOfUsersFilter(userIds)).throwOnError();
+    return result.data ?? [];
+  },
 
   async fetchGamesForEvent(eventId: string): Promise<FullMatch[]> {
     const result = await fetchMatch().eq('event', eventId).throwOnError();
