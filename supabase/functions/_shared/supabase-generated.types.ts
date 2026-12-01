@@ -3202,6 +3202,7 @@ export type Database = {
           recurrence: Database["public"]["Enums"]["EventRecurrence"] | null
           recurrenceEnd: string | null
           required_item: Database["public"]["Enums"]["ItemType"] | null
+          series_id: string | null
           startingDateTime: string | null
           title: string | null
           trials_open: boolean | null

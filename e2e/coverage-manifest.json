@@ -234,6 +234,10 @@
         {
           "id": "comments.past",
           "title": "Vergangenes Event: keine Kommentare mehr"
+        },
+        {
+          "id": "comments.seriesMute",
+          "title": "Push für Nachrichten einer Terminserie ausschalten"
         }
       ]
     },

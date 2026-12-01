@@ -502,7 +502,12 @@
       "emptyDescription": "Ask a question or tell the others something about this event.",
       "send": "Send message",
       "cancelReply": "Cancel reply",
-      "closed": "The event is over, the chat is closed."
+      "closed": "The event is over, the chat is closed.",
+      "seriesPush": "Push for new messages in this series",
+      "seriesPushHint": "Applies to every event of this series you have signed up for.",
+      "seriesPushOn": "Push for messages in this series is on.",
+      "seriesPushOff": "Push for messages in this series is off.",
+      "seriesPushError": "Setting could not be saved."
     },
     "detailsTab": {
       "noDescription": "No description provided.",
