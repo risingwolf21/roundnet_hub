@@ -1952,6 +1952,7 @@
     "mySquad": "Mein Kader ({{present}}/{{total}} dabei)",
     "squadHint": "Wer ist am Spieltag dabei? Nur dabei-Spieler stehen zur Aufstellung. Geschlecht wird automatisch erkannt – bei Bedarf korrigieren (zählt für Women & Mixed).",
     "gamesPerPlayer": "Spiele pro Spieler",
+    "playTimeLegend": "Rot: unter der Hälfte des Schnitts · Orange: unter dem Schnitt · Grün: Schnitt erreicht (Schnitt: {{share}} Spiele pro Spieler, wenn alle Plätze besetzt sind)",
     "reset": "Zurücksetzen",
     "chooseLeagueAndTeam": "Wähle deine Liga und dein Team, um die Aufstellung zu planen.",
     "gender": {

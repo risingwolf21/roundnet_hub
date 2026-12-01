@@ -1952,6 +1952,7 @@
     "mySquad": "My squad ({{present}}/{{total}} present)",
     "squadHint": "Who is playing on match day? Only players marked present are available for the lineup. Gender is detected automatically – correct it if needed (counts for Women & Mixed).",
     "gamesPerPlayer": "Games per player",
+    "playTimeLegend": "Red: below half the average · Orange: below the average · Green: average reached (average: {{share}} games per player once every seat is filled)",
     "reset": "Reset",
     "chooseLeagueAndTeam": "Choose your league and team to plan the lineup.",
     "gender": {

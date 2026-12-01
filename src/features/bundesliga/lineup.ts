@@ -104,6 +104,19 @@ export function gameCountsForDay(encounters: Encounter[]): Record<string, number
   return counts;
 }
 
+/**
+ * Games each present player would get if every seat of the match day (2 per board) were spread evenly,
+ * capped at 2 per encounter (one board per block).
+ */
+export const fairShare = (encounterCount: number, playerCount: number): number =>
+  playerCount ? Math.min(2 * encounterCount, (BOARDS.length * 2 * encounterCount) / playerCount) : 0;
+
+/** Colour for a player's games: below half the fair share = few (error), below it = medium (warning), else a lot (success). */
+export function playTimeTone(count: number, share: number): 'error' | 'warning' | 'success' {
+  if (count < share / 2) return 'error';
+  return count < share ? 'warning' : 'success';
+}
+
 /** Validate every encounter of a plan; returns issues keyed by opponent team id. */
 export function validatePlan(plan: MatchDayPlan, players: PlayerMap): Record<string, LineupIssue[]> {
   return Object.fromEntries(plan.encounters.map((e) => [e.opponentTeamId, validateEncounter(e.lineup, players)]));

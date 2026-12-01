@@ -135,10 +135,11 @@ test.describe('Bundesliga', () => {
     await page.getByRole('button', { name: TEAM_A.name }).click();
 
     await expect(page.getByText('Spiele pro Spieler')).toBeVisible();
-    await expect(page.getByText(`${PLAYER_1}: 0`)).toBeVisible();
+    // 2 players, 1 opponent: average 2 games each, so 0 is red and 1 is orange.
+    await expect(page.getByText(`${PLAYER_1}: 0`)).toHaveAttribute('data-variant', 'error');
     await page.getByRole('combobox').filter({ hasText: '— frei —' }).first().click();
     await page.getByRole('option').filter({ hasText: PLAYER_1 }).first().click();
-    await expect(page.getByText(`${PLAYER_1}: 1`)).toBeVisible();
+    await expect(page.getByText(`${PLAYER_1}: 1`)).toHaveAttribute('data-variant', 'warning');
     expect(liveCalls).toEqual([]);
   });
 
