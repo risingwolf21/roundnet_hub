@@ -155,7 +155,7 @@ test.describe('Spiele', () => {
     await page.getByRole('button', { name: 'Konstellationen erstellen' }).click();
     const dialog = page.getByRole('dialog', { name: 'Konstellationen' });
     await expect(dialog.getByText('Netz 1')).toBeVisible();
-    await dialog.getByRole('button', { name: 'Neu mischen' }).click();
+    await dialog.getByRole('button', { name: 'Neu mischen', exact: true }).click();
     await expect(dialog.getByText('Netz 1')).toBeVisible();
     await dialog.getByRole('button', { name: 'Runde 1 speichern' }).click();
 
