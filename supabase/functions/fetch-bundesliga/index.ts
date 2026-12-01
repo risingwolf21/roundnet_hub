@@ -8,7 +8,7 @@
 //   refreshLeague { leagueId }  admin: reload one league completely, rosters included
 //   refreshGames  { leagueId }  admin: the single games of played encounters not stored yet, for
 //                               about 100 s; answers how many encounters are still pending
-//   nightly       {}            cron, every 5 min from 00:00 UTC: one step in the background, either
+//   nightly       {}            cron, every 5 min from Mon 00:00 UTC: one step in the background, either
 //                               reload the next league not refreshed tonight (rosters stay) or else fetch
 //                               new games of the first league that has some; one step per call because
 //                               a call that does more runs out of CPU time
