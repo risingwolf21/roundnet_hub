@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   combinedRgx,
+  fairShare,
   gameCountsForDay,
   gamesOfPlayer,
   hasErrors,
   orderWrong,
+  playTimeTone,
   sameLineups,
   swapBoards,
   takenForBoard,
@@ -107,6 +109,23 @@ describe('gameCountsForDay', () => {
     expect(counts['m1']).toBe(4);
     // w1 plays women in each -> 2
     expect(counts['w1']).toBe(2);
+  });
+});
+
+describe('fairShare / playTimeTone', () => {
+  it('spreads all seats over the present players, at most 2 per encounter', () => {
+    expect(fairShare(3, 8)).toBe(3.75); // 30 seats / 8 players
+    expect(fairShare(1, 2)).toBe(2); // 5 boards but one board per block
+    expect(fairShare(2, 0)).toBe(0);
+  });
+
+  it('is red below half the share, orange below it, green from it', () => {
+    expect(playTimeTone(0, 2)).toBe('error');
+    expect(playTimeTone(1, 2)).toBe('warning');
+    expect(playTimeTone(2, 2)).toBe('success');
+    expect(playTimeTone(1, 3.75)).toBe('error');
+    expect(playTimeTone(3, 3.75)).toBe('warning');
+    expect(playTimeTone(4, 3.75)).toBe('success');
   });
 });
 

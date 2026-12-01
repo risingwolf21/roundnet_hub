@@ -30,7 +30,7 @@ import {
   type Player,
   type Team,
 } from './types';
-import { gameCountsForDay, hasErrors, toPlayerMap, validateEncounter } from './lineup';
+import { fairShare, gameCountsForDay, hasErrors, playTimeTone, toPlayerMap, validateEncounter } from './lineup';
 import { lineupKey, usePlannerState } from './store';
 import type { ScrapedPlayer } from './repository';
 import { type PlannerTeam, useLeagueData, useRosters } from './useBundesliga';
@@ -161,6 +161,7 @@ const BundesligaPlannerPage = () => {
     lineup: getLineup(o.id),
   }));
   const counts = gameCountsForDay(encounters);
+  const share = fairShare(opponents.length, myPlayers.length);
   const issuesByOpp = Object.fromEntries(
     opponents.map((o) => [o.id, validateEncounter(getLineup(o.id), myPlayerMap)])
   );
@@ -402,12 +403,17 @@ const BundesligaPlannerPage = () => {
                 )}
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-2">
-              {myPlayers.map((p) => (
-                <Badge key={p.id} variant={counts[p.id] ? 'secondary' : 'outline'}>
-                  {p.name}: {counts[p.id] ?? 0}
-                </Badge>
-              ))}
+            <CardContent className="flex flex-col gap-2">
+              <div className="flex flex-wrap gap-2">
+                {myPlayers.map((p) => (
+                  <Badge key={p.id} variant={playTimeTone(counts[p.id] ?? 0, share)}>
+                    {p.name}: {counts[p.id] ?? 0}
+                  </Badge>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {t('bundesliga.playTimeLegend', { share: Math.round(share * 10) / 10 })}
+              </p>
             </CardContent>
           </Card>
         )}
