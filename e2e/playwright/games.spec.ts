@@ -154,14 +154,14 @@ test.describe('Spiele', () => {
     await page.goto(`/training/event/${CONST_EVENT}`);
     await page.getByRole('button', { name: 'Konstellationen erstellen' }).click();
     const dialog = page.getByRole('dialog', { name: 'Konstellationen' });
-    await dialog.getByRole('button', { name: 'Neue Runde hinzufügen' }).click();
-    await dialog.getByRole('button', { name: /Runde 1/ }).click();
-    await dialog.getByRole('button', { name: 'Generieren' }).click();
-    await expect(dialog.getByRole('button', { name: /Spiele \([1-9]/ })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Matches speichern' }).click();
+    await expect(dialog.getByText('Netz 1')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Neu mischen' }).click();
+    await expect(dialog.getByText('Netz 1')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Runde 1 speichern' }).click();
 
-    await expect(dialog.getByText('kein Index gefunden')).toHaveCount(0);
-    await expect(page.getByText('Alle Matches der Runde erfolgreich erstellt!')).toBeVisible();
+    await expect(page.getByText('Runde 1 gespeichert')).toBeVisible();
+    await expect(dialog.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Runde 2 speichern' })).toBeVisible();
     await expect.poll(async () => (await admin.schema('games').from('match').select('id').eq('event', CONST_EVENT)).data?.length)
       .toBeGreaterThan(0);
   });
