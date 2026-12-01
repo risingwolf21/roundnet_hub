@@ -8,8 +8,10 @@
 //   refreshLeague { leagueId }  admin: reload one league completely, rosters included
 //   refreshGames  { leagueId }  admin: the single games of played encounters not stored yet, for
 //                               about 100 s; answers how many encounters are still pending
-//   nightly       {}            cron: reload schedules, results and standings of all leagues in the
-//                               background (rosters stay), then new games; skipped if everything is fresh
+//   nightly       {}            cron, every 5 min from Mon 00:00 UTC: one step in the background, either
+//                               reload the next league not refreshed tonight (rosters stay) or else fetch
+//                               new games of the first league that has some; one step per call because
+//                               a call that does more runs out of CPU time
 // "admin" = permission `bundesliga.admin` (or `supabase.admin`), checked with the caller's JWT.
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
@@ -41,7 +43,7 @@ Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'));
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
 
 const get = livePlayerzone(250);
-// The nightly run does nothing when every league was refreshed this recently.
+// The nightly run reloads a league when it was refreshed longer ago than this.
 const NIGHTLY_MIN_AGE_MS = 6 * 60 * 60 * 1000;
 // Edge functions are stopped after 150 s: games are fetched for at most this long per call.
 const GAMES_BUDGET_MS = 100_000;
@@ -72,12 +74,12 @@ async function isAdmin(authHeader: string): Promise<boolean> {
 }
 
 type Season = { id: number; tournament_slug: string; name: string | null };
-type League = { id: number; name: string; teams_page_id: string; schedule_slug: string | null; refreshed_at: string | null };
+type League = { id: number; name: string; teams_page_id: string; schedule_slug: string | null; refreshed_at: string | null; refresh_error: string | null };
 
 async function leaguesOf(seasonId: number): Promise<League[]> {
   const { data, error } = await admin
     .from('leagues')
-    .select('id, name, teams_page_id, schedule_slug, refreshed_at')
+    .select('id, name, teams_page_id, schedule_slug, refreshed_at, refresh_error')
     .eq('season_id', seasonId)
     .order('sort');
   if (error) throw error;
@@ -156,29 +158,22 @@ async function refreshGames(league: League, deadline: number) {
   return { league: { id: league.id, name: league.name }, fetched: result.done, pending: result.pending };
 }
 
-/** Results and standings of every league; rosters stay. Skipped while everything is fresh. */
+/** One step of the nightly refresh: the next stale league (rosters stay), else new games. */
 async function nightly() {
-  const deadline = Date.now() + GAMES_BUDGET_MS + 20_000;
   const active = await activeLeagues();
   if (!active) return;
-  const stale = active.leagues.some(
-    (l) => !l.refreshed_at || Date.now() - new Date(l.refreshed_at).getTime() > NIGHTLY_MIN_AGE_MS
-  );
-  if (!stale) return;
-  for (const league of active.leagues) {
-    try {
-      await refreshLeague(active.season, league, false);
-    } catch (error) {
-      Sentry.captureException(error);
-    }
+  // A league whose last refresh failed comes last, so it can't hold up the others.
+  const stale = active.leagues
+    .filter((l) => !l.refreshed_at || Date.now() - new Date(l.refreshed_at).getTime() > NIGHTLY_MIN_AGE_MS)
+    .sort((a, b) => Number(!!a.refresh_error) - Number(!!b.refresh_error))[0];
+  if (stale) {
+    await refreshLeague(active.season, stale, false);
+    return;
   }
-  // The new games of the match days just played; what doesn't fit follows the next night.
+  // The new games of the match days just played; what doesn't fit follows on the next call.
   for (const league of active.leagues) {
-    try {
-      await refreshGames(league, deadline);
-    } catch (error) {
-      Sentry.captureException(error);
-    }
+    const result = await refreshGames(league, Date.now() + GAMES_BUDGET_MS);
+    if (result.fetched || result.pending) return;
   }
 }
 
