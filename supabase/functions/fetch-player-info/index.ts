@@ -1,6 +1,7 @@
 import * as Sentry from 'sentry';
 import { parseProfile, playerIdFromRgId, PLAYERZONE } from './parse.ts';
 import { withSentry } from '../_shared/sentry.ts';
+import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 import { Database } from '../_shared/supabase-generated.types.ts';
 
@@ -186,15 +187,21 @@ Deno.serve(withSentry(Sentry, async (req) => {
       return json(await refreshBatch(offset));
     }
 
-    // Single player, called by the rg_id trigger.
-    const { rg_id, player } = payload;
-    if (!rg_id) {
-      return new Response(JSON.stringify({ error: 'rg_id ist erforderlich' }), {
-        status: 400,
+    // Single player, called by the rg_id trigger and the daily refresh. The rg_id is read from
+    // the player's own row and never taken from the request.
+    if (!(await isWorkerCall(req))) return notAWorkerCall();
+    const { player } = payload;
+    const { data: row, error: rowError } = player
+      ? await supabase.schema('games').from('players').select('rg_id').eq('player', player).maybeSingle()
+      : { data: null, error: null };
+    if (rowError) throw rowError;
+    if (!row?.rg_id) {
+      return new Response(JSON.stringify({ error: 'Spieler mit rg_id nicht gefunden' }), {
+        status: 404,
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    const result = await refreshPlayer(player, rg_id);
+    const result = await refreshPlayer(player, row.rg_id);
     if (!result.ok) {
       return new Response(JSON.stringify({ error: result.reason }), {
         status: result.status,
