@@ -30,13 +30,15 @@ import { useAttendance, useBringItems, useCancelTrainingMutation, useComments, u
 import { answerDeadlineExpired, answerNotOpenYet, eventHasStarted, eventInThePast, EventsUserView, isMemberOfEventGroup, maxAttendeesExceeded } from '@/types/supabaseTypes';
 import { formatSafeDateFromDatabase } from "@/utils";
 import { captureException } from "@sentry/react";
-import { differenceInMinutes, isBefore, isSameDay } from 'date-fns';
+import { isBefore } from 'date-fns';
 import {
   Ban,
   CalendarDays,
   CheckCircle2,
+  ChevronRight,
   CircleAlert,
   CircleCheck,
+  Clock,
   EllipsisVertical,
   Hourglass,
   InfoIcon,
@@ -59,6 +61,7 @@ import { DeleteEventDialog } from "../dialogs/DeleteEventDialog";
 import { EditEventOptionsDialog } from "../dialogs/EditEventOptionsDialog";
 import { PlaceType } from '../types';
 import { AttendanceSummary } from "./AttendanceSummary";
+import { eventDateTimeLabels } from "./eventDateTime";
 import { InfoRow } from "./InfoRow";
 import AttendanceTab from "./tabs/AttendanceTab";
 import BringItemsTab from "./tabs/BringItemsTab";
@@ -277,16 +280,7 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
   const lang = i18n.resolvedLanguage;
   const start = new Date(event.startingDateTime);
   const end = event.endDateTime ? new Date(event.endDateTime) : null;
-  const timeFormat = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' });
-  const dayFormat = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' });
-  const dateTimeFormat = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const sameDay = end ? isSameDay(start, end) : true;
-  const duration = (minutes: number) => {
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    if (h === 0) return t('events.information.durationMinutes', { m });
-    return m === 0 ? t('events.information.durationHours', { h }) : t('events.information.durationHoursMinutes', { h, m });
-  };
+  const when = eventDateTimeLabels(start, end, lang, t);
   const isFull = maxAttendeesExceeded(event, attendance);
   // Event of a subgroup the user is no member of: view only (RLS enforces it too).
   const readOnly = !isMemberOfEventGroup(event);
@@ -407,32 +401,32 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  <InfoRow
-                    tinted
-                    icon={CalendarDays}
-                    title={dayFormat.format(start)}
-                    subtitle={sameDay
-                      ? end ? `${timeFormat.format(start)} – ${timeFormat.format(end)} · ${duration(differenceInMinutes(end, start))}` : timeFormat.format(start)
-                      : `${timeFormat.format(start)} · ${t('events.information.until', { end: dateTimeFormat.format(end!) })}`}
-                  />
+                  {/* Columns sized by their content, so a long time range isn't cut while the date has room to spare. */}
+                  <div className="flex gap-3">
+                    <div className="min-w-0 flex-auto">
+                      <InfoRow tinted icon={CalendarDays} title={when.date} subtitle={when.weekday} />
+                    </div>
+                    <div className="min-w-0 flex-auto">
+                      <InfoRow tinted icon={Clock} title={when.time} subtitle={when.duration} />
+                    </div>
+                  </div>
 
                   {event.place && (
-                    <InfoRow
-                      tinted
-                      icon={MapPin}
-                      title={selectedEventPlace?.name || event.place}
-                      subtitle={selectedEventPlace?.description}
-                      action={
-                        <a
-                          href={routeUrl(event.place, selectedEventPlace)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-10 shrink-0 items-center px-2 text-xs font-semibold text-primary hover:underline"
-                        >
-                          {t('events.information.planRoute')}
-                        </a>
-                      }
-                    />
+                    <a
+                      href={routeUrl(event.place, selectedEventPlace)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t('events.detailsTab.planRouteTo', { place: selectedEventPlace?.name || event.place })}
+                      className="rounded-lg outline-none transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/50 active:opacity-70"
+                    >
+                      <InfoRow
+                        tinted
+                        icon={MapPin}
+                        title={selectedEventPlace?.name || event.place}
+                        subtitle={selectedEventPlace?.description}
+                        action={<ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+                      />
+                    </a>
                   )}
 
                   {selectedEventPlace && (
