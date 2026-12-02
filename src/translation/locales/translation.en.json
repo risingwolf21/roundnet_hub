@@ -502,7 +502,11 @@
       "saveRound": "Save round {{number}}",
       "roundSaved": "Round {{number}} saved",
       "saveFailed_one": "{{count}} match couldn't be saved: {{message}}",
-      "saveFailed_other": "{{count}} matches couldn't be saved: {{message}}"
+      "saveFailed_other": "{{count}} matches couldn't be saved: {{message}}",
+      "guestName": "Guest name",
+      "addGuest": "Add guest",
+      "removePlayer": "Remove {{name}}",
+      "playersHintFree": "Pin: plays next round for sure. Switch: plays or sits out. Players switched off can be removed."
     },
     "attendanceTab": {
       "attending": "Attending",
@@ -627,7 +631,8 @@
       "more": "More",
       "moreAttention": "Open tasks",
       "moreDescription": "All other sections of the app"
-    }
+    },
+    "constellations": "Constellations"
   },
   "search": {
     "title": "Search players",
@@ -2486,5 +2491,11 @@
       "limitReached": "Your trial trainings are used up. Decline another training or ask your coaches.",
       "eventClosed": "This training isn't open for trial training."
     }
+  },
+  "constellations": {
+    "savedRoundHint": "This round is saved on this device.",
+    "reset": "Start over",
+    "resetTitle": "Start over?",
+    "resetDescription": "Removes all players and saved rounds from this device."
   }
 }

@@ -166,6 +166,25 @@ test.describe('Spiele', () => {
       .toBeGreaterThan(0);
   });
 
+  test('constellations outside of a training: typed-in guests, rounds kept on the device', { annotation: flow('events.constellations.page') }, async ({ page }) => {
+    await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
+
+    await signIn(page, P.ME.email);
+    await page.goto('/constellations');
+    for (const name of ['Anna', 'Ben', 'Cleo', 'Dave']) {
+      await page.getByRole('textbox', { name: 'Name eines Gasts' }).fill(name);
+      await page.getByRole('button', { name: 'Gast hinzufügen' }).click();
+    }
+    await expect(page.getByText('Netz 1')).toBeVisible();
+    await page.getByRole('button', { name: 'Neu mischen', exact: true }).click();
+    await page.getByRole('button', { name: 'Runde 1 speichern' }).click();
+    await expect(page.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Runde 2 speichern' })).toBeVisible();
+  });
+
   test.afterAll(async () => {
     try {
       if (matchId) {

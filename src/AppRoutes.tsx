@@ -153,6 +153,14 @@ const createRouter = (user: UserWithGroups | null) =>
               ],
             },
             {
+              path: '/constellations',
+              element: (
+                <Has perm={'constellations.use'} fallback={<Pages.UnauthorizedRouteElement />}>
+                  <Pages.ConstellationsPage />
+                </Has>
+              ),
+            },
+            {
               path: '/user',
               element: <Outlet />,
               errorElement: <Pages.ErrorRouteElement />,

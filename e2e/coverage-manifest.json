@@ -100,6 +100,10 @@
           "title": "Konstellationen / Teams erstellen"
         },
         {
+          "id": "events.constellations.page",
+          "title": "Konstellationen ohne Training (eigene Seite)"
+        },
+        {
           "id": "events.matches",
           "title": "Spiele-Tab eines Events"
         }
