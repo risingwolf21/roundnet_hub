@@ -310,7 +310,6 @@
       "cancelAction": "Cancel",
       "reinstateAction": "Reinstate",
       "general": "General",
-      "until": "until {{end}}",
       "planRoute": "Plan route",
       "eventCancelled": "This event has been <strong>cancelled</strong>",
       "createConstellations": "Create constellations",
@@ -350,7 +349,8 @@
       "answerWindowClosed": "Answers closed on {{date}}",
       "durationHours": "{{h}} h",
       "durationMinutes": "{{m}} min",
-      "durationHoursMinutes": "{{h}} h {{m}} min"
+      "durationHoursMinutes": "{{h}} h {{m}} min",
+      "openEnd": "Open end"
     },
     "bringItems": {
       "tab": "Bring",
