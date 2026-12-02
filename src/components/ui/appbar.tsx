@@ -71,7 +71,9 @@ export function AppBar({
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigateBackPath ? navigate(navigateBackPath) : navigate(-1)}
+              // Opened from a shared link, a push or a fresh app start: no in-app page to return to
+              // (the router numbers its history entries in `idx`), so go up to the parent page.
+              onClick={() => navigateBackPath ? navigate(navigateBackPath) : window.history.state?.idx ? navigate(-1) : navigate('..')}
               aria-label={t("ui.back")}
               className="shrink-0 rounded-full -ml-1 text-foreground"
             >
