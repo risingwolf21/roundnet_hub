@@ -8,8 +8,9 @@
 --      challenge <challenge id>/<file>   members of the challenge's group; overwrite own files only
 --    Files stay publicly readable through their public URLs (public buckets).
 -- 2. public."user": anyone can sign up, and every signed-in account could read all user rows
---    (incl. e-mail addresses). Now only members of a group (user/admin) see everyone; trials see
---    the people of their groups (like guests); everyone else sees only their own row.
+--    (incl. e-mail addresses). Now members of a group (user/admin) and users with a direct grant
+--    see everyone; trials see the people of their groups (like guests); everyone else sees only
+--    their own row.
 -- 3. Attendance: AttendingAsTrainer needs event.signup.trainer, and lastUpdate (waiting list
 --    order) can no longer be rewritten by clients.
 -- 4. games.merge_guest_player (SECURITY DEFINER) gets a fixed search_path.
@@ -93,8 +94,8 @@ using (
         where mine."user" = (select auth.uid())
           and mine.role = 'trial'::public."GroupRole"
           and theirs."user" = "user".id)
-  or (select public.authorize('users.manage'))
-  or (select public.authorize('supabase.admin'))
+  -- Anyone an admin gave a direct grant (drinks, grants, user admins, ...), also without a group.
+  or (select exists (select 1 from public.user_direct_grants udg where udg."user" = (select auth.uid())))
 );
 
 -- ---------------------------------------------------------------------------

@@ -3,7 +3,7 @@
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 
-SELECT plan(22);
+SELECT plan(23);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (postgres, no JWT)
@@ -47,7 +47,7 @@ INSERT INTO storage.buckets (id, name, public) VALUES ('user', 'user', true), ('
 ON CONFLICT (id) DO NOTHING;
 
 -- ===========================================================================
--- 1. public."user": strangers no longer get the user list (6)
+-- 1. public."user": strangers no longer get the user list (7)
 -- ===========================================================================
 SELECT tests.authenticate_as('sa_stranger');
 SELECT is((SELECT count(*)::int FROM public."user" WHERE id = auth.uid()), 1, 'user: a stranger sees their own row');
@@ -62,6 +62,9 @@ SELECT is((SELECT count(*)::int FROM public."user" WHERE id = pg_temp.u('sa_outs
 
 SELECT tests.authenticate_as('sa_member');
 SELECT is((SELECT count(*)::int FROM public."user" WHERE id = pg_temp.u('sa_outsider')), 1, 'user: a member still sees everyone');
+
+SELECT tests.authenticate_as('sa_drinks');
+SELECT is((SELECT count(*)::int FROM public."user" WHERE id = pg_temp.u('sa_outsider')), 1, 'user: someone with a direct grant (e.g. drinks admin) sees everyone without a group');
 
 -- ===========================================================================
 -- 2. Attendance: trainer permission and waiting list order (5)
