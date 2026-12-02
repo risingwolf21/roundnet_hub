@@ -28,6 +28,7 @@ FROM op_ids WHERE email = 'op_played@op-test.local';
 
 -- The match above queued notifications for the played account; those block deleting the user.
 DELETE FROM notifications.notification_outbox WHERE "user" IN (SELECT id FROM auth.users WHERE email LIKE '%@op-test.local');
+DELETE FROM notifications.notifications WHERE "user" IN (SELECT id FROM auth.users WHERE email LIKE '%@op-test.local');
 DELETE FROM public.user WHERE email LIKE '%@op-test.local';
 DELETE FROM auth.identities WHERE user_id IN (SELECT id FROM auth.users WHERE email LIKE '%@op-test.local');
 DELETE FROM auth.users WHERE email LIKE '%@op-test.local';
