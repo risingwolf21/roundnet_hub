@@ -1,6 +1,7 @@
 import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCcw } from 'lucide-react';
+import { captureException } from '@sentry/react';
 import { toast } from 'sonner';
 
 import { DangerZone } from '@/components/DangerZone';
@@ -8,6 +9,7 @@ import { AppBar } from '@/components/ui/appbar';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { ConstellationsBoard, RosterPlayer, saveRoundMatches } from '@/features/events/dialogs/ConstellationsBoard';
 import { Match } from '@/features/events/dialogs/constellationGenerator';
+import { GamesRepository } from '@/repository/GamesRepository';
 import { useGrants } from '../auth/GrantsContext';
 
 /** Players, saved rounds (their matches are in the database) and the names of everyone who played, kept on this device. */
@@ -74,6 +76,29 @@ const ConstellationsPage = () => {
     return rounds;
   };
 
+  const deleteRound = async (index: number) => {
+    const number = index + 1;
+    const confirmed = await dialogs.confirm(t('constellations.deleteRoundTitle', { number }), {
+      message: t('events.constellations.deleteRoundHint'),
+      okText: t('common.delete'),
+    });
+    if (!confirmed || !user) return null;
+    try {
+      const kept = await GamesRepository.deleteConstellationRound(user.id, session.rounds[index]);
+      const rounds = kept.length
+        ? session.rounds.map((round, i) => (i === index ? kept : round))
+        : session.rounds.filter((_, i) => i !== index);
+      update({ ...session, rounds });
+      if (kept.length) toast.warning(t('constellations.roundPartlyDeleted', { count: kept.length }));
+      else toast.success(t('constellations.roundDeleted', { number }));
+      return rounds;
+    } catch (error) {
+      captureException(error);
+      toast.error(t('constellations.deleteRoundFailed'));
+      return null;
+    }
+  };
+
   const reset = async () => {
     const confirmed = await dialogs.confirm(t('constellations.resetTitle'), {
       message: t('constellations.resetDescription'),
@@ -95,6 +120,7 @@ const ConstellationsPage = () => {
         names={names}
         savedRoundHint={t('constellations.savedRoundHint')}
         onSaveRound={saveRound}
+        onDeleteRound={deleteRound}
         freePlayers
         Body={Body}
         Footer={Footer}
