@@ -30,23 +30,27 @@ import { useAttendance, useBringItems, useCancelTrainingMutation, useComments, u
 import { answerDeadlineExpired, answerNotOpenYet, eventHasStarted, eventInThePast, EventsUserView, isMemberOfEventGroup, maxAttendeesExceeded } from '@/types/supabaseTypes';
 import { formatSafeDateFromDatabase } from "@/utils";
 import { captureException } from "@sentry/react";
-import { differenceInMinutes, isBefore, isSameDay } from 'date-fns';
+import { isBefore } from 'date-fns';
 import {
   Ban,
   CalendarDays,
   CheckCircle2,
+  ChevronRight,
   CircleAlert,
   CircleCheck,
+  Clock,
   EllipsisVertical,
   Hourglass,
   InfoIcon,
   MapPin,
   Megaphone,
   Pencil,
+  Send,
   SquareArrowRightExit,
   Trash2,
   Volleyball,
-  XCircle
+  XCircle,
+  type LucideIcon
 } from "lucide-react";
 import { TFunction } from 'node_modules/i18next/typescript/t';
 import { Trans, useTranslation } from "react-i18next";
@@ -59,6 +63,7 @@ import { DeleteEventDialog } from "../dialogs/DeleteEventDialog";
 import { EditEventOptionsDialog } from "../dialogs/EditEventOptionsDialog";
 import { PlaceType } from '../types';
 import { AttendanceSummary } from "./AttendanceSummary";
+import { eventDateTimeLabels } from "./eventDateTime";
 import { InfoRow } from "./InfoRow";
 import AttendanceTab from "./tabs/AttendanceTab";
 import BringItemsTab from "./tabs/BringItemsTab";
@@ -96,6 +101,14 @@ const statusOf = (state: EventsUserView['user_state']) => {
   }
 };
 
+/** The chosen answer, shown in place of its button: a full-width chip in the button's colour. */
+const AnswerChip = ({ variant, icon: Icon, label }: { variant: 'success' | 'error' | 'info'; icon: LucideIcon; label: string }) => (
+  <Badge variant={variant} className="h-8 w-auto min-w-0 flex-1 gap-1.5 text-sm [&>svg]:size-4!">
+    <Icon aria-hidden="true" />
+    <span className="truncate">{label}</span>
+  </Badge>
+);
+
 const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 'event'>) => {
   const { user } = useGrants();
   const { t } = useTranslation();
@@ -130,7 +143,7 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
 
   const full = maxAttendeesExceeded(event, attendance);
   const deadlinePassed = answerDeadlineExpired(event);
-  // Someone who already attends keeps the attend button; waiting list and request are for everyone else.
+  // Someone who already attends keeps the attend chip; waiting list and request are for everyone else.
   const attendingNow = event.user_state === 'Attending' || event.user_state === 'AttendingAsTrial';
 
   return (
@@ -138,7 +151,8 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-semibold">{t('events.information.yourAttendance')}</p>
-          <Badge variant={status.variant}>{t(`events.information.${status.key}`)}</Badge>
+          {/* While answering is possible, the chosen answer shows as a chip in place of its button. */}
+          {isOver && <Badge variant={status.variant}>{t(`events.information.${status.key}`)}</Badge>}
         </div>
 
         {waitingState && (
@@ -168,58 +182,69 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
           <Has perm={'event.signup'}>
             <div className="flex gap-2">
               {full && !deadlinePassed && !attendingNow
-                ? <Button
-                  onClick={() => changeAttendance('Waiting')}
-                  variant={event.user_state === 'Waiting' ? 'info' : 'outline'}
-                  className="flex-1"
-                  disabled={busy || locked || event.user_state === 'Waiting'}
-                >
-                  {pendingState === 'Waiting' ? <Spinner /> : <Hourglass className="size-4" />}
-                  {t('events.information.waitingList')}
-                </Button>
-                : deadlinePassed && !attendingNow
-                  ? <Button
-                    onClick={() => changeAttendance('RequestedAttendance')}
-                    variant={event.user_state === 'RequestedAttendance' ? 'info' : 'outline'}
-                    className="flex-1"
-                    disabled={busy || locked}
-                  >
-                    {pendingState === 'RequestedAttendance' ? <Spinner /> : <CheckCircle2 className="size-4" />}
-                    {t('events.information.requestAttendance')}
-                  </Button>
+                ? waitingState
+                  ? <AnswerChip variant="info" icon={Hourglass} label={t('events.information.waitingList')} />
                   : <Button
-                    onClick={() => changeAttendance('Attending')}
-                    variant={attendingNow ? 'success' : 'outline'}
+                    onClick={() => changeAttendance('Waiting')}
+                    variant="outline"
                     className="flex-1"
                     disabled={busy || locked}
                   >
-                    {pendingState === 'Attending' ? <Spinner /> : <CheckCircle2 className="size-4" />}
-                    {t('events.information.attend')}
+                    {pendingState === 'Waiting' ? <Spinner /> : <Hourglass className="size-4" />}
+                    {t('events.information.waitingList')}
                   </Button>
+                : deadlinePassed && !attendingNow
+                  ? event.user_state === 'RequestedAttendance'
+                    ? <AnswerChip variant="info" icon={Send} label={t('events.information.statusRequested')} />
+                    : <Button
+                      onClick={() => changeAttendance('RequestedAttendance')}
+                      variant="outline"
+                      className="flex-1"
+                      disabled={busy || locked}
+                    >
+                      {pendingState === 'RequestedAttendance' ? <Spinner /> : <Send className="size-4" />}
+                      {t('events.information.requestAttendance')}
+                    </Button>
+                  : attendingNow
+                    ? <AnswerChip variant="success" icon={CheckCircle2} label={t('events.information.statusAttending')} />
+                    : <Button
+                      onClick={() => changeAttendance('Attending')}
+                      variant="outline"
+                      className="flex-1"
+                      disabled={busy || locked}
+                    >
+                      {pendingState === 'Attending' ? <Spinner /> : <CheckCircle2 className="size-4" />}
+                      {t('events.information.attend')}
+                    </Button>
               }
-              <Button
-                onClick={() => changeAttendance('Declined')}
-                variant={event.user_state === 'Declined' ? 'error' : 'outline'}
-                className="flex-1"
-                disabled={busy || locked}
-              >
-                {pendingState === 'Declined' && !waitingState ? <Spinner /> : <XCircle className="size-4" />}
-                {t('events.information.decline')}
-              </Button>
+              {event.user_state === 'Declined'
+                ? <AnswerChip variant="error" icon={XCircle} label={t('events.information.statusDeclined')} />
+                : <Button
+                  onClick={() => changeAttendance('Declined')}
+                  variant="outline"
+                  className="flex-1"
+                  disabled={busy || locked}
+                >
+                  {pendingState === 'Declined' && !waitingState ? <Spinner /> : <XCircle className="size-4" />}
+                  {t('events.information.decline')}
+                </Button>
+              }
             </div>
           </Has>
         )}
 
         {!isOver && (
           <Has perm={'event.signup.trainer'}>
-            <Button
-              onClick={() => changeAttendance('AttendingAsTrainer')}
-              variant={event.user_state === 'AttendingAsTrainer' ? 'success' : 'outline'}
-              disabled={busy || locked}
-            >
-              {pendingState === 'AttendingAsTrainer' ? <Spinner /> : <Megaphone className="size-4" />}
-              {t('events.information.attendAsTrainer')}
-            </Button>
+            {event.user_state === 'AttendingAsTrainer'
+              ? <AnswerChip variant="success" icon={Megaphone} label={t('events.information.statusTrainer')} />
+              : <Button
+                onClick={() => changeAttendance('AttendingAsTrainer')}
+                variant="outline"
+                disabled={busy || locked}
+              >
+                {pendingState === 'AttendingAsTrainer' ? <Spinner /> : <Megaphone className="size-4" />}
+                {t('events.information.attendAsTrainer')}
+              </Button>}
           </Has>
         )}
 
@@ -277,16 +302,7 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
   const lang = i18n.resolvedLanguage;
   const start = new Date(event.startingDateTime);
   const end = event.endDateTime ? new Date(event.endDateTime) : null;
-  const timeFormat = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' });
-  const dayFormat = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' });
-  const dateTimeFormat = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const sameDay = end ? isSameDay(start, end) : true;
-  const duration = (minutes: number) => {
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    if (h === 0) return t('events.information.durationMinutes', { m });
-    return m === 0 ? t('events.information.durationHours', { h }) : t('events.information.durationHoursMinutes', { h, m });
-  };
+  const when = eventDateTimeLabels(start, end, lang, t);
   const isFull = maxAttendeesExceeded(event, attendance);
   // Event of a subgroup the user is no member of: view only (RLS enforces it too).
   const readOnly = !isMemberOfEventGroup(event);
@@ -407,32 +423,32 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  <InfoRow
-                    tinted
-                    icon={CalendarDays}
-                    title={dayFormat.format(start)}
-                    subtitle={sameDay
-                      ? end ? `${timeFormat.format(start)} – ${timeFormat.format(end)} · ${duration(differenceInMinutes(end, start))}` : timeFormat.format(start)
-                      : `${timeFormat.format(start)} · ${t('events.information.until', { end: dateTimeFormat.format(end!) })}`}
-                  />
+                  {/* Columns sized by their content, so a long time range isn't cut while the date has room to spare. */}
+                  <div className="flex gap-3">
+                    <div className="min-w-0 flex-auto">
+                      <InfoRow tinted icon={CalendarDays} title={when.date} subtitle={when.weekday} />
+                    </div>
+                    <div className="min-w-0 flex-auto">
+                      <InfoRow tinted icon={Clock} title={when.time} subtitle={when.duration} />
+                    </div>
+                  </div>
 
                   {event.place && (
-                    <InfoRow
-                      tinted
-                      icon={MapPin}
-                      title={selectedEventPlace?.name || event.place}
-                      subtitle={selectedEventPlace?.description}
-                      action={
-                        <a
-                          href={routeUrl(event.place, selectedEventPlace)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-10 shrink-0 items-center px-2 text-xs font-semibold text-primary hover:underline"
-                        >
-                          {t('events.information.planRoute')}
-                        </a>
-                      }
-                    />
+                    <a
+                      href={routeUrl(event.place, selectedEventPlace)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t('events.detailsTab.planRouteTo', { place: selectedEventPlace?.name || event.place })}
+                      className="rounded-lg outline-none transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/50 active:opacity-70"
+                    >
+                      <InfoRow
+                        tinted
+                        icon={MapPin}
+                        title={selectedEventPlace?.name || event.place}
+                        subtitle={selectedEventPlace?.description}
+                        action={<ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+                      />
+                    </a>
                   )}
 
                   {selectedEventPlace && (

@@ -310,7 +310,6 @@
       "cancelAction": "Absagen",
       "reinstateAction": "Stattfinden",
       "general": "Allgemein",
-      "until": "bis {{end}}",
       "planRoute": "Route planen",
       "eventCancelled": "Dieses Event wurde <strong>abgesagt</strong>",
       "createConstellations": "Konstellationen erstellen",
@@ -350,7 +349,8 @@
       "answerWindowClosed": "Antwortfrist am {{date}} abgelaufen",
       "durationHours": "{{h}} Std.",
       "durationMinutes": "{{m}} Min.",
-      "durationHoursMinutes": "{{h}} Std. {{m}} Min."
+      "durationHoursMinutes": "{{h}} Std. {{m}} Min.",
+      "openEnd": "Ende offen"
     },
     "bringItems": {
       "tab": "Mitbringen",
