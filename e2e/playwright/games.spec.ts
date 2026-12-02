@@ -166,6 +166,27 @@ test.describe('Spiele', () => {
       .toBeGreaterThan(0);
   });
 
+  test('constellations outside of a training: typed-in guests, a saved round creates their matches', { annotation: flow('events.constellations.page') }, async ({ page }) => {
+    await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
+
+    await signIn(page, P.ME.email);
+    await page.goto('/constellations');
+    for (const name of ['Anna', 'Ben', 'Cleo', 'Dave']) {
+      await page.getByRole('textbox', { name: 'Name eines Gasts' }).fill(name);
+      await page.getByRole('button', { name: 'Gast hinzufügen' }).click();
+    }
+    await expect(page.getByText('Netz 1')).toBeVisible();
+    await page.getByRole('button', { name: 'Neu mischen', exact: true }).click();
+    await page.getByRole('button', { name: 'Runde 1 speichern' }).click();
+    await expect(page.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
+    await expect.poll(async () => (await admin.schema('games').from('match').select('id')
+      .eq('created_by', ids.ME).is('event', null).neq('id', matchId || randomUUID())).data?.length).toBe(1);
+
+    await page.reload();
+    await expect(page.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Runde 2 speichern' })).toBeVisible();
+  });
+
   test.afterAll(async () => {
     try {
       if (matchId) {
@@ -182,6 +203,15 @@ test.describe('Spiele', () => {
       await admin.from('group_user_mapping').delete().eq('group', GROUP);
       await admin.from('group_features').delete().eq('group', GROUP);
       await admin.from('event_group').delete().eq('id', GROUP);
+      // Matches of the constellations page and the guest players they created.
+      const { data: pageMatches } = await admin.schema('games').from('match')
+        .select('id, a_player_1, a_player_2, b_player_1, b_player_2').eq('created_by', ids.ME).is('event', null);
+      for (const m of (pageMatches ?? []) as { id: string; a_player_1: string; a_player_2: string; b_player_1: string; b_player_2: string }[]) {
+        await admin.schema('games').from('sets').delete().eq('match', m.id);
+        await admin.schema('games').from('match').delete().eq('id', m.id);
+        await admin.schema('games').from('players').delete()
+          .in('player', [m.a_player_1, m.a_player_2, m.b_player_1, m.b_player_2]).is('linked_user_id', null);
+      }
       // Ghost guest players created by add_match_with_sets (player id = user id, unlinked).
       const { data: ghostMatches } = await admin.schema('games').from('match').select('id')
         .or(Object.values(ids).map((id) => `a_player_1.eq.${id},a_player_2.eq.${id},b_player_1.eq.${id},b_player_2.eq.${id}`).join(','));

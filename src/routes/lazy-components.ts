@@ -27,6 +27,7 @@ export const SignUpForm = lazyWithRetry(() => import('@/features/auth/SignUpForm
 export const ChallengeList = lazyWithRetry(() => import('@/features/challenges/ChallengeList'));
 export const GameList = lazyWithRetry(() => import('@/features/games/GameList'));
 export const Leaderboard = lazyWithRetry(() => import('@/features/games/Leaderboard'));
+export const ConstellationsPage = lazyWithRetry(() => import('@/features/constellations/ConstellationsPage'));
 export const MatchInformation = lazyWithRetry(() => import('@/features/games/MatchInformation'));
 export const HomePage = lazyWithRetry(() => import('@/features/homepage/HomePage'));
 export const ItemHolderScreen = lazyWithRetry(() => import('@/features/keys/ItemHolderScreen'));

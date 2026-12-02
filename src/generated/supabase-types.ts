@@ -23,6 +23,7 @@ export type Permission =
   | 'event.cancel'
   | 'event.comment'
   | 'event.create.constellations'
+  | 'constellations.use'
   | 'event.delete'
   | 'event.transform'
   | 'event.edit'

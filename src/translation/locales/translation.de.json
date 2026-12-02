@@ -502,7 +502,11 @@
       "saveRound": "Runde {{number}} speichern",
       "roundSaved": "Runde {{number}} gespeichert",
       "saveFailed_one": "{{count}} Spiel konnte nicht gespeichert werden: {{message}}",
-      "saveFailed_other": "{{count}} Spiele konnten nicht gespeichert werden: {{message}}"
+      "saveFailed_other": "{{count}} Spiele konnten nicht gespeichert werden: {{message}}",
+      "guestName": "Name eines Gasts",
+      "addGuest": "Gast hinzufügen",
+      "removePlayer": "{{name}} entfernen",
+      "playersHintFree": "Pin: spielt nächste Runde sicher. Schalter: spielt mit oder setzt aus. Wer ausgeschaltet ist, kann entfernt werden."
     },
     "attendanceTab": {
       "attending": "Zusagen",
@@ -627,7 +631,8 @@
       "more": "Mehr",
       "moreAttention": "Offene Aufgaben",
       "moreDescription": "Alle weiteren Bereiche der App"
-    }
+    },
+    "constellations": "Konstellationen"
   },
   "search": {
     "title": "Spieler suchen",
@@ -2486,5 +2491,11 @@
       "limitReached": "Deine Probetrainings sind aufgebraucht. Sag ein anderes Training ab oder frag deine Trainer:innen.",
       "eventClosed": "Dieses Training ist nicht für Probetraining offen."
     }
+  },
+  "constellations": {
+    "savedRoundHint": "Diese Runde ist gespeichert. Die Spieler tragen ihre Ergebnisse unter „Spiele“ ein.",
+    "reset": "Neu starten",
+    "resetTitle": "Neu starten?",
+    "resetDescription": "Entfernt alle Spieler und gespeicherten Runden von diesem Gerät."
   }
 }
