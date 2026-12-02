@@ -1,4 +1,4 @@
--- Regression tests for 20261202150000_constellations_page_delete_matches.sql:
+-- Regression tests for 20261202170000_constellations_page_delete_matches.sql:
 -- the organiser of /constellations deletes unscored matches they saved, nothing else.
 BEGIN;
 SELECT plan(4);
