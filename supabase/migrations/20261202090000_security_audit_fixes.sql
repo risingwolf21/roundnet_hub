@@ -54,12 +54,13 @@ create policy "drink bucket: drinks.edit delete" on storage.objects for delete t
 
 create policy "challenge bucket: own files read" on storage.objects for select to authenticated
   using (bucket_id = 'challenge' and owner_id = (select auth.uid())::text);
+-- objects.name is qualified: public.challenge has a name column too.
 create policy "challenge bucket: members insert" on storage.objects for insert to authenticated
   with check (
     bucket_id = 'challenge'
     and exists (
       select 1 from public.challenge c
-      where c.id::text = (storage.foldername(name))[1]
+      where c.id::text = (storage.foldername(objects.name))[1]
         and public.is_full_member_of_group(c."group")
     )
   );
@@ -69,7 +70,7 @@ create policy "challenge bucket: own files update" on storage.objects for update
     bucket_id = 'challenge'
     and exists (
       select 1 from public.challenge c
-      where c.id::text = (storage.foldername(name))[1]
+      where c.id::text = (storage.foldername(objects.name))[1]
         and public.is_full_member_of_group(c."group")
     )
   );
