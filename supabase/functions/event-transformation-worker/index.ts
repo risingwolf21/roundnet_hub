@@ -3,6 +3,7 @@
 import { createClient } from 'supabase';
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
+import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { Database } from '../_shared/supabase-generated.types.ts';
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -39,6 +40,7 @@ type EventTransformationTrigger = {
 };
 
 Deno.serve(withSentry(Sentry, async (req) => {
+  if (!(await isWorkerCall(req))) return notAWorkerCall();
   let appliedCount = 0;
   try {
     const { data: transformations, error: trError } = await supabase

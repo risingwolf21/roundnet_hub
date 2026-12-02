@@ -6,6 +6,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
+import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { Json } from "../_shared/supabase-generated.types.ts";
 
 Sentry.init({
@@ -39,6 +40,7 @@ Deno.serve(withSentry(Sentry, async (req) => {
   if (req.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405 });
   }
+  if (!(await isWorkerCall(req))) return notAWorkerCall();
 
   try {
 

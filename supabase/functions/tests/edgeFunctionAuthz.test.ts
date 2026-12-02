@@ -135,13 +135,24 @@ Deno.test({
         await res.body?.cancel();
       });
 
-      await t.step('fetch-player-info: the rg_id in a single-player call is ignored', async () => {
-        // A player without a stored rg_id: the function must not use the rg_id from the request
-        // (it would write another person's playerzone data onto this player).
-        const { data: player } = await service.schema('games').from('players').select('player').eq('linked_user_id', normal.id).single();
-        const res = await callFunction('fetch-player-info', { token: ANON_KEY, body: { player: player!.player, rg_id: 'RG-1' } });
-        assertEquals(res.status, 404);
-        await res.body?.cancel();
+      await t.step('background functions refuse calls without the worker secret', async () => {
+        const calls: [string, unknown][] = [
+          ['push-worker', {}],
+          ['event-creation', {}],
+          ['event-transformation-worker', {}],
+          ['deadline-reminder-worker', {}],
+          ['sentry-report', { source: 'x', op: 'y', message: 'fake' }],
+          ['fetch-bundesliga', { action: 'nightly' }],
+          // single player: would write another person's playerzone data onto this player
+          ['fetch-player-info', { player: crypto.randomUUID(), rg_id: 'RG-1' }],
+        ];
+        for (const [name, body] of calls) {
+          for (const token of [ANON_KEY, normal.token]) {
+            const res = await callFunction(name, { token, body });
+            await res.body?.cancel();
+            assertEquals(res.status, 401, `${name} without worker secret`);
+          }
+        }
       });
 
       await t.step('fetch-player-info: supabase.admin gets a batch result', async () => {

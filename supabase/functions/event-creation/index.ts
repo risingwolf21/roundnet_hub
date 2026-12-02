@@ -4,6 +4,7 @@
 import { format } from 'date-fns';
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
+import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 import { Database } from '../_shared/supabase-generated.types.ts';
 
@@ -25,7 +26,8 @@ Sentry.init({
 Sentry.setTag('region', Deno.env.get('SB_REGION'))
 Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'))
 
-Deno.serve(withSentry(Sentry, async (_req: Request) => {
+Deno.serve(withSentry(Sentry, async (req: Request) => {
+  if (!(await isWorkerCall(req))) return notAWorkerCall();
   try {
 
     const { error } = await supabase

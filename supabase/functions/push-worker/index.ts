@@ -1,5 +1,6 @@
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
+import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 import webpush from "web-push";
 import { Database } from '../_shared/supabase-generated.types.ts';
@@ -449,6 +450,8 @@ Deno.serve(withSentry(Sentry, async (req) => {
         headers: { "content-type": "application/json" },
       });
     }
+
+    if (!(await isWorkerCall(req))) return notAWorkerCall();
 
     // nur POST/GET zulassen
     if (req.method !== "POST" && req.method !== "GET") {

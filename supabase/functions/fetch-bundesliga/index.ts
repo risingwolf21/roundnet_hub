@@ -15,6 +15,7 @@
 // "admin" = permission `bundesliga.admin` (or `supabase.admin`), checked with the caller's JWT.
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
+import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 import { localized } from '../_shared/lang.ts';
 import { tournamentSlug } from './parse.ts';
@@ -190,6 +191,7 @@ Deno.serve(withSentry(Sentry, async (req) => {
 
   try {
     if (action === 'nightly') {
+      if (!(await isWorkerCall(req))) return notAWorkerCall();
       const work = nightly().catch((error) => Sentry.captureException(error));
       if (typeof EdgeRuntime !== 'undefined') {
         EdgeRuntime.waitUntil(work);

@@ -1,6 +1,7 @@
 import * as Sentry from 'sentry';
 import { parseProfile, playerIdFromRgId, PLAYERZONE } from './parse.ts';
 import { withSentry } from '../_shared/sentry.ts';
+import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 import { Database } from '../_shared/supabase-generated.types.ts';
 
@@ -186,8 +187,9 @@ Deno.serve(withSentry(Sentry, async (req) => {
       return json(await refreshBatch(offset));
     }
 
-    // Single player, called by the rg_id trigger. Anyone with the public API key can call this,
-    // so the rg_id is read from the player's own row and never taken from the request.
+    // Single player, called by the rg_id trigger and the daily refresh. The rg_id is read from
+    // the player's own row and never taken from the request.
+    if (!(await isWorkerCall(req))) return notAWorkerCall();
     const { player } = payload;
     const { data: row, error: rowError } = player
       ? await supabase.schema('games').from('players').select('rg_id').eq('player', player).maybeSingle()

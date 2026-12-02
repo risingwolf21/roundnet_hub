@@ -1,5 +1,6 @@
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
+import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -19,7 +20,8 @@ Sentry.init({
 Sentry.setTag('region', Deno.env.get('SB_REGION'));
 Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'));
 
-Deno.serve(withSentry(Sentry, async () => {
+Deno.serve(withSentry(Sentry, async (req) => {
+  if (!(await isWorkerCall(req))) return notAWorkerCall();
   try {
     const { data, error } = await supabase.rpc('send_answer_deadline_reminders');
     if (error) throw error;
