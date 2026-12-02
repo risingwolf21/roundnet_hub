@@ -3,15 +3,16 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const confirm = vi.hoisted(() => vi.fn());
 const reportScores = vi.hoisted(() => vi.fn());
+const deleteConstellationRound = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: null }) }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
+vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: () => <header /> }));
 vi.mock('@/repository/GamesRepository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/repository/GamesRepository')>();
-  return { ...actual, GamesRepository: { ...actual.GamesRepository, reportScores } };
+  return { ...actual, GamesRepository: { ...actual.GamesRepository, reportScores, deleteConstellationRound } };
 });
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), confirm }) }));
 
@@ -31,7 +32,9 @@ beforeEach(() => {
   localStorage.clear();
   confirm.mockReset().mockResolvedValue(true);
   reportScores.mockReset().mockResolvedValue({ data: 'match-id', error: null });
+  deleteConstellationRound.mockReset().mockResolvedValue([]);
   vi.mocked(toast.error).mockReset();
+  vi.mocked(toast.warning).mockReset();
 });
 
 describe('ConstellationsPage', () => {
@@ -77,6 +80,36 @@ describe('ConstellationsPage', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(screen.getByRole('button', { name: 'Runde 1 speichern' })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds).toEqual([]);
+  });
+
+  test('a saved round can be deleted with its matches', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 löschen' }));
+
+    await waitFor(() => expect(screen.queryByRole('radio', { name: 'Runde 1 ✓' })).toBeNull());
+    const [userId, round] = deleteConstellationRound.mock.calls[0];
+    expect(userId).toBe('me');
+    expect(round).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Runde 1 speichern' })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds).toEqual([]);
+  });
+
+  test('matches that already have scores stay in the round', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+    deleteConstellationRound.mockImplementation(async (_: string, round: unknown[]) => round);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 löschen' }));
+
+    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith('1 Spiel hat schon Ergebnisse und bleibt'));
+    expect(screen.getByRole('radio', { name: 'Runde 1 ✓' })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds).toHaveLength(1);
   });
 
   test('a guest who is switched off can be removed', () => {

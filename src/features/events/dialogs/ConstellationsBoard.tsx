@@ -4,6 +4,7 @@ import { captureException } from '@sentry/react';
 import { Pin, Plus, Settings2, Shuffle, Trash2, TriangleAlert, UserPlus, Users } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { DangerZone } from '@/components/DangerZone';
 import { SegmentedControl, sideBar } from '@/components/list/ListParts';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -61,6 +62,8 @@ type ConstellationsBoardProps = {
   /** Full names of players in saved rounds who may no longer be in the roster. */
   names?: Map<string, string>;
   savedRoundHint: string;
+  /** Deletes a saved round's matches and returns all saved rounds afterwards, or null when nothing changed. */
+  onDeleteRound?: (index: number) => Promise<Match[][] | null>;
   /** Saves the drawn round and returns all saved rounds afterwards. */
   onSaveRound: (matches: Match[]) => Promise<Match[][]>;
   /** Players can also be typed in by name and removed once they are switched off. */
@@ -79,6 +82,7 @@ export const ConstellationsBoard = ({
   names,
   savedRoundHint,
   onSaveRound,
+  onDeleteRound,
   freePlayers = false,
   Body,
   Footer,
@@ -154,6 +158,18 @@ export const ConstellationsBoard = ({
     setSaving(true);
     try {
       const nextHistory = await onSaveRound(draw.matches);
+      redraw({ history: nextHistory, pinned: [] });
+      setViewedRound(null);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteRound = async (index: number) => {
+    setSaving(true);
+    try {
+      const nextHistory = await onDeleteRound?.(index);
+      if (!nextHistory) return;
       redraw({ history: nextHistory, pinned: [] });
       setViewedRound(null);
     } finally {
@@ -280,6 +296,16 @@ export const ConstellationsBoard = ({
                 {settings.satOutMustPlay && <span className='text-xs text-muted-foreground'>{t('events.constellations.benchHint', { count: draw.bench.length })}</span>}
               </div>
             </div>
+          )}
+
+          {!isDraft && onDeleteRound && (
+            <DangerZone
+              description={t('events.constellations.deleteRoundHint')}
+              actionLabel={t('events.constellations.deleteRound', { number: viewedRound + 1 })}
+              icon={<Trash2 />}
+              loading={saving}
+              onAction={() => deleteRound(viewedRound)}
+            />
           )}
 
           {isDraft && (

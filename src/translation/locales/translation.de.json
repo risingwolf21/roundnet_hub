@@ -506,7 +506,9 @@
       "guestName": "Name eines Gasts",
       "addGuest": "Gast hinzufügen",
       "removePlayer": "{{name}} entfernen",
-      "playersHintFree": "Pin: spielt nächste Runde sicher. Schalter: spielt mit oder setzt aus. Wer ausgeschaltet ist, kann entfernt werden."
+      "playersHintFree": "Pin: spielt nächste Runde sicher. Schalter: spielt mit oder setzt aus. Wer ausgeschaltet ist, kann entfernt werden.",
+      "deleteRound": "Runde {{number}} löschen",
+      "deleteRoundHint": "Löscht die Spiele dieser Runde, z. B. nach einem Fehler. Spiele, für die schon Ergebnisse eingetragen sind, bleiben."
     },
     "attendanceTab": {
       "attending": "Zusagen",
@@ -2496,6 +2498,11 @@
     "savedRoundHint": "Diese Runde ist gespeichert. Die Spieler tragen ihre Ergebnisse unter „Spiele“ ein.",
     "reset": "Neu starten",
     "resetTitle": "Neu starten?",
-    "resetDescription": "Entfernt alle Spieler und gespeicherten Runden von diesem Gerät."
+    "resetDescription": "Entfernt alle Spieler und gespeicherten Runden von diesem Gerät.",
+    "deleteRoundTitle": "Runde {{number}} löschen?",
+    "roundDeleted": "Runde {{number}} gelöscht",
+    "roundPartlyDeleted_one": "{{count}} Spiel hat schon Ergebnisse und bleibt",
+    "roundPartlyDeleted_other": "{{count}} Spiele haben schon Ergebnisse und bleiben",
+    "deleteRoundFailed": "Die Runde konnte nicht gelöscht werden"
   }
 }
