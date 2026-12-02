@@ -31,7 +31,7 @@ SELECT throws_ok($$ SELECT pg_temp.add_guest_match() $$,
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
-SELECT is((SELECT count(*)::int FROM games.match WHERE created_by = tests.get_supabase_uid('cp_organizer')), 1,
+SELECT is((SELECT count(*)::int FROM games.match WHERE created_by::text = tests.get_supabase_uid('cp_organizer')::text), 1,
   'the match is stored, without sets, for the players to fill in');
 
 SELECT * FROM finish();
