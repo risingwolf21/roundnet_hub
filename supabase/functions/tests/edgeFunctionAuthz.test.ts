@@ -135,6 +135,15 @@ Deno.test({
         await res.body?.cancel();
       });
 
+      await t.step('fetch-player-info: the rg_id in a single-player call is ignored', async () => {
+        // A player without a stored rg_id: the function must not use the rg_id from the request
+        // (it would write another person's playerzone data onto this player).
+        const { data: player } = await service.schema('games').from('players').select('player').eq('linked_user_id', normal.id).single();
+        const res = await callFunction('fetch-player-info', { token: ANON_KEY, body: { player: player!.player, rg_id: 'RG-1' } });
+        assertEquals(res.status, 404);
+        await res.body?.cancel();
+      });
+
       await t.step('fetch-player-info: supabase.admin gets a batch result', async () => {
         // An offset past the end gives an empty batch, so nothing reaches the live playerzone.
         const res = await callFunction('fetch-player-info', { token: admin.token, body: { all: true, offset: 1_000_000 } });
