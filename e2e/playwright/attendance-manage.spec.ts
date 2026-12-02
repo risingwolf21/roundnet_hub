@@ -5,7 +5,8 @@ import { test, expect, flow } from './fixtures';
 import { adminClient, ensureUser, grantGroup, grantUser, logPageOnFailure, signIn } from './helpers';
 
 // The "Teilnehmer" tab: attendees are listed by state, and a trainer with
-// event.manage.attendees accepts a pending request (RequestedAttendance → Attending).
+// event.manage.attendees accepts a pending request (RequestedAttendance → Attending), also when
+// the event is already full (limit 1, taken by ATTENDEE).
 const stamp = Date.now();
 const GROUP = randomUUID();
 const EVENT = randomUUID();
@@ -42,7 +43,7 @@ test.describe('Teilnehmerliste', () => {
 
     const now = Date.now();
     await admin.from('events').insert({
-      id: EVENT, title: TITLE, description: '—', group: GROUP,
+      id: EVENT, title: TITLE, description: '—', group: GROUP, maxAttendees: 1,
       startingDateTime: new Date(now + 3 * 864e5).toISOString(),
       endDateTime: new Date(now + 3 * 864e5 + 2 * 36e5).toISOString(),
     }).throwOnError();
@@ -65,7 +66,7 @@ test.describe('Teilnehmerliste', () => {
     await expect(section(page, 'Anfragen').getByText(REQUESTER.name, { exact: true })).toBeVisible();
   });
 
-  test('a trainer accepts a pending request', { annotation: flow('attendance.admin') }, async ({ page }) => {
+  test('a trainer accepts a pending request on a full event', { annotation: flow('attendance.admin') }, async ({ page }) => {
     await signIn(page, TRAINER.email);
     await page.goto(`/training/event/${EVENT}`);
     await page.getByRole('tab', { name: /Teilnehmer/ }).click();
