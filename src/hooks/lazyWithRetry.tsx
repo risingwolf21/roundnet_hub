@@ -4,7 +4,9 @@ function isChunkError(err: unknown) {
   const msg = (err as any)?.message ?? '';
   // Safari iOS reports lazy-load failures as "Importing a module script failed." instead of
   // the Chromium-style "Failed to fetch dynamically imported module" — include both variants.
-  return /ChunkLoadError|Loading chunk \d+ failed|Failed to fetch dynamically imported module|Importing a module script failed|Importing .*chunk.*failed/i.test(
+  // A chunk deleted by a deploy is answered with index.html (hosting rewrite), which Safari reports
+  // as "'text/html' is not a valid JavaScript MIME type for module script".
+  return /ChunkLoadError|Loading chunk \d+ failed|Failed to fetch dynamically imported module|Importing a module script failed|Importing .*chunk.*failed|is not a valid JavaScript MIME type/i.test(
     msg
   );
 }

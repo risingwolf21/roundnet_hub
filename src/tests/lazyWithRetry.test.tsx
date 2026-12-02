@@ -15,8 +15,8 @@ class Boundary extends Component<PropsWithChildren, { failed: boolean }> {
   }
 }
 
-const renderBrokenChunk = () => {
-  const Page = lazyWithRetry(() => Promise.reject(new Error('Failed to fetch dynamically imported module')), {
+const renderBrokenChunk = (message = 'Failed to fetch dynamically imported module') => {
+  const Page = lazyWithRetry(() => Promise.reject(new TypeError(message)), {
     retries: 0,
   });
   render(
@@ -38,6 +38,13 @@ beforeEach(() => {
 describe('lazyWithRetry', () => {
   it('reloads once when a chunk cannot be loaded', async () => {
     renderBrokenChunk();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+  });
+
+  it('reloads when the deleted chunk is answered with index.html (Safari MIME error)', async () => {
+    renderBrokenChunk(
+      "'text/html' is not a valid JavaScript MIME type for module script 'https://example.com/assets/Page-abc.js'."
+    );
     await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
 
