@@ -45,10 +45,12 @@ import {
   MapPin,
   Megaphone,
   Pencil,
+  Send,
   SquareArrowRightExit,
   Trash2,
   Volleyball,
-  XCircle
+  XCircle,
+  type LucideIcon
 } from "lucide-react";
 import { TFunction } from 'node_modules/i18next/typescript/t';
 import { Trans, useTranslation } from "react-i18next";
@@ -99,6 +101,14 @@ const statusOf = (state: EventsUserView['user_state']) => {
   }
 };
 
+/** The chosen answer, shown in place of its button: a full-width chip in the button's colour. */
+const AnswerChip = ({ variant, icon: Icon, label }: { variant: 'success' | 'error' | 'info'; icon: LucideIcon; label: string }) => (
+  <Badge variant={variant} className="h-8 w-auto min-w-0 flex-1 gap-1.5 text-sm [&>svg]:size-4!">
+    <Icon aria-hidden="true" />
+    <span className="truncate">{label}</span>
+  </Badge>
+);
+
 const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 'event'>) => {
   const { user } = useGrants();
   const { t } = useTranslation();
@@ -133,7 +143,7 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
 
   const full = maxAttendeesExceeded(event, attendance);
   const deadlinePassed = answerDeadlineExpired(event);
-  // Someone who already attends keeps the attend button; waiting list and request are for everyone else.
+  // Someone who already attends keeps the attend chip; waiting list and request are for everyone else.
   const attendingNow = event.user_state === 'Attending' || event.user_state === 'AttendingAsTrial';
 
   return (
@@ -141,7 +151,8 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-semibold">{t('events.information.yourAttendance')}</p>
-          <Badge variant={status.variant}>{t(`events.information.${status.key}`)}</Badge>
+          {/* While answering is possible, the chosen answer shows as a chip in place of its button. */}
+          {isOver && <Badge variant={status.variant}>{t(`events.information.${status.key}`)}</Badge>}
         </div>
 
         {waitingState && (
@@ -171,58 +182,69 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
           <Has perm={'event.signup'}>
             <div className="flex gap-2">
               {full && !deadlinePassed && !attendingNow
-                ? <Button
-                  onClick={() => changeAttendance('Waiting')}
-                  variant={event.user_state === 'Waiting' ? 'info' : 'outline'}
-                  className="flex-1"
-                  disabled={busy || locked || event.user_state === 'Waiting'}
-                >
-                  {pendingState === 'Waiting' ? <Spinner /> : <Hourglass className="size-4" />}
-                  {t('events.information.waitingList')}
-                </Button>
-                : deadlinePassed && !attendingNow
-                  ? <Button
-                    onClick={() => changeAttendance('RequestedAttendance')}
-                    variant={event.user_state === 'RequestedAttendance' ? 'info' : 'outline'}
-                    className="flex-1"
-                    disabled={busy || locked}
-                  >
-                    {pendingState === 'RequestedAttendance' ? <Spinner /> : <CheckCircle2 className="size-4" />}
-                    {t('events.information.requestAttendance')}
-                  </Button>
+                ? waitingState
+                  ? <AnswerChip variant="info" icon={Hourglass} label={t('events.information.waitingList')} />
                   : <Button
-                    onClick={() => changeAttendance('Attending')}
-                    variant={attendingNow ? 'success' : 'outline'}
+                    onClick={() => changeAttendance('Waiting')}
+                    variant="outline"
                     className="flex-1"
                     disabled={busy || locked}
                   >
-                    {pendingState === 'Attending' ? <Spinner /> : <CheckCircle2 className="size-4" />}
-                    {t('events.information.attend')}
+                    {pendingState === 'Waiting' ? <Spinner /> : <Hourglass className="size-4" />}
+                    {t('events.information.waitingList')}
                   </Button>
+                : deadlinePassed && !attendingNow
+                  ? event.user_state === 'RequestedAttendance'
+                    ? <AnswerChip variant="info" icon={Send} label={t('events.information.statusRequested')} />
+                    : <Button
+                      onClick={() => changeAttendance('RequestedAttendance')}
+                      variant="outline"
+                      className="flex-1"
+                      disabled={busy || locked}
+                    >
+                      {pendingState === 'RequestedAttendance' ? <Spinner /> : <Send className="size-4" />}
+                      {t('events.information.requestAttendance')}
+                    </Button>
+                  : attendingNow
+                    ? <AnswerChip variant="success" icon={CheckCircle2} label={t('events.information.statusAttending')} />
+                    : <Button
+                      onClick={() => changeAttendance('Attending')}
+                      variant="outline"
+                      className="flex-1"
+                      disabled={busy || locked}
+                    >
+                      {pendingState === 'Attending' ? <Spinner /> : <CheckCircle2 className="size-4" />}
+                      {t('events.information.attend')}
+                    </Button>
               }
-              <Button
-                onClick={() => changeAttendance('Declined')}
-                variant={event.user_state === 'Declined' ? 'error' : 'outline'}
-                className="flex-1"
-                disabled={busy || locked}
-              >
-                {pendingState === 'Declined' && !waitingState ? <Spinner /> : <XCircle className="size-4" />}
-                {t('events.information.decline')}
-              </Button>
+              {event.user_state === 'Declined'
+                ? <AnswerChip variant="error" icon={XCircle} label={t('events.information.statusDeclined')} />
+                : <Button
+                  onClick={() => changeAttendance('Declined')}
+                  variant="outline"
+                  className="flex-1"
+                  disabled={busy || locked}
+                >
+                  {pendingState === 'Declined' && !waitingState ? <Spinner /> : <XCircle className="size-4" />}
+                  {t('events.information.decline')}
+                </Button>
+              }
             </div>
           </Has>
         )}
 
         {!isOver && (
           <Has perm={'event.signup.trainer'}>
-            <Button
-              onClick={() => changeAttendance('AttendingAsTrainer')}
-              variant={event.user_state === 'AttendingAsTrainer' ? 'success' : 'outline'}
-              disabled={busy || locked}
-            >
-              {pendingState === 'AttendingAsTrainer' ? <Spinner /> : <Megaphone className="size-4" />}
-              {t('events.information.attendAsTrainer')}
-            </Button>
+            {event.user_state === 'AttendingAsTrainer'
+              ? <AnswerChip variant="success" icon={Megaphone} label={t('events.information.statusTrainer')} />
+              : <Button
+                onClick={() => changeAttendance('AttendingAsTrainer')}
+                variant="outline"
+                disabled={busy || locked}
+              >
+                {pendingState === 'AttendingAsTrainer' ? <Spinner /> : <Megaphone className="size-4" />}
+                {t('events.information.attendAsTrainer')}
+              </Button>}
           </Has>
         )}
 
