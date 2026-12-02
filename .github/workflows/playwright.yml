@@ -2,9 +2,8 @@ name: Playwright tests
 
 on:
   workflow_call:
-  # TEMPORARY: run the suite on this branch to check the event page changes. Remove before merging.
-  push:
-    branches: [claude/project-thread-2ngfsa]
+  # Manual start on any branch: Actions → Playwright tests → Run workflow (or the workflow dispatch API).
+  workflow_dispatch:
 
 jobs:
   playwright-tests:
