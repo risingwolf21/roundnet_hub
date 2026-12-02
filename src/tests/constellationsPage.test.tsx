@@ -2,14 +2,20 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const confirm = vi.hoisted(() => vi.fn());
+const reportScores = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: null }) }));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: () => <header /> }));
+vi.mock('@/repository/GamesRepository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/repository/GamesRepository')>();
+  return { ...actual, GamesRepository: { ...actual.GamesRepository, reportScores } };
+});
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), confirm }) }));
 
+import { toast } from 'sonner';
 import ConstellationsPage from '@/features/constellations/ConstellationsPage';
 
 const STORAGE_KEY = 'constellations.session';
@@ -24,10 +30,12 @@ const addGuests = (names: string[]) => {
 beforeEach(() => {
   localStorage.clear();
   confirm.mockReset().mockResolvedValue(true);
+  reportScores.mockReset().mockResolvedValue({ data: 'match-id', error: null });
+  vi.mocked(toast.error).mockReset();
 });
 
 describe('ConstellationsPage', () => {
-  test('draws a match from typed-in guests and keeps the saved round on the device', async () => {
+  test('saving a round creates the match without scores, guests included', async () => {
     const { unmount } = render(<ConstellationsPage />);
     expect(screen.getByText('Zu wenige Spieler')).toBeInTheDocument();
 
@@ -41,6 +49,14 @@ describe('ConstellationsPage', () => {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
     expect(stored.roster).toHaveLength(5);
     expect(stored.rounds).toHaveLength(1);
+    expect(reportScores).toHaveBeenCalledTimes(1);
+    const [{ event, sets, team_a, team_b, player_names }] = reportScores.mock.calls[0];
+    expect(event).toBeUndefined();
+    expect(sets).toEqual([]);
+    const ids = [team_a.player_1, team_a.player_2, team_b.player_1, team_b.player_2];
+    expect(new Set(ids).size).toBe(4);
+    ids.forEach((id) => expect(id).toMatch(/^[0-9a-f-]{36}$/));
+    expect(Object.values(player_names).every((name) => ['Anna', 'Ben', 'Cleo', 'Dave', 'Emil'].includes(name as string))).toBe(true);
 
     unmount();
     render(<ConstellationsPage />);
@@ -49,6 +65,18 @@ describe('ConstellationsPage', () => {
     // Who sat out in round 1 plays in round 2.
     const benched = stored.roster.find((p: { id: string }) => !stored.rounds[0].flat(2).includes(p.id));
     expect(within(screen.getByRole('list', { name: 'Spiele' })).getByText(benched.name)).toBeInTheDocument();
+  });
+
+  test('a round whose matches all fail to save is not kept', async () => {
+    reportScores.mockRejectedValue(new Error('nope'));
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Runde 1 speichern' })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds).toEqual([]);
   });
 
   test('a guest who is switched off can be removed', () => {

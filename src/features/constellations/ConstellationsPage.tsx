@@ -6,11 +6,11 @@ import { toast } from 'sonner';
 import { DangerZone } from '@/components/DangerZone';
 import { AppBar } from '@/components/ui/appbar';
 import { useDialogs } from '@/contexts/DialogsProvider';
-import { ConstellationsBoard, RosterPlayer } from '@/features/events/dialogs/ConstellationsBoard';
+import { ConstellationsBoard, RosterPlayer, saveRoundMatches } from '@/features/events/dialogs/ConstellationsBoard';
 import { Match } from '@/features/events/dialogs/constellationGenerator';
 import { useGrants } from '../auth/GrantsContext';
 
-/** Players, saved rounds and the names of everyone who played, kept on this device. */
+/** Players, saved rounds (their matches are in the database) and the names of everyone who played, kept on this device. */
 type Session = { roster: RosterPlayer[]; rounds: Match[][]; names: Record<string, string> };
 
 const STORAGE_KEY = 'constellations.session';
@@ -44,7 +44,7 @@ const Footer = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-/** The constellations tool outside of a training: players are picked or typed in, rounds stay on this device. */
+/** The constellations tool outside of a training: players are picked or typed in, each saved round creates matches for the players to score. */
 const ConstellationsPage = () => {
   const { t } = useTranslation();
   const { user } = useGrants();
@@ -61,10 +61,16 @@ const ConstellationsPage = () => {
   const changeRoster = (roster: RosterPlayer[]) =>
     update({ ...session, roster, names: { ...session.names, ...Object.fromEntries(roster.map((p) => [p.id, p.name])) } });
 
+  const names = new Map(Object.entries(session.names));
+
+  /** Saves the round as matches without scores; the players enter them afterwards. */
   const saveRound = async (matches: Match[]) => {
-    const rounds = [...session.rounds, matches];
+    const { saved, failed } = await saveRoundMatches(matches, { roster: session.roster, names });
+    if (failed.length) toast.error(t('events.constellations.saveFailed', { count: failed.length, message: failed[0] }));
+    if (!saved.length) return session.rounds;
+    const rounds = [...session.rounds, saved];
     update({ ...session, rounds });
-    toast.success(t('events.constellations.roundSaved', { number: rounds.length }));
+    if (!failed.length) toast.success(t('events.constellations.roundSaved', { number: rounds.length }));
     return rounds;
   };
 
@@ -86,7 +92,7 @@ const ConstellationsPage = () => {
         roster={session.roster}
         onRosterChange={changeRoster}
         history={session.rounds}
-        names={new Map(Object.entries(session.names))}
+        names={names}
         savedRoundHint={t('constellations.savedRoundHint')}
         onSaveRound={saveRound}
         freePlayers

@@ -21,7 +21,7 @@ import { FormSection, ToggleRow } from './EventFormParts';
 import { Draw, generateRound, historyStats, Level, Match, matchStats, pairKey, Team } from './constellationGenerator';
 
 export type RosterPlayer = {
-  /** Player id; for users without a player yet their user id (the match RPC then creates the player); `guest-…` for typed-in names. */
+  /** Player id; for users without a player yet their user id, for typed-in guests a new id (the match RPC then creates the player). */
   id: string;
   name: string;
   rating: number;
@@ -138,7 +138,8 @@ export const ConstellationsBoard = ({
   const addGuest = () => {
     const name = guestName.trim();
     if (!name) return;
-    const guest = { id: `guest-${crypto.randomUUID()}`, name, rating: 1000, gender: 'm', missing: true, active: true, mustPlay: false };
+    // A fresh player id: saving a round creates the guest player (cf. CreatePlayerDialog).
+    const guest = { id: crypto.randomUUID(), name, rating: 1000, gender: 'm', missing: true, active: true, mustPlay: false };
     changeRoster([...roster, guest]);
     setGuestName('');
   };
@@ -492,6 +493,40 @@ const TeamNames = ({ team, nameOf, className }: { team: Team; nameOf: (id: strin
     {team.map((id) => <span key={id} className='truncate'>{nameOf(id)}</span>)}
   </div>
 );
+
+/** Saves each match of a round without sets, for the players to enter their scores; returns what was saved and why the rest failed. */
+export async function saveRoundMatches(
+  matches: Match[],
+  { roster, names, event }: { roster: RosterPlayer[]; names: Map<string, string>; event?: string }
+): Promise<{ saved: Match[]; failed: string[] }> {
+  const fullName = (id: string) => roster.find((p) => p.id === id)?.name ?? names.get(id) ?? '';
+  const team = ([p1, p2]: Team) => ({
+    name: `${firstName(fullName(p1))}/${firstName(fullName(p2))}`,
+    player_1: p1,
+    player_1_rating: roster.find((p) => p.id === p1)?.rating ?? 1000,
+    player_2: p2,
+    player_2_rating: roster.find((p) => p.id === p2)?.rating ?? 1000,
+  });
+  const saved: Match[] = [];
+  const failed: string[] = [];
+  for (const [a, b] of matches) {
+    try {
+      await GamesRepository.reportScores({
+        sets: [],
+        team_a: team(a),
+        team_b: team(b),
+        event,
+        is_public: true,
+        player_names: Object.fromEntries([...a, ...b].map((id) => [id, fullName(id)])),
+      });
+      saved.push([a, b]);
+    } catch (error) {
+      captureException(error, { extra: { match: [a, b], eventId: event } });
+      failed.push((error as Error).message);
+    }
+  }
+  return { saved, failed };
+}
 
 /** Players of the given users, rated by the combined rating; users without player data get 1000. */
 export async function fetchRoster(users: { id: string; name: string }[]): Promise<RosterPlayer[]> {

@@ -6,18 +6,15 @@ import { toast } from 'sonner';
 import { ListError, ListSkeleton } from '@/components/list/ListParts';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DialogProps } from '@/contexts/DialogsProvider';
-import { GamesRepository } from '@/repository/GamesRepository';
 import { useEventMatches } from '@/tanstack/events';
 import { EventsUserView } from '@/types/supabaseTypes';
-import { ConstellationsBoard, fetchRoster, RosterPlayer } from './ConstellationsBoard';
-import { Match, roundsFromGames, Team } from './constellationGenerator';
+import { ConstellationsBoard, fetchRoster, RosterPlayer, saveRoundMatches } from './ConstellationsBoard';
+import { Match, roundsFromGames } from './constellationGenerator';
 
 type ConstellationCreationDialogProps = {
   users: { id: string; name: string }[];
   event: EventsUserView;
 };
-
-const firstName = (name: string) => name.split(' ')[0];
 
 const Body = ({ children }: { children: ReactNode }) => <DialogBody className='bg-muted/30 p-0'>{children}</DialogBody>;
 const Footer = ({ children }: { children: ReactNode }) => (
@@ -62,34 +59,10 @@ export const ConstellationCreationDialog = ({
     roster?.forEach((p) => map.set(p.id, p.name));
     return map;
   }, [games.data, roster]);
-  const nameOf = (id: string) => firstName(names.get(id) ?? '?');
-  const ratingOf = (id: string) => roster?.find((p) => p.id === id)?.rating ?? 1000;
 
   const saveRound = async (matches: Match[]) => {
     const number = history.length + 1;
-    const failed: string[] = [];
-    for (const [a, b] of matches) {
-      try {
-        const team = ([p1, p2]: Team) => ({
-          name: `${nameOf(p1)}/${nameOf(p2)}`,
-          player_1: p1,
-          player_1_rating: ratingOf(p1),
-          player_2: p2,
-          player_2_rating: ratingOf(p2),
-        });
-        await GamesRepository.reportScores({
-          sets: [],
-          team_a: team(a),
-          team_b: team(b),
-          event: payload.event.id,
-          is_public: true,
-          player_names: Object.fromEntries([...a, ...b].map((id) => [id, names.get(id) ?? ''])),
-        });
-      } catch (error) {
-        captureException(error, { extra: { match: [a, b], eventId: payload.event.id } });
-        failed.push((error as Error).message);
-      }
-    }
+    const { failed } = await saveRoundMatches(matches, { roster: roster ?? [], names, event: payload.event.id });
     const { data } = await games.refetch();
     if (failed.length) toast.error(t('events.constellations.saveFailed', { count: failed.length, message: failed[0] }));
     else toast.success(t('events.constellations.roundSaved', { number }));

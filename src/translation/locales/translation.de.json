@@ -2493,7 +2493,7 @@
     }
   },
   "constellations": {
-    "savedRoundHint": "Diese Runde ist auf diesem Gerät gespeichert.",
+    "savedRoundHint": "Diese Runde ist gespeichert. Die Spieler tragen ihre Ergebnisse unter „Spiele“ ein.",
     "reset": "Neu starten",
     "resetTitle": "Neu starten?",
     "resetDescription": "Entfernt alle Spieler und gespeicherten Runden von diesem Gerät."

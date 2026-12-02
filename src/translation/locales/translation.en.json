@@ -2493,7 +2493,7 @@
     }
   },
   "constellations": {
-    "savedRoundHint": "This round is saved on this device.",
+    "savedRoundHint": "This round is saved. The players enter their scores under “Matches”.",
     "reset": "Start over",
     "resetTitle": "Start over?",
     "resetDescription": "Removes all players and saved rounds from this device."
