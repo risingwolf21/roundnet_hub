@@ -3,7 +3,7 @@ import { test, expect, flow } from './fixtures';
 import { adminClient, ensureUser, grantUser, logPageOnFailure, signIn } from './helpers';
 
 // Correcting the sets of an existing match ("Sätze bearbeiten"): only participants with
-// games.update.score may, and the change is stored (RLS: games.is_match_participant, which
+// games.update.score (or admins with games.admin) may, and the change is stored (RLS: games.is_match_participant, which
 // also has to recognise accounts whose player id differs from their user id).
 const stamp = Date.now();
 const P = {
@@ -76,6 +76,28 @@ test.describe('Sätze korrigieren', () => {
     await page.goto(`/matches/${matchId}`);
     await page.getByRole('button', { name: 'Zurück', exact: true }).click();
     await expect(page).toHaveURL(/\/matches\/list$/);
+  });
+
+  test('an admin corrects the sets of a game they did not play in', { annotation: flow('games.sets') }, async ({ page }) => {
+    await grantUser(admin, ids.OUTSIDER, { feats: ['games'], perms: ['games.admin'] });
+    await signIn(page, P.OUTSIDER.email);
+    await page.goto(`/matches/${matchId}`);
+    await page.getByRole('button', { name: 'Ergebnis bearbeiten' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Sätze bearbeiten' });
+    await dialog.locator('input[type="number"]').nth(3).fill('18');
+    await dialog.getByRole('button', { name: 'Speichern' }).click();
+
+    await expect.poll(sets).toEqual(['21:19', '15:18']);
+  });
+
+  test('an admin deletes a game they did not play in, with a confirm step', { annotation: flow('games.delete') }, async ({ page }) => {
+    await signIn(page, P.OUTSIDER.email);
+    await page.goto(`/matches/${matchId}`);
+    await page.getByRole('button', { name: 'Spiel löschen', exact: true }).click();
+    await page.getByRole('button', { name: 'Bestätigen' }).click();
+    await expect(page).toHaveURL(/\/matches(\/list)?$/);
+    await expect.poll(async () => (await admin.schema('games').from('match').select('id').eq('id', matchId)).data?.length).toBe(0);
   });
 
   test.afterAll(async () => {

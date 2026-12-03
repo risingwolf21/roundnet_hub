@@ -404,6 +404,10 @@
           "title": "Sätze eines Spiels nachträglich korrigieren"
         },
         {
+          "id": "games.delete",
+          "title": "Falsch erstelltes Spiel löschen (Admin)"
+        },
+        {
           "id": "games.leaderboard",
           "title": "Rangliste / ELO"
         },
