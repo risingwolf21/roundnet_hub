@@ -41,7 +41,6 @@ export type Permission =
   | 'items.update.holder'
   | 'supabase.admin'
   | 'reset_user_password'
-  | 'admin.notify_users'
   | 'users.manage'
   | 'admin.analytics.view'
   | 'admin.audit.view'

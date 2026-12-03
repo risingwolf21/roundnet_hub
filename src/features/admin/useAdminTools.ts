@@ -1,5 +1,5 @@
 import { Permission } from '@/generated/supabase-types';
-import { ChartArea, Euro, GitMerge, History, KeyRound, RefreshCw, ScrollText, Send, Trophy, Users } from 'lucide-react';
+import { ChartArea, Euro, GitMerge, History, KeyRound, RefreshCw, ScrollText, Trophy, Users } from 'lucide-react';
 import { ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGrants } from '../auth/GrantsContext';
@@ -22,7 +22,6 @@ export const useAdminTools = () => {
         { title: t('browse.merge_accounts'), description: t('admin.dashboard.tools.mergeAccounts'), icon: GitMerge, path: '/admin/merge_accounts', perm: 'games.admin.merge_accounts' },
         { title: t('browse.playerzone'), description: t('admin.dashboard.tools.playerzone'), icon: RefreshCw, path: '/admin/playerzone', perm: 'playerzone.refresh' },
         { title: t('browse.bundesliga'), description: t('admin.dashboard.tools.bundesliga'), icon: Trophy, path: '/admin/bundesliga', perm: 'bundesliga.admin' },
-        { title: t('browse.notifyUsers'), description: t('admin.dashboard.tools.notify'), icon: Send, path: '/admin/notify_users', perm: 'admin.notify_users' },
       ],
     },
     {

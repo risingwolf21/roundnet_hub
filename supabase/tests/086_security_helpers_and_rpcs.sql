@@ -1,11 +1,11 @@
 -- Security hardening (20261002072326_security_hardening.sql):
 -- membership helpers, user_grants_view, grant RPCs, user_direct_grants,
--- private admin wrappers, admin_notify_emit, key_handover and
+-- private admin wrappers, notify_emit, key_handover and
 -- increase_challenge_stats_count.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 
-SELECT plan(98);
+SELECT plan(92);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (postgres, no JWT)
@@ -20,14 +20,13 @@ SELECT plan(98);
 --   sm_padmin  : supabase.admin (direct), no membership
 --   sm_gm      : grants.manage (direct)
 --   sm_analyst : admin.analytics.view (direct)
---   sm_notifier: admin.notify_users (direct)
 -- ---------------------------------------------------------------------------
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
 
 SELECT tests.create_supabase_user(n, n || '@sec-test.local')
 FROM unnest(ARRAY['sm_gadmin','sm_user','sm_user2','sm_trial','sm_trial_h','sm_req','sm_out',
-                  'sm_padmin','sm_gm','sm_analyst','sm_notifier']) n;
+                  'sm_padmin','sm_gm','sm_analyst']) n;
 
 CREATE FUNCTION pg_temp.u(text) RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT tests.get_supabase_uid($1) $$;
 CREATE FUNCTION pg_temp.rows(q text) RETURNS int LANGUAGE plpgsql AS $$
@@ -43,7 +42,7 @@ INSERT INTO public.event_group(id, name, visible, is_public, need_request_to_joi
 INSERT INTO public.permissions(name)
 SELECT unnest(ARRAY['event.comment','event.signup','event.edit','event.delete','event.manage.attendees',
                     'items.manage','challenge.manage','supabase.admin','grants.manage',
-                    'admin.analytics.view','admin.notify_users','drinks.select'])
+                    'admin.analytics.view','drinks.select'])
 ON CONFLICT DO NOTHING;
 INSERT INTO public.features(name) SELECT unnest(ARRAY['events','events.trials','items']) ON CONFLICT DO NOTHING;
 
@@ -78,8 +77,7 @@ SELECT pg_temp.u(x.u), 'perm', x.k FROM (VALUES
   ('sm_trial', 'event.edit'),
   ('sm_padmin', 'supabase.admin'),
   ('sm_gm', 'grants.manage'),
-  ('sm_analyst', 'admin.analytics.view'),
-  ('sm_notifier', 'admin.notify_users')
+  ('sm_analyst', 'admin.analytics.view')
 ) x(u, k);
 
 INSERT INTO public.events(id, "key", title, description, recurrence, "startingDateTime", "endDateTime", "group") VALUES
@@ -343,38 +341,12 @@ SELECT throws_ok($$ SELECT util.get_table_metadata(ARRAY['public']) $$,
   '42501', NULL, 'table metadata: anon has no EXECUTE');
 
 -- ===========================================================================
--- F. notifications.admin_notify_emit (7)
+-- F. notifications.notify_emit (1)
 -- ===========================================================================
 SELECT tests.authenticate_as('sm_user');
 SELECT throws_ok(
-  format($$ SELECT notifications.admin_notify_emit(ARRAY[%L]::uuid[], 'sm.test', 't', 'b', '{}'::jsonb, NULL, NULL, 'normal', NULL, NULL) $$, pg_temp.u('sm_user2')),
-  '42501', 'forbidden', 'admin_notify_emit: regular user forbidden');
-SELECT throws_ok(
   format($$ SELECT notifications.notify_emit(ARRAY[%L]::uuid[], 'sm.test', 't', 'b', '{}'::jsonb, NULL, NULL, 'normal', NULL, NULL) $$, pg_temp.u('sm_user2')),
   '42501', NULL, 'notify_emit: not executable by authenticated');
-
-SELECT tests.authenticate_as('sm_padmin');
-SELECT throws_ok(
-  format($$ SELECT notifications.admin_notify_emit(ARRAY[%L]::uuid[], 'sm.test', 't', 'b', '{}'::jsonb, NULL, NULL, 'normal', NULL, NULL) $$, pg_temp.u('sm_user2')),
-  '42501', 'forbidden', 'admin_notify_emit: requires admin.notify_users specifically');
-
-SELECT tests.authenticate_as('sm_notifier');
-SELECT is(
-  notifications.admin_notify_emit(ARRAY[pg_temp.u('sm_user')], 'sm.test', 't', 'b', '{}'::jsonb, NULL, NULL, 'normal', NULL, NULL),
-  1, 'admin_notify_emit: admin.notify_users can notify');
-SELECT is(
-  notifications.admin_notify_emit(ARRAY[]::uuid[], 'sm.test', 't', 'b', '{}'::jsonb, NULL, NULL, 'normal', NULL, NULL),
-  0, 'admin_notify_emit: empty recipient list');
-
-RESET ROLE;
-SELECT is(
-  (SELECT count(*)::int FROM notifications.notifications WHERE "user" = pg_temp.u('sm_user') AND topic = 'sm.test'),
-  1, 'admin_notify_emit: notification row created');
-
-SELECT tests.clear_authentication();
-SELECT throws_ok(
-  format($$ SELECT notifications.admin_notify_emit(ARRAY[%L]::uuid[], 'sm.test', 't', 'b', '{}'::jsonb, NULL, NULL, 'normal', NULL, NULL) $$, pg_temp.u('sm_user2')),
-  '42501', NULL, 'admin_notify_emit: anon has no EXECUTE');
 
 -- ===========================================================================
 -- G. key_handover (15)
