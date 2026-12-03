@@ -112,6 +112,8 @@ alter table public.announcement_groups enable row level security;
 alter table public.announcement_reads enable row level security;
 
 -- Created only through create_announcement(); the author and the creation time never change.
+-- Supabase grants everything on new tables to the API roles by default; start from nothing.
+revoke all on public.announcements, public.announcement_groups, public.announcement_reads from anon, authenticated;
 grant select, delete on public.announcements to authenticated;
 grant update (title, body, event, pinned_until) on public.announcements to authenticated;
 grant select on public.announcement_groups to authenticated;
