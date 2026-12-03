@@ -202,6 +202,61 @@ describe('ConstellationsPage', () => {
     expect(reportScores.mock.calls[0][0].rated).toBe(false);
   });
 
+  test('the index setting of a saved round can be changed until it is published', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+
+    const unrated = screen.getByRole('switch', { name: /Ohne Index-Wertung/ });
+    expect(unrated).not.toBeChecked();
+    fireEvent.click(unrated);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds[0].rated).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 veröffentlichen' }));
+    await waitFor(() => expect(reportScores).toHaveBeenCalled());
+    expect(reportScores.mock.calls[0][0].rated).toBe(false);
+    await waitFor(() => expect(screen.queryByRole('switch', { name: /Ohne Index-Wertung/ })).toBeNull());
+  });
+
+  test('the last unpublished round can be opened in the editor again', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave', 'Emil']);
+    fireEvent.click(screen.getByRole('switch', { name: /Ohne Index-Wertung/ }));
+    const games = () => within(screen.getByRole('list', { name: 'Spiele' })).getByRole('listitem').textContent;
+    const drawn = games();
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bearbeiten' }));
+
+    // Back to drawing round 1, with its game pinned and its index setting.
+    expect(screen.queryByRole('radio', { name: 'Runde 1 ✓' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Runde 1 speichern' })).toBeInTheDocument();
+    expect(games()).toBe(drawn?.replace('Netz 1', 'Netz 1fixiert'));
+    expect(screen.getByRole('switch', { name: /Ohne Index-Wertung/ })).toBeChecked();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds[0]).toMatchObject({ rated: false, published: false });
+  });
+
+  test('published rounds and earlier rounds cannot be edited', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    await screen.findByRole('radio', { name: 'Runde 1 ✓' });
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 2 speichern' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+    expect(screen.queryByRole('button', { name: 'Bearbeiten' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Runde 2 ✓' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 2 veröffentlichen' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Runde 2 veröffentlichen' })).toBeNull());
+    expect(screen.queryByRole('button', { name: 'Bearbeiten' })).toBeNull();
+  });
+
   test('a guest who is switched off can be removed', () => {
     render(<ConstellationsPage />);
     addGuests(['Anna', 'Ben']);
