@@ -4,7 +4,7 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { persistQueryClient } from '@tanstack/react-query-persist-client';
 import { EventRepository } from '@/repository/EventRepository';
 import { EventsUserView } from '@/types/supabaseTypes';
-import { t } from 'i18next';
+import { userErrorMessage } from '@/lib/userError';
 import { toast } from 'sonner';
 
 export const queryClient = new QueryClient({
@@ -26,7 +26,7 @@ export const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (err, variables, context, mutation) => {
       if (!mutation.meta?.suppressErrorToast) {
-        toast.error(t('errors.mutation'));
+        toast.error(userErrorMessage(err, 'errors.mutation'));
       }
       captureException(err, (scope) => {
         scope.setContext('mutation', {
@@ -47,7 +47,7 @@ export const queryClient = new QueryClient({
   }),
   queryCache: new QueryCache({
     onError: (err, query) => {
-      toast.error(t('errors.query'));
+      toast.error(userErrorMessage(err, 'errors.query'));
       captureException(err, (scope) => {
         scope.setContext('query', { queryHash: query.queryHash });
         return scope;

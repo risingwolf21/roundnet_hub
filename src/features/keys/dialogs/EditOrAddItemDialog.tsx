@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { DialogProps, useDialogs } from '@/contexts/DialogsProvider';
 import { ToggleRow } from '@/features/events/dialogs/EventFormParts';
 import { toast } from 'sonner';
+import { userErrorMessage } from '@/lib/userError';
 
 type EditOrAddItemDialogProps = {
   itemToEdit: ItemUpdate | null;
@@ -77,7 +78,7 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
           },
         },
         {
-          onError: (e) => toast.error(e.message),
+          onError: (e) => toast.error(userErrorMessage(e, 'errors.mutation')),
           onSuccess: () => onClose(),
         }
       );
@@ -93,7 +94,7 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
           },
         },
         {
-          onError: (e) => toast.error(e.message),
+          onError: (e) => toast.error(userErrorMessage(e, 'errors.mutation')),
           onSuccess: () => onClose(),
         }
       );

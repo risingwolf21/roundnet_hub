@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
 import { CreateOrUpdateChallengeDialog } from './dialogs/CreateOrUpdateChallengeDialog';
+import { errorReason } from '@/lib/userError';
 
 const MEDALS: Record<string, string> = { '1': '🥇', '2': '🥈', '3': '🥉' };
 
@@ -163,7 +164,7 @@ const ChallengeListPage = ({ selectedId }: { selectedId?: string }) => {
                 if (result) {
                   await insertChallengeMutation.mutateAsync(result, {
                     onError: (error) =>
-                      toast.error(t('challenge.createError', { error: error.message })),
+                      toast.error(t('challenge.createError', { error: errorReason(error) })),
                     onSuccess: (data) => {
                       toast.success(t('challenge.createSuccess'));
                       navigate('/challenges/' + data.id);

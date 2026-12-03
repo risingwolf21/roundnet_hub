@@ -192,7 +192,6 @@
       "notMemberOfGroupTitle": "Du bist nicht Mitglied dieser Gruppe",
       "notMemberOfGroup": "Das Event wird gespeichert, erscheint danach aber nicht in deiner Eventliste, da nur Mitglieder der Gruppe die Events sehen können.",
       "noRecurrenceSelected": "Keine Wiederholung ausgewählt.",
-      "unknownError": "Unbekannter Fehler.",
       "eventNotFound": "Event nicht gefunden.",
       "itemMtvGymPalazzo": "MTV Gym und Palazzo",
       "itemNone": "Nichts gewählt",
@@ -1163,6 +1162,25 @@
   "errors": {
     "mutation": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
     "query": "Daten konnten nicht geladen werden. Bitte lade die Seite neu.",
+    "reasons": {
+      "trialInviteInvalid": "Dieser Einladungslink ist nicht mehr gültig. Frag deine Trainer:innen nach einem neuen.",
+      "announcementsOff": "Ankündigungen sind in mindestens einer der gewählten Gruppen nicht freigeschaltet. Admins können das Feature unter Admin › Berechtigungen für die Gruppe einschalten.",
+      "notMemberOfEveryGroup": "Du kannst nur in Gruppen posten, in denen du Mitglied bist.",
+      "notGroupMember": "Dafür musst du Mitglied der Gruppe sein.",
+      "notGroupAdmin": "Das dürfen nur Admins der Gruppe.",
+      "eventClosed": "Für dieses Event kann die Antwort nicht mehr geändert werden.",
+      "challengeDayLimit": "Du hast heute schon die maximale Punktzahl für diese Challenge erreicht.",
+      "challengeWeekLimit": "Du hast diese Woche schon die maximale Punktzahl für diese Challenge erreicht.",
+      "challengeAutomated": "Diese Challenge wird automatisch gezählt. Punkte kannst du hier nicht selbst eintragen.",
+      "notInMatch": "Du kannst nur Spiele eintragen, in denen du selbst mitgespielt hast.",
+      "mustBePositive": "Die Anzahl muss größer als 0 sein.",
+      "duplicate": "Das gibt es schon.",
+      "sessionExpired": "Deine Anmeldung ist abgelaufen. Lade die App neu oder melde dich erneut an.",
+      "forbidden": "Dafür fehlt dir die Berechtigung. Wende dich an ein:e Admin.",
+      "appOutdated": "Die App ist nicht mehr aktuell. Bitte lade sie neu.",
+      "offline": "Keine Verbindung zum Server. Prüfe dein Internet und versuche es erneut.",
+      "unknown": "Bitte versuche es erneut."
+    },
     "route": {
       "title": "Etwas ist schiefgelaufen",
       "description": "Wir wurden automatisch benachrichtigt. Versuch es noch einmal oder geh zurück zur Startseite.",

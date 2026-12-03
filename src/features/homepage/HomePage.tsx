@@ -51,6 +51,7 @@ import { useGrants } from '../auth/GrantsContext';
 import { BundesligaHomeRow } from '../bundesliga/BundesligaHomeRow';
 import { EventItem } from '../events/components/EventItem';
 import { PlaceType } from '../events/types';
+import { errorReason } from '@/lib/userError';
 
 const UPCOMING_LIMIT = 5;
 
@@ -259,7 +260,7 @@ const DrinksSection = () => {
                     { drinks: [{ ...drink, count: 1 }] },
                     {
                       onSuccess: () => toast.info(t('home.drinkBooked')),
-                      onError: (error) => toast.error(t('home.drinkBookError', { error: error.message })),
+                      onError: (error) => toast.error(t('home.drinkBookError', { error: errorReason(error) })),
                     }
                   )
                 }

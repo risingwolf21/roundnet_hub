@@ -22,6 +22,7 @@ import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
 import { ReportSetsDialog } from './dialogs/ReportSetsDialog';
+import { errorReason } from '@/lib/userError';
 
 type Slot = { player: Player | null; user: User | null };
 
@@ -161,7 +162,7 @@ const MatchInformation = () => {
     if (!(await dialogs.confirm(t('games.information.deleteConfirm')))) return;
     deleteMatch.mutate(undefined, {
       onSuccess: () => navigate('/matches'),
-      onError: (error) => toast.error(t('games.information.deleteError', { error: error.message })),
+      onError: (error) => toast.error(t('games.information.deleteError', { error: errorReason(error) })),
     });
   };
 
@@ -170,7 +171,7 @@ const MatchInformation = () => {
     const { error } = await supabase.schema('games').rpc('apply_elo_for_match', { p_match: match.id });
     setApplyingElo(false);
     if (error) {
-      toast.error(t('games.information.applyEloError', { error: error.message }));
+      toast.error(t('games.information.applyEloError', { error: errorReason(error) }));
       return;
     }
     toast.success(t('games.information.applyEloSuccess'));

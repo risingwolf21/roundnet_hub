@@ -20,6 +20,7 @@ import { Minus, Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
+import { userErrorMessage } from '@/lib/userError';
 
 type Props = {
   options: (Player | PlayerWithSimpleUser)[];
@@ -219,7 +220,7 @@ const ReportScore = ({ open, onClose, payload }: DialogProps<{ eventId?: string 
         onSuccess: () => onClose(),
         onError: (error) => {
           captureException(error);
-          toast.error(error.message);
+          toast.error(userErrorMessage(error, 'errors.mutation'));
         },
       }
     );
