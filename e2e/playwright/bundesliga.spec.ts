@@ -97,7 +97,8 @@ test.describe('Bundesliga', () => {
     await expect(page.getByRole('heading', { name: TEAM_A.name })).toBeVisible();
     await expect(page.getByText('Mein Team', { exact: true })).toBeVisible();
     // Match day 1 away: shown from our side as a 5:0 win.
-    await expect(page.getByText('5:0')).toBeVisible();
+    // exact: the "Stand: …, 15:00" timestamp contains "5:0" too.
+    await expect(page.getByText('5:0', { exact: true })).toBeVisible();
     await expect(page.getByText('Sieg', { exact: true })).toBeVisible();
     // The encounter opens to its games; mine is marked, sets from our side.
     await expect(page.getByText('1 Spiel von dir')).toBeVisible();
