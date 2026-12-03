@@ -10,18 +10,29 @@ import { DialogProps, useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { FieldHint, FormSection, ToggleRow } from '@/features/events/dialogs/EventFormParts';
 import { cn } from '@/lib/utils';
-import { Announcement } from '@/repository/AnnouncementRepository';
-import { useAnnouncementAudience, useCreateAnnouncement, useUpdateAnnouncement } from '@/tanstack/announcements';
+import { Announcement, AnnouncementImage } from '@/repository/AnnouncementRepository';
+import {
+  useAnnouncementAudience,
+  useAnnouncementImages,
+  useCreateAnnouncement,
+  useSaveAnnouncementImages,
+  useUpdateAnnouncement,
+} from '@/tanstack/announcements';
 import { useEvents } from '@/tanstack/events';
 import { useGroups } from '@/tanstack/groups';
 import { addDays, endOfDay, format } from 'date-fns';
-import { CalendarDays, ChevronRight, Info, Plus, Send, SlidersHorizontal, Type, Users, X } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { CalendarDays, ChevronRight, ImageIcon, Info, Plus, Send, SlidersHorizontal, Type, Users, X } from 'lucide-react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 
 const FORM_ID = 'create-or-update-announcement-form';
 const TITLE_MAX = 120;
 const BODY_MAX = 4000;
+const MAX_IMAGES = 4;
+
+/** A stored image, or a newly picked file shown from an object URL until it is saved. */
+type FormImage = { key: string; url: string; stored?: AnnouncementImage; file?: File };
 
 type Payload = { announcement?: Announcement };
 
@@ -34,6 +45,7 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
   const { data: upcoming = [] } = useEvents('upcoming');
   const createAnnouncement = useCreateAnnouncement();
   const updateAnnouncement = useUpdateAnnouncement();
+  const saveImages = useSaveAnnouncementImages();
 
   const editing = !!announcement;
   const [title, setTitle] = useState(announcement?.title ?? '');
@@ -43,9 +55,18 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
   const [eventId, setEventId] = useState<string | null>(announcement?.event ?? null);
   const [pinnedUntil, setPinnedUntil] = useState<Date | null>(() => (announcement?.pinned_until ? new Date(announcement.pinned_until) : null));
   const [submitted, setSubmitted] = useState(false);
+  const { data: storedImages = [] } = useAnnouncementImages(announcement?.id ?? '', !!announcement);
+  // null until the images are changed: shows the stored ones as they load.
+  const [changedImages, setChangedImages] = useState<FormImage[] | null>(null);
+  const images: FormImage[] = changedImages ?? storedImages.map((x) => ({ key: x.id, url: x.url, stored: x }));
+  const objectUrls = useRef<string[]>([]);
+  useEffect(() => {
+    const urls = objectUrls.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   const { data: audience } = useAnnouncementAudience(editing ? [] : groupIds);
-  const saving = createAnnouncement.isPending || updateAnnouncement.isPending;
+  const saving = createAnnouncement.isPending || updateAnnouncement.isPending || saveImages.isPending;
 
   const titleError = submitted && (title.trim().length === 0 || title.length > TITLE_MAX);
   const bodyError = body.length > BODY_MAX;
@@ -66,6 +87,19 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
     if (id) setEventId(id);
   };
 
+  const addImages = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    const room = MAX_IMAGES - images.length;
+    if (files.length > room) toast.info(t('announcements.images.tooMany', { max: MAX_IMAGES }));
+    const added = files.slice(0, room).map((file) => {
+      const url = URL.createObjectURL(file);
+      objectUrls.current.push(url);
+      return { key: url, url, file };
+    });
+    setChangedImages([...images, ...added]);
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (saving) return;
@@ -78,12 +112,18 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
       event: linkEvent ? eventId : null,
       pinned_until: pinnedUntil ? endOfDay(pinnedUntil).toISOString() : null,
     };
+    const files = images.flatMap((x) => (x.file ? [x.file] : []));
     try {
       if (announcement) {
         await updateAnnouncement.mutateAsync({ id: announcement.id, draft });
+        const removed = storedImages.filter((s) => !images.some((x) => x.stored?.id === s.id));
+        if (removed.length > 0 || files.length > 0) {
+          const kept = images.flatMap((x) => (x.stored ? [x.stored] : []));
+          await saveImages.mutateAsync({ id: announcement.id, kept, removed, added: files });
+        }
         onClose(announcement.id);
       } else {
-        onClose(await createAnnouncement.mutateAsync({ ...draft, groups: groupIds }));
+        onClose(await createAnnouncement.mutateAsync({ ...draft, groups: groupIds, files }));
       }
     } catch {
       // The mutation cache shows the error toast; the form stays open.
@@ -169,6 +209,32 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
                 />
                 <FieldHint error={bodyError}>{t('announcements.form.bodyHint', { count: body.length, max: BODY_MAX })}</FieldHint>
               </Field>
+            </FormSection>
+
+            <FormSection icon={ImageIcon} title={t('announcements.images.title', { count: images.length, max: MAX_IMAGES })}>
+              <div className="flex flex-wrap gap-2">
+                {images.map((image, i) => (
+                  <div key={image.key} className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                    <img src={image.url} alt={t('announcements.images.alt', { index: i + 1 })} className="size-full object-cover" />
+                    <button
+                      type="button"
+                      className="absolute top-0.5 right-0.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white"
+                      aria-label={t('announcements.images.remove', { index: i + 1 })}
+                      onClick={() => setChangedImages(images.filter((x) => x.key !== image.key))}
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </div>
+                ))}
+                {images.length < MAX_IMAGES && (
+                  <label className="flex size-16 shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed bg-muted/40 text-[11px] font-semibold focus-within:ring-2 focus-within:ring-ring">
+                    <Plus className="size-4" />
+                    {t('announcements.images.add')}
+                    <input id="announcement-images" type="file" accept="image/*" multiple className="sr-only" onChange={addImages} />
+                  </label>
+                )}
+              </div>
+              {images.length === 0 && <FieldHint>{t('announcements.images.hint', { max: MAX_IMAGES })}</FieldHint>}
             </FormSection>
 
             <FormSection icon={SlidersHorizontal} title={t('announcements.form.options')}>

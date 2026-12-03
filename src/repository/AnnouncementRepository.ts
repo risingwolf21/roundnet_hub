@@ -32,6 +32,20 @@ export type AnnouncementDraft = {
   pinned_until: string | null;
 };
 
+/** A stored image with a signed URL (private bucket `announcement`, valid for an hour). */
+export type AnnouncementImage = { id: string; path: string; position: number; url: string };
+
+const IMAGE_BUCKET = 'announcement';
+const SIGNED_URL_SECONDS = 60 * 60;
+
+/** Signed URLs by path; paths the reader may not open are left out. */
+const signImages = async (paths: string[]): Promise<Map<string, string>> => {
+  if (paths.length === 0) return new Map();
+  const { data, error } = await supabase.storage.from(IMAGE_BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS);
+  if (error) throw error;
+  return new Map(data.filter((x) => x.signedUrl && x.path).map((x) => [x.path!, x.signedUrl]));
+};
+
 export type AnnouncementReader = { user_id: string; display_name: string; avatar_url: string | null; read_at: string | null };
 
 const toAnnouncement = (row: ViewRow): Announcement => ({
@@ -70,8 +84,8 @@ export const AnnouncementRepository = {
     return data ? toAnnouncement(data) : null;
   },
 
-  /** Creates it and sends the push to the groups' members; returns the new id. */
-  async create(draft: AnnouncementDraft): Promise<string> {
+  /** Creates it and sends the push to the groups' members; returns the new id. Images must already be uploaded into `<id>/`. */
+  async create(draft: AnnouncementDraft, id?: string, images: string[] = []): Promise<string> {
     const { data } = await supabase
       .rpc('create_announcement', {
         p_title: draft.title,
@@ -79,6 +93,8 @@ export const AnnouncementRepository = {
         p_groups: draft.groups,
         p_event: draft.event ?? undefined,
         p_pinned_until: draft.pinned_until ?? undefined,
+        p_id: id,
+        p_images: images,
       })
       .throwOnError();
     return data as string;
@@ -93,8 +109,49 @@ export const AnnouncementRepository = {
       .throwOnError();
   },
 
+  /** Deletes it, then its image files (rows go with the announcement; files left behind are cleaned up nightly). */
   async remove(id: string): Promise<void> {
+    const { data: images } = await supabase.from('announcement_images').select('path').eq('announcement', id).throwOnError();
     await supabase.from('announcements').delete().eq('id', id).throwOnError();
+    await AnnouncementRepository.removeImageFiles((images ?? []).map((x) => x.path));
+  },
+
+  async fetchImages(id: string): Promise<AnnouncementImage[]> {
+    const { data } = await supabase.from('announcement_images').select('id, path, position').eq('announcement', id).order('position').throwOnError();
+    const urls = await signImages((data ?? []).map((x) => x.path));
+    return (data ?? []).filter((x) => urls.has(x.path)).map((x) => ({ ...x, url: urls.get(x.path)! }));
+  },
+
+  /** Signed URL of the first image per announcement, for the list. */
+  async fetchThumbnails(): Promise<Record<string, string>> {
+    const { data } = await supabase.from('announcement_images').select('announcement, path').eq('position', 0).throwOnError();
+    const urls = await signImages((data ?? []).map((x) => x.path));
+    return Object.fromEntries((data ?? []).filter((x) => urls.has(x.path)).map((x) => [x.announcement, urls.get(x.path)!]));
+  },
+
+  /** Uploads a JPEG into the announcement's folder; returns its path. */
+  async uploadImage(announcementId: string, file: Blob): Promise<string> {
+    const path = `${announcementId}/${crypto.randomUUID()}.jpg`;
+    const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, file, { contentType: 'image/jpeg' });
+    if (error) throw error;
+    return path;
+  },
+
+  /** Best effort: whatever fails here is removed by the nightly cleanup. */
+  async removeImageFiles(paths: string[]): Promise<void> {
+    if (paths.length > 0) await supabase.storage.from(IMAGE_BUCKET).remove(paths);
+  },
+
+  async addImages(announcementId: string, images: { path: string; position: number }[]): Promise<void> {
+    if (images.length === 0) return;
+    await supabase.from('announcement_images').insert(images.map((x) => ({ ...x, announcement: announcementId }))).throwOnError();
+  },
+
+  /** Deletes the rows, then the files. */
+  async deleteImages(images: AnnouncementImage[]): Promise<void> {
+    if (images.length === 0) return;
+    await supabase.from('announcement_images').delete().in('id', images.map((x) => x.id)).throwOnError();
+    await AnnouncementRepository.removeImageFiles(images.map((x) => x.path));
   },
 
   async markRead(id: string): Promise<void> {
