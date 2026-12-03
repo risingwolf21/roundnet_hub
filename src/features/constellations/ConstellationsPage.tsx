@@ -1,6 +1,6 @@
 import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RotateCcw, Send, Settings2 } from 'lucide-react';
+import { Pencil, RotateCcw, Send, Settings2 } from 'lucide-react';
 import { captureException } from '@sentry/react';
 import { toast } from 'sonner';
 
@@ -164,9 +164,25 @@ const ConstellationsPage = () => {
             </FormSection>
           )
         }
-        savedRoundFooter={(i) =>
+        savedRoundFooter={(i, edit) =>
           !session.rounds[i]?.published && (
             <Footer>
+              {i === session.rounds.length - 1 && (
+                <Button
+                  variant='outline'
+                  className='flex-1 md:flex-none'
+                  disabled={publishing}
+                  onClick={() => {
+                    // Back into the editor: the round is saved again from there.
+                    const rounds = session.rounds.slice(0, -1);
+                    update({ ...session, rounds });
+                    edit(rounds.map((r) => r.matches), session.rounds[i].matches, !session.rounds[i].rated);
+                  }}
+                >
+                  <Pencil />
+                  {t('constellations.editRound')}
+                </Button>
+              )}
               <Button className='flex-1 md:flex-none md:min-w-48' onClick={() => publishRound(i)} disabled={publishing}>
                 {publishing ? <Spinner /> : <Send />}
                 {t('constellations.publishRound', { number: i + 1 })}

@@ -68,8 +68,8 @@ type ConstellationsBoardProps = {
   /** Full names of players in saved rounds who may no longer be in the roster. */
   names?: Map<string, string>;
   savedRoundHint: (index: number) => string;
-  /** Extra footer of a saved round, e.g. to publish it. */
-  savedRoundFooter?: (index: number) => ReactNode;
+  /** Extra footer of a saved round, e.g. to publish it; `edit` reopens the given matches as the new round to draw. */
+  savedRoundFooter?: (index: number, edit: (history: Match[][], matches: Match[], unrated: boolean) => void) => ReactNode;
   /** Shown below a saved round's matches, e.g. its settings while it can still be changed. */
   savedRoundContent?: (index: number) => ReactNode;
   /** Deletes a saved round's matches and returns all saved rounds afterwards, or null when nothing changed. */
@@ -175,6 +175,14 @@ export const ConstellationsBoard = ({
     } finally {
       setSaving(false);
     }
+  };
+
+  /** Opens matches in the editor again, pinned so the round stays as it was until it is changed. */
+  const editRound = (nextHistory: Match[][], matches: Match[], unrated: boolean) => {
+    const next = { ...settings, unrated };
+    setSettings(next);
+    redraw({ history: nextHistory, settings: next, pinned: matches });
+    setViewedRound(null);
   };
 
   const deleteRound = async (index: number) => {
@@ -541,7 +549,7 @@ export const ConstellationsBoard = ({
           </Button>
         </Footer>
       )}
-      {!isDraft && savedRoundFooter?.(viewedRound)}
+      {!isDraft && savedRoundFooter?.(viewedRound, editRound)}
     </>
   );
 };
