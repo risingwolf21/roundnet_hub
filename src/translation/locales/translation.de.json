@@ -634,7 +634,8 @@
       "moreAttention": "Offene Aufgaben",
       "moreDescription": "Alle weiteren Bereiche der App"
     },
-    "constellations": "Konstellationen"
+    "constellations": "Konstellationen",
+    "announcements": "Ankündigungen"
   },
   "search": {
     "title": "Spieler suchen",
@@ -1436,8 +1437,10 @@
         "group_request_received": "Neue Beitrittsanfrage",
         "group_request_confirmed": "Beitrittsanfrage bestätigt",
         "item_handover": "Schlüsselübergabe",
-        "drink_payment_fulfilled": "Zahlung bestätigt"
-      }
+        "drink_payment_fulfilled": "Zahlung bestätigt",
+        "announcement_created": "Neue Ankündigung"
+      },
+      "categoryAnnouncements": "Ankündigungen"
     },
     "lastSeenAt": "Zuletzt aktiv {{ date, ago }}",
     "offline": "Du bist offline. Es werden gespeicherte Daten angezeigt.",
@@ -2086,7 +2089,12 @@
     "unreadNotifications_one": "{{count}} ungelesene Benachrichtigung",
     "unreadNotifications_other": "{{count}} ungelesene Benachrichtigungen",
     "upcoming": "Demnächst",
-    "explore": "Entdecken"
+    "explore": "Entdecken",
+    "newAnnouncement": "Neue Ankündigung",
+    "moreAnnouncements_one": "+{{count}} weitere",
+    "moreAnnouncements_other": "+{{count}} weitere",
+    "readAnnouncement": "Lesen",
+    "allAnnouncements": "Alle Ankündigungen"
   },
   "pwa": {
     "updateReady": {
@@ -2504,5 +2512,71 @@
     "roundPartlyDeleted_one": "{{count}} Spiel hat schon Ergebnisse und bleibt",
     "roundPartlyDeleted_other": "{{count}} Spiele haben schon Ergebnisse und bleiben",
     "deleteRoundFailed": "Die Runde konnte nicht gelöscht werden"
+  },
+  "announcements": {
+    "create": "Ankündigung erstellen",
+    "pinned": "Angeheftet",
+    "new": "Neu",
+    "earlier": "Früher",
+    "unknownAuthor": "Unbekannt",
+    "loadError": "Ankündigungen konnten nicht geladen werden",
+    "empty": "Noch keine Ankündigungen",
+    "emptyDescription": "Hier erscheinen Nachrichten an deine Gruppen, zum Beispiel Infos zu Spieltagen.",
+    "noneSelected": "Keine Ankündigung ausgewählt",
+    "noneSelectedDescription": "Wähle links eine Ankündigung aus, um sie zu lesen.",
+    "detail": {
+      "title": "Ankündigung",
+      "edit": "Bearbeiten",
+      "edited": "bearbeitet",
+      "pinnedUntil": "Angeheftet bis {{date}}",
+      "notFound": "Ankündigung nicht gefunden",
+      "notFoundDescription": "Sie wurde gelöscht oder ist nicht an deine Gruppen gerichtet."
+    },
+    "delete": {
+      "action": "Ankündigung löschen",
+      "confirm": "Ankündigung löschen?",
+      "description": "Die Ankündigung verschwindet für alle Empfänger. Das lässt sich nicht rückgängig machen."
+    },
+    "readStatus": {
+      "title": "Gelesen von {{read}} / {{total}}",
+      "onlyYou": "Nur du und die Gruppenadmins sehen das",
+      "privacy": "Nur der Autor und die Admins der Gruppen sehen, wer gelesen hat.",
+      "read": "Gelesen",
+      "unread": "Noch nicht",
+      "nobody": "Niemand",
+      "loadError": "Lesestatus konnte nicht geladen werden"
+    },
+    "form": {
+      "titleCreate": "Neue Ankündigung",
+      "titleEdit": "Ankündigung bearbeiten",
+      "groups": "Gruppen",
+      "groupsHint": "Wer in mehreren der Gruppen ist, bekommt nur eine Nachricht.",
+      "groupsFixed": "Die Gruppen lassen sich nach dem Senden nicht mehr ändern.",
+      "addGroup": "Gruppe",
+      "removeGroup": "{{group}} entfernen",
+      "groupRequired": "Wähle mindestens eine Gruppe.",
+      "audience_one": "Erreicht {{count}} Person",
+      "audience_other": "Erreicht {{count}} Personen",
+      "content": "Inhalt",
+      "titleLabel": "Titel",
+      "titlePlaceholder": "z. B. Spieltag in Mannheim",
+      "titleRequired": "Gib einen Titel ein.",
+      "bodyLabel": "Text",
+      "bodyPlaceholder": "Was sollen alle wissen?",
+      "bodyHint": "{{count}} / {{max}} Zeichen",
+      "options": "Optionen",
+      "linkEvent": "Mit Event verknüpfen",
+      "linkEventHint": "Zeigt das Event unter der Ankündigung.",
+      "chooseEvent": "Event auswählen",
+      "eventChosen": "Verknüpftes Event",
+      "eventRequired": "Wähle ein Event oder schalte die Option aus.",
+      "pin": "Oben anheften",
+      "pinHint": "Bleibt bis zum gewählten Tag ganz oben.",
+      "pinUntil": "Angeheftet bis",
+      "send": "Senden",
+      "sendTo_one": "An {{count}} Person senden",
+      "sendTo_other": "An {{count}} Personen senden",
+      "save": "Speichern"
+    }
   }
 }

@@ -1,0 +1,83 @@
+import { useGrants } from '@/features/auth/GrantsContext';
+import { queryClient } from '@/lib/queryClient';
+import { Announcement, AnnouncementDraft, AnnouncementRepository } from '@/repository/AnnouncementRepository';
+import { useMutation, useQuery } from '@tanstack/react-query';
+
+export const announcementKeys = {
+  all: ['announcements'] as const,
+  list: () => [...announcementKeys.all, 'list'] as const,
+  detail: (id: string) => [...announcementKeys.all, 'detail', id] as const,
+  readStatus: (id: string) => [...announcementKeys.all, 'readStatus', id] as const,
+  audience: (groupIds: string[]) => [...announcementKeys.all, 'audience', [...groupIds].sort()] as const,
+};
+
+export const useAnnouncements = (enabled = true) =>
+  useQuery({
+    queryKey: announcementKeys.list(),
+    queryFn: () => AnnouncementRepository.fetchAll(),
+    enabled,
+  });
+
+/** Unread announcements of the last 14 days, for the sidebar badge and the home page. */
+export const useNewAnnouncements = () => {
+  const { hasFeat } = useGrants();
+  const { data = [] } = useAnnouncements(hasFeat('announcements'));
+  return data.filter((x) => x.is_new);
+};
+
+export const useAnnouncement = (id: string) =>
+  useQuery({
+    queryKey: announcementKeys.detail(id),
+    queryFn: () => AnnouncementRepository.fetchOne(id),
+    // Show the row from the list right away while the detail loads.
+    placeholderData: () => queryClient.getQueryData<Announcement[]>(announcementKeys.list())?.find((x) => x.id === id),
+  });
+
+export const useAnnouncementReadStatus = (id: string, enabled: boolean) =>
+  useQuery({
+    queryKey: announcementKeys.readStatus(id),
+    queryFn: () => AnnouncementRepository.fetchReadStatus(id),
+    enabled,
+  });
+
+export const useAnnouncementAudience = (groupIds: string[]) => {
+  const { user } = useGrants();
+  return useQuery({
+    queryKey: announcementKeys.audience(groupIds),
+    queryFn: () => AnnouncementRepository.fetchAudienceSize(groupIds, user.id),
+    enabled: groupIds.length > 0,
+  });
+};
+
+const invalidateAll = () => queryClient.invalidateQueries({ queryKey: announcementKeys.all });
+
+export const useCreateAnnouncement = () =>
+  useMutation({
+    mutationFn: (draft: AnnouncementDraft) => AnnouncementRepository.create(draft),
+    onSuccess: invalidateAll,
+  });
+
+export const useUpdateAnnouncement = () =>
+  useMutation({
+    mutationFn: ({ id, draft }: { id: string; draft: Omit<AnnouncementDraft, 'groups'> }) => AnnouncementRepository.update(id, draft),
+    onSuccess: invalidateAll,
+  });
+
+export const useDeleteAnnouncement = () =>
+  useMutation({
+    mutationFn: (id: string) => AnnouncementRepository.remove(id),
+    onSuccess: invalidateAll,
+  });
+
+/** Marks it read and updates the cached list at once, so the badge drops without a refetch. */
+export const useMarkAnnouncementRead = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: (id: string) => AnnouncementRepository.markRead(id),
+    onMutate: (id) => {
+      const now = new Date().toISOString();
+      const mark = (x: Announcement) => (x.id === id && !x.read_at ? { ...x, read_at: now, is_new: false } : x);
+      queryClient.setQueryData<Announcement[]>(announcementKeys.list(), (list) => list?.map(mark));
+      queryClient.setQueryData<Announcement | null>(announcementKeys.detail(id), (x) => (x ? mark(x) : x));
+    },
+  });

@@ -227,7 +227,12 @@ SELECT set_eq(
     'games.merge_guest_player',
     'notifications.upsert_webpush_subscription',
     'notifications.admin_notify_emit',
-    'util.get_table_metadata'
+    'util.get_table_metadata',
+    'public.can_see_announcement',
+    'public.can_manage_announcement',
+    'public.create_announcement',
+    'public.mark_announcement_read',
+    'public.announcement_read_status'
   ],
   'only allow-listed SECURITY DEFINER functions are executable by authenticated'
 );

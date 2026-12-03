@@ -3,7 +3,7 @@ import { Navigate, Outlet, RouteObject, RouterNavigateOptions, RouterProvider, T
 import { useApplication } from './features/auth/ApplicationContext';
 import { SplitRoute } from './components/layout/SplitView';
 import { ScrollRestorer } from './components/ScrollRestorer';
-import { Swords, Trophy, Users } from 'lucide-react';
+import { Megaphone, Swords, Trophy, Users } from 'lucide-react';
 
 import { Has } from './hooks/useGrants';
 import { sentryCreateBrowserRouter } from './instrument';
@@ -226,6 +226,35 @@ const createRouter = (user: UserWithGroups | null) =>
                     {
                       path: ':challengeId',
                       element: <Pages.ChallengeInfoScreen />,
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              path: '/announcements',
+              element: (
+                <Has feat={'announcements'} fallback={<Pages.FeatureLockedRouteElement />}>
+                  <Outlet />
+                </Has>
+              ),
+              errorElement: <Pages.ErrorRouteElement />,
+              children: [
+                {
+                  index: true,
+                  element: <Navigate to="/announcements/list" />,
+                },
+                {
+                  element: <SplitRoute param="announcementId" list={(id) => <Pages.AnnouncementList selectedId={id} />}
+                    emptyIcon={<Megaphone />} emptyTitle="announcements.noneSelected" emptyDescription="announcements.noneSelectedDescription" />,
+                  children: [
+                    {
+                      path: 'list',
+                      element: <Pages.AnnouncementList />,
+                    },
+                    {
+                      path: ':announcementId',
+                      element: <Pages.AnnouncementPage />,
                     },
                   ],
                 },

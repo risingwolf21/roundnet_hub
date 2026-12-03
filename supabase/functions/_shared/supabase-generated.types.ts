@@ -1498,6 +1498,131 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcement_groups: {
+        Row: {
+          announcement: string
+          group: string
+        }
+        Insert: {
+          announcement: string
+          group: string
+        }
+        Update: {
+          announcement?: string
+          group?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_groups_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_groups_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_groups_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_group"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcement_reads: {
+        Row: {
+          announcement: string
+          read_at: string
+          user: string
+        }
+        Insert: {
+          announcement: string
+          read_at?: string
+          user?: string
+        }
+        Update: {
+          announcement?: string
+          read_at?: string
+          user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_reads_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_reads_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_reads_user_fkey"
+            columns: ["user"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcements: {
+        Row: {
+          author: string | null
+          body: string
+          created_at: string
+          edited_at: string | null
+          event: string | null
+          id: string
+          pinned_until: string | null
+          title: string
+        }
+        Insert: {
+          author?: string | null
+          body?: string
+          created_at?: string
+          edited_at?: string | null
+          event?: string | null
+          id?: string
+          pinned_until?: string | null
+          title: string
+        }
+        Update: {
+          author?: string | null
+          body?: string
+          created_at?: string
+          edited_at?: string | null
+          event?: string | null
+          id?: string
+          pinned_until?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_author_fkey"
+            columns: ["author"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_event_fkey"
+            columns: ["event"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_config: {
         Row: {
           key: string
@@ -2968,6 +3093,41 @@ export type Database = {
       }
     }
     Views: {
+      announcements_user_view: {
+        Row: {
+          author: string | null
+          author_avatar: string | null
+          author_name: string | null
+          body: string | null
+          can_manage: boolean | null
+          created_at: string | null
+          edited_at: string | null
+          event: string | null
+          groups: string[] | null
+          id: string | null
+          is_new: boolean | null
+          is_pinned: boolean | null
+          pinned_until: string | null
+          read_at: string | null
+          title: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_author_fkey"
+            columns: ["author"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_event_fkey"
+            columns: ["event"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenge_podium: {
         Row: {
           challenge_id: string | null
@@ -3318,6 +3478,15 @@ export type Database = {
           group_name: string
         }[]
       }
+      announcement_read_status: {
+        Args: { p_announcement: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          read_at: string
+          user_id: string
+        }[]
+      }
       apply_series_occurrences: {
         Args: {
           p_series_id: string
@@ -3363,11 +3532,29 @@ export type Database = {
         }
         Returns: string
       }
+      can_manage_announcement: {
+        Args: { p_announcement: string }
+        Returns: boolean
+      }
+      can_see_announcement: {
+        Args: { p_announcement: string }
+        Returns: boolean
+      }
       check_reply_to: {
         Args: {
           value: string
         }
         Returns: boolean
+      }
+      create_announcement: {
+        Args: {
+          p_body: string
+          p_event?: string
+          p_groups: string[]
+          p_pinned_until?: string
+          p_title: string
+        }
+        Returns: string
       }
       create_event_transformation_by_key: {
         Args: {
@@ -3702,6 +3889,10 @@ export type Database = {
           key_id: number
           holder: string
         }[]
+      }
+      mark_announcement_read: {
+        Args: { p_announcement: string }
+        Returns: undefined
       }
       purge_bundesliga_cache: {
         Args: Record<PropertyKey, never>

@@ -503,6 +503,28 @@
       ]
     },
     {
+      "id": "announcements",
+      "title": "Ankündigungen",
+      "flows": [
+        {
+          "id": "announcements.create",
+          "title": "Ankündigung an eigene Gruppe senden, ein Push pro Person"
+        },
+        {
+          "id": "announcements.read",
+          "title": "Mitglied liest sie über die Startseite (markiert gelesen)"
+        },
+        {
+          "id": "announcements.readStatus",
+          "title": "Autor sieht, wer gelesen hat"
+        },
+        {
+          "id": "announcements.manage",
+          "title": "Autor bearbeitet und löscht sie"
+        }
+      ]
+    },
+    {
       "id": "notifications",
       "title": "Benachrichtigungen",
       "flows": [
