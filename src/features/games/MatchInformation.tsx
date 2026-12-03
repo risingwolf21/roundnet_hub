@@ -140,8 +140,8 @@ const MatchInformation = () => {
   const matchMember = [...teamA, ...teamB].some(isMine);
 
   const canEditScores = matchMember && hasPerm('games.update.score');
-  // Same rule as the row-level policy: participants with `games.delete.own`.
-  const canDelete = matchMember && hasPerm('games.delete.own');
+  // Same rule as the row-level policy: participants with `games.delete.own`, or `games.admin` for any game.
+  const canDelete = (matchMember && hasPerm('games.delete.own')) || hasPerm('games.admin');
 
   const historyOf = (slot: Slot) => match.elo_history.find((x) => x.user === slot.player?.player);
   const hasEloHistory = match.elo_history.length > 0;

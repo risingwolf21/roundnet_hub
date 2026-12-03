@@ -32,6 +32,7 @@ export type Permission =
   | 'event.signup'
   | 'event.signup.trainer'
   | 'games.create'
+  | 'games.admin'
   | 'games.admin.view'
   | 'games.delete.own'
   | 'games.update.score'

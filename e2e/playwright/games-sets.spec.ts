@@ -78,6 +78,16 @@ test.describe('Sätze korrigieren', () => {
     await expect(page).toHaveURL(/\/matches\/list$/);
   });
 
+  test('an admin deletes a game they did not play in, with a confirm step', { annotation: flow('games.delete') }, async ({ page }) => {
+    await grantUser(admin, ids.OUTSIDER, { feats: ['games'], perms: ['games.admin'] });
+    await signIn(page, P.OUTSIDER.email);
+    await page.goto(`/matches/${matchId}`);
+    await page.getByRole('button', { name: 'Spiel löschen', exact: true }).click();
+    await page.getByRole('button', { name: 'Bestätigen' }).click();
+    await expect(page).toHaveURL(/\/matches(\/list)?$/);
+    await expect.poll(async () => (await admin.schema('games').from('match').select('id').eq('id', matchId)).data?.length).toBe(0);
+  });
+
   test.afterAll(async () => {
     try {
       if (matchId) {
