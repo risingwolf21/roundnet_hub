@@ -503,6 +503,40 @@
       ]
     },
     {
+      "id": "announcements",
+      "title": "Ankündigungen",
+      "flows": [
+        {
+          "id": "announcements.create",
+          "title": "Ankündigung an eigene Gruppe senden, ein Push pro Person"
+        },
+        {
+          "id": "announcements.read",
+          "title": "Mitglied liest sie über die Startseite (markiert gelesen)"
+        },
+        {
+          "id": "announcements.readStatus",
+          "title": "Autor sieht, wer gelesen hat"
+        },
+        {
+          "id": "announcements.react",
+          "title": "Mitglied reagiert, wechselt die Reaktion und sieht, wer reagiert hat"
+        },
+        {
+          "id": "announcements.comment",
+          "title": "Kommentieren, antworten (Push an Autor und Angesprochene), löschen und Kommentare ausschalten"
+        },
+        {
+          "id": "announcements.manage",
+          "title": "Autor bearbeitet und löscht sie"
+        },
+        {
+          "id": "announcements.images",
+          "title": "Ankündigung mit Bild senden, Bild ansehen (Vollbild)"
+        }
+      ]
+    },
+    {
       "id": "notifications",
       "title": "Benachrichtigungen",
       "flows": [
@@ -548,11 +582,6 @@
         {
           "id": "admin.nav.mobile",
           "title": "Handy: Admin-Werkzeuge im „Mehr“-Panel"
-        },
-        {
-          "id": "admin.notify",
-          "title": "Benutzer benachrichtigen",
-          "boundary": true
         },
         {
           "id": "admin.merge",

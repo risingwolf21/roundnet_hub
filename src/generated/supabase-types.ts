@@ -23,6 +23,7 @@ export type Permission =
   | 'event.cancel'
   | 'event.comment'
   | 'event.create.constellations'
+  | 'announcements.create'
   | 'constellations.use'
   | 'event.delete'
   | 'event.transform'
@@ -40,7 +41,6 @@ export type Permission =
   | 'items.update.holder'
   | 'supabase.admin'
   | 'reset_user_password'
-  | 'admin.notify_users'
   | 'users.manage'
   | 'admin.analytics.view'
   | 'admin.audit.view'
@@ -51,6 +51,7 @@ export type Permission =
   | 'playerzone.refresh';
 
 export type Feature =
+  | 'announcements'
   | 'bundesliga'
   | 'challenges'
   | 'costs'

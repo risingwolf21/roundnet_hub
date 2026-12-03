@@ -136,7 +136,6 @@
     "postgresClient": "Postgres Client",
     "auditLogs": "Audit Logs",
     "user": "Benutzer",
-    "notifyUsers": "Nachrichten senden",
     "training": "Training",
     "permissions": "Berechtigungen",
     "supabaseQueries": "Supabase Query Client",
@@ -480,6 +479,9 @@
       "genderRuleHint": "Mixed-Teams oder Damen und Herren getrennt",
       "genderMixed": "Mixed-Teams",
       "genderSeparate": "Getrennt",
+      "courtLimit": "Netze begrenzen",
+      "courtLimitHint": "Höchstens so viele Spiele pro Runde, alle anderen pausieren",
+      "courts": "Netze",
       "fixedTeams": "Feste Teams",
       "fixedTeamsHint_zero": "Wähle zwei Spieler, die immer zusammen spielen",
       "fixedTeamsHint_one": "{{count}} Team spielt immer zusammen",
@@ -634,7 +636,8 @@
       "moreAttention": "Offene Aufgaben",
       "moreDescription": "Alle weiteren Bereiche der App"
     },
-    "constellations": "Konstellationen"
+    "constellations": "Konstellationen",
+    "announcements": "Ankündigungen"
   },
   "search": {
     "title": "Spieler suchen",
@@ -1436,8 +1439,11 @@
         "group_request_received": "Neue Beitrittsanfrage",
         "group_request_confirmed": "Beitrittsanfrage bestätigt",
         "item_handover": "Schlüsselübergabe",
-        "drink_payment_fulfilled": "Zahlung bestätigt"
-      }
+        "drink_payment_fulfilled": "Zahlung bestätigt",
+        "announcement_created": "Neue Ankündigung",
+        "announcement_comment_created": "Neuer Kommentar zu einer Ankündigung"
+      },
+      "categoryAnnouncements": "Ankündigungen"
     },
     "lastSeenAt": "Zuletzt aktiv {{ date, ago }}",
     "offline": "Du bist offline. Es werden gespeicherte Daten angezeigt.",
@@ -1594,7 +1600,6 @@
         "playerzone": "RG-Index, Profilbilder und Pro-Status neu laden",
         "users": "Konten, E-Mails und Passwörter bearbeiten",
         "mergeAccounts": "Spieler mit Benutzerkonten verknüpfen",
-        "notify": "Push-Nachricht an Mitglieder senden",
         "moderation": "Gemeldete Kommentare prüfen",
         "payments": "Offene Zahlungen bestätigen",
         "history": "Alle Getränkebuchungen",
@@ -1626,28 +1631,6 @@
     },
     "history": {
       "title": "Admin Getränke Verlauf"
-    },
-    "notify": {
-      "title": "Benachrichtigung senden",
-      "recipients": "Empfänger",
-      "targetGroup": "Gruppe",
-      "targetUsers": "Einzelne Nutzer",
-      "selectGroup": "Gruppe auswählen",
-      "searchUsers": "Nutzer suchen",
-      "recipientCount_one": "{{count}} Empfänger",
-      "recipientCount_other": "{{count}} Empfänger",
-      "topic": "Thema",
-      "selectTopic": "Thema auswählen",
-      "noTopics": "Keine Themen verfügbar",
-      "urgency": "Priorität",
-      "urgencyNormal": "Normal",
-      "urgencyHigh": "Hoch",
-      "titleField": "Titel",
-      "body": "Nachricht",
-      "send": "Senden",
-      "sending": "Wird gesendet…",
-      "sendTo": "An {{count}} Empfänger senden",
-      "success": "Benachrichtigung an {{count}} Nutzer gesendet"
     },
     "users": {
       "updateSuccess": "Benutzer erfolgreich aktualisiert!",
@@ -2086,7 +2069,12 @@
     "unreadNotifications_one": "{{count}} ungelesene Benachrichtigung",
     "unreadNotifications_other": "{{count}} ungelesene Benachrichtigungen",
     "upcoming": "Demnächst",
-    "explore": "Entdecken"
+    "explore": "Entdecken",
+    "newAnnouncement": "Neue Ankündigung",
+    "moreAnnouncements_one": "+{{count}} weitere",
+    "moreAnnouncements_other": "+{{count}} weitere",
+    "readAnnouncement": "Lesen",
+    "allAnnouncements": "Alle Ankündigungen"
   },
   "pwa": {
     "updateReady": {
@@ -2504,5 +2492,123 @@
     "roundPartlyDeleted_one": "{{count}} Spiel hat schon Ergebnisse und bleibt",
     "roundPartlyDeleted_other": "{{count}} Spiele haben schon Ergebnisse und bleiben",
     "deleteRoundFailed": "Die Runde konnte nicht gelöscht werden"
+  },
+  "announcements": {
+    "create": "Ankündigung erstellen",
+    "pinned": "Angeheftet",
+    "new": "Neu",
+    "earlier": "Früher",
+    "unknownAuthor": "Unbekannt",
+    "loadError": "Ankündigungen konnten nicht geladen werden",
+    "empty": "Noch keine Ankündigungen",
+    "emptyDescription": "Hier erscheinen Nachrichten an deine Gruppen, zum Beispiel Infos zu Spieltagen.",
+    "noneSelected": "Keine Ankündigung ausgewählt",
+    "noneSelectedDescription": "Wähle links eine Ankündigung aus, um sie zu lesen.",
+    "detail": {
+      "title": "Ankündigung",
+      "edit": "Bearbeiten",
+      "edited": "bearbeitet",
+      "pinnedUntil": "Angeheftet bis {{date}}",
+      "notFound": "Ankündigung nicht gefunden",
+      "notFoundDescription": "Sie wurde gelöscht oder ist nicht an deine Gruppen gerichtet."
+    },
+    "delete": {
+      "action": "Ankündigung löschen",
+      "confirm": "Ankündigung löschen?",
+      "description": "Die Ankündigung verschwindet für alle Empfänger. Das lässt sich nicht rückgängig machen."
+    },
+    "readStatus": {
+      "title": "Gelesen von {{read}} / {{total}}",
+      "onlyYou": "Nur du und die Gruppenadmins sehen das",
+      "privacy": "Nur der Autor und die Admins der Gruppen sehen, wer gelesen hat.",
+      "read": "Gelesen",
+      "unread": "Noch nicht",
+      "nobody": "Niemand",
+      "loadError": "Lesestatus konnte nicht geladen werden"
+    },
+    "form": {
+      "titleCreate": "Neue Ankündigung",
+      "titleEdit": "Ankündigung bearbeiten",
+      "groups": "Gruppen",
+      "groupsHint": "Wer in mehreren der Gruppen ist, bekommt nur eine Nachricht.",
+      "groupsFixed": "Die Gruppen lassen sich nach dem Senden nicht mehr ändern.",
+      "addGroup": "Gruppe",
+      "removeGroup": "{{group}} entfernen",
+      "groupRequired": "Wähle mindestens eine Gruppe.",
+      "audience_one": "Erreicht {{count}} Person",
+      "audience_other": "Erreicht {{count}} Personen",
+      "content": "Inhalt",
+      "titleLabel": "Titel",
+      "titlePlaceholder": "z. B. Spieltag in Mannheim",
+      "titleRequired": "Gib einen Titel ein.",
+      "bodyLabel": "Text",
+      "bodyPlaceholder": "Was sollen alle wissen?",
+      "bodyHint": "{{count}} / {{max}} Zeichen",
+      "options": "Optionen",
+      "linkEvent": "Mit Event verknüpfen",
+      "linkEventHint": "Zeigt das Event unter der Ankündigung.",
+      "chooseEvent": "Event auswählen",
+      "eventChosen": "Verknüpftes Event",
+      "eventRequired": "Wähle ein Event oder schalte die Option aus.",
+      "pin": "Oben anheften",
+      "pinHint": "Bleibt bis zum gewählten Tag ganz oben.",
+      "pinUntil": "Angeheftet bis",
+      "send": "Senden",
+      "sendTo_one": "An {{count}} Person senden",
+      "sendTo_other": "An {{count}} Personen senden",
+      "save": "Speichern"
+    },
+    "images": {
+      "title": "Bilder · {{count}} / {{max}}",
+      "add": "Foto",
+      "hint": "Bis zu {{max}} Bilder, z. B. Spielplan oder Anfahrt.",
+      "alt": "Bild {{index}}",
+      "remove": "Bild {{index}} entfernen",
+      "tooMany": "Höchstens {{max}} Bilder pro Ankündigung.",
+      "open": "Bild {{index}} von {{count}} öffnen",
+      "counter": "{{index}} / {{count}}",
+      "download": "Bild speichern",
+      "previous": "Vorheriges Bild",
+      "next": "Nächstes Bild"
+    },
+    "reactions": {
+      "add": "Reaktion hinzufügen",
+      "pickerTitle": "Reagieren",
+      "pickerLabel": "Reaktion",
+      "pickerHint": "Eine Reaktion pro Person. Tippe auf eine andere, um zu wechseln, oder nochmal auf deine, um sie zu entfernen.",
+      "whoReacted": "Wer hat reagiert? · {{count}}",
+      "title": "Reaktionen · {{count}}",
+      "all": "Alle",
+      "chip": "{{name}}, {{count}}",
+      "chipOwn": "{{name}}, {{count}}, du hast reagiert",
+      "you": "{{name}} (du)",
+      "loadError": "Reaktionen konnten nicht geladen werden",
+      "names": {
+        "👍": "Daumen hoch",
+        "❤️": "Herz",
+        "😂": "Lachen",
+        "😮": "Staunen",
+        "💪": "Bizeps",
+        "🎉": "Party"
+      }
+    },
+    "comments": {
+      "title": "Kommentare",
+      "placeholder": "Kommentar schreiben…",
+      "send": "Kommentar senden",
+      "reply": "Antworten",
+      "replyTo": "Antwort an {{name}}",
+      "cancelReply": "Antwort abbrechen",
+      "emptyTitle": "Noch keine Kommentare",
+      "emptyDescription": "Stell eine Frage oder schreib etwas dazu.",
+      "off": "Kommentare sind für diese Ankündigung ausgeschaltet.",
+      "delete": "Kommentar löschen",
+      "deleteConfirm": "Kommentar löschen?",
+      "deleteDescription": "Der Kommentar verschwindet für alle, Antworten darauf ebenso.",
+      "deleted": "Kommentar gelöscht",
+      "loadError": "Kommentare konnten nicht geladen werden",
+      "allow": "Kommentare erlauben",
+      "allowHint": "Empfänger können kommentieren und antworten."
+    }
   }
 }

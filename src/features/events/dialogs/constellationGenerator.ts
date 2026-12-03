@@ -26,6 +26,8 @@ export interface GenerateOptions {
   fixedTeams?: Team[];
   /** Matches kept as they are. */
   pinned?: Match[];
+  /** Most matches at once (one per net, pinned ones included); everyone else sits out. Unset = no limit. */
+  maxCourts?: number;
   iterations?: number;
   random?: () => number;
 }
@@ -69,6 +71,7 @@ export function generateRound(options: GenerateOptions): Draw {
     history = [],
     mustPlay = [],
     pinned = [],
+    maxCourts = Infinity,
     iterations = 300,
     random = Math.random,
   } = options;
@@ -86,7 +89,7 @@ export function generateRound(options: GenerateOptions): Draw {
   fixedTeams.forEach((t) => t.forEach((p) => fixedOf.set(p, t)));
 
   // --- who sits out: players with the most games today first, never someone who must play if avoidable
-  const benchCount = free.length % 4;
+  const benchCount = Math.max(free.length % 4, free.length - 4 * Math.max(0, maxCourts - pinned.length));
   const must = new Set(mustPlay);
   const order = (ids: string[]) =>
     ids

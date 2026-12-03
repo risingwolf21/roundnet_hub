@@ -1,17 +1,14 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
+import { CommentComposer, CommentMessage } from '@/components/comments/CommentParts';
 import { Card, CardContent } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { TabsContent } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { ToggleRow } from '@/features/events/dialogs/EventFormParts';
 import { useAddCommentMutation } from '@/tanstack/events';
 import { useNotificationTags, useUpdateNotificationPreferences } from '@/tanstack/notifications';
 import { eventInThePast, EventsUserView, FullComment } from '@/types/supabaseTypes';
-import { getInitials } from '@/utils';
-import { MessageSquare, SendHorizontal, X } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -31,27 +28,19 @@ const Message = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <article className="flex gap-2.5">
-      <button type="button" className="shrink-0 self-start" aria-label={comment.displayName ?? comment.user.name ?? ''} onClick={onOpenProfile}>
-        <Avatar>
-          <AvatarImage src={comment.user.avatarUrl || ''} />
-          <AvatarFallback className="bg-primary text-xs text-primary-foreground">{getInitials(comment.user.name ?? 'User')}</AvatarFallback>
-        </Avatar>
-      </button>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <p className="min-w-0 break-words text-sm font-semibold">{comment.displayName}</p>
-          <time className="shrink-0 text-xs text-muted-foreground" dateTime={comment.created_at}>{time}</time>
-        </div>
-        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">{comment.comment}</p>
-        {onReply && (
-          <Button type="button" variant="ghost" size="sm" className="-ml-2 self-start text-muted-foreground" onClick={onReply}>
-            {t('events.reply')}
-          </Button>
-        )}
-        {children}
-      </div>
-    </article>
+    <CommentMessage
+      name={comment.displayName ?? comment.user.name ?? ''}
+      avatarName={comment.user.name ?? 'User'}
+      avatarUrl={comment.user.avatarUrl}
+      text={comment.comment}
+      createdAt={comment.created_at}
+      time={time}
+      onOpenProfile={onOpenProfile}
+      replyLabel={t('events.reply')}
+      onReply={onReply}
+    >
+      {children}
+    </CommentMessage>
   );
 };
 
@@ -105,13 +94,7 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
   const timeFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const time = (c: FullComment) => timeFormat.format(new Date(c.created_at));
 
-  const submit = (formEvent: React.FormEvent<HTMLFormElement>) => {
-    formEvent.preventDefault();
-    const data = new FormData(formEvent.currentTarget);
-
-    const commentValue = data.get('comment')?.toString();
-    if (!commentValue) return;
-
+  const submit = (commentValue: string) =>
     addCommentMutation.mutate(
       { event, comment: commentValue, reply_to: replyingTo },
       {
@@ -123,8 +106,6 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
         },
       }
     );
-    formEvent.currentTarget.reset();
-  };
 
   return (
     <TabsContent value="comments" className="m-0 flex flex-col gap-3">
@@ -164,35 +145,16 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
       </Card>
 
       {canComment && (
-        <Card size="sm">
-          <CardContent>
-            <form onSubmit={submit} className="flex flex-col gap-2">
-              {replyingTo && (
-                <div className="flex items-center gap-2 rounded-lg bg-muted py-1 pr-1 pl-2.5">
-                  <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                    {t('events.replyTo', { name: replyingTo.user?.displayName || replyingTo.user?.name })}
-                  </span>
-                  <Button type="button" variant="ghost" size="icon-lg" aria-label={t('events.commentsTab.cancelReply')} onClick={() => setReplyingTo(null)}>
-                    <X />
-                  </Button>
-                </div>
-              )}
-              <div className="flex items-end gap-2">
-                <label htmlFor="comment" className="sr-only">{t('events.commentsTab.placeholder')}</label>
-                <Textarea
-                  id="comment"
-                  name="comment"
-                  rows={1}
-                  placeholder={t('events.commentsTab.placeholder')}
-                  className="min-h-11 max-h-32 flex-1 resize-none"
-                />
-                <Button type="submit" size="icon-lg" className="size-11 shrink-0" aria-label={t('events.commentsTab.send')} disabled={addCommentMutation.isPending}>
-                  <SendHorizontal />
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+        <CommentComposer
+          id="comment"
+          placeholder={t('events.commentsTab.placeholder')}
+          sendLabel={t('events.commentsTab.send')}
+          cancelReplyLabel={t('events.commentsTab.cancelReply')}
+          replyingTo={replyingTo && t('events.replyTo', { name: replyingTo.user?.displayName || replyingTo.user?.name })}
+          onCancelReply={() => setReplyingTo(null)}
+          onSubmit={submit}
+          pending={addCommentMutation.isPending}
+        />
       )}
 
       {!readOnly && isOver && (

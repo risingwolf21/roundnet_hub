@@ -46,6 +46,7 @@ import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import { AnnouncementHomeCard } from '../announcements/AnnouncementHomeCard';
 import { useGrants } from '../auth/GrantsContext';
 import { BundesligaHomeRow } from '../bundesliga/BundesligaHomeRow';
 import { EventItem } from '../events/components/EventItem';
@@ -399,6 +400,8 @@ const HomePage = () => {
             <TrialHomeSection />
 
             <InstallAppCard />
+
+            <AnnouncementHomeCard />
 
             {(unanswered > 0 || unreadNotifications > 0) && (
               <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">

@@ -67,6 +67,39 @@ describe('generateRound', () => {
     }
   });
 
+  test('a net limit plays at most that many matches, pinned ones included', () => {
+    const ps = players(14);
+    const draw = generateRound({ players: ps, level: 'mixed', maxCourts: 2 });
+    expect(draw.matches).toHaveLength(2);
+    expect(draw.bench).toHaveLength(6);
+    expect([...ids(draw.matches), ...draw.bench].sort()).toEqual(ps.map((p) => p.id).sort());
+
+    const pinned: Match[] = [[['p0', 'p1'], ['p2', 'p3']]];
+    const withPin = generateRound({ players: ps, level: 'mixed', maxCourts: 2, pinned });
+    expect(withPin.matches).toHaveLength(2);
+    expect(withPin.matches[0]).toEqual(pinned[0]);
+    expect(withPin.bench).toHaveLength(6);
+
+    // More nets than players need changes nothing.
+    expect(generateRound({ players: ps, level: 'mixed', maxCourts: 10 }).bench).toHaveLength(2);
+  });
+
+  test('with a net limit, players who sat out play next round', () => {
+    const ps = players(12);
+    let history: Match[][] = [];
+    let bench: string[] = [];
+    for (let r = 0; r < 3; r++) {
+      const draw = generateRound({ players: ps, level: 'homogeneous', history, mustPlay: bench, maxCourts: 2 });
+      const played = new Set(ids(draw.matches));
+      bench.forEach((id) => expect(played.has(id), `round ${r + 1}`).toBe(true));
+      history = [...history, draw.matches];
+      bench = draw.bench;
+    }
+    // 12 players on 2 nets: everyone has played exactly twice after three rounds.
+    const games = historyStats(history).games;
+    ps.forEach((p) => expect(games.get(p.id)).toBe(2));
+  });
+
   test('homogeneous puts similar ratings into one match, mixed spreads them', () => {
     const ps = players(16);
     const rating = (id: string) => ps.find((p) => p.id === id)!.rating;

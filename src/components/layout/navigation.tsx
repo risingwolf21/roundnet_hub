@@ -3,8 +3,9 @@ import { Feature, Permission } from '@/generated/supabase-types';
 import { Has } from '@/hooks/useGrants';
 import { queryClient } from '@/lib/queryClient';
 import { useGroups, useRequestedUsersPerGroup } from '@/tanstack/groups';
+import { useNewAnnouncements } from '@/tanstack/announcements';
 import { useAllNotifications } from '@/tanstack/notifications';
-import { Bell, ClipboardList, Euro, HelpCircle, History, Home, KeyRound, LayoutDashboard, Package, Receipt, RefreshCcw, Shuffle, Swords, Trophy, User, Users, Volleyball, Wine } from "lucide-react";
+import { Bell, ClipboardList, Euro, HelpCircle, History, Home, KeyRound, LayoutDashboard, Megaphone, Package, Receipt, RefreshCcw, Shuffle, Swords, Trophy, User, Users, Volleyball, Wine } from "lucide-react";
 import React, { useState } from 'react';
 import { useTranslation } from "react-i18next";
 import { Spinner } from '../ui/spinner';
@@ -77,6 +78,7 @@ export function useNavCategories(): NavCategory[] {
   const { t } = useTranslation();
   const openJoinRequests = useOpenJoinRequests();
   const unreadNotifications = useUnreadNotifications();
+  const newAnnouncements = useNewAnnouncements().length;
   const [isUpdating, setIsUpdating] = useState(false);
 
   const handleAppUpdate = async () => {
@@ -160,6 +162,15 @@ export function useNavCategories(): NavCategory[] {
           icon: <Receipt />,
           path: 'costs',
           permission: { feat: 'costs' },
+        },
+        {
+          title: t('navigation.announcements'),
+          icon: <Megaphone />,
+          path: 'announcements/list',
+          badge: newAnnouncements,
+          permission: {
+            feat: 'announcements'
+          }
         },
         {
           title: t('navigation.training'),
@@ -261,7 +272,6 @@ export function useNavCategories(): NavCategory[] {
               'supabase.admin',
               'admin.analytics.view',
               'games.admin.merge_accounts',
-              'admin.notify_users',
             ] as Permission[],
             any: true,
           },

@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { useNotificationTags, useNotificationTopics, useUpdateNotificationPreferences } from "@/tanstack/notifications";
 import { UserWithGroups } from "@/types/supabaseTypes";
 import { iOS } from "@/utils";
-import { AlertTriangle, Bell, BellOff, BellRing, CalendarIcon, Info, LucideIcon, RefreshCw, Swords, Trophy, Users } from "lucide-react";
+import { AlertTriangle, Bell, BellOff, BellRing, CalendarIcon, Info, LucideIcon, Megaphone, RefreshCw, Swords, Trophy, Users } from "lucide-react";
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
@@ -104,6 +104,7 @@ const isNotificationSupported =
 
 // item and payment share the "Other" card.
 const CATEGORIES: { key: string; scopes: string[]; label: string; icon: LucideIcon }[] = [
+  { key: 'announcement', scopes: ['announcement'], label: 'profile.notifications.categoryAnnouncements', icon: Megaphone },
   { key: 'event',     scopes: ['event'],           label: 'profile.notifications.categoryEvents',     icon: CalendarIcon },
   { key: 'challenge', scopes: ['challenge'],       label: 'profile.notifications.categoryChallenges', icon: Trophy },
   { key: 'game',      scopes: ['game'],            label: 'profile.notifications.categoryGames',      icon: Swords },

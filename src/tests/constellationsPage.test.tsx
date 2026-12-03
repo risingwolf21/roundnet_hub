@@ -112,6 +112,21 @@ describe('ConstellationsPage', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds).toHaveLength(1);
   });
 
+  test('limiting the nets plays fewer matches and benches the rest', () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave', 'Emil', 'Fay', 'Gus', 'Hana', 'Ida', 'Jan']);
+    expect(screen.getByText('Netz 2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('switch', { name: /Netze begrenzen/ }));
+    expect(screen.getByRole('spinbutton', { name: 'Netze' })).toHaveValue(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Netze −' }));
+
+    expect(screen.getByText('Netz 1')).toBeInTheDocument();
+    expect(screen.queryByText('Netz 2')).toBeNull();
+    expect(within(screen.getByRole('list', { name: 'Spiele' })).getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('spielen nächste Runde sicher')).toBeInTheDocument();
+  });
+
   test('a guest who is switched off can be removed', () => {
     render(<ConstellationsPage />);
     addGuests(['Anna', 'Ben']);
