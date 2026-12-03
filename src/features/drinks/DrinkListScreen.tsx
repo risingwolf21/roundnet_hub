@@ -22,6 +22,7 @@ import { Check, CupSoda, Image, Minus, Pencil, PencilOff, Plus, Trash2 } from 'l
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import EditDrinkDialog from './dialog/EditDrinkDialog';
+import { errorReason } from '@/lib/userError';
 
 export const EMPTY_DRINK: Drink = {
   imageUrl: '',
@@ -138,12 +139,12 @@ const DrinkListScreen = () => {
     if (!drink.id) {
       insertDrink.mutate(result, {
         onSuccess: () => toast.success(t("drinks.addSuccess")),
-        onError: (error) => toast.error(t("drinks.addError", { error: error.message })),
+        onError: (error) => toast.error(t("drinks.addError", { error: errorReason(error) })),
       });
     } else {
       updateDrink.mutate(result, {
         onSuccess: () => toast.success(t("drinks.updateSuccess")),
-        onError: (error) => toast.error(t("drinks.updateError", { error: error.message })),
+        onError: (error) => toast.error(t("drinks.updateError", { error: errorReason(error) })),
       });
     }
   };
@@ -279,7 +280,7 @@ const DrinkListScreen = () => {
                                   if (result) {
                                     deleteDrink.mutate(drink, {
                                       onSuccess: () => toast.success(t("drinks.deletionSuccess")),
-                                      onError: (error) => toast.error(t("drinks.deletionError", { error: error.message }))
+                                      onError: (error) => toast.error(t("drinks.deletionError", { error: errorReason(error) }))
                                     })
                                   }
                                 })

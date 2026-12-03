@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { sameLineups } from '../lineup';
 import type { Lineup } from '../types';
 import { usePublishedLineup, usePublishLineup } from '../useBundesliga';
+import { errorReason } from '@/lib/userError';
 
 /**
  * Planner: publish this match day's lineups so the team's players see their games. Shows whether
@@ -44,7 +45,7 @@ export function PublishLineupCard({
       { leagueId, groupId, teamId, lineups },
       {
         onSuccess: () => toast.success(t('bundesliga.publish.success')),
-        onError: (e) => toast.error(t('bundesliga.publish.error', { error: (e as Error).message })),
+        onError: (e) => toast.error(t('bundesliga.publish.error', { error: errorReason(e) })),
       }
     );
 

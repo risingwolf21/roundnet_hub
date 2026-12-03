@@ -192,7 +192,6 @@
       "notMemberOfGroupTitle": "You are not a member of this group",
       "notMemberOfGroup": "The event will be saved, but it will not appear in your event list afterwards because only members of the group can see its events.",
       "noRecurrenceSelected": "No recurrence selected.",
-      "unknownError": "Unknown error.",
       "eventNotFound": "Event not found.",
       "itemMtvGymPalazzo": "MTV Gym and Palazzo",
       "itemNone": "Nothing selected",
@@ -1163,6 +1162,25 @@
   "errors": {
     "mutation": "An error occurred. Please try again.",
     "query": "Failed to load data. Please refresh the page.",
+    "reasons": {
+      "trialInviteInvalid": "This invite link is no longer valid. Ask your coaches for a new one.",
+      "announcementsOff": "Announcements are not enabled in at least one of the selected groups. Admins can turn the feature on for the group under Admin › Permissions.",
+      "notMemberOfEveryGroup": "You can only post in groups you are a member of.",
+      "notGroupMember": "You need to be a member of the group for this.",
+      "notGroupAdmin": "Only admins of the group can do this.",
+      "eventClosed": "The answer for this event can no longer be changed.",
+      "challengeDayLimit": "You have already reached the maximum points for this challenge today.",
+      "challengeWeekLimit": "You have already reached the maximum points for this challenge this week.",
+      "challengeAutomated": "This challenge is counted automatically. You can't add points yourself.",
+      "notInMatch": "You can only enter games you played in yourself.",
+      "mustBePositive": "The amount must be greater than 0.",
+      "duplicate": "This already exists.",
+      "sessionExpired": "Your sign-in has expired. Reload the app or sign in again.",
+      "forbidden": "You don't have permission for this. Ask an admin.",
+      "appOutdated": "The app is out of date. Please reload it.",
+      "offline": "No connection to the server. Check your internet and try again.",
+      "unknown": "Please try again."
+    },
     "route": {
       "title": "Something went wrong",
       "description": "We've been notified automatically. Try again or head back to the home page.",

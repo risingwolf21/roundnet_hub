@@ -70,6 +70,7 @@ import BringItemsTab from "./tabs/BringItemsTab";
 import CommentsTab from "./tabs/CommentsTab";
 import EventDetailsTab, { EventWeatherData } from "./tabs/EventDetailsTab";
 import MatchesTab from "./tabs/MatchesTab";
+import { userErrorMessage } from '@/lib/userError';
 
 const routeUrl = (place: string, parsed: PlaceType | null) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(parsed ? `${parsed.lat},${parsed.lon}` : place)}`;
@@ -128,7 +129,7 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
       {
         onError: (error) => {
           // Trial rules already get their own message from the mutation.
-          if (!trialAttendanceError(error)) toast.error(t('events.information.attendanceUpdateError'));
+          if (!trialAttendanceError(error)) toast.error(userErrorMessage(error, 'events.information.attendanceUpdateError'));
         },
       }
     );
@@ -293,7 +294,7 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
       {
         onError: (error) => {
           // Trial rules already get their own message from the mutation.
-          if (!trialAttendanceError(error)) toast.error(t('events.information.attendanceUpdateError'));
+          if (!trialAttendanceError(error)) toast.error(userErrorMessage(error, 'events.information.attendanceUpdateError'));
         },
       }
     );
@@ -367,7 +368,7 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
                         {
                           onError: (error) => {
                             captureException(error);
-                            toast.error(error.message);
+                            toast.error(userErrorMessage(error, 'errors.mutation'));
                           },
                         }
                       );
@@ -389,7 +390,7 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
                           },
                           onError: (error) => {
                             captureException(error);
-                            toast.error(error.message);
+                            toast.error(userErrorMessage(error, 'errors.mutation'));
                           },
                         }
                       );

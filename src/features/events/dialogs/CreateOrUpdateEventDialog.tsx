@@ -31,6 +31,7 @@ import { GroupWithUserRole } from '@/types/supabaseTypes';
 import { Json, Tables, TablesInsert, TablesUpdate } from '../../../types/supabase-generated.types';
 import { CreateEventOption, PlaceType } from '../types';
 import { FieldHint, FormSection, Stepper, ToggleRow } from './EventFormParts';
+import { errorReason } from '@/lib/userError';
 const SearchPlacesDialog = React.lazy(() => import('./SearchPlacesDialog'));
 
 const DEFAULT_DURATION: Duration = { hours: 2 };
@@ -96,7 +97,8 @@ const buildSeriesFromEvent = (
   };
 };
 
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : t('events.creation.unknownError'));
+// A plain Error carries the app's own translated message; anything from the backend gets a readable reason instead.
+const errorMessage = (error: unknown) => (error instanceof Error && error.constructor === Error ? error.message : errorReason(error));
 
 type CreateEventProps = {
   event?: EventTable | null;

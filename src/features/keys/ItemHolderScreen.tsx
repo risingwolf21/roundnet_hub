@@ -23,6 +23,7 @@ import { Info, Key, Plus, TriangleAlert, UserCheck, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { EditOrAddItemDialog } from './dialogs/EditOrAddItemDialog';
 import { KeyHandOverDialog } from './dialogs/KeyHandOverDialog';
+import { errorReason } from '@/lib/userError';
 
 const EMPTY_KEY: ItemUpdate = { name: '', color: '#000000', created_at: '', current_holder: null };
 
@@ -87,7 +88,7 @@ const ItemHolderScreen = () => {
           {
             onError: (error) => {
               captureException(error);
-              toast.error(t('keyHandOverError', { error: error.message }));
+              toast.error(t('keyHandOverError', { error: errorReason(error) }));
             },
           }
         );
@@ -107,7 +108,7 @@ const ItemHolderScreen = () => {
         onSuccess: () => toast.success(t('keys.screen.handoverSuccess')),
         onError: (error) => {
           captureException(error);
-          toast.error(t('keyHandOverError', { error: error.message }));
+          toast.error(t('keyHandOverError', { error: errorReason(error) }));
         },
       }
     );

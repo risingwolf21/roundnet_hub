@@ -8,6 +8,9 @@ import { adminClient, ensureUser, grantGroup, grantUser, logPageOnFailure, signI
 const stamp = Date.now();
 const GROUP = randomUUID();
 const GROUP_NAME = `E2E Ankündigungsgruppe ${stamp}`;
+// A group created after the announcements launch: the feature is off until an admin switches it on.
+const GROUP_OFF = randomUUID();
+const GROUP_OFF_NAME = `E2E Gruppe ohne Ankündigungen ${stamp}`;
 const TITLE = `E2E Spieltag ${stamp}`;
 const POSTER = { email: `e2e_an_poster_${stamp}@test.com`, name: `E2E Ansagerin ${stamp}` };
 const MEMBER = { email: `e2e_an_member_${stamp}@test.com`, name: `E2E Leserin ${stamp}` };
@@ -26,12 +29,16 @@ test.describe('Announcements', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ POSTER, MEMBER })) ids[k] = await ensureUser(admin, u.email, u.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: false }).throwOnError();
+    await admin.from('event_group').upsert([
+      { id: GROUP, name: GROUP_NAME, visible: false },
+      { id: GROUP_OFF, name: GROUP_OFF_NAME, visible: false },
+    ]).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['announcements'] });
     await grantUser(admin, ids.POSTER, { perms: ['announcements.create'] });
     await admin.from('group_user_mapping').upsert([
       { user: ids.POSTER, group: GROUP, role: 'user' },
       { user: ids.MEMBER, group: GROUP, role: 'user' },
+      { user: ids.POSTER, group: GROUP_OFF, role: 'user' },
     ]).throwOnError();
   });
 
@@ -67,6 +74,20 @@ test.describe('Announcements', () => {
         .eq('topic', 'announcement.created').eq('source_id', announcementId);
       return (data ?? []).map((x: { user: string }) => x.user);
     }).toEqual([ids.MEMBER]);
+  });
+
+  test('posting to a group without the feature says why', { annotation: flow('announcements.create') }, async ({ page }) => {
+    await signIn(page, POSTER.email);
+    await page.goto('/announcements/list');
+    await page.getByRole('button', { name: 'Ankündigung erstellen' }).click();
+    await page.getByRole('button', { name: 'Gruppe', exact: true }).click();
+    await page.getByText(GROUP_OFF_NAME, { exact: true }).click();
+    await page.locator('#announcement-title').fill(`E2E ohne Feature ${stamp}`);
+    await page.locator('#announcement-body').fill('Sollte nicht rausgehen.');
+    await page.getByRole('button', { name: /^An \d+ Person(en)? senden$/ }).click();
+
+    await expect(page.locator('[data-sonner-toast]', { hasText: 'Ankündigungen sind in mindestens einer der gewählten Gruppen nicht freigeschaltet' })).toBeVisible();
+    await expect(page.locator('#announcement-title')).toBeVisible();
   });
 
   test('a member reads it from the home page @mobile', { annotation: flow('announcements.read') }, async ({ page }) => {
