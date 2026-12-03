@@ -70,6 +70,8 @@ type ConstellationsBoardProps = {
   savedRoundHint: (index: number) => string;
   /** Extra footer of a saved round, e.g. to publish it. */
   savedRoundFooter?: (index: number) => ReactNode;
+  /** Shown below a saved round's matches, e.g. its settings while it can still be changed. */
+  savedRoundContent?: (index: number) => ReactNode;
   /** Deletes a saved round's matches and returns all saved rounds afterwards, or null when nothing changed. */
   onDeleteRound?: (index: number) => Promise<Match[][] | null>;
   /** Saves the drawn round and returns all saved rounds afterwards; unrated matches don't count for the index. */
@@ -90,6 +92,7 @@ export const ConstellationsBoard = ({
   names,
   savedRoundHint,
   savedRoundFooter,
+  savedRoundContent,
   onSaveRound,
   onDeleteRound,
   freePlayers = false,
@@ -306,6 +309,8 @@ export const ConstellationsBoard = ({
               </div>
             </div>
           )}
+
+          {!isDraft && savedRoundContent?.(viewedRound)}
 
           {!isDraft && onDeleteRound && (
             <DangerZone

@@ -202,6 +202,23 @@ describe('ConstellationsPage', () => {
     expect(reportScores.mock.calls[0][0].rated).toBe(false);
   });
 
+  test('the index setting of a saved round can be changed until it is published', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+
+    const unrated = screen.getByRole('switch', { name: /Ohne Index-Wertung/ });
+    expect(unrated).not.toBeChecked();
+    fireEvent.click(unrated);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds[0].rated).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 veröffentlichen' }));
+    await waitFor(() => expect(reportScores).toHaveBeenCalled());
+    expect(reportScores.mock.calls[0][0].rated).toBe(false);
+    await waitFor(() => expect(screen.queryByRole('switch', { name: /Ohne Index-Wertung/ })).toBeNull());
+  });
+
   test('a guest who is switched off can be removed', () => {
     render(<ConstellationsPage />);
     addGuests(['Anna', 'Ben']);
