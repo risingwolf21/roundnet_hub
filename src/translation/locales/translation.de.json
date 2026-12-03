@@ -2579,6 +2579,19 @@
       "sendTo_other": "An {{count}} Personen senden",
       "save": "Speichern"
     },
+    "images": {
+      "title": "Bilder · {{count}} / {{max}}",
+      "add": "Foto",
+      "hint": "Bis zu {{max}} Bilder, z. B. Spielplan oder Anfahrt.",
+      "alt": "Bild {{index}}",
+      "remove": "Bild {{index}} entfernen",
+      "tooMany": "Höchstens {{max}} Bilder pro Ankündigung.",
+      "open": "Bild {{index}} von {{count}} öffnen",
+      "counter": "{{index}} / {{count}}",
+      "download": "Bild speichern",
+      "previous": "Vorheriges Bild",
+      "next": "Nächstes Bild"
+    },
     "reactions": {
       "add": "Reaktion hinzufügen",
       "pickerTitle": "Reagieren",

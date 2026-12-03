@@ -1,6 +1,7 @@
 import { useGrants } from '@/features/auth/GrantsContext';
 import { queryClient } from '@/lib/queryClient';
-import { Announcement, AnnouncementComment, AnnouncementDraft, AnnouncementRepository } from '@/repository/AnnouncementRepository';
+import { compressImage } from '@/features/announcements/imageResize';
+import { Announcement, AnnouncementComment, AnnouncementDraft, AnnouncementImage, AnnouncementRepository } from '@/repository/AnnouncementRepository';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const announcementKeys = {
@@ -9,6 +10,8 @@ export const announcementKeys = {
   detail: (id: string) => [...announcementKeys.all, 'detail', id] as const,
   readStatus: (id: string) => [...announcementKeys.all, 'readStatus', id] as const,
   audience: (groupIds: string[]) => [...announcementKeys.all, 'audience', [...groupIds].sort()] as const,
+  images: (id: string) => [...announcementKeys.all, 'images', id] as const,
+  thumbnails: () => [...announcementKeys.all, 'thumbnails'] as const,
   reactions: (id: string) => [...announcementKeys.all, 'reactions', id] as const,
   comments: (id: string) => [...announcementKeys.all, 'comments', id] as const,
 };
@@ -51,17 +54,58 @@ export const useAnnouncementAudience = (groupIds: string[]) => {
   });
 };
 
+// Signed URLs live an hour; refetch before they expire.
+const IMAGE_STALE_TIME = 50 * 60 * 1000;
+
+export const useAnnouncementImages = (id: string, enabled = true) =>
+  useQuery({
+    queryKey: announcementKeys.images(id),
+    queryFn: () => AnnouncementRepository.fetchImages(id),
+    staleTime: IMAGE_STALE_TIME,
+    enabled,
+  });
+
+/** First image per announcement id, for the list. */
+export const useAnnouncementThumbnails = () =>
+  useQuery({
+    queryKey: announcementKeys.thumbnails(),
+    queryFn: () => AnnouncementRepository.fetchThumbnails(),
+    staleTime: IMAGE_STALE_TIME,
+  });
+
 const invalidateAll = () => queryClient.invalidateQueries({ queryKey: announcementKeys.all });
 
 export const useCreateAnnouncement = () =>
   useMutation({
-    mutationFn: (draft: AnnouncementDraft) => AnnouncementRepository.create(draft),
+    /** The app picks the id, so the images can be uploaded into its folder before it is sent. */
+    mutationFn: async ({ files = [], ...draft }: AnnouncementDraft & { files?: Blob[] }) => {
+      const id = crypto.randomUUID();
+      const paths = await Promise.all(files.map(async (file) => AnnouncementRepository.uploadImage(id, await compressImage(file))));
+      try {
+        return await AnnouncementRepository.create(draft, id, paths);
+      } catch (error) {
+        await AnnouncementRepository.removeImageFiles(paths);
+        throw error;
+      }
+    },
     onSuccess: invalidateAll,
   });
 
 export const useUpdateAnnouncement = () =>
   useMutation({
     mutationFn: ({ id, draft }: { id: string; draft: Omit<AnnouncementDraft, 'groups'> }) => AnnouncementRepository.update(id, draft),
+    onSuccess: invalidateAll,
+  });
+
+/** Removes images and adds new ones (into free positions) while editing. */
+export const useSaveAnnouncementImages = () =>
+  useMutation({
+    mutationFn: async ({ id, kept, removed, added }: { id: string; kept: AnnouncementImage[]; removed: AnnouncementImage[]; added: Blob[] }) => {
+      await AnnouncementRepository.deleteImages(removed);
+      const free = [0, 1, 2, 3].filter((p) => !kept.some((x) => x.position === p));
+      const paths = await Promise.all(added.map(async (file) => AnnouncementRepository.uploadImage(id, await compressImage(file))));
+      await AnnouncementRepository.addImages(id, paths.map((path, i) => ({ path, position: free[i] })));
+    },
     onSuccess: invalidateAll,
   });
 

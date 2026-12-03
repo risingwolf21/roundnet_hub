@@ -17,6 +17,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useGrants } from '../auth/GrantsContext';
+import { AnnouncementImageGrid } from './AnnouncementImageGrid';
 import { AnnouncementComments } from './AnnouncementComments';
 import { GroupTags } from './AnnouncementParts';
 import { AnnouncementReactions } from './AnnouncementReactions';
@@ -166,6 +167,7 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
               <Linkified text={announcement.body} />
             </p>
           )}
+          <AnnouncementImageGrid id={id} />
           <AnnouncementReactions id={id} />
         </article>
 

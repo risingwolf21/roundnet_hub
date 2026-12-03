@@ -141,6 +141,7 @@ Deno.test({
           ['event-creation', {}],
           ['event-transformation-worker', {}],
           ['deadline-reminder-worker', {}],
+          ['announcement-image-cleanup', {}],
           ['sentry-report', { source: 'x', op: 'y', message: 'fake' }],
           ['fetch-bundesliga', { action: 'nightly' }],
           // single player: would write another person's playerzone data onto this player

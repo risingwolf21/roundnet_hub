@@ -17,6 +17,8 @@ const REPLY = `Ja, ich habe noch Plätze. ${stamp}`;
 let admin: SupabaseClient;
 const ids: Record<string, string> = {};
 let announcementId = '';
+// 2×2 PNG, small enough to inline; the app turns it into a JPEG before uploading.
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==', 'base64');
 
 test.describe.configure({ mode: 'serial' });
 
@@ -34,6 +36,8 @@ test.describe('Announcements', () => {
   });
 
   test.afterAll(async () => {
+    const { data: images } = await admin.from('announcement_images').select('path, announcements!inner(author)').eq('announcements.author', ids.POSTER);
+    if (images?.length) await admin.storage.from('announcement').remove(images.map((x: { path: string }) => x.path));
     await admin.from('announcements').delete().eq('author', ids.POSTER);
   });
 
@@ -151,6 +155,34 @@ test.describe('Announcements', () => {
     await expect(page.getByText('Kommentare sind für diese Ankündigung ausgeschaltet.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Kommentar senden' })).toHaveCount(0);
     await expect.poll(async () => (await admin.from('announcements').select('comments_enabled').eq('id', announcementId).single()).data?.comments_enabled).toBe(false);
+  });
+
+  test('an announcement with an image shows it and opens the viewer', { annotation: flow('announcements.images') }, async ({ page }) => {
+    await signIn(page, POSTER.email);
+    await page.goto('/announcements/list');
+    await page.getByRole('button', { name: 'Ankündigung erstellen' }).click();
+    await page.getByRole('button', { name: 'Gruppe', exact: true }).click();
+    await page.getByText(GROUP_NAME, { exact: true }).click();
+    await page.locator('#announcement-title').fill(`${TITLE} mit Bild`);
+    await page.locator('#announcement-images').setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: PNG });
+    await expect(page.getByRole('img', { name: 'Bild 1' })).toBeVisible();
+    await expect(page.getByText('Bilder · 1 / 4')).toBeVisible();
+    await page.getByRole('button', { name: 'An 1 Person senden' }).click();
+
+    await expect(page.getByRole('heading', { name: `${TITLE} mit Bild` })).toBeVisible();
+    const id = page.url().split('/').pop()!;
+    const open = page.getByRole('button', { name: 'Bild 1 von 1 öffnen' });
+    await expect(open).toBeVisible();
+    await expect.poll(() => open.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+    const { data: rows } = await admin.from('announcement_images').select('path, position').eq('announcement', id);
+    expect(rows).toEqual([{ path: expect.stringMatching(new RegExp(`^${id}/[0-9a-f-]{36}\\.jpg$`)), position: 0 }]);
+
+    await open.click();
+    const viewer = page.getByRole('dialog');
+    await expect(viewer.getByText('1 / 1')).toBeVisible();
+    await expect(viewer.getByRole('img', { name: 'Bild 1' })).toBeVisible();
+    await viewer.getByRole('button', { name: 'Schließen' }).click();
+    await expect(viewer).toHaveCount(0);
   });
 
   test('the author edits and deletes it', { annotation: flow('announcements.manage') }, async ({ page }) => {

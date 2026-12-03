@@ -1591,6 +1591,42 @@ export type Database = {
           },
         ]
       }
+      announcement_images: {
+        Row: {
+          announcement: string
+          id: string
+          path: string
+          position: number
+        }
+        Insert: {
+          announcement: string
+          id?: string
+          path: string
+          position: number
+        }
+        Update: {
+          announcement?: string
+          id?: string
+          path?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_images_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_images_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements_user_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcement_reactions: {
         Row: {
           announcement: string
@@ -3613,6 +3649,12 @@ export type Database = {
           last_seen: string
         }[]
       }
+      announcement_orphan_images: {
+        Args: {
+          p_limit?: number
+        }
+        Returns: string[]
+      }
       announcement_read_status: {
         Args: { p_announcement: string }
         Returns: {
@@ -3686,6 +3728,8 @@ export type Database = {
           p_body: string
           p_event?: string
           p_groups: string[]
+          p_id?: string
+          p_images?: string[]
           p_pinned_until?: string
           p_title: string
         }

@@ -2579,6 +2579,19 @@
       "sendTo_other": "Send to {{count}} people",
       "save": "Save"
     },
+    "images": {
+      "title": "Images · {{count}} / {{max}}",
+      "add": "Photo",
+      "hint": "Up to {{max}} images, e.g. a schedule or directions.",
+      "alt": "Image {{index}}",
+      "remove": "Remove image {{index}}",
+      "tooMany": "At most {{max}} images per announcement.",
+      "open": "Open image {{index}} of {{count}}",
+      "counter": "{{index}} / {{count}}",
+      "download": "Save image",
+      "previous": "Previous image",
+      "next": "Next image"
+    },
     "reactions": {
       "add": "Add reaction",
       "pickerTitle": "React",
