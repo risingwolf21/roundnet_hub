@@ -31,7 +31,7 @@ function loadedOnStartup(id, getModuleInfo, seen = new Set()) {
 }
 
 export default defineConfig(async ({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
+  const env = loadEnv(mode, './environments', ''); // same folder as envDir below
 
   const APP_NAME = env.VITE_WEBSITE_NAME ?? 'App';
   const SHORT_NAME = env.VITE_SHORT_NAME ?? APP_NAME;
@@ -44,6 +44,12 @@ export default defineConfig(async ({ mode }) => {
   const ICON_PREFIX = env.VITE_ICON_PREFIX ?? '/icons'; // z.B. /icons/roundnet-karlsruhe oder /icons/munich-roundnet
   const ENABLE_PWA_DEV = env.VITE_PWA_DEV === 'true'; // SW im Dev aktiv? meist false
   const IS_ANALYZE = mode === 'analyze';
+  // Long-press menu on the app icon. The manifest is the same for every player, so it only links pages that no
+  // feature or permission can lock.
+  const SHORTCUTS = [
+    { name: 'Benachrichtigungen', url: 'notifications' },
+    { name: 'Gruppen', url: 'groups/list' },
+  ];
 
   return {
     base: BASE_PATH,
@@ -68,7 +74,9 @@ export default defineConfig(async ({ mode }) => {
         // Upload the source maps (readable stack traces in Sentry), then delete them so they are not deployed.
         sourcemaps: { filesToDeleteAfterUpload: ['build/**/*.map'] },
         // By default a failed upload (e.g. a revoked token) stops the build and with it the deploy.
-        errorHandler: (err) => console.warn('[sentry] source map upload failed:', err.message),
+        // On GitHub Actions the "::warning" line becomes an annotation on the run's summary, so a failing upload is seen.
+        errorHandler: (err) =>
+          console.warn(`::warning title=Sentry source maps not uploaded::${err.message.replace(/\r?\n/g, '%0A')}`),
       }),
       VitePWA({
         strategies: 'injectManifest',
@@ -84,13 +92,20 @@ export default defineConfig(async ({ mode }) => {
           type: 'module',
         },
         manifest: {
+          // Same value the browser derived from start_url before, so installed apps keep their identity.
+          id: START_URL,
           name: APP_NAME,
           short_name: SHORT_NAME,
+          // Shown with the screenshots in Android's install dialog.
+          description: 'Trainings, Gruppen und Benachrichtigungen deines Roundnet-Vereins an einem Ort.',
           start_url: START_URL,
           scope: SCOPE,
           display: 'standalone',
           background_color: BG_COLOR,
           theme_color: THEME_COLOR,
+          // Links and push clicks open in the already running app instead of a second window.
+          launch_handler: { client_mode: ['navigate-existing', 'auto'] },
+          shortcuts: SHORTCUTS.map((shortcut) => ({ ...shortcut, url: `${BASE_PATH}${shortcut.url}` })),
           icons: [
             { src: `${ICON_PREFIX}/favicon.ico`, sizes: '48x48', type: 'image/x-icon' },
             {
@@ -106,11 +121,19 @@ export default defineConfig(async ({ mode }) => {
               purpose: 'any maskable',
             },
           ],
+          // Android's install dialog shows these (scripts/manifest-screenshots.mjs takes them with demo data).
+          screenshots: [
+            { name: 'home', label: 'Startseite mit dem nächsten Training', form_factor: 'narrow', sizes: '824x1830' },
+            { name: 'events', label: 'Alle kommenden Trainings und Events', form_factor: 'narrow', sizes: '824x1830' },
+            { name: 'notifications', label: 'Benachrichtigungen', form_factor: 'narrow', sizes: '824x1830' },
+            { name: 'events-wide', label: 'Trainings und Events am Computer', form_factor: 'wide', sizes: '1280x800' },
+          ].map(({ name, ...screenshot }) => ({ src: `${ICON_PREFIX}/screenshots/${name}.jpg`, type: 'image/jpeg', ...screenshot })),
           ...(env.VITE_MANIFEST_CANONICAL_URL
             ? { related_applications: [{ platform: 'webapp', url: env.VITE_MANIFEST_CANONICAL_URL }] }
             : {}),
         },
-        includeAssets: ['**/*'],
+        // Only the install dialog needs the manifest screenshots; don't download them with every app update.
+        includeAssets: ['**/*', '!**/screenshots/**'],
       }),
       IS_ANALYZE && visualizer({ open: true, gzipSize: true }),
     ].filter(Boolean),

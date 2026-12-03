@@ -100,6 +100,10 @@
           "title": "Konstellationen / Teams erstellen"
         },
         {
+          "id": "events.constellations.page",
+          "title": "Konstellationen ohne Training (eigene Seite)"
+        },
+        {
           "id": "events.matches",
           "title": "Spiele-Tab eines Events"
         }
@@ -234,6 +238,10 @@
         {
           "id": "comments.past",
           "title": "Vergangenes Event: keine Kommentare mehr"
+        },
+        {
+          "id": "comments.seriesMute",
+          "title": "Push für Nachrichten einer Terminserie ausschalten"
         }
       ]
     },
@@ -429,23 +437,31 @@
     },
     {
       "id": "bundesliga",
-      "title": "Bundesliga-Planer",
+      "title": "Bundesliga",
       "flows": [
         {
+          "id": "bundesliga.myteam",
+          "title": "Mein Team über die RG-ID, Spieltage mit Ergebnissen und Einzelspielen (eigene markiert), Tabelle"
+        },
+        {
           "id": "bundesliga.team",
-          "title": "Team wählen, Kader aus Cache, Gegner erkannt"
+          "title": "Planer: Team wählen, Kader aus der Datenbank, Gegner erkannt"
         },
         {
           "id": "bundesliga.admin",
-          "title": "Admin-Neuladen nur mit bundesliga.admin"
+          "title": "Saison und Neuladen nur mit bundesliga.admin"
         },
         {
           "id": "bundesliga.lineup",
           "title": "Aufstellung planen"
         },
         {
+          "id": "bundesliga.publish",
+          "title": "Captain veröffentlicht die Aufstellung, Spieler sehen ihre Spiele (Bundesliga-Tab und Startseite)"
+        },
+        {
           "id": "bundesliga.scrape",
-          "title": "Live-Daten laden",
+          "title": "Alle Ligen von Playerzone neu laden",
           "boundary": true
         }
       ]
@@ -522,6 +538,18 @@
           "title": "Benutzer verwalten"
         },
         {
+          "id": "admin.nav",
+          "title": "Admin-Seiten: Zurück zur Übersicht, Übersicht in der Seitenleiste markiert"
+        },
+        {
+          "id": "admin.audit",
+          "title": "Änderungsprotokoll: wer hat was geändert, nach Person filtern"
+        },
+        {
+          "id": "admin.nav.mobile",
+          "title": "Handy: Admin-Werkzeuge im „Mehr“-Panel"
+        },
+        {
           "id": "admin.notify",
           "title": "Benutzer benachrichtigen",
           "boundary": true
@@ -550,7 +578,39 @@
         },
         {
           "id": "misc.nav.mobile",
-          "title": "Navigation auf dem Handy"
+          "title": "Navigation auf dem Handy (Leiste unten und „Mehr“)"
+        },
+        {
+          "id": "misc.nav.swipe",
+          "title": "Handy: „Mehr“ nach unten wischen schließt es"
+        },
+        {
+          "id": "misc.back.dialog",
+          "title": "Handy: Zurück-Taste schließt das offene Fenster"
+        },
+        {
+          "id": "misc.scroll.back",
+          "title": "Handy: Zurück zur Liste an die alte Stelle"
+        },
+        {
+          "id": "misc.wide.events",
+          "title": "Laptop: Termintabelle, Antwort in der Zeile, Termin im Seitenbereich"
+        },
+        {
+          "id": "misc.wide.groups",
+          "title": "Laptop: Gruppe öffnet neben der Liste"
+        },
+        {
+          "id": "misc.wide.profile",
+          "title": "Laptop: Profil-Bereich neben der Übersicht"
+        },
+        {
+          "id": "misc.wide.admin",
+          "title": "Laptop: Benutzer im Seitenbereich bearbeiten"
+        },
+        {
+          "id": "misc.wide.grants",
+          "title": "Laptop: Rechte einer Gruppe im Seitenbereich bearbeiten"
         }
       ]
     }

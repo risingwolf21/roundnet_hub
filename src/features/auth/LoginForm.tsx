@@ -1,16 +1,18 @@
+import { NETWORK_FAILURES } from '@/lib/sentryEvent';
 import { supabase } from '@/lib/supabase';
 import { FormEvent, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
 import { BRANDING, TENANT_LOGO } from '@/utils';
 import { Separator } from '@base-ui/react';
 import { captureException } from '@sentry/react';
+import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useApplication } from './ApplicationContext';
 
 
 const LoginForm = () => {
@@ -18,8 +20,8 @@ const LoginForm = () => {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [hidePassword, setHidePassword] = useState(true)
 
-  const { version } = useApplication();
   const { t } = useTranslation();
 
   const navigate = useNavigate();
@@ -36,7 +38,8 @@ const LoginForm = () => {
       if (result.error || !result.data.session) {
         setError(t('auth.login.failed'))
         const authError = result.error;
-        if (authError && authError.code !== 'invalid_credentials')
+        const isNetworkFailure = !!authError && NETWORK_FAILURES.some((failure) => failure.test(authError.message));
+        if (authError && authError.code !== 'invalid_credentials' && !isNetworkFailure)
           captureException(new Error('Could not sign in user.'), (scope) => {
             scope.clear();
             scope.setTag('error_code', authError.code ?? 'unknown');
@@ -88,14 +91,21 @@ const LoginForm = () => {
                 {t('auth.login.forgotPassword')}
               </a>
             </div>
-            <Input
-              id="password"
-              type="password"
-              placeholder='******'
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <InputGroup>
+              <InputGroupInput
+                id="password"
+                type={hidePassword ? 'password' : 'text'}
+                placeholder='******'
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <InputGroupAddon align="inline-end">
+                <Button variant="ghost" size="icon" onClick={() => setHidePassword(!hidePassword)}>
+                  {hidePassword ? <EyeOffIcon /> : <EyeIcon />}
+                </Button>
+              </InputGroupAddon>
+            </InputGroup>
           </div>
           {error && <p className="text-sm text-red-500">{error}</p>}
           <Button type="submit" className="w-full" disabled={isLoading}>
@@ -110,7 +120,7 @@ const LoginForm = () => {
       </form>
       <Separator className={"my-4"} />
       <div className='flex justify-center'>
-        {t('auth.version', { version: `${APP_VERSION}${version ? `-${version.slice(0, 8)}` : ''}` })}
+        {t('auth.version', { version: APP_VERSION })}
       </div>
     </CardContent>
   </Card>

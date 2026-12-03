@@ -5,7 +5,6 @@ export const ApplicationContext = createContext<{
   user: UserWithGroups | null;
   deviceId: string;
   signOut: () => void;
-  version: string;
 }>(null!);
 
 // export the useAuth hook

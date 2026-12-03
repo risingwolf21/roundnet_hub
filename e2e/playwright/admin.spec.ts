@@ -3,7 +3,7 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { test, expect, flow } from './fixtures';
 import { adminClient, ensureUser, grantUser, logPageOnFailure, signIn } from './helpers';
 
-// Administration: dashboard, user management, notifying a group, merging a guest player.
+// Administration: dashboard, user management, change log, notifying a group, merging a guest player.
 const stamp = Date.now();
 const GROUP = randomUUID();
 const GROUP_NAME = `E2E Admin Gruppe ${stamp}`;
@@ -24,7 +24,7 @@ test.describe('Administration', () => {
     for (const [k, u] of Object.entries({ BOSS, MEMBER })) ids[k] = await ensureUser(admin, u.email, u.name);
     await grantUser(admin, ids.BOSS, {
       feats: ['games'],
-      perms: ['drinks.confirm.payments', 'users.manage', 'admin.notify_users', 'games.admin.merge_accounts'],
+      perms: ['drinks.confirm.payments', 'users.manage', 'admin.notify_users', 'games.admin.merge_accounts', 'admin.audit.view'],
     });
     await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: false }).throwOnError();
     await admin.from('group_user_mapping').upsert([
@@ -57,6 +57,48 @@ test.describe('Administration', () => {
     await expect(page.getByText('Benutzer erfolgreich aktualisiert!')).toBeVisible();
     await expect.poll(async () => (await admin.from('user').select('displayName').eq('id', ids.MEMBER).single()).data?.displayName)
       .toBe(`Umbenannt ${stamp}`);
+  });
+
+  test('the change log shows who changed what and filters by person', { annotation: flow('admin.audit') }, async ({ page }) => {
+    await signIn(page, BOSS.email);
+    await page.goto('/admin');
+    await page.getByText('Änderungsprotokoll').first().click();
+    await expect(page).toHaveURL(/\/admin\/audit_log/);
+    // The open payment from beforeAll, inserted by the service role; the member was renamed in the test above.
+    const member = `Umbenannt ${stamp}`;
+    await page.getByPlaceholder('Person oder Thema suchen').fill(member);
+    await page.getByRole('button', { name: /System hat eine Zahlung angelegt/ }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name: member }).click();
+    await expect(page.getByRole('radio', { name: `Von ${member}` })).toBeVisible();
+    // Filtered to the member, everything about them shows, including the rename.
+    await expect(page.getByRole('button', { name: /hat ein Profil geändert/ }).first()).toBeVisible();
+  });
+
+  test('admin pages lead back to the overview, which stays marked in the sidebar', { annotation: flow('admin.nav') }, async ({ page }, testInfo) => {
+    await signIn(page, BOSS.email);
+    await page.goto('/admin/users');
+    // Phones show the sidebar only as a drawer, so the marker is checked where the sidebar is always on screen.
+    if (testInfo.project.name !== 'mobile') {
+      await expect(page.locator('[data-sidebar="menu-button"][data-active]')).toHaveText(/Übersicht/);
+    }
+    await page.getByRole('button', { name: 'Zurück' }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+  });
+
+  test('on a phone the "Mehr" panel lists the admin tools @mobile', { annotation: flow('admin.nav.mobile') }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'phone layout only');
+    await signIn(page, BOSS.email);
+    await page.goto('/home');
+    // The open payment puts a dot on "Mehr".
+    const more = page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Mehr' });
+    await expect(more.getByLabel('Offene Aufgaben')).toBeVisible();
+    await more.click();
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByRole('button', { name: /Benutzer verwalten/ })).toBeVisible();
+    // Only the tools the admin may use.
+    await expect(panel.getByRole('button', { name: /Berechtigungen/ })).toHaveCount(0);
+    await panel.getByRole('button', { name: /Zahlungen verwalten/ }).click();
+    await expect(page).toHaveURL(/\/admin\/drinks\/payments/);
   });
 
   test('an admin notifies a whole group', { annotation: flow('admin.notify') }, async ({ page }) => {

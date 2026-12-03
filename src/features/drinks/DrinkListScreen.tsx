@@ -173,7 +173,7 @@ const DrinkListScreen = () => {
       />
       <main className='flex-1 size-full pb-safe-bottom'>
         <PullToRefresh onRefresh={() => refetch()}>
-          <div className='flex flex-col gap-2 p-2' style={{ paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom))' }}>
+          <div className='mx-auto flex w-full max-w-5xl flex-col gap-2 p-2' style={{ paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom))' }}>
 
             {toggleEdit && (
               <Alert variant="info" className="mx-0">
@@ -236,9 +236,10 @@ const DrinkListScreen = () => {
             )}
 
             {!isLoading && !error && groupedDrinks.map(([key, mappedDrinks]) => (
-              <section key={key} className="flex flex-col gap-2">
+              // Two drinks per row on wider screens.
+              <section key={key} className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
                 {(groupedDrinks.length > 1 || allTypes.length > 1) && (
-                  <ListSectionHeader title={nameOfProductType(key as ProductType)} count={mappedDrinks.length} />
+                  <ListSectionHeader title={nameOfProductType(key as ProductType)} count={mappedDrinks.length} className="lg:col-span-2" />
                 )}
                 {mappedDrinks.map((drink: Drink) => {
                   const count = addedDrinks[drink.id]?.count ?? 0;
@@ -318,8 +319,9 @@ const DrinkListScreen = () => {
       <Has perm={'drinks.purchase'}>
         {totalCount > 0 && (
           <div
-            className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pt-3 shadow-lg backdrop-blur"
-            style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+            className="fixed inset-x-0 z-50 border-t bg-background/95 pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] pt-3 shadow-lg backdrop-blur"
+            // Above the phone tab bar, which already covers the home indicator.
+            style={{ bottom: 'var(--tab-bar, 0px)', paddingBottom: 'calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))' }}
           >
             <div className="mx-auto flex max-w-2xl items-center gap-3">
               <div className="min-w-0 flex-1">

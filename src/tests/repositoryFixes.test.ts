@@ -220,3 +220,35 @@ describe('AdminUsersRepository.notifyEmit', () => {
     await expect(AdminUsersRepository.notifyEmit(args)).rejects.toEqual(dbError);
   });
 });
+
+describe('GamesRepository.deleteConstellationRound', () => {
+  type Team = [string, string];
+  const round: [Team, Team][] = [
+    [['a1', 'a2'], ['b1', 'b2']],
+    [['c1', 'c2'], ['d1', 'd2']],
+  ];
+
+  test('finds each match the user saved without an event and returns the ones that stay', async () => {
+    supabaseMock.respond = (q) => {
+      if (opNames(q).includes('delete')) return { data: [{ id: 'm-1' }], error: null }; // m-2 has scores, RLS keeps it
+      const isFirst = opsNamed(q, 'eq').some(([col, val]) => col === 'a_player_1' && val === 'a1');
+      return { data: [{ id: isFirst ? 'm-1' : 'm-2' }], error: null };
+    };
+
+    const kept = await GamesRepository.deleteConstellationRound('me', round);
+
+    expect(kept).toEqual([round[1]]);
+    const [lookup] = supabaseMock.queries;
+    expect(opsNamed(lookup, 'eq')).toEqual(expect.arrayContaining([['created_by', 'me'], ['a_player_1', 'a1'], ['b_player_2', 'b2']]));
+    expect(op(lookup, 'is')).toEqual(['event', null]);
+    const del = supabaseMock.queries.find((q) => opNames(q).includes('delete'))!;
+    expect(op(del, 'in')).toEqual(['id', ['m-1', 'm-2']]);
+  });
+
+  test('a match that no longer exists counts as deleted', async () => {
+    supabaseMock.respond = () => ({ data: [], error: null });
+
+    expect(await GamesRepository.deleteConstellationRound('me', round)).toEqual([]);
+    expect(supabaseMock.queries.some((q) => opNames(q).includes('delete'))).toBe(false);
+  });
+});

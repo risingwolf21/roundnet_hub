@@ -1,6 +1,9 @@
 import { useEffect, useMemo } from 'react';
-import { Navigate, Outlet, RouteObject, RouterProvider, useLocation } from 'react-router';
+import { Navigate, Outlet, RouteObject, RouterNavigateOptions, RouterProvider, To, useLocation } from 'react-router';
 import { useApplication } from './features/auth/ApplicationContext';
+import { SplitRoute } from './components/layout/SplitView';
+import { ScrollRestorer } from './components/ScrollRestorer';
+import { Swords, Trophy, Users } from 'lucide-react';
 
 import { Has } from './hooks/useGrants';
 import { sentryCreateBrowserRouter } from './instrument';
@@ -13,7 +16,7 @@ import * as Pages from "./routes/lazy-components";
 export const AppRoutes = () => {
   const { user } = useApplication();
 
-  const router = useMemo(() => createRouter(user), [user]);
+  const router = useMemo(() => withViewTransitions(createRouter(user)), [user]);
   // Every navigation checks for a new app version.
   useEffect(() => router.subscribe((state) => {
     if (state.navigation.state === 'idle') checkForAppUpdate();
@@ -21,6 +24,26 @@ export const AppRoutes = () => {
 
   return <RouterProvider router={router} />;
 };
+
+/** Every navigation (links, navigate(), redirects) cross-fades the page where the browser supports View Transitions. */
+const withViewTransitions = (router: ReturnType<typeof createRouter>) => {
+  const navigate = router.navigate;
+  router.navigate = ((to: To | null, options?: RouterNavigateOptions) =>
+    typeof to === 'number' ? navigate(to) : navigate(to, { viewTransition: true, ...options })) as typeof navigate;
+  return router;
+};
+
+// A navigation while a cross-fade still runs (a redirect like /training → /training/list, a fast second tap) makes
+// React Router skip the running one. Skipping rejects that transition's `ready` promise, which React Router never
+// handles, so it surfaced as an unhandled AbortError. The page itself navigates fine; only that fade is dropped.
+if ('startViewTransition' in document) {
+  const startViewTransition = document.startViewTransition.bind(document);
+  document.startViewTransition = ((update) => {
+    const transition = startViewTransition(update);
+    transition.ready.catch(() => undefined);
+    return transition;
+  }) as typeof document.startViewTransition;
+}
 
 const PrivateRoute = () => {
   const { user } = useApplication();
@@ -33,6 +56,7 @@ const PrivateRoute = () => {
       <Pages.MainLayout>
         <Outlet />
       </Pages.MainLayout>
+      <ScrollRestorer />
     </Pages.DialogsProvider>
   </GrantsProvider>
 };
@@ -120,7 +144,19 @@ const createRouter = (user: UserWithGroups | null) =>
               path: '/bundesliga',
               element: (
                 <Has feat={'bundesliga'} fallback={<Pages.FeatureLockedRouteElement />}>
-                  <Pages.BundesligaPlannerPage />
+                  <Outlet />
+                </Has>
+              ),
+              children: [
+                { index: true, element: <Pages.BundesligaTeamPage /> },
+                { path: 'planner', element: <Pages.BundesligaPlannerPage /> },
+              ],
+            },
+            {
+              path: '/constellations',
+              element: (
+                <Has perm={'constellations.use'} fallback={<Pages.UnauthorizedRouteElement />}>
+                  <Pages.ConstellationsPage />
                 </Has>
               ),
             },
@@ -131,6 +167,10 @@ const createRouter = (user: UserWithGroups | null) =>
               children: [
                 {
                   index: true,
+                  element: <Pages.User />,
+                },
+                {
+                  path: ':section',
                   element: <Pages.User />,
                 }
               ],
@@ -176,12 +216,18 @@ const createRouter = (user: UserWithGroups | null) =>
                   element: <Navigate to="/challenges/list" />,
                 },
                 {
-                  path: 'list',
-                  element: <Pages.ChallengeList />,
-                },
-                {
-                  path: ':challengeId',
-                  element: <Pages.ChallengeInfoScreen />,
+                  element: <SplitRoute param="challengeId" list={(id) => <Pages.ChallengeList selectedId={id} />}
+                    emptyIcon={<Trophy />} emptyTitle="challenge.list.noneSelected" emptyDescription="challenge.list.noneSelectedDescription" />,
+                  children: [
+                    {
+                      path: 'list',
+                      element: <Pages.ChallengeList />,
+                    },
+                    {
+                      path: ':challengeId',
+                      element: <Pages.ChallengeInfoScreen />,
+                    },
+                  ],
                 },
               ],
             },
@@ -195,12 +241,23 @@ const createRouter = (user: UserWithGroups | null) =>
                   element: <Navigate to="/groups/list" />,
                 },
                 {
-                  path: 'list',
-                  element: <Pages.PublicGroupList />,
-                },
-                {
-                  path: ':groupId',
-                  element: <Pages.PublicGroupInformation />,
+                  element: <SplitRoute param="groupId" list={(id) => <Pages.PublicGroupList selectedId={id} />}
+                    emptyIcon={<Users />} emptyTitle="groups.noneSelected" emptyDescription="groups.noneSelectedDescription" />,
+                  children: [
+                    {
+                      path: 'list',
+                      element: <Pages.PublicGroupList />,
+                    },
+                    {
+                      path: ':groupId',
+                      element: <Pages.PublicGroupInformation />,
+                    },
+                    {
+                      path: ':groupId/members',
+                      // Own key: both routes render the same component, and without it React would keep the overview's state.
+                      element: <Pages.PublicGroupInformation key="members" screen="members" />,
+                    },
+                  ],
                 },
               ],
             },
@@ -218,16 +275,21 @@ const createRouter = (user: UserWithGroups | null) =>
                   element: <Navigate to="/training/list" />,
                 },
                 {
-                  path: 'list',
-                  element: <Pages.EventScreen />,
-                },
-                {
                   path: 'recurringEvents',
                   element: <Pages.RecurringEvents />,
                 },
                 {
-                  path: 'event/:selectedEventId',
-                  element: <Pages.EventInformation />,
+                  element: <Pages.EventsSplitView />,
+                  children: [
+                    {
+                      path: 'list',
+                      element: <Pages.EventScreen />,
+                    },
+                    {
+                      path: 'event/:selectedEventId',
+                      element: <Pages.EventInformation />,
+                    },
+                  ],
                 },
               ],
             },
@@ -245,12 +307,18 @@ const createRouter = (user: UserWithGroups | null) =>
                   element: <Navigate to="/matches/list" />,
                 },
                 {
-                  path: 'list',
-                  element: <Pages.GameList />,
-                },
-                {
-                  path: ':matchId',
-                  element: <Pages.MatchInformation />,
+                  element: <SplitRoute param="matchId" list={(id) => <Pages.GameList selectedId={id} />}
+                    emptyIcon={<Swords />} emptyTitle="games.list.noneSelected" emptyDescription="games.list.noneSelectedDescription" />,
+                  children: [
+                    {
+                      path: 'list',
+                      element: <Pages.GameList />,
+                    },
+                    {
+                      path: ':matchId',
+                      element: <Pages.MatchInformation />,
+                    },
+                  ],
                 },
                 {
                   path: 'leaderboard',
@@ -304,6 +372,30 @@ const createRouter = (user: UserWithGroups | null) =>
                   element: <Has perm={'games.admin.merge_accounts'} fallback={<Pages.UnauthorizedRouteElement />}>
                     <Pages.UserPlayerMapping />
                   </Has>
+                },
+                {
+                  path: 'bundesliga',
+                  element: (
+                    <Has perm={'bundesliga.admin'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.BundesligaAdminScreen />
+                    </Has>
+                  ),
+                },
+                {
+                  path: 'playerzone',
+                  element: (
+                    <Has perm={'playerzone.refresh'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.PlayerzoneRefreshScreen />
+                    </Has>
+                  ),
+                },
+                {
+                  path: 'audit_log',
+                  element: (
+                    <Has perm={'admin.audit.view'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.AuditLogScreen />
+                    </Has>
+                  ),
                 },
                 {
                   path: 'notify_users',

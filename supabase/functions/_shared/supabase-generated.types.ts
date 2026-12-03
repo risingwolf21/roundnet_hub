@@ -1534,6 +1534,32 @@ export type Database = {
         }
         Relationships: []
       }
+      calendar_feed_tokens: {
+        Row: {
+          created_at: string
+          token: string
+          user: string
+        }
+        Insert: {
+          created_at?: string
+          token?: string
+          user: string
+        }
+        Update: {
+          created_at?: string
+          token?: string
+          user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_feed_tokens_user_fkey"
+            columns: ["user"]
+            isOneToOne: true
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenge: {
         Row: {
           automated: boolean
@@ -3176,6 +3202,7 @@ export type Database = {
           recurrence: Database["public"]["Enums"]["EventRecurrence"] | null
           recurrenceEnd: string | null
           required_item: Database["public"]["Enums"]["ItemType"] | null
+          series_id: string | null
           startingDateTime: string | null
           title: string | null
           trials_open: boolean | null
@@ -3314,6 +3341,26 @@ export type Database = {
       }
       bundesliga_cache_boundary: {
         Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      calendar_feed_events: {
+        Args: {
+          p_all?: boolean
+          p_token: string
+        }
+        Returns: {
+          description: string
+          endDateTime: string
+          id: string
+          place: string
+          startingDateTime: string
+          title: string
+        }[]
+      }
+      calendar_feed_token: {
+        Args: {
+          p_reset?: boolean
+        }
         Returns: string
       }
       check_reply_to: {

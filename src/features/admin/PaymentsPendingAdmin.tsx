@@ -24,6 +24,8 @@ const PaymentsPendingAdmin = () => {
   return <div>
     <AppBar
       className='!border-b !shadow-sm'
+      primaryAction="back"
+      navigateBackPath="/admin"
       user={user}
       showSearch
       searchPlaceholder={t('admin.payments.searchPlaceholder')}
@@ -32,7 +34,7 @@ const PaymentsPendingAdmin = () => {
     />
     <main className='flex-1 size-full pb-safe-bottom'>
       <PullToRefresh onRefresh={() => refetch()}>
-        <div>
+        <div className="mx-auto w-full max-w-3xl">
           {
             Object.values(payments)
               .filter(

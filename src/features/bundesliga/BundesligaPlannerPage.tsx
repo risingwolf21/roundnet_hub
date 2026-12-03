@@ -15,12 +15,13 @@ import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useGrants } from '@/features/auth/GrantsContext';
-import { Has } from '@/hooks/useGrants';
 import { useProfile } from '@/tanstack/user';
-import { AlertTriangle, ChevronDown, RefreshCw, RotateCcw, Trophy } from 'lucide-react';
+import { AlertTriangle, ChevronDown, RotateCcw, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EncounterEditor } from './components/EncounterEditor';
+import { PublishLineupCard } from './components/PublishLineupCard';
+import { TeamSearch } from './components/TeamSearch';
 import {
   emptyLineup,
   type Encounter,
@@ -29,10 +30,10 @@ import {
   type Player,
   type Team,
 } from './types';
-import { gameCountsForDay, hasErrors, toPlayerMap, validateEncounter } from './lineup';
+import { fairShare, gameCountsForDay, hasErrors, playTimeTone, toPlayerMap, validateEncounter } from './lineup';
 import { lineupKey, usePlannerState } from './store';
-import type { ScrapedPlayer, ScrapedTeam } from './repository';
-import { useLeagueData, useRefreshBundesliga, useRosters } from './useBundesliga';
+import type { ScrapedPlayer } from './repository';
+import { type PlannerTeam, useLeagueData, useRosters } from './useBundesliga';
 
 const GENDERS: { value: Gender; label: string }[] = [
   { value: 'male', label: 'bundesliga.gender.male' },
@@ -53,7 +54,7 @@ const BundesligaPlannerPage = () => {
   const myPlayerId = useMemo(() => profile?.player?.rg_id?.match(/\d+/)?.[0] ?? null, [profile]);
 
   const { data: leagueData, isLoading, isError, error } = useLeagueData(state.leagueId);
-  const teams = useMemo<ScrapedTeam[]>(() => leagueData?.teams ?? [], [leagueData]);
+  const teams = useMemo<PlannerTeam[]>(() => leagueData?.teams ?? [], [leagueData]);
   const leagues = leagueData?.leagues ?? [];
   const matchDays = useMemo(() => leagueData?.matchDays ?? [], [leagueData]);
 
@@ -69,10 +70,11 @@ const BundesligaPlannerPage = () => {
     return [...map.values()];
   }, [teams, matchDays, state.ownTeamId, state.opponentIds]);
 
-  const { data: rostersData, isLoading: rostersLoading } = useRosters(teamsNeedingRosters);
-  const rosters = useMemo(() => rostersData?.rosters ?? {}, [rostersData]);
-
-  const refresh = useRefreshBundesliga();
+  const { data: rostersData, isLoading: rostersLoading } = useRosters(
+    leagueData?.leagueDbId,
+    teamsNeedingRosters.map((t) => t.teamId)
+  );
+  const rosters = useMemo<Record<string, ScrapedPlayer[]>>(() => rostersData ?? {}, [rostersData]);
 
   // Best-effort: if my RG-iD turns up in a rendered match day, pick my team + opponents for me.
   useEffect(() => {
@@ -154,28 +156,14 @@ const BundesligaPlannerPage = () => {
       },
     }));
 
-  const getOpponentLineup = (oppId: string): Lineup =>
-    (state.ownTeamId && state.opponentLineups[lineupKey(state.leagueId, state.ownTeamId, oppId)]) ||
-    emptyLineup();
-
-  const setOpponentLineup = (oppId: string, lineup: Lineup) =>
-    patch((prev) => ({
-      opponentLineups: {
-        ...prev.opponentLineups,
-        [lineupKey(prev.leagueId, prev.ownTeamId!, oppId)]: lineup,
-      },
-    }));
-
   const encounters: Encounter[] = opponents.map((o) => ({
     opponentTeamId: o.id,
     lineup: getLineup(o.id),
   }));
   const counts = gameCountsForDay(encounters);
+  const share = fairShare(opponents.length, myPlayers.length);
   const issuesByOpp = Object.fromEntries(
     opponents.map((o) => [o.id, validateEncounter(getLineup(o.id), myPlayerMap)])
-  );
-  const oppIssuesByOpp = Object.fromEntries(
-    opponents.map((o) => [o.id, validateEncounter(getOpponentLineup(o.id), toPlayerMap(o.players))])
   );
 
   const [activeOpp, setActiveOpp] = useState<string | null>(null);
@@ -229,24 +217,9 @@ const BundesligaPlannerPage = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <AppBar
-        title={t('bundesliga.title')}
+        title={t('bundesliga.plannerTitle')}
         user={user}
         primaryAction="back"
-        actions={
-          <Has perm={'bundesliga.admin'} fallback={<></>}>
-            <Button
-              variant="ghost"
-              size="icon-lg"
-              title={t('bundesliga.reloadData')}
-              disabled={refresh.isPending}
-              onClick={() =>
-                refresh.mutate({ leagueId: state.leagueId, teams: teamsNeedingRosters })
-              }
-            >
-              {refresh.isPending ? <Spinner /> : <RefreshCw />}
-            </Button>
-          </Has>
-        }
       />
 
       <main className="flex-1 pb-safe-bottom px-4 pt-3 flex flex-col gap-4 max-w-2xl w-full mx-auto">
@@ -294,50 +267,54 @@ const BundesligaPlannerPage = () => {
             )}
 
             {!isLoading && !isError && (
-              <div className="flex flex-col gap-1">
-                <label className="text-xs text-muted-foreground">{t('bundesliga.myTeam')}</label>
-                <Select
-                  items={Object.fromEntries(teams.map((t) => [t.teamId, t.name]))}
-                  value={state.ownTeamId ?? ''}
-                  onValueChange={(v) => v && selectOwnTeam(v)}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder={t('bundesliga.selectTeam')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {teams.map((t) => (
-                      <SelectItem key={t.teamId} value={t.teamId}>
-                        {t.name}
-                        {t.rgxTotal ? <span className="text-muted-foreground"> · {t.rgxTotal}</span> : null}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs text-muted-foreground" htmlFor="bl-own-team">{t('bundesliga.myTeam')}</label>
+                {ownTeamCard && (
+                  <div className="flex min-w-0 items-center gap-2 rounded-lg border bg-primary/5 px-3 py-2 text-sm font-medium">
+                    <Avatar className="size-6 shrink-0">
+                      {ownTeamCard.logoUrl ? <AvatarImage src={ownTeamCard.logoUrl} alt="" /> : null}
+                      <AvatarFallback className="text-[10px]">{ownTeamCard.name.slice(0, 2)}</AvatarFallback>
+                    </Avatar>
+                    <span className="min-w-0 flex-1 truncate">{ownTeamCard.name}</span>
+                    {ownTeamCard.rgxTotal ? <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{ownTeamCard.rgxTotal}</span> : null}
+                  </div>
+                )}
+                <TeamSearch
+                  id="bl-own-team"
+                  teams={teams}
+                  placeholder={ownTeamCard ? t('bundesliga.search.otherTeam') : t('bundesliga.search.team')}
+                  onPick={selectOwnTeam}
+                />
               </div>
             )}
 
             {state.ownTeamId && (
-              <div className="flex flex-col gap-2">
-                <label className="text-xs text-muted-foreground">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs text-muted-foreground" htmlFor="bl-opponents">
                   {t('bundesliga.opponents')} {state.matchDayName ? `· ${state.matchDayId === 'manual' ? t('bundesliga.manual') : state.matchDayName}` : ''}
                 </label>
-                <div className="flex flex-wrap gap-2">
-                  {teams
-                    .filter((t) => t.teamId !== state.ownTeamId)
-                    .map((t) => {
-                      const on = state.opponentIds.includes(t.teamId);
-                      return (
-                        <Button
-                          key={t.teamId}
-                          size="sm"
-                          variant={on ? 'default' : 'outline'}
-                          onClick={() => toggleOpponent(t.teamId)}
-                        >
-                          {t.name}
-                        </Button>
-                      );
-                    })}
-                </div>
+                {opponents.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {opponents.map((o) => (
+                      <Button
+                        key={o.id}
+                        size="sm"
+                        className="max-w-full"
+                        aria-label={t('bundesliga.search.remove', { name: o.name })}
+                        onClick={() => toggleOpponent(o.id)}
+                      >
+                        <span className="truncate">{o.name}</span>
+                        <X />
+                      </Button>
+                    ))}
+                  </div>
+                )}
+                <TeamSearch
+                  id="bl-opponents"
+                  teams={teams.filter((tm) => tm.teamId !== state.ownTeamId && !state.opponentIds.includes(tm.teamId))}
+                  placeholder={t('bundesliga.search.opponent')}
+                  onPick={toggleOpponent}
+                />
               </div>
             )}
           </CardContent>
@@ -426,12 +403,17 @@ const BundesligaPlannerPage = () => {
                 )}
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-2">
-              {myPlayers.map((p) => (
-                <Badge key={p.id} variant={counts[p.id] ? 'secondary' : 'outline'}>
-                  {p.name}: {counts[p.id] ?? 0}
-                </Badge>
-              ))}
+            <CardContent className="flex flex-col gap-2">
+              <div className="flex flex-wrap gap-2">
+                {myPlayers.map((p) => (
+                  <Badge key={p.id} variant={playTimeTone(counts[p.id] ?? 0, share)}>
+                    {p.name}: {counts[p.id] ?? 0}
+                  </Badge>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {t('bundesliga.playTimeLegend', { share: Math.round(share * 10) / 10 })}
+              </p>
             </CardContent>
           </Card>
         )}
@@ -443,7 +425,7 @@ const BundesligaPlannerPage = () => {
               {opponents.map((o) => (
                 <TabsTrigger key={o.id} value={o.id} className="flex-1">
                   {o.name}
-                  {(hasErrors(issuesByOpp[o.id] ?? []) || hasErrors(oppIssuesByOpp[o.id] ?? [])) && (
+                  {hasErrors(issuesByOpp[o.id] ?? []) && (
                     <AlertTriangle className="size-3 ml-1 text-destructive" />
                   )}
                 </TabsTrigger>
@@ -457,7 +439,6 @@ const BundesligaPlannerPage = () => {
                     variant="ghost"
                     onClick={() => {
                       setLineup(o.id, emptyLineup());
-                      setOpponentLineup(o.id, emptyLineup());
                     }}
                   >
                     <RotateCcw className="size-4 mr-1" /> {t('bundesliga.reset')}
@@ -466,17 +447,23 @@ const BundesligaPlannerPage = () => {
                 <EncounterEditor
                   opponent={o}
                   myPlayers={myPlayers}
-                  opponentPlayers={o.players}
                   lineup={getLineup(o.id)}
-                  opponentLineup={getOpponentLineup(o.id)}
                   issues={issuesByOpp[o.id] ?? []}
-                  opponentIssues={oppIssuesByOpp[o.id] ?? []}
                   onChange={(l) => setLineup(o.id, l)}
-                  onOpponentChange={(l) => setOpponentLineup(o.id, l)}
                 />
               </TabsContent>
             ))}
           </Tabs>
+        )}
+
+        {myPlayers.length > 0 && opponents.length > 0 && leagueData && state.ownTeamId && (
+          <PublishLineupCard
+            leagueId={leagueData.leagueDbId}
+            groupId={state.matchDayId && state.matchDayId !== 'manual' ? state.matchDayId : null}
+            teamId={state.ownTeamId}
+            lineups={Object.fromEntries(opponents.map((o) => [o.id, getLineup(o.id)]))}
+            hasErrors={totalErrors > 0}
+          />
         )}
 
         {!isLoading && !isError && myPlayers.length === 0 && (

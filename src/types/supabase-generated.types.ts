@@ -1534,6 +1534,32 @@ export type Database = {
         }
         Relationships: []
       }
+      calendar_feed_tokens: {
+        Row: {
+          created_at: string
+          token: string
+          user: string
+        }
+        Insert: {
+          created_at?: string
+          token?: string
+          user: string
+        }
+        Update: {
+          created_at?: string
+          token?: string
+          user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_feed_tokens_user_fkey"
+            columns: ["user"]
+            isOneToOne: true
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenge: {
         Row: {
           automated: boolean
@@ -3176,6 +3202,7 @@ export type Database = {
           recurrence: Database["public"]["Enums"]["EventRecurrence"] | null
           recurrenceEnd: string | null
           required_item: Database["public"]["Enums"]["ItemType"] | null
+          series_id: string | null
           startingDateTime: string | null
           title: string | null
           trials_open: boolean | null
@@ -3291,6 +3318,37 @@ export type Database = {
           group_name: string
         }[]
       }
+      admin_audit_log: {
+        Args: {
+          p_before_id?: number
+          p_important_only?: boolean
+          p_person?: string
+          p_person_role?: string
+          p_limit?: number
+        }
+        Returns: {
+          id: number
+          at: string
+          actor_id: string
+          actor_name: string | null
+          subject_id: string | null
+          subject_name: string | null
+          table_name: string
+          op: string
+          changed_cols: string[]
+          old_data: Json | null
+          new_data: Json | null
+          names: Json
+        }[]
+      }
+      admin_user_push_devices: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user: string
+          platform: string | null
+          last_seen: string
+        }[]
+      }
       apply_series_occurrences: {
         Args: {
           p_series_id: string
@@ -3314,6 +3372,26 @@ export type Database = {
       }
       bundesliga_cache_boundary: {
         Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      calendar_feed_events: {
+        Args: {
+          p_all?: boolean
+          p_token: string
+        }
+        Returns: {
+          description: string
+          endDateTime: string
+          id: string
+          place: string
+          startingDateTime: string
+          title: string
+        }[]
+      }
+      calendar_feed_token: {
+        Args: {
+          p_reset?: boolean
+        }
         Returns: string
       }
       check_reply_to: {
