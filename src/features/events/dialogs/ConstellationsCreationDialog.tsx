@@ -60,9 +60,9 @@ export const ConstellationCreationDialog = ({
     return map;
   }, [games.data, roster]);
 
-  const saveRound = async (matches: Match[]) => {
+  const saveRound = async (matches: Match[], rated: boolean) => {
     const number = history.length + 1;
-    const { failed } = await saveRoundMatches(matches, { roster: roster ?? [], names, event: payload.event.id });
+    const { failed } = await saveRoundMatches(matches, { roster: roster ?? [], names, event: payload.event.id, rated });
     const { data } = await games.refetch();
     if (failed.length) toast.error(t('events.constellations.saveFailed', { count: failed.length, message: failed[0] }));
     else toast.success(t('events.constellations.roundSaved', { number }));
@@ -89,7 +89,7 @@ export const ConstellationCreationDialog = ({
             onRosterChange={setRoster}
             history={history}
             names={names}
-            savedRoundHint={t('events.constellations.savedRoundHint')}
+            savedRoundHint={() => t('events.constellations.savedRoundHint')}
             onSaveRound={saveRound}
             Body={Body}
             Footer={Footer}

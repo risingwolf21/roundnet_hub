@@ -42,6 +42,7 @@ type Settings = {
   fixedTeams: Team[];
   courtLimitOn: boolean;
   maxCourts: number;
+  unrated: boolean;
 };
 
 const DEFAULT_SETTINGS: Settings = {
@@ -53,6 +54,7 @@ const DEFAULT_SETTINGS: Settings = {
   fixedTeams: [],
   courtLimitOn: false,
   maxCourts: 1,
+  unrated: false,
 };
 
 const matchKey = (m: Match) => m.flat().join(',');
@@ -65,11 +67,13 @@ type ConstellationsBoardProps = {
   history: Match[][];
   /** Full names of players in saved rounds who may no longer be in the roster. */
   names?: Map<string, string>;
-  savedRoundHint: string;
+  savedRoundHint: (index: number) => string;
+  /** Extra footer of a saved round, e.g. to publish it. */
+  savedRoundFooter?: (index: number) => ReactNode;
   /** Deletes a saved round's matches and returns all saved rounds afterwards, or null when nothing changed. */
   onDeleteRound?: (index: number) => Promise<Match[][] | null>;
-  /** Saves the drawn round and returns all saved rounds afterwards. */
-  onSaveRound: (matches: Match[]) => Promise<Match[][]>;
+  /** Saves the drawn round and returns all saved rounds afterwards; unrated matches don't count for the index. */
+  onSaveRound: (matches: Match[], rated: boolean) => Promise<Match[][]>;
   /** Players can also be typed in by name and removed once they are switched off. */
   freePlayers?: boolean;
   Body: ComponentType<{ children: ReactNode }>;
@@ -85,6 +89,7 @@ export const ConstellationsBoard = ({
   history,
   names,
   savedRoundHint,
+  savedRoundFooter,
   onSaveRound,
   onDeleteRound,
   freePlayers = false,
@@ -161,7 +166,7 @@ export const ConstellationsBoard = ({
     if (!draw.matches.length) return;
     setSaving(true);
     try {
-      const nextHistory = await onSaveRound(draw.matches);
+      const nextHistory = await onSaveRound(draw.matches, !settings.unrated);
       redraw({ history: nextHistory, pinned: [] });
       setViewedRound(null);
     } finally {
@@ -230,7 +235,7 @@ export const ConstellationsBoard = ({
 
           {!isDraft && (
             <Alert variant='info'>
-              <AlertDescription>{savedRoundHint}</AlertDescription>
+              <AlertDescription>{savedRoundHint(viewedRound)}</AlertDescription>
             </Alert>
           )}
 
@@ -355,6 +360,14 @@ export const ConstellationsBoard = ({
                     onChange={(maxCourts) => patchSettings({ maxCourts })}
                   />
                 </ToggleRow>
+                <ToggleRow
+                  id='constellations-unrated'
+                  title={t('events.constellations.unrated')}
+                  description={t('events.constellations.unratedHint')}
+                  checked={settings.unrated}
+                  // Only affects saving, so the drawn round stays.
+                  onCheckedChange={(unrated) => setSettings({ ...settings, unrated })}
+                />
                 <ToggleRow
                   id='constellations-fixed-teams'
                   title={t('events.constellations.fixedTeams')}
@@ -523,6 +536,7 @@ export const ConstellationsBoard = ({
           </Button>
         </Footer>
       )}
+      {!isDraft && savedRoundFooter?.(viewedRound)}
     </>
   );
 };
@@ -543,7 +557,7 @@ const TeamNames = ({ team, nameOf, className }: { team: Team; nameOf: (id: strin
 /** Saves each match of a round without sets, for the players to enter their scores; returns what was saved and why the rest failed. */
 export async function saveRoundMatches(
   matches: Match[],
-  { roster, names, event }: { roster: RosterPlayer[]; names: Map<string, string>; event?: string }
+  { roster, names, event, rated }: { roster: RosterPlayer[]; names: Map<string, string>; event?: string; rated: boolean }
 ): Promise<{ saved: Match[]; failed: string[] }> {
   const fullName = (id: string) => roster.find((p) => p.id === id)?.name ?? names.get(id) ?? '';
   const team = ([p1, p2]: Team) => ({
@@ -562,6 +576,7 @@ export async function saveRoundMatches(
         team_a: team(a),
         team_b: team(b),
         event,
+        rated,
         is_public: true,
         player_names: Object.fromEntries([...a, ...b].map((id) => [id, fullName(id)])),
       });

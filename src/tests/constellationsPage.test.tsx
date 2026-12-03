@@ -28,6 +28,13 @@ const addGuests = (names: string[]) => {
   }
 };
 
+/** Saves round 1 and publishes it from the saved round's view. */
+const saveAndPublish = async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+  fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Runde 1 veröffentlichen' }));
+};
+
 beforeEach(() => {
   localStorage.clear();
   confirm.mockReset().mockResolvedValue(true);
@@ -38,7 +45,19 @@ beforeEach(() => {
 });
 
 describe('ConstellationsPage', () => {
-  test('saving a round creates the match without scores, guests included', async () => {
+  test('saving a round keeps it on this device without creating matches', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+
+    expect(reportScores).not.toHaveBeenCalled();
+    expect(screen.getByText(/noch nicht veröffentlicht/)).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds[0]).toMatchObject({ rated: true, published: false });
+  });
+
+  test('publishing a round asks first, then creates the matches without scores, guests included', async () => {
     const { unmount } = render(<ConstellationsPage />);
     expect(screen.getByText('Zu wenige Spieler')).toBeInTheDocument();
 
@@ -47,14 +66,19 @@ describe('ConstellationsPage', () => {
     expect(screen.getByText('Netz 1')).toBeInTheDocument();
     expect(screen.getByText('Pausieren')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
-    expect(await screen.findByRole('radio', { name: 'Runde 1 ✓' })).toBeInTheDocument();
+    await saveAndPublish();
+    await waitFor(() => expect(reportScores).toHaveBeenCalledTimes(1));
+    expect(confirm).toHaveBeenCalledWith('Runde 1 veröffentlichen?', expect.objectContaining({
+      message: 'Erstellt 1 Spiel, die Spieler tragen danach ihre Ergebnisse ein. Die Spiele zählen für den Index.',
+    }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeNull());
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
     expect(stored.roster).toHaveLength(5);
     expect(stored.rounds).toHaveLength(1);
-    expect(reportScores).toHaveBeenCalledTimes(1);
-    const [{ event, sets, team_a, team_b, player_names }] = reportScores.mock.calls[0];
+    expect(stored.rounds[0].published).toBe(true);
+    const [{ event, rated, sets, team_a, team_b, player_names }] = reportScores.mock.calls[0];
     expect(event).toBeUndefined();
+    expect(rated).toBe(true);
     expect(sets).toEqual([]);
     const ids = [team_a.player_1, team_a.player_2, team_b.player_1, team_b.player_2];
     expect(new Set(ids).size).toBe(4);
@@ -66,27 +90,63 @@ describe('ConstellationsPage', () => {
     expect(screen.getByRole('radio', { name: 'Runde 1 ✓' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Runde 2 speichern' })).toBeInTheDocument();
     // Who sat out in round 1 plays in round 2.
-    const benched = stored.roster.find((p: { id: string }) => !stored.rounds[0].flat(2).includes(p.id));
+    const benched = stored.roster.find((p: { id: string }) => !stored.rounds[0].matches.flat(2).includes(p.id));
     expect(within(screen.getByRole('list', { name: 'Spiele' })).getByText(benched.name)).toBeInTheDocument();
   });
 
-  test('a round whose matches all fail to save is not kept', async () => {
+  test('a round whose matches all fail to publish stays unpublished', async () => {
     reportScores.mockRejectedValue(new Error('nope'));
     render(<ConstellationsPage />);
     addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    await saveAndPublish();
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
-    expect(screen.getByRole('button', { name: 'Runde 1 speichern' })).toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds[0].published).toBe(false);
   });
 
-  test('a saved round can be deleted with its matches', async () => {
+  test('nothing is created when publishing is cancelled', async () => {
+    confirm.mockResolvedValue(false);
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+
+    await saveAndPublish();
+
+    await waitFor(() => expect(confirm).toHaveBeenCalled());
+    expect(reportScores).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeInTheDocument();
+  });
+
+  test('an unpublished round is deleted on this device only', async () => {
     render(<ConstellationsPage />);
     addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
     fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 löschen' }));
+
+    await waitFor(() => expect(screen.queryByRole('radio', { name: 'Runde 1 ✓' })).toBeNull());
+    expect(deleteConstellationRound).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds).toEqual([]);
+  });
+
+  test('rounds stored before publishing existed count as published', () => {
+    const match = [['a', 'b'], ['c', 'd']];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: [], rounds: [[match]], names: { a: 'Anna', b: 'Ben', c: 'Cleo', d: 'Dave' } }));
+    render(<ConstellationsPage />);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Runde 1 ✓' }));
+
+    expect(screen.getByText(/tragen ihre Ergebnisse unter/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeNull();
+  });
+
+  test('a published round can be deleted with its matches', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await saveAndPublish();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeNull());
 
     fireEvent.click(screen.getByRole('button', { name: 'Runde 1 löschen' }));
 
@@ -101,8 +161,8 @@ describe('ConstellationsPage', () => {
   test('matches that already have scores stay in the round', async () => {
     render(<ConstellationsPage />);
     addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
-    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
-    fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
+    await saveAndPublish();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeNull());
     deleteConstellationRound.mockImplementation(async (_: string, round: unknown[]) => round);
 
     fireEvent.click(screen.getByRole('button', { name: 'Runde 1 löschen' }));
@@ -125,6 +185,21 @@ describe('ConstellationsPage', () => {
     expect(screen.queryByText('Netz 2')).toBeNull();
     expect(within(screen.getByRole('list', { name: 'Spiele' })).getAllByRole('listitem')).toHaveLength(1);
     expect(screen.getByText('spielen nächste Runde sicher')).toBeInTheDocument();
+  });
+
+  test('games of a round can be kept out of the index', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    const team = within(screen.getByRole('list', { name: 'Spiele' })).getByRole('listitem').textContent;
+
+    fireEvent.click(screen.getByRole('switch', { name: /Ohne Index-Wertung/ }));
+    // The drawn round stays.
+    expect(within(screen.getByRole('list', { name: 'Spiele' })).getByRole('listitem').textContent).toBe(team);
+    await saveAndPublish();
+
+    await waitFor(() => expect(reportScores).toHaveBeenCalled());
+    expect(confirm.mock.calls[0][1].message).toContain('Die Spiele zählen nicht für den Index.');
+    expect(reportScores.mock.calls[0][0].rated).toBe(false);
   });
 
   test('a guest who is switched off can be removed', () => {

@@ -481,6 +481,8 @@
       "courtLimit": "Limit nets",
       "courtLimitHint": "At most this many games per round, everyone else sits out",
       "courts": "Nets",
+      "unrated": "Don't count for the index",
+      "unratedHint": "The games don't change anyone's index",
       "fixedTeams": "Fixed teams",
       "fixedTeamsHint_zero": "Pick two players who always play together",
       "fixedTeamsHint_one": "{{count}} team always plays together",
@@ -2509,7 +2511,17 @@
     "roundDeleted": "Round {{number}} deleted",
     "roundPartlyDeleted_one": "{{count}} match already has scores and stays",
     "roundPartlyDeleted_other": "{{count}} matches already have scores and stay",
-    "deleteRoundFailed": "The round could not be deleted"
+    "deleteRoundFailed": "The round could not be deleted",
+    "draftRoundHint": "This round is saved but not published yet. The games are only created when you publish it.",
+    "deleteDraftRoundHint": "Removes the round from this device. No games were created yet.",
+    "publishRound": "Publish round {{number}}",
+    "publish": "Publish",
+    "publishTitle": "Publish round {{number}}?",
+    "publishDescription_one": "Creates {{count}} game, the players then enter their scores.",
+    "publishDescription_other": "Creates {{count}} games, the players then enter their scores.",
+    "publishRated": "The games count for the index.",
+    "publishUnrated": "The games don't count for the index.",
+    "published": "Round {{number}} published"
   },
   "announcements": {
     "create": "Create announcement",
