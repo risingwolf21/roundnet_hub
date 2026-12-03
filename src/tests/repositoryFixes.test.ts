@@ -5,7 +5,6 @@ vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).s
 vi.mock('@/features/admin/dialogs/EditUserDialog', () => ({}));
 
 import { AdminDrinksRepository } from '@/repository/AdminDrinksRepository';
-import { AdminUsersRepository } from '@/repository/AdminUsersRepository';
 import { DrinkRepository } from '@/repository/DrinkRepository';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { GrantsRepository } from '@/repository/GrantsRepository';
@@ -173,51 +172,6 @@ describe('GrantsRepository.fetchAdminGroups', () => {
   test('throws on error instead of returning an empty list', async () => {
     supabaseMock.respond = () => ({ data: null, error: dbError });
     await expect(GrantsRepository.fetchAdminGroups()).rejects.toEqual(dbError);
-  });
-});
-
-describe('AdminUsersRepository.notifyEmit', () => {
-  const args = {
-    recipients: ['u1', 'u2'],
-    topic: 'admin.message',
-    title: 'Hello',
-    body: 'World',
-    urgency: 'high',
-    scopeType: 'group',
-    scopeId: 'g1',
-    sourceId: 'admin-1',
-  };
-
-  test('calls notifications.admin_notify_emit with mapped params and returns the count', async () => {
-    supabaseMock.respond = () => ({ data: 2, error: null });
-
-    await expect(AdminUsersRepository.notifyEmit(args)).resolves.toBe(2);
-
-    expect(supabaseMock.queries).toHaveLength(1);
-    const [q] = supabaseMock.queries;
-    expect(q.schema).toBe('notifications');
-    expect(q.rpc).toBe('admin_notify_emit');
-    expect(q.args).toEqual({
-      p_recipients: ['u1', 'u2'],
-      p_topic: 'admin.message',
-      p_title: 'Hello',
-      p_body: 'World',
-      p_data: {},
-      p_source_type: 'admin',
-      p_source_id: 'admin-1',
-      p_urgency: 'high',
-      p_scope_type: 'group',
-      p_scope_id: 'g1',
-    });
-  });
-
-  test('returns 0 when no data', async () => {
-    await expect(AdminUsersRepository.notifyEmit(args)).resolves.toBe(0);
-  });
-
-  test('throws on error', async () => {
-    supabaseMock.respond = () => ({ data: null, error: dbError });
-    await expect(AdminUsersRepository.notifyEmit(args)).rejects.toEqual(dbError);
   });
 });
 

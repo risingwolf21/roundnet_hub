@@ -10,7 +10,6 @@ const GROUP_NAME = `E2E Admin Gruppe ${stamp}`;
 const BOSS = { email: `e2e_adm_boss_${stamp}@test.com`, name: `E2E Vorstand ${stamp}` };
 const MEMBER = { email: `e2e_adm_member_${stamp}@test.com`, name: `E2E Mitglied ${stamp}` };
 const GUEST = `E2E Gast ${stamp}`;
-const NOTE_TITLE = `E2E Hallenwechsel ${stamp}`;
 
 let admin: SupabaseClient;
 const ids: Record<string, string> = {};
@@ -24,7 +23,7 @@ test.describe('Administration', () => {
     for (const [k, u] of Object.entries({ BOSS, MEMBER })) ids[k] = await ensureUser(admin, u.email, u.name);
     await grantUser(admin, ids.BOSS, {
       feats: ['games'],
-      perms: ['drinks.confirm.payments', 'users.manage', 'admin.notify_users', 'games.admin.merge_accounts', 'admin.audit.view'],
+      perms: ['drinks.confirm.payments', 'users.manage', 'games.admin.merge_accounts', 'admin.audit.view'],
     });
     await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: false }).throwOnError();
     await admin.from('group_user_mapping').upsert([
@@ -101,25 +100,6 @@ test.describe('Administration', () => {
     await expect(page).toHaveURL(/\/admin\/drinks\/payments/);
   });
 
-  test('an admin notifies a whole group', { annotation: flow('admin.notify') }, async ({ page }) => {
-    await signIn(page, BOSS.email);
-    await page.goto('/admin/notify_users');
-    await page.getByRole('combobox').filter({ hasText: 'Gruppe auswählen' }).click();
-    await page.getByRole('option', { name: GROUP_NAME }).click();
-    await page.getByRole('combobox').filter({ hasText: 'Thema auswählen' }).click();
-    await page.getByRole('option').first().click();
-    await page.getByPlaceholder('Titel').fill(NOTE_TITLE);
-    await page.getByPlaceholder('Nachricht').fill('Training findet heute in Halle 2 statt.');
-    await page.getByRole('button', { name: /An \d+ Empfänger senden|Senden/ }).click();
-
-    await expect(page.getByText(/Benachrichtigung an \d+ Nutzer gesendet/)).toBeVisible();
-    // In-app notification rows are written; actual push delivery is the external part.
-    await expect.poll(async () => {
-      const { data } = await admin.schema('notifications').from('notifications').select('user').eq('title', NOTE_TITLE);
-      return ((data ?? []) as { user: string }[]).map((r) => r.user).includes(ids.MEMBER);
-    }).toBe(true);
-  });
-
   test('a games admin merges a guest player into a member account', { annotation: flow('admin.merge') }, async ({ page }) => {
     await signIn(page, BOSS.email);
     await page.goto('/admin/merge_accounts');
@@ -134,7 +114,6 @@ test.describe('Administration', () => {
 
   test.afterAll(async () => {
     try {
-      await admin.schema('notifications').from('notifications').delete().eq('title', NOTE_TITLE);
       await admin.schema('games').from('players').delete().eq('player', guestPlayer);
       await admin.from('payments').delete().eq('user', ids.MEMBER);
       await admin.from('group_user_mapping').delete().eq('group', GROUP);

@@ -426,14 +426,6 @@ const createRouter = (user: UserWithGroups | null) =>
                     </Has>
                   ),
                 },
-                {
-                  path: 'notify_users',
-                  element: (
-                    <Has perm={'admin.notify_users'} fallback={<Pages.UnauthorizedRouteElement />}>
-                      <Pages.NotifyUsersScreen />
-                    </Has>
-                  ),
-                },
               ],
             },
             {

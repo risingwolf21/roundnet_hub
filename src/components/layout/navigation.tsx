@@ -272,7 +272,6 @@ export function useNavCategories(): NavCategory[] {
               'supabase.admin',
               'admin.analytics.view',
               'games.admin.merge_accounts',
-              'admin.notify_users',
             ] as Permission[],
             any: true,
           },

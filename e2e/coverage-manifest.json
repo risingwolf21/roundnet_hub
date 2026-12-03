@@ -572,11 +572,6 @@
           "title": "Handy: Admin-Werkzeuge im „Mehr“-Panel"
         },
         {
-          "id": "admin.notify",
-          "title": "Benutzer benachrichtigen",
-          "boundary": true
-        },
-        {
           "id": "admin.merge",
           "title": "Accounts/Spieler zusammenführen"
         }

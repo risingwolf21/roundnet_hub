@@ -59,7 +59,6 @@ const PERSONAS: Persona[] = [
       'users.manage',
       'reset_user_password',
       'admin.analytics.view',
-      'admin.notify_users',
       'drinks.manage',
       'drinks.history.admin',
       'drinks.confirm.payments',

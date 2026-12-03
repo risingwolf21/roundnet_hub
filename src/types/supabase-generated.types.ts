@@ -1225,21 +1225,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_notify_emit: {
-        Args: {
-          p_urgency: string
-          p_scope_type: string
-          p_scope_id: string
-          p_source_type: string
-          p_recipients: string[]
-          p_topic: string
-          p_title: string
-          p_body: string
-          p_data: Json
-          p_source_id: string
-        }
-        Returns: number
-      }
       enqueue_notification: {
         Args: {
           p_tenant?: string

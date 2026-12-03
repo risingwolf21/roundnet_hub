@@ -226,7 +226,6 @@ SELECT set_eq(
     'games.add_match_with_sets',
     'games.merge_guest_player',
     'notifications.upsert_webpush_subscription',
-    'notifications.admin_notify_emit',
     'util.get_table_metadata',
     'public.can_see_announcement',
     'public.can_manage_announcement',
