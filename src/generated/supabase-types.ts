@@ -23,6 +23,7 @@ export type Permission =
   | 'event.cancel'
   | 'event.comment'
   | 'event.create.constellations'
+  | 'announcements.create'
   | 'constellations.use'
   | 'event.delete'
   | 'event.transform'
@@ -51,6 +52,7 @@ export type Permission =
   | 'playerzone.refresh';
 
 export type Feature =
+  | 'announcements'
   | 'bundesliga'
   | 'challenges'
   | 'costs'

@@ -634,7 +634,8 @@
       "moreAttention": "Open tasks",
       "moreDescription": "All other sections of the app"
     },
-    "constellations": "Constellations"
+    "constellations": "Constellations",
+    "announcements": "Announcements"
   },
   "search": {
     "title": "Search players",
@@ -1436,8 +1437,10 @@
         "group_request_received": "New join request",
         "group_request_confirmed": "Join request accepted",
         "item_handover": "Key handover",
-        "drink_payment_fulfilled": "Payment confirmed"
-      }
+        "drink_payment_fulfilled": "Payment confirmed",
+        "announcement_created": "New announcement"
+      },
+      "categoryAnnouncements": "Announcements"
     },
     "lastSeenAt": "Last active {{ date, ago }}",
     "offline": "You are offline. Cached data is displayed.",
@@ -2086,7 +2089,12 @@
     "unreadNotifications_one": "{{count}} unread notification",
     "unreadNotifications_other": "{{count}} unread notifications",
     "upcoming": "Coming up",
-    "explore": "Explore"
+    "explore": "Explore",
+    "newAnnouncement": "New announcement",
+    "moreAnnouncements_one": "+{{count}} more",
+    "moreAnnouncements_other": "+{{count}} more",
+    "readAnnouncement": "Read",
+    "allAnnouncements": "All announcements"
   },
   "pwa": {
     "updateReady": {
@@ -2504,5 +2512,71 @@
     "roundPartlyDeleted_one": "{{count}} match already has scores and stays",
     "roundPartlyDeleted_other": "{{count}} matches already have scores and stay",
     "deleteRoundFailed": "The round could not be deleted"
+  },
+  "announcements": {
+    "create": "Create announcement",
+    "pinned": "Pinned",
+    "new": "New",
+    "earlier": "Earlier",
+    "unknownAuthor": "Unknown",
+    "loadError": "Could not load announcements",
+    "empty": "No announcements yet",
+    "emptyDescription": "Messages to your groups show up here, for example match day info.",
+    "noneSelected": "No announcement selected",
+    "noneSelectedDescription": "Pick an announcement on the left to read it.",
+    "detail": {
+      "title": "Announcement",
+      "edit": "Edit",
+      "edited": "edited",
+      "pinnedUntil": "Pinned until {{date}}",
+      "notFound": "Announcement not found",
+      "notFoundDescription": "It was deleted or is not meant for your groups."
+    },
+    "delete": {
+      "action": "Delete announcement",
+      "confirm": "Delete announcement?",
+      "description": "The announcement disappears for everyone it was sent to. This cannot be undone."
+    },
+    "readStatus": {
+      "title": "Read by {{read}} / {{total}}",
+      "onlyYou": "Only you and the group admins see this",
+      "privacy": "Only the author and the admins of its groups see who has read it.",
+      "read": "Read",
+      "unread": "Not yet",
+      "nobody": "Nobody",
+      "loadError": "Could not load the read status"
+    },
+    "form": {
+      "titleCreate": "New announcement",
+      "titleEdit": "Edit announcement",
+      "groups": "Groups",
+      "groupsHint": "People in several of the groups get only one message.",
+      "groupsFixed": "Groups can no longer be changed after sending.",
+      "addGroup": "Group",
+      "removeGroup": "Remove {{group}}",
+      "groupRequired": "Pick at least one group.",
+      "audience_one": "Reaches {{count}} person",
+      "audience_other": "Reaches {{count}} people",
+      "content": "Content",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. Match day in Mannheim",
+      "titleRequired": "Enter a title.",
+      "bodyLabel": "Text",
+      "bodyPlaceholder": "What should everyone know?",
+      "bodyHint": "{{count}} / {{max}} characters",
+      "options": "Options",
+      "linkEvent": "Link an event",
+      "linkEventHint": "Shows the event below the announcement.",
+      "chooseEvent": "Choose event",
+      "eventChosen": "Linked event",
+      "eventRequired": "Choose an event or turn the option off.",
+      "pin": "Pin to the top",
+      "pinHint": "Stays at the top until the chosen day.",
+      "pinUntil": "Pinned until",
+      "send": "Send",
+      "sendTo_one": "Send to {{count}} person",
+      "sendTo_other": "Send to {{count}} people",
+      "save": "Save"
+    }
   }
 }
