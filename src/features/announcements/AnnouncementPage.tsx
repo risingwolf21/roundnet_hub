@@ -17,7 +17,9 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useGrants } from '../auth/GrantsContext';
+import { AnnouncementComments } from './AnnouncementComments';
 import { GroupTags } from './AnnouncementParts';
+import { AnnouncementReactions } from './AnnouncementReactions';
 import { CreateOrUpdateAnnouncementDialog } from './dialogs/CreateOrUpdateAnnouncementDialog';
 import { ReadStatusDialog } from './dialogs/ReadStatusDialog';
 import { Linkified } from './linkify';
@@ -164,6 +166,7 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
               <Linkified text={announcement.body} />
             </p>
           )}
+          <AnnouncementReactions id={id} />
         </article>
 
         {announcement.event && <LinkedEvent eventId={announcement.event} />}
@@ -182,6 +185,8 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
             <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
           </button>
         )}
+
+        <AnnouncementComments announcement={announcement} />
 
         {announcement.can_manage && (
           <DangerZone
