@@ -11,6 +11,7 @@ import { Camera, Image, Trash } from "lucide-react";
 import { lazy, ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { errorReason } from '@/lib/userError';
 
 const CropImageDialog = lazy(() => import('@/components/CropImageDialog'));
 
@@ -82,7 +83,7 @@ export const AccountTab = ({ user }: { user: UserWithGroups }) => {
             setCroppedImage(null);
           },
           onError: (error) => {
-            toast.error(t('profile.account.updateError', { error: error.message }));
+            toast.error(t('profile.account.updateError', { error: errorReason(error) }));
           },
         }
       );

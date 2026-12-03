@@ -30,6 +30,7 @@ import { ChallengeLeaderboard, ChallengePodium, rankLeaderboard } from './Challe
 import { CreateOrUpdateChallengeDialog } from './dialogs/CreateOrUpdateChallengeDialog';
 import EnterPointDialog from './dialogs/EnterPointDialog';
 import { ChallengeInformationSkeleton } from './skeleton/ChallengeInformationSkeleton';
+import { errorReason, userErrorMessage } from '@/lib/userError';
 
 type View = 'activity' | 'leaderboard';
 
@@ -93,7 +94,7 @@ const ChallengeInformation = ({ challengeId }: { challengeId: string }) => {
           },
           onError: (error) => {
             captureException(error);
-            toast.error(error.message);
+            toast.error(userErrorMessage(error, 'errors.mutation'));
           },
         }
       );
@@ -153,7 +154,7 @@ const ChallengeInformation = ({ challengeId }: { challengeId: string }) => {
                 { challenge: result },
                 {
                   onError: (error) =>
-                    toast.error(t('challenge.updateError', { error: error.message })),
+                    toast.error(t('challenge.updateError', { error: errorReason(error) })),
                   onSuccess: () =>
                     toast.success(t('challenge.updateSuccess')),
                 }

@@ -23,6 +23,7 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { groupBy } from '../../utils';
 import EditHistoryEntryDialog from './dialog/EditHistoryEntryDialog';
+import { userErrorMessage } from '@/lib/userError';
 
 export const HistoryScreen = ({
   user,
@@ -82,7 +83,7 @@ export const HistoryScreen = ({
     updateEntry.mutate(result, {
       onError: (error) => {
         captureException(error);
-        toast.error(error.message);
+        toast.error(userErrorMessage(error, 'errors.mutation'));
       },
       onSuccess: () => {
         toast.success(t('drinks.entryUpdated'));

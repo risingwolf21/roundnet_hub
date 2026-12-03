@@ -15,6 +15,7 @@ import { Image, MoveRight, TrendingDown, TrendingUp, UploadCloud } from "lucide-
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { errorReason } from '@/lib/userError';
 
 type PlayerPublic = NonNullable<ReturnType<typeof usePlayer>['data']>;
 
@@ -58,7 +59,7 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
     updatePlayer.mutate(
       { updates },
       {
-        onError: (error) => toast.error(t('profile.playerzone.updateError', { error: error.message })),
+        onError: (error) => toast.error(t('profile.playerzone.updateError', { error: errorReason(error) })),
         onSuccess: () => {
           // Show what was stored (upper case, trimmed), so Save disables again.
           setRgId(normalizedRgId);
@@ -74,7 +75,7 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
       { avatarUrl: player_data?.rg_avatar_url },
       {
         onSuccess: () => toast.success(t('profile.playerzone.avatarSuccess')),
-        onError: (error) => toast.error(t('profile.playerzone.avatarError', { error: error.message })),
+        onError: (error) => toast.error(t('profile.playerzone.avatarError', { error: errorReason(error) })),
         onSettled: () => setLoading(false),
       }
     );

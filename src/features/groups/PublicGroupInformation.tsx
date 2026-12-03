@@ -32,6 +32,7 @@ import { CreateOrUpdateGroupDialog } from "./dialogs/CreateOrUpdateGroupDialog";
 import { useAddUsersMutation } from "./query/addUsersMutation";
 import { useDeclineRequestMutation } from "./query/declineRequestMutation";
 import { useRemoveUsersMutation } from "./query/removeUsersMutation";
+import { errorReason } from '@/lib/userError';
 
 type MemberView = "all" | "admin" | "user" | "trial" | "joinRequested";
 
@@ -145,7 +146,7 @@ const PublicGroupInformation = ({ screen = "overview" }: { screen?: "overview" |
       {
         onSuccess: () => toast.success(t("groups.usersAdded", { count: users.length, group: group?.name })),
         onError: (error) => {
-          toast.error(t("groups.usersAddError", { group: group?.name, error: error.message }));
+          toast.error(t("groups.usersAddError", { group: group?.name, error: errorReason(error) }));
           captureException(error);
         },
       }
@@ -161,7 +162,7 @@ const PublicGroupInformation = ({ screen = "overview" }: { screen?: "overview" |
           stopSelecting();
         },
         onError: (error) => {
-          toast.error(t("groups.usersRemoveError", { group: group?.name, error: error.message }));
+          toast.error(t("groups.usersRemoveError", { group: group?.name, error: errorReason(error) }));
           captureException(error);
         },
       }
@@ -177,7 +178,7 @@ const PublicGroupInformation = ({ screen = "overview" }: { screen?: "overview" |
         onSuccess: () => toast.success(t("groups.roleChanged")),
         onError: (error) => {
           captureException(error);
-          toast.error(t("groups.roleChangeError", { error: error.message }));
+          toast.error(t("groups.roleChangeError", { error: errorReason(error) }));
         },
       }
     );
@@ -202,7 +203,7 @@ const PublicGroupInformation = ({ screen = "overview" }: { screen?: "overview" |
         },
         onError: (error) => {
           captureException(error);
-          toast.error(t("groups.leaveError", { error: error.message }));
+          toast.error(t("groups.leaveError", { error: errorReason(error) }));
         },
       }
     );
@@ -654,7 +655,7 @@ const RequestedGroupJoinButton = ({ group, user }: { group: Group; user: User })
             if (result) {
               declineJoinMutation.mutate(user, {
                 onError: (error) => {
-                  toast.error(t('groups.requestDeclineError', { error: error.message }));
+                  toast.error(t('groups.requestDeclineError', { error: errorReason(error) }));
                 },
                 onSuccess: () => {
                   toast.success(t('groups.requestDeclined'));
@@ -678,7 +679,7 @@ const RequestedGroupJoinButton = ({ group, user }: { group: Group; user: User })
                 { user: user, group: group, new_role: 'user' },
                 {
                   onError: (error) => {
-                    toast.error(t('groups.requestAcceptError', { error: error.message }));
+                    toast.error(t('groups.requestAcceptError', { error: errorReason(error) }));
                   },
                   onSuccess: () => {
                     toast.success(t('groups.requestAccepted'));
@@ -705,7 +706,7 @@ const RequestedGroupJoinButton = ({ group, user }: { group: Group; user: User })
                     { user: user, group: group, new_role: 'trial' },
                     {
                       onError: (error) => {
-                        toast.error(t('groups.requestAcceptError', { error: error.message }));
+                        toast.error(t('groups.requestAcceptError', { error: errorReason(error) }));
                       },
                       onSuccess: () => {
                         toast.success(t('groups.requestAccepted'));
