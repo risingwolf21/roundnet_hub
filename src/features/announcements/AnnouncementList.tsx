@@ -8,7 +8,7 @@ import { useDialogs } from '@/contexts/DialogsProvider';
 import { Has } from '@/hooks/useGrants';
 import { cn } from '@/lib/utils';
 import { Announcement } from '@/repository/AnnouncementRepository';
-import { useAnnouncements } from '@/tanstack/announcements';
+import { useAnnouncements, useAnnouncementThumbnails } from '@/tanstack/announcements';
 import { withProfiler } from '@sentry/react';
 import { formatDistanceToNow } from 'date-fns';
 import { Megaphone, Pin, Plus } from 'lucide-react';
@@ -18,7 +18,17 @@ import { useGrants } from '../auth/GrantsContext';
 import { GroupTags } from './AnnouncementParts';
 import { CreateOrUpdateAnnouncementDialog } from './dialogs/CreateOrUpdateAnnouncementDialog';
 
-const AnnouncementRow = ({ announcement, selected, onClick }: { announcement: Announcement; selected: boolean; onClick: () => void }) => {
+const AnnouncementRow = ({
+  announcement,
+  thumbnail,
+  selected,
+  onClick,
+}: {
+  announcement: Announcement;
+  thumbnail?: string;
+  selected: boolean;
+  onClick: () => void;
+}) => {
   const { t } = useTranslation();
   return (
     <Item
@@ -41,6 +51,7 @@ const AnnouncementRow = ({ announcement, selected, onClick }: { announcement: An
           </span>
         </div>
       </ItemContent>
+      {thumbnail && <img src={thumbnail} alt="" loading="lazy" className="size-14 shrink-0 self-start rounded-md bg-muted object-cover" />}
     </Item>
   );
 };
@@ -52,6 +63,7 @@ const AnnouncementListPage = ({ selectedId }: { selectedId?: string }) => {
   const dialogs = useDialogs();
   const navigate = useNavigate();
   const { data: announcements = [], error, isLoading, refetch } = useAnnouncements();
+  const { data: thumbnails } = useAnnouncementThumbnails();
 
   const pinned = announcements.filter((x) => x.is_pinned);
   const fresh = announcements.filter((x) => !x.is_pinned && x.is_new);
@@ -67,7 +79,7 @@ const AnnouncementListPage = ({ selectedId }: { selectedId?: string }) => {
       <section className="flex flex-col gap-2">
         <ListSectionHeader icon={icon} title={title} count={list.length} />
         {list.map((x) => (
-          <AnnouncementRow key={x.id} announcement={x} selected={x.id === selectedId} onClick={() => navigate(`/announcements/${x.id}`)} />
+          <AnnouncementRow key={x.id} announcement={x} thumbnail={thumbnails?.[x.id]} selected={x.id === selectedId} onClick={() => navigate(`/announcements/${x.id}`)} />
         ))}
       </section>
     );
