@@ -18,7 +18,7 @@ import { Switch } from '@/components/ui/switch';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { cn } from '@/lib/utils';
 import { GamesRepository, userIdOfPlayer } from '@/repository/GamesRepository';
-import { FormSection, ToggleRow } from './EventFormParts';
+import { FormSection, Stepper, ToggleRow } from './EventFormParts';
 import { Draw, generateRound, historyStats, Level, Match, matchStats, pairKey, Team } from './constellationGenerator';
 
 export type RosterPlayer = {
@@ -40,6 +40,8 @@ type Settings = {
   genderMode: 'mixed' | 'separate';
   fixedTeamsOn: boolean;
   fixedTeams: Team[];
+  courtLimitOn: boolean;
+  maxCourts: number;
 };
 
 const DEFAULT_SETTINGS: Settings = {
@@ -49,6 +51,8 @@ const DEFAULT_SETTINGS: Settings = {
   genderMode: 'mixed',
   fixedTeamsOn: false,
   fixedTeams: [],
+  courtLimitOn: false,
+  maxCourts: 1,
 };
 
 const matchKey = (m: Match) => m.flat().join(',');
@@ -336,6 +340,22 @@ export const ConstellationsBoard = ({
                   />
                 </ToggleRow>
                 <ToggleRow
+                  id='constellations-court-limit'
+                  title={t('events.constellations.courtLimit')}
+                  description={t('events.constellations.courtLimitHint')}
+                  checked={settings.courtLimitOn}
+                  onCheckedChange={(courtLimitOn) =>
+                    patchSettings({ courtLimitOn, maxCourts: courtLimitOn ? Math.max(1, draw.matches.length) : settings.maxCourts })
+                  }
+                >
+                  <Stepper
+                    label={t('events.constellations.courts')}
+                    min={1}
+                    value={settings.maxCourts}
+                    onChange={(maxCourts) => patchSettings({ maxCourts })}
+                  />
+                </ToggleRow>
+                <ToggleRow
                   id='constellations-fixed-teams'
                   title={t('events.constellations.fixedTeams')}
                   description={t('events.constellations.fixedTeamsHint', { count: settings.fixedTeams.length })}
@@ -576,7 +596,8 @@ export async function fetchRoster(users: { id: string; name: string }[]): Promis
 function drawRound(roster: RosterPlayer[], s: Settings, history: Match[][], pinned: Match[]): { draw: Draw; pinned: Match[] } {
   const active = roster.filter((p) => p.active);
   const activeIds = new Set(active.map((p) => p.id));
-  const keep = pinned.filter((m) => m.flat().every((id) => activeIds.has(id)));
+  const maxCourts = s.courtLimitOn ? s.maxCourts : undefined;
+  const keep = pinned.filter((m) => m.flat().every((id) => activeIds.has(id))).slice(0, maxCourts);
   const lastRound = new Set((history.at(-1) ?? []).flat(2));
   const mustPlay = active
     .filter((p) => p.mustPlay || (s.satOutMustPlay && lastRound.size > 0 && !lastRound.has(p.id)))
@@ -589,6 +610,7 @@ function drawRound(roster: RosterPlayer[], s: Settings, history: Match[][], pinn
     mustPlay,
     fixedTeams: s.fixedTeamsOn ? s.fixedTeams : [],
     pinned: keep,
+    maxCourts,
   });
   return { draw, pinned: keep };
 }
