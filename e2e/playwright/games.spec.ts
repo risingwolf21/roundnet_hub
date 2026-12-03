@@ -166,7 +166,7 @@ test.describe('Spiele', () => {
       .toBeGreaterThan(0);
   });
 
-  test('constellations outside of a training: typed-in guests, a saved round creates their matches and can be deleted', { annotation: flow('events.constellations.page') }, async ({ page }) => {
+  test('constellations outside of a training: typed-in guests, a published round creates their matches and can be deleted', { annotation: flow('events.constellations.page') }, async ({ page }) => {
     await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
 
     await signIn(page, P.ME.email);
@@ -179,15 +179,20 @@ test.describe('Spiele', () => {
     await page.getByRole('button', { name: 'Neu mischen', exact: true }).click();
     await page.getByRole('button', { name: 'Runde 1 speichern' }).click();
     await expect(page.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
-    await expect.poll(async () => (await admin.schema('games').from('match').select('id')
-      .eq('created_by', ids.ME).is('event', null).neq('id', matchId || randomUUID())).data?.length).toBe(1);
 
     await page.reload();
     await expect(page.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Runde 2 speichern' })).toBeVisible();
 
-    // A round saved by mistake is deleted with its matches.
+    // Saving keeps the round on the device; publishing creates its matches after confirming.
     await page.getByRole('radio', { name: 'Runde 1 ✓' }).click();
+    await page.getByRole('button', { name: 'Runde 1 veröffentlichen' }).click();
+    await page.getByRole('dialog', { name: 'Runde 1 veröffentlichen?' }).getByRole('button', { name: 'Veröffentlichen' }).click();
+    await expect(page.getByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeHidden();
+    await expect.poll(async () => (await admin.schema('games').from('match').select('id')
+      .eq('created_by', ids.ME).is('event', null).neq('id', matchId || randomUUID())).data?.length).toBe(1);
+
+    // A round published by mistake is deleted with its matches.
     await page.getByRole('button', { name: 'Runde 1 löschen' }).click();
     await page.getByRole('dialog', { name: 'Runde 1 löschen?' }).getByRole('button', { name: 'Löschen' }).click();
     await expect(page.getByRole('button', { name: 'Runde 1 speichern' })).toBeVisible();

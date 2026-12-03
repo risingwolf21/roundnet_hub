@@ -2511,7 +2511,17 @@
     "roundDeleted": "Runde {{number}} gelöscht",
     "roundPartlyDeleted_one": "{{count}} Spiel hat schon Ergebnisse und bleibt",
     "roundPartlyDeleted_other": "{{count}} Spiele haben schon Ergebnisse und bleiben",
-    "deleteRoundFailed": "Die Runde konnte nicht gelöscht werden"
+    "deleteRoundFailed": "Die Runde konnte nicht gelöscht werden",
+    "draftRoundHint": "Diese Runde ist gespeichert, aber noch nicht veröffentlicht. Erst beim Veröffentlichen entstehen die Spiele.",
+    "deleteDraftRoundHint": "Entfernt die Runde von diesem Gerät. Es wurden noch keine Spiele erstellt.",
+    "publishRound": "Runde {{number}} veröffentlichen",
+    "publish": "Veröffentlichen",
+    "publishTitle": "Runde {{number}} veröffentlichen?",
+    "publishDescription_one": "Erstellt {{count}} Spiel, die Spieler tragen danach ihre Ergebnisse ein.",
+    "publishDescription_other": "Erstellt {{count}} Spiele, die Spieler tragen danach ihre Ergebnisse ein.",
+    "publishRated": "Die Spiele zählen für den Index.",
+    "publishUnrated": "Die Spiele zählen nicht für den Index.",
+    "published": "Runde {{number}} veröffentlicht"
   },
   "announcements": {
     "create": "Ankündigung erstellen",
