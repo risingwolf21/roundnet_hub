@@ -53,8 +53,9 @@ describe('ConstellationsPage', () => {
     expect(stored.roster).toHaveLength(5);
     expect(stored.rounds).toHaveLength(1);
     expect(reportScores).toHaveBeenCalledTimes(1);
-    const [{ event, sets, team_a, team_b, player_names }] = reportScores.mock.calls[0];
+    const [{ event, rated, sets, team_a, team_b, player_names }] = reportScores.mock.calls[0];
     expect(event).toBeUndefined();
+    expect(rated).toBe(true);
     expect(sets).toEqual([]);
     const ids = [team_a.player_1, team_a.player_2, team_b.player_1, team_b.player_2];
     expect(new Set(ids).size).toBe(4);
@@ -125,6 +126,20 @@ describe('ConstellationsPage', () => {
     expect(screen.queryByText('Netz 2')).toBeNull();
     expect(within(screen.getByRole('list', { name: 'Spiele' })).getAllByRole('listitem')).toHaveLength(1);
     expect(screen.getByText('spielen nächste Runde sicher')).toBeInTheDocument();
+  });
+
+  test('games of a round can be kept out of the index', async () => {
+    render(<ConstellationsPage />);
+    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    const team = within(screen.getByRole('list', { name: 'Spiele' })).getByRole('listitem').textContent;
+
+    fireEvent.click(screen.getByRole('switch', { name: /Ohne Index-Wertung/ }));
+    // The drawn round stays.
+    expect(within(screen.getByRole('list', { name: 'Spiele' })).getByRole('listitem').textContent).toBe(team);
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+
+    await screen.findByRole('radio', { name: 'Runde 1 ✓' });
+    expect(reportScores.mock.calls[0][0].rated).toBe(false);
   });
 
   test('a guest who is switched off can be removed', () => {

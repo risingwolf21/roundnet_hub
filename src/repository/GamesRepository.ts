@@ -60,7 +60,7 @@ export const GamesRepository = {
 
   async reportScores(
     {
-      sets, team_a, team_b, event, created_by, is_public, player_names
+      sets, team_a, team_b, event, created_by, rated, is_public, player_names
     }: {
       sets: { team_a_score: number; team_b_score: number }[],
       team_a: {
@@ -79,6 +79,7 @@ export const GamesRepository = {
       },
       event?: string,
       created_by?: string,
+      rated?: boolean,
       is_public?: boolean,
       player_names?: { [key: string]: string }
     }
@@ -97,6 +98,7 @@ export const GamesRepository = {
         player_2b_rating: team_b.player_2_rating,
         event,
         created_by,
+        rated,
         is_public,
         player_names
       })
