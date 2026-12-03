@@ -1498,6 +1498,62 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcement_comments: {
+        Row: {
+          announcement: string
+          comment: string
+          created_at: string
+          id: string
+          reply_to: string | null
+          user: string
+        }
+        Insert: {
+          announcement: string
+          comment: string
+          created_at?: string
+          id?: string
+          reply_to?: string | null
+          user?: string
+        }
+        Update: {
+          announcement?: string
+          comment?: string
+          created_at?: string
+          id?: string
+          reply_to?: string | null
+          user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_comments_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_comments_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_comments_reply_to_fkey"
+            columns: ["reply_to"]
+            isOneToOne: false
+            referencedRelation: "announcement_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_comments_user_fkey"
+            columns: ["user"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcement_groups: {
         Row: {
           announcement: string
@@ -1571,6 +1627,49 @@ export type Database = {
           },
         ]
       }
+      announcement_reactions: {
+        Row: {
+          announcement: string
+          created_at: string
+          emoji: string
+          user: string
+        }
+        Insert: {
+          announcement: string
+          created_at?: string
+          emoji: string
+          user?: string
+        }
+        Update: {
+          announcement?: string
+          created_at?: string
+          emoji?: string
+          user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_reactions_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_reactions_announcement_fkey"
+            columns: ["announcement"]
+            isOneToOne: false
+            referencedRelation: "announcements_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_reactions_user_fkey"
+            columns: ["user"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcement_reads: {
         Row: {
           announcement: string
@@ -1615,6 +1714,7 @@ export type Database = {
         Row: {
           author: string | null
           body: string
+          comments_enabled: boolean
           created_at: string
           edited_at: string | null
           event: string | null
@@ -1625,6 +1725,7 @@ export type Database = {
         Insert: {
           author?: string | null
           body?: string
+          comments_enabled?: boolean
           created_at?: string
           edited_at?: string | null
           event?: string | null
@@ -1635,6 +1736,7 @@ export type Database = {
         Update: {
           author?: string | null
           body?: string
+          comments_enabled?: boolean
           created_at?: string
           edited_at?: string | null
           event?: string | null
@@ -3136,6 +3238,8 @@ export type Database = {
           author_name: string | null
           body: string | null
           can_manage: boolean | null
+          comment_count: number | null
+          comments_enabled: boolean | null
           created_at: string | null
           edited_at: string | null
           event: string | null

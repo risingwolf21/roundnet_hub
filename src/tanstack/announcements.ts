@@ -1,7 +1,7 @@
 import { useGrants } from '@/features/auth/GrantsContext';
 import { queryClient } from '@/lib/queryClient';
 import { compressImage } from '@/features/announcements/imageResize';
-import { Announcement, AnnouncementDraft, AnnouncementImage, AnnouncementRepository } from '@/repository/AnnouncementRepository';
+import { Announcement, AnnouncementComment, AnnouncementDraft, AnnouncementImage, AnnouncementRepository } from '@/repository/AnnouncementRepository';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const announcementKeys = {
@@ -12,6 +12,8 @@ export const announcementKeys = {
   audience: (groupIds: string[]) => [...announcementKeys.all, 'audience', [...groupIds].sort()] as const,
   images: (id: string) => [...announcementKeys.all, 'images', id] as const,
   thumbnails: () => [...announcementKeys.all, 'thumbnails'] as const,
+  reactions: (id: string) => [...announcementKeys.all, 'reactions', id] as const,
+  comments: (id: string) => [...announcementKeys.all, 'comments', id] as const,
 };
 
 export const useAnnouncements = (enabled = true) =>
@@ -124,4 +126,46 @@ export const useMarkAnnouncementRead = () =>
       queryClient.setQueryData<Announcement[]>(announcementKeys.list(), (list) => list?.map(mark));
       queryClient.setQueryData<Announcement | null>(announcementKeys.detail(id), (x) => (x ? mark(x) : x));
     },
+  });
+
+export const useAnnouncementReactions = (id: string) =>
+  useQuery({
+    queryKey: announcementKeys.reactions(id),
+    queryFn: () => AnnouncementRepository.fetchReactions(id),
+  });
+
+/** Picks, switches or (tapping your own again) removes your reaction. */
+export const useReactToAnnouncement = (id: string) => {
+  const { user } = useGrants();
+  return useMutation({
+    mutationFn: ({ emoji, current }: { emoji: string; current: string | null }) => AnnouncementRepository.react(id, user.id, emoji, current),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: announcementKeys.reactions(id) }),
+  });
+};
+
+export type AnnouncementThread = AnnouncementComment & { replies: AnnouncementComment[] };
+
+/** Top-level comments with their replies (one level). */
+export const useAnnouncementComments = (id: string) =>
+  useQuery({
+    queryKey: announcementKeys.comments(id),
+    queryFn: async (): Promise<AnnouncementThread[]> => {
+      const comments = await AnnouncementRepository.fetchComments(id);
+      return comments.filter((x) => !x.reply_to).map((x) => ({ ...x, replies: comments.filter((y) => y.reply_to === x.id) }));
+    },
+  });
+
+export const useAddAnnouncementComment = (id: string) => {
+  const { user } = useGrants();
+  return useMutation({
+    mutationFn: ({ comment, replyTo }: { comment: string; replyTo: string | null }) => AnnouncementRepository.addComment(id, user.id, comment, replyTo),
+    // Also refreshes comment_count in the list and the detail.
+    onSuccess: invalidateAll,
+  });
+};
+
+export const useDeleteAnnouncementComment = () =>
+  useMutation({
+    mutationFn: (commentId: string) => AnnouncementRepository.removeComment(commentId),
+    onSuccess: invalidateAll,
   });

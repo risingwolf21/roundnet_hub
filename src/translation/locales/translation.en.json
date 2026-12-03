@@ -1438,7 +1438,8 @@
         "group_request_confirmed": "Join request accepted",
         "item_handover": "Key handover",
         "drink_payment_fulfilled": "Payment confirmed",
-        "announcement_created": "New announcement"
+        "announcement_created": "New announcement",
+        "announcement_comment_created": "New comment on an announcement"
       },
       "categoryAnnouncements": "Announcements"
     },
@@ -2590,6 +2591,45 @@
       "download": "Save image",
       "previous": "Previous image",
       "next": "Next image"
+    },
+    "reactions": {
+      "add": "Add reaction",
+      "pickerTitle": "React",
+      "pickerLabel": "Reaction",
+      "pickerHint": "One reaction per person. Tap another one to switch, or yours again to remove it.",
+      "whoReacted": "Who reacted? · {{count}}",
+      "title": "Reactions · {{count}}",
+      "all": "All",
+      "chip": "{{name}}, {{count}}",
+      "chipOwn": "{{name}}, {{count}}, you reacted",
+      "you": "{{name}} (you)",
+      "loadError": "Could not load reactions",
+      "names": {
+        "👍": "Thumbs up",
+        "❤️": "Heart",
+        "😂": "Laughing",
+        "😮": "Surprised",
+        "💪": "Biceps",
+        "🎉": "Party"
+      }
+    },
+    "comments": {
+      "title": "Comments",
+      "placeholder": "Write a comment…",
+      "send": "Send comment",
+      "reply": "Reply",
+      "replyTo": "Replying to {{name}}",
+      "cancelReply": "Cancel reply",
+      "emptyTitle": "No comments yet",
+      "emptyDescription": "Ask a question or add something.",
+      "off": "Comments are turned off for this announcement.",
+      "delete": "Delete comment",
+      "deleteConfirm": "Delete comment?",
+      "deleteDescription": "The comment disappears for everyone, and so do its replies.",
+      "deleted": "Comment deleted",
+      "loadError": "Could not load comments",
+      "allow": "Allow comments",
+      "allowHint": "Recipients can comment and reply."
     }
   }
 }

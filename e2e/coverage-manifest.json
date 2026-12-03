@@ -519,6 +519,14 @@
           "title": "Autor sieht, wer gelesen hat"
         },
         {
+          "id": "announcements.react",
+          "title": "Mitglied reagiert, wechselt die Reaktion und sieht, wer reagiert hat"
+        },
+        {
+          "id": "announcements.comment",
+          "title": "Kommentieren, antworten (Push an Autor und Angesprochene), löschen und Kommentare ausschalten"
+        },
+        {
           "id": "announcements.manage",
           "title": "Autor bearbeitet und löscht sie"
         },

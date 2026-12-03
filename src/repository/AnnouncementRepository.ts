@@ -22,6 +22,8 @@ export type Announcement = {
   is_pinned: boolean;
   /** The author, an admin of one of its groups, or supabase.admin. */
   can_manage: boolean;
+  comments_enabled: boolean;
+  comment_count: number;
 };
 
 export type AnnouncementDraft = {
@@ -30,6 +32,7 @@ export type AnnouncementDraft = {
   groups: string[];
   event: string | null;
   pinned_until: string | null;
+  comments_enabled: boolean;
 };
 
 /** A stored image with a signed URL (private bucket `announcement`, valid for an hour). */
@@ -64,7 +67,24 @@ const toAnnouncement = (row: ViewRow): Announcement => ({
   is_new: !!row.is_new,
   is_pinned: !!row.is_pinned,
   can_manage: !!row.can_manage,
+  comments_enabled: row.comments_enabled ?? true,
+  comment_count: row.comment_count ?? 0,
 });
+
+/** The six reactions, in picker order (the database allows only these). */
+export const ANNOUNCEMENT_REACTIONS = ['👍', '❤️', '😂', '😮', '💪', '🎉'] as const;
+
+export type AnnouncementReaction = { user_id: string; display_name: string; avatar_url: string | null; emoji: string };
+
+type CommentUser = { id: string; displayName: string; name: string; avatarUrl: string | null };
+
+export type AnnouncementComment = {
+  id: string;
+  comment: string;
+  reply_to: string | null;
+  created_at: string;
+  user: CommentUser;
+};
 
 export const AnnouncementRepository = {
   /** Pinned first, then newest first. */
@@ -97,6 +117,10 @@ export const AnnouncementRepository = {
         p_images: images,
       })
       .throwOnError();
+    // create_announcement has no comments switch; turning it off is a follow-up update.
+    if (!draft.comments_enabled) {
+      await supabase.from('announcements').update({ comments_enabled: false }).eq('id', data as string).throwOnError();
+    }
     return data as string;
   },
 
@@ -104,7 +128,7 @@ export const AnnouncementRepository = {
   async update(id: string, draft: Omit<AnnouncementDraft, 'groups'>): Promise<void> {
     await supabase
       .from('announcements')
-      .update({ title: draft.title, body: draft.body, event: draft.event, pinned_until: draft.pinned_until })
+      .update({ title: draft.title, body: draft.body, event: draft.event, pinned_until: draft.pinned_until, comments_enabled: draft.comments_enabled })
       .eq('id', id)
       .throwOnError();
   },
@@ -175,5 +199,49 @@ export const AnnouncementRepository = {
       .neq('user', authorId)
       .throwOnError();
     return new Set((data ?? []).map((x) => x.user)).size;
+  },
+
+  async fetchReactions(id: string): Promise<AnnouncementReaction[]> {
+    const { data } = await supabase
+      .from('announcement_reactions')
+      .select('emoji, created_at, user(id, displayName, name, avatarUrl)')
+      .eq('announcement', id)
+      .order('created_at')
+      .returns<{ emoji: string; user: CommentUser }[]>()
+      .throwOnError();
+    return (data ?? []).map((r) => ({
+      user_id: r.user.id,
+      display_name: r.user.displayName || r.user.name,
+      avatar_url: r.user.avatarUrl,
+      emoji: r.emoji,
+    }));
+  },
+
+  /** One reaction per person: `current` is the caller's reaction; picking it again removes it. */
+  async react(id: string, userId: string, emoji: string, current: string | null): Promise<void> {
+    const own = supabase.from('announcement_reactions');
+    if (current === emoji) await own.delete().eq('announcement', id).eq('user', userId).throwOnError();
+    else if (current) await own.update({ emoji }).eq('announcement', id).eq('user', userId).throwOnError();
+    else await own.insert({ announcement: id, user: userId, emoji }).throwOnError();
+  },
+
+  /** Oldest first, like a conversation. */
+  async fetchComments(id: string): Promise<AnnouncementComment[]> {
+    const { data } = await supabase
+      .from('announcement_comments')
+      .select('id, comment, reply_to, created_at, user(id, displayName, name, avatarUrl)')
+      .eq('announcement', id)
+      .order('created_at')
+      .returns<AnnouncementComment[]>()
+      .throwOnError();
+    return data ?? [];
+  },
+
+  async addComment(id: string, userId: string, comment: string, replyTo: string | null): Promise<void> {
+    await supabase.from('announcement_comments').insert({ announcement: id, user: userId, comment, reply_to: replyTo }).throwOnError();
+  },
+
+  async removeComment(commentId: string): Promise<void> {
+    await supabase.from('announcement_comments').delete().eq('id', commentId).throwOnError();
   },
 };

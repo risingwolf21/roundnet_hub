@@ -54,6 +54,7 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
   const [linkEvent, setLinkEvent] = useState(!!announcement?.event);
   const [eventId, setEventId] = useState<string | null>(announcement?.event ?? null);
   const [pinnedUntil, setPinnedUntil] = useState<Date | null>(() => (announcement?.pinned_until ? new Date(announcement.pinned_until) : null));
+  const [commentsEnabled, setCommentsEnabled] = useState(announcement?.comments_enabled ?? true);
   const [submitted, setSubmitted] = useState(false);
   const { data: storedImages = [] } = useAnnouncementImages(announcement?.id ?? '', !!announcement);
   // null until the images are changed: shows the stored ones as they load.
@@ -111,6 +112,7 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
       body: body.trim(),
       event: linkEvent ? eventId : null,
       pinned_until: pinnedUntil ? endOfDay(pinnedUntil).toISOString() : null,
+      comments_enabled: commentsEnabled,
     };
     const files = images.flatMap((x) => (x.file ? [x.file] : []));
     try {
@@ -273,6 +275,13 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
                   onValueChange={(date) => date && setPinnedUntil(date)}
                 />
               </ToggleRow>
+              <ToggleRow
+                id="announcement-comments"
+                title={t('announcements.comments.allow')}
+                description={t('announcements.comments.allowHint')}
+                checked={commentsEnabled}
+                onCheckedChange={setCommentsEnabled}
+              />
             </FormSection>
           </form>
         </DialogBody>

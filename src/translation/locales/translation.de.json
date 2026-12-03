@@ -1438,7 +1438,8 @@
         "group_request_confirmed": "Beitrittsanfrage bestätigt",
         "item_handover": "Schlüsselübergabe",
         "drink_payment_fulfilled": "Zahlung bestätigt",
-        "announcement_created": "Neue Ankündigung"
+        "announcement_created": "Neue Ankündigung",
+        "announcement_comment_created": "Neuer Kommentar zu einer Ankündigung"
       },
       "categoryAnnouncements": "Ankündigungen"
     },
@@ -2590,6 +2591,45 @@
       "download": "Bild speichern",
       "previous": "Vorheriges Bild",
       "next": "Nächstes Bild"
+    },
+    "reactions": {
+      "add": "Reaktion hinzufügen",
+      "pickerTitle": "Reagieren",
+      "pickerLabel": "Reaktion",
+      "pickerHint": "Eine Reaktion pro Person. Tippe auf eine andere, um zu wechseln, oder nochmal auf deine, um sie zu entfernen.",
+      "whoReacted": "Wer hat reagiert? · {{count}}",
+      "title": "Reaktionen · {{count}}",
+      "all": "Alle",
+      "chip": "{{name}}, {{count}}",
+      "chipOwn": "{{name}}, {{count}}, du hast reagiert",
+      "you": "{{name}} (du)",
+      "loadError": "Reaktionen konnten nicht geladen werden",
+      "names": {
+        "👍": "Daumen hoch",
+        "❤️": "Herz",
+        "😂": "Lachen",
+        "😮": "Staunen",
+        "💪": "Bizeps",
+        "🎉": "Party"
+      }
+    },
+    "comments": {
+      "title": "Kommentare",
+      "placeholder": "Kommentar schreiben…",
+      "send": "Kommentar senden",
+      "reply": "Antworten",
+      "replyTo": "Antwort an {{name}}",
+      "cancelReply": "Antwort abbrechen",
+      "emptyTitle": "Noch keine Kommentare",
+      "emptyDescription": "Stell eine Frage oder schreib etwas dazu.",
+      "off": "Kommentare sind für diese Ankündigung ausgeschaltet.",
+      "delete": "Kommentar löschen",
+      "deleteConfirm": "Kommentar löschen?",
+      "deleteDescription": "Der Kommentar verschwindet für alle, Antworten darauf ebenso.",
+      "deleted": "Kommentar gelöscht",
+      "loadError": "Kommentare konnten nicht geladen werden",
+      "allow": "Kommentare erlauben",
+      "allowHint": "Empfänger können kommentieren und antworten."
     }
   }
 }

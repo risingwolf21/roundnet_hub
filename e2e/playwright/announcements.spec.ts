@@ -11,6 +11,8 @@ const GROUP_NAME = `E2E Ankündigungsgruppe ${stamp}`;
 const TITLE = `E2E Spieltag ${stamp}`;
 const POSTER = { email: `e2e_an_poster_${stamp}@test.com`, name: `E2E Ansagerin ${stamp}` };
 const MEMBER = { email: `e2e_an_member_${stamp}@test.com`, name: `E2E Leserin ${stamp}` };
+const COMMENT = `Fährt jemand mit dem Auto? ${stamp}`;
+const REPLY = `Ja, ich habe noch Plätze. ${stamp}`;
 
 let admin: SupabaseClient;
 const ids: Record<string, string> = {};
@@ -87,6 +89,72 @@ test.describe('Announcements', () => {
     await page.goto(`/announcements/${announcementId}`);
     await page.getByRole('button', { name: /Gelesen von 1 \/ 1/ }).click();
     await expect(page.getByRole('dialog').getByText(MEMBER.name)).toBeVisible();
+  });
+
+  test('a member reacts, switches and sees who reacted', { annotation: flow('announcements.react') }, async ({ page }) => {
+    const reaction = async () =>
+      (await admin.from('announcement_reactions').select('emoji').eq('announcement', announcementId).eq('user', ids.MEMBER)).data?.map((x) => x.emoji);
+    await signIn(page, MEMBER.email);
+    await page.goto(`/announcements/${announcementId}`);
+
+    await page.getByRole('button', { name: 'Reaktion hinzufügen' }).click();
+    await page.getByRole('radio', { name: 'Daumen hoch' }).click();
+    await expect(page.getByRole('button', { name: 'Daumen hoch, 1, du hast reagiert' })).toBeVisible();
+    await expect.poll(reaction).toEqual(['👍']);
+
+    // One reaction per person: another emoji replaces it.
+    await page.getByRole('button', { name: 'Reaktion hinzufügen' }).click();
+    await page.getByRole('radio', { name: 'Party' }).click();
+    await expect(page.getByRole('button', { name: 'Party, 1, du hast reagiert' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Daumen hoch/ })).toHaveCount(0);
+    await expect.poll(reaction).toEqual(['🎉']);
+
+    await page.getByRole('button', { name: 'Party, 1, du hast reagiert' }).click();
+    await expect(page.getByRole('dialog').getByText(`${MEMBER.name} (du)`)).toBeVisible();
+  });
+
+  test('a member comments', { annotation: flow('announcements.comment') }, async ({ page }) => {
+    await signIn(page, MEMBER.email);
+    await page.goto(`/announcements/${announcementId}`);
+    await expect(page.getByText('Noch keine Kommentare')).toBeVisible();
+    await page.getByPlaceholder('Kommentar schreiben…').fill(COMMENT);
+    await page.getByRole('button', { name: 'Kommentar senden' }).click();
+    await expect(page.getByText(COMMENT, { exact: true })).toBeVisible();
+
+    await expect.poll(async () => {
+      const { data } = await admin.schema('notifications').from('notifications').select('user')
+        .eq('topic', 'announcement.comment.created').eq('source_id', announcementId);
+      return (data ?? []).map((x: { user: string }) => x.user);
+    }).toEqual([ids.POSTER]);
+  });
+
+  test('the author replies, deletes a comment and turns comments off', { annotation: flow('announcements.comment') }, async ({ page }) => {
+    await signIn(page, POSTER.email);
+    await page.goto(`/announcements/${announcementId}`);
+    await page.getByRole('button', { name: 'Antworten' }).click();
+    await expect(page.getByText(`Antwort an ${MEMBER.name}`)).toBeVisible();
+    await page.getByPlaceholder('Kommentar schreiben…').fill(REPLY);
+    await page.getByRole('button', { name: 'Kommentar senden' }).click();
+    await expect(page.getByText(REPLY, { exact: true })).toBeVisible();
+    await expect.poll(async () => {
+      const { data } = await admin.schema('notifications').from('notifications').select('user')
+        .eq('topic', 'announcement.comment.created').eq('source_id', announcementId).eq('user', ids.MEMBER);
+      return data?.length;
+    }).toBe(1);
+
+    // Deleting the member's comment takes the reply with it.
+    // The outer article holds the reply too; its own delete button comes last.
+    await page.getByRole('article').filter({ hasText: COMMENT }).getByRole('button', { name: 'Kommentar löschen' }).last().click();
+    await page.getByRole('button', { name: 'Bestätigen' }).click();
+    await expect(page.getByText(COMMENT, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(REPLY, { exact: true })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Bearbeiten' }).click();
+    await page.getByRole('switch', { name: /Kommentare erlauben/ }).click();
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByText('Kommentare sind für diese Ankündigung ausgeschaltet.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Kommentar senden' })).toHaveCount(0);
+    await expect.poll(async () => (await admin.from('announcements').select('comments_enabled').eq('id', announcementId).single()).data?.comments_enabled).toBe(false);
   });
 
   test('an announcement with an image shows it and opens the viewer', { annotation: flow('announcements.images') }, async ({ page }) => {
