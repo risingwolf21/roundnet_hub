@@ -1,6 +1,6 @@
 import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RotateCcw, Send } from 'lucide-react';
+import { Pencil, RotateCcw, Send, Settings2 } from 'lucide-react';
 import { captureException } from '@sentry/react';
 import { toast } from 'sonner';
 
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { ConstellationsBoard, RosterPlayer, saveRoundMatches } from '@/features/events/dialogs/ConstellationsBoard';
+import { FormSection, ToggleRow } from '@/features/events/dialogs/EventFormParts';
 import { Match } from '@/features/events/dialogs/constellationGenerator';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { useGrants } from '../auth/GrantsContext';
@@ -148,9 +149,40 @@ const ConstellationsPage = () => {
         history={history}
         names={names}
         savedRoundHint={(i) => t(session.rounds[i]?.published ? 'constellations.savedRoundHint' : 'constellations.draftRoundHint')}
-        savedRoundFooter={(i) =>
+        savedRoundContent={(i) =>
+          !session.rounds[i]?.published && (
+            <FormSection icon={Settings2} title={t('events.constellations.rules')}>
+              <ToggleRow
+                id='constellations-round-unrated'
+                title={t('events.constellations.unrated')}
+                description={t('events.constellations.unratedHint')}
+                checked={!session.rounds[i].rated}
+                onCheckedChange={(unrated) =>
+                  update({ ...session, rounds: session.rounds.map((r, j) => (j === i ? { ...r, rated: !unrated } : r)) })
+                }
+              />
+            </FormSection>
+          )
+        }
+        savedRoundFooter={(i, edit) =>
           !session.rounds[i]?.published && (
             <Footer>
+              {i === session.rounds.length - 1 && (
+                <Button
+                  variant='outline'
+                  className='flex-1 md:flex-none'
+                  disabled={publishing}
+                  onClick={() => {
+                    // Back into the editor: the round is saved again from there.
+                    const rounds = session.rounds.slice(0, -1);
+                    update({ ...session, rounds });
+                    edit(rounds.map((r) => r.matches), session.rounds[i].matches, !session.rounds[i].rated);
+                  }}
+                >
+                  <Pencil />
+                  {t('constellations.editRound')}
+                </Button>
+              )}
               <Button className='flex-1 md:flex-none md:min-w-48' onClick={() => publishRound(i)} disabled={publishing}>
                 {publishing ? <Spinner /> : <Send />}
                 {t('constellations.publishRound', { number: i + 1 })}
