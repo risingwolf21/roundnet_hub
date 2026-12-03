@@ -69,7 +69,7 @@ test.describe('Announcements', () => {
     }).toEqual([ids.MEMBER]);
   });
 
-  test('a member reads it from the home page @mobile', { annotation: flow('announcements.read') }, async ({ page }) => {
+  test('a member reads it from the home page', { annotation: flow('announcements.read') }, async ({ page }) => {
     await signIn(page, MEMBER.email);
     await page.goto('/home');
     const card = page.getByRole('region', { name: 'Neue Ankündigung' });
@@ -162,7 +162,8 @@ test.describe('Announcements', () => {
     await page.goto('/announcements/list');
     await page.getByRole('button', { name: 'Ankündigung erstellen' }).click();
     await page.getByRole('button', { name: 'Gruppe', exact: true }).click();
-    await page.getByText(GROUP_NAME, { exact: true }).click();
+    // The list behind the dialog already shows the first announcement with this group name.
+    await page.getByRole('dialog').getByText(GROUP_NAME, { exact: true }).click();
     await page.locator('#announcement-title').fill(`${TITLE} mit Bild`);
     await page.locator('#announcement-images').setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: PNG });
     await expect(page.getByRole('img', { name: 'Bild 1' })).toBeVisible();
