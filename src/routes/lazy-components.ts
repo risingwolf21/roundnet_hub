@@ -5,6 +5,7 @@ export const PayDrinksScreen = lazyWithRetry(() => import('@/features/drinks/Pay
 export const DrinkListScreen = lazyWithRetry(() => import('@/features/drinks/DrinkListScreen'));
 export const EventInformation = lazyWithRetry(() => import('@/features/events/EventInformation.page'));
 export const EventScreen = lazyWithRetry(() => import('@/features/events/EventList'));
+export const EventsSplitView = lazyWithRetry(() => import('@/features/events/EventsSplitView'));
 export const NotificationScreen = lazyWithRetry(() => import('@/features/notifications/NotificationScreen'));
 export const ChallengeInfoScreen = lazyWithRetry(() => import('@/features/challenges/ChallengeInformation.provider'));
 export const PublicGroupList = lazyWithRetry(() => import('@/features/groups/PublicGroupList'));
@@ -16,6 +17,7 @@ export const DialogsProvider = lazyWithRetry(() => import('@/contexts/DialogsPro
 export const AdminAnalytics = lazyWithRetry(() => import('@/features/admin/AdminAnalytics'));
 export const AdminDashboard = lazyWithRetry(() => import('@/features/admin/AdminDashboard'));
 export const AdminUserList = lazyWithRetry(() => import('@/features/admin/AdminUserList'));
+export const PlayerzoneRefreshScreen = lazyWithRetry(() => import('@/features/admin/PlayerzoneRefreshScreen'));
 export const AuthLayout = lazyWithRetry(() => import('@/features/auth/AuthLayout'));
 export const ForgotPassword = lazyWithRetry(() => import('@/features/auth/ForgotPassword'));
 export const ResetPassword = lazyWithRetry(() => import('@/features/auth/ResetPassword'));
@@ -25,6 +27,7 @@ export const SignUpForm = lazyWithRetry(() => import('@/features/auth/SignUpForm
 export const ChallengeList = lazyWithRetry(() => import('@/features/challenges/ChallengeList'));
 export const GameList = lazyWithRetry(() => import('@/features/games/GameList'));
 export const Leaderboard = lazyWithRetry(() => import('@/features/games/Leaderboard'));
+export const ConstellationsPage = lazyWithRetry(() => import('@/features/constellations/ConstellationsPage'));
 export const MatchInformation = lazyWithRetry(() => import('@/features/games/MatchInformation'));
 export const HomePage = lazyWithRetry(() => import('@/features/homepage/HomePage'));
 export const ItemHolderScreen = lazyWithRetry(() => import('@/features/keys/ItemHolderScreen'));
@@ -33,9 +36,12 @@ export const AdminHistoryScreen = lazyWithRetry(() => import('@/features/admin/A
 export const PaymentsPendingAdmin = lazyWithRetry(() => import('@/features/admin/PaymentsPendingAdmin'));
 export const UserPlayerMapping = lazyWithRetry(() => import("@/features/admin/UserPlayerMapping"));
 export const NotifyUsersScreen = lazyWithRetry(() => import('@/features/admin/NotifyUsersScreen'));
+export const AuditLogScreen = lazyWithRetry(() => import('@/features/admin/AuditLogScreen'));
 export const RecurringEvents = lazyWithRetry(() => import('@/features/events/RecurringEvents'));
 export const User = lazyWithRetry(() => import('@/features/profile/User'));
 export const FeatureLockedRouteElement = lazyWithRetry(() => import('@/components/FeatureLockedRouteElement'));
 export const UnauthorizedRouteElement = lazyWithRetry(() => import('@/components/UnauthorizedRouteElement'));
 export const TournamentCostsPage = lazyWithRetry(() => import('@/features/costs/TournamentCostsPage'));
 export const BundesligaPlannerPage = lazyWithRetry(() => import('@/features/bundesliga/BundesligaPlannerPage'));
+export const BundesligaTeamPage = lazyWithRetry(() => import('@/features/bundesliga/BundesligaTeamPage'));
+export const BundesligaAdminScreen = lazyWithRetry(() => import('@/features/admin/BundesligaAdminScreen'));

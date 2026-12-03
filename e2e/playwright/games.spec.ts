@@ -122,7 +122,7 @@ test.describe('Spiele', () => {
   test('a match entered from an event shows up in the event\'s games tab', { annotation: flow('events.matches') }, async ({ page }) => {
     await signIn(page, P.ME.email);
     await page.goto(`/training/event/${EVENT}`);
-    await page.getByRole('tab', { name: /Spiele \(0\)/ }).click();
+    await page.getByRole('tab', { name: /^Spiele\s*0$/ }).click();
     await expect(page.getByText('Noch keine Spiele', { exact: true })).toBeVisible();
     await page.getByRole('tabpanel').getByRole('button').first().click();
     await pickPlayer(page, 1, P.OPP1.name);
@@ -136,7 +136,7 @@ test.describe('Spiele', () => {
 
     await expect.poll(async () => (await admin.schema('games').from('match').select('id').eq('event', EVENT)).data?.length).toBe(1);
     await page.reload();
-    await page.getByRole('tab', { name: /Spiele \(1\)/ }).click();
+    await page.getByRole('tab', { name: /^Spiele\s*1$/ }).click();
     await expect(page.getByRole('tabpanel').locator('[data-slot="item"]').first()).toContainText('19');
   });
 
@@ -154,16 +154,45 @@ test.describe('Spiele', () => {
     await page.goto(`/training/event/${CONST_EVENT}`);
     await page.getByRole('button', { name: 'Konstellationen erstellen' }).click();
     const dialog = page.getByRole('dialog', { name: 'Konstellationen' });
-    await dialog.getByRole('button', { name: 'Neue Runde hinzufügen' }).click();
-    await dialog.getByRole('button', { name: /Runde 1/ }).click();
-    await dialog.getByRole('button', { name: 'Generieren' }).click();
-    await expect(dialog.getByRole('button', { name: /Spiele \([1-9]/ })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Matches speichern' }).click();
+    await expect(dialog.getByText('Netz 1')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Neu mischen', exact: true }).click();
+    await expect(dialog.getByText('Netz 1')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Runde 1 speichern' }).click();
 
-    await expect(dialog.getByText('kein Index gefunden')).toHaveCount(0);
-    await expect(page.getByText('Alle Matches der Runde erfolgreich erstellt!')).toBeVisible();
+    await expect(page.getByText('Runde 1 gespeichert')).toBeVisible();
+    await expect(dialog.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Runde 2 speichern' })).toBeVisible();
     await expect.poll(async () => (await admin.schema('games').from('match').select('id').eq('event', CONST_EVENT)).data?.length)
       .toBeGreaterThan(0);
+  });
+
+  test('constellations outside of a training: typed-in guests, a saved round creates their matches and can be deleted', { annotation: flow('events.constellations.page') }, async ({ page }) => {
+    await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
+
+    await signIn(page, P.ME.email);
+    await page.goto('/constellations');
+    for (const name of ['Anna', 'Ben', 'Cleo', 'Dave']) {
+      await page.getByRole('textbox', { name: 'Name eines Gasts' }).fill(name);
+      await page.getByRole('button', { name: 'Gast hinzufügen' }).click();
+    }
+    await expect(page.getByText('Netz 1')).toBeVisible();
+    await page.getByRole('button', { name: 'Neu mischen', exact: true }).click();
+    await page.getByRole('button', { name: 'Runde 1 speichern' }).click();
+    await expect(page.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
+    await expect.poll(async () => (await admin.schema('games').from('match').select('id')
+      .eq('created_by', ids.ME).is('event', null).neq('id', matchId || randomUUID())).data?.length).toBe(1);
+
+    await page.reload();
+    await expect(page.getByRole('radio', { name: 'Runde 1 ✓' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Runde 2 speichern' })).toBeVisible();
+
+    // A round saved by mistake is deleted with its matches.
+    await page.getByRole('radio', { name: 'Runde 1 ✓' }).click();
+    await page.getByRole('button', { name: 'Runde 1 löschen' }).click();
+    await page.getByRole('dialog', { name: 'Runde 1 löschen?' }).getByRole('button', { name: 'Löschen' }).click();
+    await expect(page.getByRole('button', { name: 'Runde 1 speichern' })).toBeVisible();
+    await expect.poll(async () => (await admin.schema('games').from('match').select('id')
+      .eq('created_by', ids.ME).is('event', null).neq('id', matchId || randomUUID())).data?.length).toBe(0);
   });
 
   test.afterAll(async () => {
@@ -182,6 +211,15 @@ test.describe('Spiele', () => {
       await admin.from('group_user_mapping').delete().eq('group', GROUP);
       await admin.from('group_features').delete().eq('group', GROUP);
       await admin.from('event_group').delete().eq('id', GROUP);
+      // Matches of the constellations page and the guest players they created.
+      const { data: pageMatches } = await admin.schema('games').from('match')
+        .select('id, a_player_1, a_player_2, b_player_1, b_player_2').eq('created_by', ids.ME).is('event', null);
+      for (const m of (pageMatches ?? []) as { id: string; a_player_1: string; a_player_2: string; b_player_1: string; b_player_2: string }[]) {
+        await admin.schema('games').from('sets').delete().eq('match', m.id);
+        await admin.schema('games').from('match').delete().eq('id', m.id);
+        await admin.schema('games').from('players').delete()
+          .in('player', [m.a_player_1, m.a_player_2, m.b_player_1, m.b_player_2]).is('linked_user_id', null);
+      }
       // Ghost guest players created by add_match_with_sets (player id = user id, unlinked).
       const { data: ghostMatches } = await admin.schema('games').from('match').select('id')
         .or(Object.values(ids).map((id) => `a_player_1.eq.${id},a_player_2.eq.${id},b_player_1.eq.${id},b_player_2.eq.${id}`).join(','));

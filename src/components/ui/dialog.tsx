@@ -4,13 +4,14 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import * as React from "react"
 
 import { Button } from "@/components/ui/button"
+import { useCloseOnBack } from "@/hooks/useCloseOnBack"
 import { cn } from "@/lib/utils"
 import { cva, VariantProps } from "class-variance-authority"
 import { XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  return <DialogPrimitive.Root data-slot="dialog" {...props} {...useCloseOnBack(props)} />
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
@@ -33,7 +34,9 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        // fill-mode-forwards: the backdrop fades out faster than the popup, and both stay mounted until the popup is done,
+        // so without it the backdrop jumped back to full strength for the rest of the popup's exit (a flicker).
+        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards",
         className
       )}
       {...props}
@@ -41,8 +44,11 @@ function DialogOverlay({
   )
 }
 
+// data-closed:fill-mode-forwards: once the exit animation ends, the popup must stay where it ended until it is removed.
+// Otherwise it falls back to its inline style, and iOS animates that change: a swiped-away panel slid back up to where
+// the finger let go before it disappeared.
 const dialogContentVariants = cva(
-  "fixed z-50 bg-popover duration-300 data-open:animate-in data-closed:animate-out data-open:fade-in-0 data-closed:fade-out-0 outline-none shadow-lg",
+  "fixed z-50 bg-popover duration-300 data-open:animate-in data-closed:animate-out data-open:fade-in-0 data-closed:fade-out-0 data-closed:fill-mode-forwards outline-none shadow-lg",
   {
     variants: {
       variant: {
@@ -50,12 +56,12 @@ const dialogContentVariants = cva(
           "top-1/2 left-1/2 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-0 text-sm text-popover-foreground ring-1 ring-foreground/10 sm:max-w-sm data-open:zoom-in-95 data-closed:zoom-out-95",
 
         drawer:
-          "inset-x-0 bottom-0 flex flex-col w-full max-h-[95dvh] rounded-t-xl border-t p-0 sm:max-w-lg sm:mx-auto data-open:slide-in-from-bottom-full data-closed:slide-out-to-bottom-full pb-[env(safe-area-inset-bottom)]",
+          "inset-x-0 bottom-0 flex flex-col w-full max-h-[calc(95dvh-env(safe-area-inset-top))] rounded-t-xl border-t p-0 sm:max-w-lg sm:mx-auto data-open:slide-in-from-bottom-full data-closed:slide-out-to-bottom-full pb-[env(safe-area-inset-bottom)]",
 
         fullscreen:
           // HIER GEÄNDERT: pt-safe-top und pb-safe-bottom entfernt. 
           // Der Wrapper ist exakt inset-0, die Paddings übernehmen Header und Footer!
-          "inset-0 flex flex-col w-full h-[100dvh] max-w-none rounded-none border-0 p-0 data-open:zoom-in-95 data-closed:zoom-out-95 bg-background text-foreground"
+          "inset-0 flex flex-col w-full h-[100dvh] max-w-none rounded-none border-0 p-0 pl-safe-left pr-safe-right data-open:zoom-in-95 data-closed:zoom-out-95 bg-background text-foreground"
       }
     },
     defaultVariants: {

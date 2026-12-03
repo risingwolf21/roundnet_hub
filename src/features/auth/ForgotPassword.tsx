@@ -12,7 +12,6 @@ import { captureException } from '@sentry/react';
 import { CheckIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useApplication } from './ApplicationContext';
 
 
 const ForgotPasswordForm = () => {
@@ -20,7 +19,6 @@ const ForgotPasswordForm = () => {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState(false)
-  const { version } = useApplication();
   const { t } = useTranslation();
 
   const navigate = useNavigate();
@@ -118,7 +116,7 @@ const ForgotPasswordForm = () => {
       </form>
       <Separator className={"my-4"} />
       <div className='flex justify-center'>
-        {t('auth.version', { version: `${APP_VERSION}${version ? `-${version.slice(0, 8)}` : ''}` })}
+        {t('auth.version', { version: APP_VERSION })}
       </div>
     </CardContent>
   </Card>

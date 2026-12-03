@@ -2,6 +2,7 @@
 
 export type Permission =
   | 'bundesliga.admin'
+  | 'bundesliga.captain'
   | 'challenge.manage'
   | 'grants.manage'
   | 'challenges.create.own-group'
@@ -22,6 +23,7 @@ export type Permission =
   | 'event.cancel'
   | 'event.comment'
   | 'event.create.constellations'
+  | 'constellations.use'
   | 'event.delete'
   | 'event.transform'
   | 'event.edit'
@@ -41,10 +43,12 @@ export type Permission =
   | 'admin.notify_users'
   | 'users.manage'
   | 'admin.analytics.view'
+  | 'admin.audit.view'
   | 'games.create.guest-player'
   | 'games.create.guest-player.with_index'
   | 'testlab'
-  | 'games.admin.merge_accounts';
+  | 'games.admin.merge_accounts'
+  | 'playerzone.refresh';
 
 export type Feature =
   | 'bundesliga'

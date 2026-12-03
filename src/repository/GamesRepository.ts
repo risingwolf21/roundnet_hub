@@ -14,7 +14,17 @@ export const fetchMatch = () =>
       sets(*)
   `);
 
+// Legacy users have player = user id, newer users are linked via linked_user_id.
+export const userIdOfPlayer = (player: GamesTable<'players'>) => player.linked_user_id ?? player.player;
+export const playersOfUsersFilter = (userIds: string[]) =>
+  `linked_user_id.in.(${userIds.join(',')}),player.in.(${userIds.join(',')})`;
+
 export const GamesRepository = {
+
+  async fetchPlayersOfUsers(userIds: string[]) {
+    const result = await supabase.schema('games').from('players').select('*').or(playersOfUsersFilter(userIds)).throwOnError();
+    return result.data ?? [];
+  },
 
   async fetchGamesForEvent(eventId: string): Promise<FullMatch[]> {
     const result = await fetchMatch().eq('event', eventId).throwOnError();
@@ -237,6 +247,28 @@ export const GamesRepository = {
     await deleteQuery.throwOnError();
 
     return upserted;
+  },
+
+  /**
+   * Deletes the matches of a round saved from the constellations page (latest match of these four players the user
+   * created without an event). Returns the teams of the matches that stay because scores were entered already.
+   */
+  async deleteConstellationRound(userId: string, round: [[string, string], [string, string]][]) {
+    const found = await Promise.all(
+      round.map(async ([[a1, a2], [b1, b2]]) => {
+        const { data } = await supabase.schema('games').from('match').select('id')
+          .eq('created_by', userId).is('event', null)
+          .eq('a_player_1', a1).eq('a_player_2', a2).eq('b_player_1', b1).eq('b_player_2', b2)
+          .order('created_at', { ascending: false }).limit(1).throwOnError();
+        return data?.[0]?.id as string | undefined;
+      })
+    );
+    const ids = found.filter((id): id is string => !!id);
+    const { data: deleted } = ids.length
+      ? await supabase.schema('games').from('match').delete().in('id', ids).select('id').throwOnError()
+      : { data: [] };
+    const deletedIds = new Set((deleted ?? []).map((m) => m.id));
+    return round.filter((_, i) => found[i] && !deletedIds.has(found[i]!));
   },
 
   async deleteMatch(matchId: string) {

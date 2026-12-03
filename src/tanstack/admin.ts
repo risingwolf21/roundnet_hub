@@ -1,7 +1,7 @@
 import { UserEdited } from '@/features/admin/dialogs/EditUserDialog';
 import { queryClient } from '@/lib/queryClient';
 import { AdminDrinksRepository } from '@/repository/AdminDrinksRepository';
-import { AdminUsersRepository, RpcName } from '@/repository/AdminUsersRepository';
+import { AdminUsersRepository, AuditFilter, RpcName } from '@/repository/AdminUsersRepository';
 import { UserRepository } from '@/repository/UserRepository';
 import { FullPayment, UserWithGroups } from '@/types/supabaseTypes';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
@@ -11,6 +11,7 @@ export type { RpcName };
 export const adminKeys = {
   all: ['admin'] as const,
   users: () => [...adminKeys.all, 'users'] as const,
+  pushDevices: () => [...adminKeys.all, 'pushDevices'] as const,
   history: () => [...adminKeys.all, 'history'] as const,
   payments: {
     list: () => [...adminKeys.all, 'payments', 'list'] as const,
@@ -20,7 +21,16 @@ export const adminKeys = {
   analytics: (rpc: string, from: string, to: string) => [...adminKeys.all, 'analytics', rpc, from, to],
   unlinkedPlayers: () => [...adminKeys.all, 'unlinkedPlayers'],
   tableOptions: (table: string) => [...adminKeys.all, 'tableOptions', table],
+  auditLog: (filter: AuditFilter) => [...adminKeys.all, 'auditLog', filter] as const,
 };
+
+export const useInfiniteAuditLog = (filter: AuditFilter) =>
+  useInfiniteQuery({
+    queryKey: adminKeys.auditLog(filter),
+    queryFn: ({ pageParam }) => AdminUsersRepository.fetchAuditLog(filter, pageParam),
+    getNextPageParam: (lastPage) => lastPage.nextBefore,
+    initialPageParam: undefined as number | undefined,
+  });
 
 export const useUnlinkedPlayers = () =>
   useQuery({
@@ -57,6 +67,12 @@ export const useAllUsersAsAdmin = () =>
   useQuery<UserWithGroups[]>({
     queryKey: adminKeys.users(),
     queryFn: () => AdminUsersRepository.fetchAllUsersWithGroups(),
+  });
+
+export const useAdminPushDevices = () =>
+  useQuery({
+    queryKey: adminKeys.pushDevices(),
+    queryFn: () => AdminUsersRepository.fetchPushDevices(),
   });
 
 export const useInfiniteDrinkHistory = () =>

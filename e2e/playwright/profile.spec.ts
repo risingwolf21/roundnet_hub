@@ -11,9 +11,10 @@ const NEW_PASSWORD = `E2e-neu-${stamp}`;
 let admin: SupabaseClient;
 let userId = '';
 
-async function openTab(page: Page, name: string) {
+// The profile is an overview of section rows; each row opens its section as its own page.
+async function openSection(page: Page, name: string) {
   await page.goto('/user');
-  await page.getByRole('tab', { name }).click();
+  await page.getByRole('main').getByRole('link', { name }).click();
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -22,7 +23,7 @@ test.describe('Profil', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     userId = await ensureUser(admin, EMAIL, `E2E Profil ${stamp}`);
-    // The calendar tab is only offered with the events feature.
+    // The calendar section is only offered with the events feature.
     await grantUser(admin, userId, { feats: ['events'] });
   });
 
@@ -30,7 +31,7 @@ test.describe('Profil', () => {
 
   test('a user edits name and display name @mobile', { annotation: flow('profile.account') }, async ({ page }) => {
     await signIn(page, EMAIL);
-    await openTab(page, 'Account');
+    await openSection(page, 'Account');
     await page.locator('#multi-step-personal-info-display-name').fill('Kojote');
     await page.locator('#multi-step-personal-info-first-name').fill('Erika');
     await page.locator('#multi-step-personal-info-last-name').fill('Musterfrau');
@@ -46,7 +47,7 @@ test.describe('Profil', () => {
   test('a user uploads and crops a profile picture', { annotation: flow('profile.avatar') }, async ({ page }) => {
     // 64×64 red PNG, generated in the browser so the test needs no fixture file.
     await signIn(page, EMAIL);
-    await openTab(page, 'Account');
+    await openSection(page, 'Account');
     const png = await page.evaluate(async () => {
       const c = document.createElement('canvas'); c.width = 64; c.height = 64;
       const ctx = c.getContext('2d')!; ctx.fillStyle = '#c00'; ctx.fillRect(0, 0, 64, 64);
@@ -72,46 +73,65 @@ test.describe('Profil', () => {
 
   test('a user links their Playerzone profile', { annotation: flow('profile.playerzone') }, async ({ page }) => {
     await signIn(page, EMAIL);
-    await openTab(page, 'Playerzone Profil');
-    const url = page.getByPlaceholder('https://playerzone.de/user/123');
+    await openSection(page, 'Playerzone Profil');
+    const rgIdField = page.getByLabel('RG-ID', { exact: true });
 
-    // A foreign URL is rejected.
-    await url.fill('https://example.com/me');
+    // A link is no longer accepted, only the RG ID.
+    await rgIdField.fill('https://playerzone.roundnetgermany.de/players/221-sarah-kiel');
     await page.getByRole('button', { name: 'Änderungen Speichern' }).click();
-    await expect(page.getByText(/Bitte vergewissere dich, dass die URL stimmt/)).toBeVisible();
+    await expect(page.getByText(/Gib deine RG-ID ein: drei Buchstaben und eine Zahl/)).toBeVisible();
 
-    const link = `https://playerzone.roundnetgermany.de/players/e2e-${stamp}`;
-    await url.fill(link);
+    // The RG ID is stored in upper case.
+    const rgId = `EEE${stamp}`;
+    await rgIdField.fill(rgId.toLowerCase());
     await page.getByRole('combobox').filter({ hasText: /Geschlecht auswählen|Open|Women/ }).click();
     await page.getByRole('option', { name: 'Open' }).click();
     await page.getByRole('button', { name: 'Änderungen Speichern' }).click();
     await expect(page.getByText('Profil erfolgreich aktualisiert')).toBeVisible();
     await expect.poll(async () => {
-      // Same "own player" filter as the app (PlayerDataRepository). The rg_link trigger would call
+      // Same "own player" filter as the app (PlayerDataRepository). The rg_id trigger would call
       // the fetch-player-info edge function, but the e2e stack has no EDGE_* Vault secrets, so
       // nothing ever reaches the live Playerzone.
-      const { data } = await admin.schema('games').from('players').select('rg_link')
+      const { data } = await admin.schema('games').from('players').select('rg_id')
         .or(`linked_user_id.eq.${userId},and(player.eq.${userId},linked_user_id.is.null)`).maybeSingle();
-      return (data as { rg_link: string | null } | null)?.rg_link;
-    }).toBe(link);
+      return (data as { rg_id: string | null } | null)?.rg_id;
+    }).toBe(rgId);
   });
 
   test('the calendar button opens the personal calendar feed', { annotation: flow('profile.calendar') }, async ({ page }) => {
     await signIn(page, EMAIL);
-    await openTab(page, 'Kalender');
-    // Don't leave for Google: catch the navigation and check the feed URL it carries.
+    await openSection(page, 'Kalender');
+    // Don't leave for Google: the button opens a new tab, so catch it on the context and check the feed URL it carries.
     let target = '';
-    await page.route('https://calendar.google.com/**', (route) => {
+    await page.context().route('https://calendar.google.com/**', (route) => {
       target = route.request().url();
       return route.abort();
     });
-    await page.getByRole('button', { name: 'Kalender synchronisieren' }).click();
-    await expect.poll(() => decodeURIComponent(target)).toContain(`/ical/${userId}/calendar.ics`);
+    await page.getByRole('button', { name: 'Zu Google Kalender hinzufügen' }).click();
+    // The feed is addressed by the user's secret token, never by the user id.
+    const { data } = await admin.from('calendar_feed_tokens').select('token').eq('user', userId).single();
+    await expect.poll(() => decodeURIComponent(target)).toContain(`/ical/${data!.token}/calendar.ics`);
+    expect(target).not.toContain(userId);
+  });
+
+  test('a user subscribes to all events they have not declined', { annotation: flow('profile.calendar') }, async ({ page }) => {
+    await signIn(page, EMAIL);
+    await openSection(page, 'Kalender');
+    let target = '';
+    await page.context().route('https://calendar.google.com/**', (route) => {
+      target = route.request().url();
+      return route.abort();
+    });
+    await page.getByRole('radio', { name: 'Alle außer Absagen' }).click();
+    await expect(page.getByRole('radio', { name: 'Alle außer Absagen' })).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('button', { name: 'Zu Google Kalender hinzufügen' }).click();
+    const { data } = await admin.from('calendar_feed_tokens').select('token').eq('user', userId).single();
+    await expect.poll(() => decodeURIComponent(target)).toContain(`/ical/${data!.token}/all.ics`);
   });
 
   test('a user changes the password and logs in with the new one', { annotation: flow('profile.password') }, async ({ page }) => {
     await signIn(page, EMAIL);
-    await openTab(page, 'Passwort ändern');
+    await openSection(page, 'Passwort ändern');
     await page.locator('#password').fill(NEW_PASSWORD);
     await page.locator('#confirmPassword').fill(`${NEW_PASSWORD}x`);
     await page.getByRole('button', { name: 'Neues Passwort setzen' }).click();
@@ -127,12 +147,13 @@ test.describe('Profil', () => {
     }).toBe('ok');
     await signIn(page, EMAIL, NEW_PASSWORD);
     await page.goto('/user');
-    await expect(page.getByRole('tab', { name: 'Account' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'Account' })).toBeVisible();
   });
 
   test('logout ends the session', { annotation: flow('auth.logout') }, async ({ page }) => {
     await signIn(page, EMAIL, NEW_PASSWORD);
-    await openTab(page, 'Account');
+    // Logout sits on the overview, below the sections.
+    await page.goto('/user');
     await page.getByRole('button', { name: 'Logout' }).click();
     await expect(page).toHaveURL(/auth\/login/);
     // Protected pages send you back to the login.

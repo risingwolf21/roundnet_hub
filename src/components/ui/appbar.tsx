@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useUpdateDownload } from "@/features/pwa/updateDownload";
 import { useIsOffline } from "@/hooks/useIsOffline";
 import { cn } from "@/lib/utils";
 import { getInitials } from "@/utils";
@@ -8,7 +9,6 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
-import { SidebarTrigger } from "./sidebar";
 
 interface AppBarProps extends React.HTMLAttributes<HTMLElement> {
   title?: string;
@@ -39,6 +39,10 @@ export function AppBar({
 }: AppBarProps) {
   const { t } = useTranslation();
   const isOffline = useIsOffline();
+  // A new app version downloading in the background: phones have no sidebar (with its progress),
+  // so the bar's bottom edge shows the progress.
+  const download = useUpdateDownload();
+  const downloadPercent = typeof download === "number" ? Math.round(download * 100) : null;
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
 
@@ -52,7 +56,7 @@ export function AppBar({
   return (
     <header
       className={cn(
-        "pt-safe-top sticky top-0 z-50 w-full transition-all duration-200 text-foreground",
+        "@container pt-safe-top sticky top-0 z-50 w-full transition-all duration-200 text-foreground",
         // OPTIMIERT: Der Blur-Effekt funktioniert jetzt in beiden Themes perfekt
         "bg-header/80 text-header-foreground backdrop-blur-md",
         // OPTIMIERT: border-border greift automatisch auf deine global.css zurück
@@ -61,17 +65,16 @@ export function AppBar({
       )}
       {...props}
     >
-      <div className="flex h-14 w-full items-center gap-4 px-4 md:px-4">
-        <div className="flex items-center gap-2 md:gap-4 lg:w-1/3">
-          {primaryAction === "default" && (
-            // GEFIXT: bg-foreground/50 entfernt. Der Trigger hat meist ein eigenes sauberes Hover-Styling
-            <SidebarTrigger className="-ml-1 md:hidden" />
-          )}
+      <div className="relative flex h-14 w-full items-center gap-4 px-4 md:px-4">
+        <div className="flex items-center gap-2 md:gap-4 @3xl:w-1/3">
           {primaryAction === "back" && (
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigateBackPath ? navigate(navigateBackPath) : navigate(-1)}
+              // Opened from a shared link, a push or a fresh app start: no in-app page to return to
+              // (the router numbers its history entries in `idx`), so go up to the parent page.
+              onClick={() => navigateBackPath ? navigate(navigateBackPath) : window.history.state?.idx ? navigate(-1) : navigate('..')}
+              aria-label={t("ui.back")}
               className="shrink-0 rounded-full -ml-1 text-foreground"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -85,7 +88,7 @@ export function AppBar({
           )}
         </div>
 
-        <div className="flex flex-1 items-center justify-center lg:w-1/3">
+        <div className="flex flex-1 items-center justify-center @3xl:w-1/3">
           {showSearch && (
             <div className="relative w-full max-w-md flex-1">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -101,7 +104,7 @@ export function AppBar({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 lg:w-1/3">
+        <div className="flex items-center justify-end gap-2 @3xl:w-1/3">
           {actions}
           {user && (
             <Button
@@ -122,6 +125,22 @@ export function AppBar({
             </Button>
           )}
         </div>
+
+        {download !== undefined && (
+          <div
+            role="progressbar"
+            aria-label={t("pwa.downloading")}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={downloadPercent ?? undefined}
+            className="bg-muted absolute inset-x-0 bottom-0 h-0.5 overflow-hidden md:hidden"
+          >
+            <div
+              className={cn("bg-primary h-full", downloadPercent === null ? "w-1/3 animate-pulse" : "transition-[width] duration-300")}
+              style={downloadPercent === null ? undefined : { width: `${downloadPercent}%` }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Offline Banner nutzt exakt deine --warning und --warning-foreground Variablen */}

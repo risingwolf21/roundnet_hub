@@ -17,6 +17,11 @@
     "ok": "OK",
     "retry": "Erneut versuchen"
   },
+  "share": {
+    "button": "Teilen",
+    "copied": "Link kopiert",
+    "failed": "Teilen hat nicht geklappt"
+  },
   "date-fns": {
     "diffInDaysPrior_zero": "Am selben Tag",
     "diffInDaysPrior_one": "{{count}} Tag davor",
@@ -111,6 +116,8 @@
   },
   "attendees": "Teilnehmer",
   "browse": {
+    "bundesliga": "Bundesliga-Daten",
+    "playerzone": "Playerzone-Daten",
     "account": "Konto",
     "analytics": "Analysen",
     "analyzeDrinkStocks": "Getränkenutzung analysieren",
@@ -139,7 +146,8 @@
     "appRefresh": "App aktualisieren",
     "merge_accounts": "Account-Merge",
     "adminOverview": "Übersicht",
-    "moderation": "Gemeldete Inhalte"
+    "moderation": "Gemeldete Inhalte",
+    "auditLog": "Änderungsprotokoll"
   },
   "cancel": "Abbrechen",
   "confirm": "Bestätigen",
@@ -269,7 +277,6 @@
       "maxTrialAttendeesHint": "Ohne Begrenzung gibt es beliebig viele Probeplätze."
     },
     "information": {
-      "answerDeadlineExceeded": "Die Anmeldung für dieses Event ist am {{ answerDeadline, dd.MM.yyyy 'um' HH:mm}} verstrichen",
       "answerDeadlineExceededTitle": "Anmeldezeitraum vorbei",
       "eventSpotsTaken": "{{ taken }} von {{waitingListLength}} Plätzen vergeben",
       "eventTrialSpotsTaken": "{{ taken }} von {{waitingListLength}} Probetraining-Plätzen vergeben",
@@ -303,14 +310,13 @@
       "cancelAction": "Absagen",
       "reinstateAction": "Stattfinden",
       "general": "Allgemein",
-      "until": "bis {{end}}",
       "planRoute": "Route planen",
       "eventCancelled": "Dieses Event wurde <strong>abgesagt</strong>",
       "createConstellations": "Konstellationen erstellen",
-      "tabInformation": "Information",
-      "tabAttendance": "Teilnehmer ({{n}})",
-      "tabComments": "Kommentare ({{n}})",
-      "tabMatches": "Spiele ({{n}})",
+      "tabInformation": "Details",
+      "tabAttendance": "Teilnehmer",
+      "tabComments": "Chat",
+      "tabMatches": "Spiele",
       "adminInformation": "Admin-Informationen",
       "errorTitle": "Fehler",
       "notLoaded": "Event nicht geladen",
@@ -326,21 +332,44 @@
       "cancelledBadge": "Abgesagt",
       "full": "Voll",
       "capacity": "{{count}} / {{max}}",
-      "answerBy": "Antwort bis {{date}}",
       "leaveWaitingList": "Warteliste verlassen",
-      "answerNotOpenYet": "Die Anmeldung öffnet am {{date}}",
       "viewOnlyTitle": "Du bist kein Mitglied von {{group}}",
       "viewOnlyDescription": "Du kannst das Event, die Teilnahmen und Kommentare ansehen. Zum Anmelden und Kommentieren tritt der Gruppe bei.",
-      "viewOnlyGroup": "Zur Gruppe"
+      "viewOnlyGroup": "Zur Gruppe",
+      "spotsTaken": "{{count}} von {{max}} Plätzen belegt",
+      "spotsLeft_one": "{{count}} Platz frei",
+      "spotsLeft_other": "{{count}} Plätze frei",
+      "andMore_one": "{{count}} weitere Person",
+      "andMore_other": "{{count}} weitere",
+      "noOneAttending": "Noch niemand dabei",
+      "answerWindowFrom": "Antworten ab {{from}} möglich",
+      "answerWindowFromUntil": "Antworten von {{from}} bis {{until}} möglich",
+      "answerWindowUntil": "Du kannst deine Antwort bis {{date}} ändern",
+      "answerWindowUntilStart": "Du kannst deine Antwort bis zum Beginn ({{date}}) ändern",
+      "answerWindowClosed": "Antwortfrist am {{date}} abgelaufen",
+      "durationHours": "{{h}} Std.",
+      "durationMinutes": "{{m}} Min.",
+      "durationHoursMinutes": "{{h}} Std. {{m}} Min.",
+      "openEnd": "Ende offen"
     },
     "bringItems": {
       "tab": "Mitbringen",
       "empty": "Keine Mitbringe-Gegenstände für dieses Event",
       "save": "Zusagen speichern",
       "pledged": "{{pledged}} von {{required}} {{unit}} zugesagt",
-      "myPledge": "Meine Zusage",
       "saveSuccess": "Zusagen gespeichert",
-      "saveError": "Fehler beim Speichern"
+      "saveError": "Fehler beim Speichern",
+      "title": "Was wir brauchen",
+      "covered": "{{count}} von {{total}} abgedeckt",
+      "isCovered": "Abgedeckt",
+      "missing_one": "{{count}} {{unit}} fehlt",
+      "missing_other": "{{count}} {{unit}} fehlen",
+      "pledgedNoNeed": "{{pledged}} {{unit}} zugesagt",
+      "me": "du",
+      "myPledgeFor": "Meine Menge {{item}} ({{unit}})",
+      "unsaved_one": "{{count}} ungespeicherte Änderung",
+      "unsaved_other": "{{count}} ungespeicherte Änderungen",
+      "iBring": "Ich bringe"
     },
     "startDateShortMonth": "{{date, MMM}}",
     "startDateDayString": "{{date, EEE}}",
@@ -371,9 +400,17 @@
       "emptyPast": "Keine Events in den letzten 8 Wochen.",
       "tabOther": "Andere",
       "emptyOther": "Keine anderen Events",
-      "emptyOtherDescription": "Hier erscheinen Events der Untergruppen deiner Gruppen, in denen du nicht Mitglied bist."
+      "emptyOtherDescription": "Hier erscheinen Events der Untergruppen deiner Gruppen, in denen du nicht Mitglied bist.",
+      "noneSelected": "Kein Termin ausgewählt",
+      "noneSelectedDescription": "Wähle links einen Termin, um ihn hier zu sehen.",
+      "columnDate": "Datum",
+      "columnEvent": "Termin",
+      "columnGroup": "Gruppe",
+      "columnPlaces": "Plätze",
+      "columnAnswer": "Antwort"
     },
     "item": {
+      "answerQueuedOffline": "Du bist offline. Deine Antwort wird gesendet, sobald du wieder online bist.",
       "noLocation": "Kein Ort angegeben",
       "cancelled": "Abgesagt",
       "waiting": "Wartet",
@@ -410,69 +447,115 @@
     },
     "constellations": {
       "title": "Konstellationen",
-      "loadPlayersFailed": "Fehler beim Laden der Spielerdaten",
-      "matchFailed": "Fehler bei einem Match: {{message}}",
-      "allMatchesCreated": "Alle Matches der Runde erfolgreich erstellt!",
-      "loadingPlayers": "Lade Spielerdaten...",
-      "missingIndex": "Von {{number}} Spielern kein Index gefunden",
-      "initialIndex": "Initialer Index",
-      "editPlayers": "Spieler bearbeiten - {{number}}",
-      "addPlayer": "Spieler hinzufügen",
-      "index": "Index: {{value}}",
+      "subtitle": "{{title}} · {{count}} dabei",
+      "loadPlayersFailed": "Spielerdaten konnten nicht geladen werden",
+      "statPlayers": "Spieler",
+      "statMatches": "Spiele",
+      "statBench": "pausieren",
+      "rounds": "Runden",
       "round": "Runde {{number}}",
-      "settings": "Einstellungen",
-      "gameMode": "Spielmodus (heterogen/homogen)",
-      "balanced": "Ausgeglichen",
-      "random": "Zufällig",
-      "teamMode": "Teammodus",
-      "teamModeAny": "Gemischt",
-      "teamModeSeparate": "Herren / Damen",
-      "teamModeMixed": "Mixed",
-      "reuseBench": "Setze zuvor ausgesetzte Spieler ein.",
-      "lockedTeams": "Feste Teams ({{number}})",
-      "player1": "Spieler 1",
-      "player2": "Spieler 2",
-      "lockedPlayers": "Feste Spieler ({{number}})",
-      "player": "Spieler",
-      "saveMatches": "Matches speichern",
-      "generate": "Generieren",
-      "matches": "Spiele ({{number}})",
-      "bench": "Aussetzer ({{number}})",
-      "invalidIndex": "Einige Spieler haben einen ungültigen Index. Bitte passe diese an.",
-      "addRound": "Neue Runde hinzufügen"
+      "savedRound": "Runde {{number}} ✓",
+      "savedRoundHint": "Diese Runde ist gespeichert. Die Spiele stehen im Tab „Spiele“.",
+      "level": "Niveau",
+      "homogeneous": "Homogen",
+      "mixed": "Gemischt",
+      "homogeneousHint": "Spieler mit ähnlichem Index spielen zusammen in einem Spiel.",
+      "mixedHint": "Alle Niveaus durcheinander, die beiden Teams bleiben trotzdem ausgeglichen.",
+      "matches": "Spiele",
+      "court": "Netz {{number}}",
+      "pinned": "fixiert",
+      "pin": "Spiel beim Neu mischen behalten",
+      "againTogether": "{{names}} wieder",
+      "matchStats": "Ø {{average}} · Δ {{delta}}",
+      "versus": "vs",
+      "notEnoughPlayers": "Zu wenige Spieler",
+      "notEnoughPlayersHint": "Für ein Spiel braucht es mindestens 4 Spieler. Füge unten Spieler hinzu.",
+      "bench": "Pausieren",
+      "benchHint_one": "spielt nächste Runde sicher",
+      "benchHint_other": "spielen nächste Runde sicher",
+      "rules": "Regeln",
+      "satOutMustPlay": "Wer pausiert hat, spielt sicher",
+      "satOutMustPlayHint": "Pausen werden reihum verteilt",
+      "genderRule": "Teams nach Geschlecht",
+      "genderRuleHint": "Mixed-Teams oder Damen und Herren getrennt",
+      "genderMixed": "Mixed-Teams",
+      "genderSeparate": "Getrennt",
+      "fixedTeams": "Feste Teams",
+      "fixedTeamsHint_zero": "Wähle zwei Spieler, die immer zusammen spielen",
+      "fixedTeamsHint_one": "{{count}} Team spielt immer zusammen",
+      "fixedTeamsHint_other": "{{count}} Teams spielen immer zusammen",
+      "teamPlayer": "Spieler {{number}}",
+      "addTeam": "Team hinzufügen",
+      "removeTeam": "Team {{names}} entfernen",
+      "players": "Spieler · {{active}}/{{total}}",
+      "addPlayer": "Spieler hinzufügen",
+      "missingIndex_one": "{{count}} Spieler hat noch keinen Index. Gib einen Startwert ein, sonst rechnen wir mit 1000.",
+      "missingIndex_other": "{{count}} Spieler haben noch keinen Index. Gib einen Startwert ein, sonst rechnen wir mit 1000.",
+      "startIndex": "Start-Index für {{name}}",
+      "gamesToday_one": "{{count}} Spiel heute",
+      "gamesToday_other": "{{count}} Spiele heute",
+      "notPlaying": "spielt nicht mit",
+      "mustPlay": "{{name}} spielt sicher",
+      "plays": "{{name}} spielt mit",
+      "playersHint": "Pin: spielt nächste Runde sicher. Schalter: spielt mit oder setzt aus.",
+      "shuffle": "Neu mischen",
+      "saveRound": "Runde {{number}} speichern",
+      "roundSaved": "Runde {{number}} gespeichert",
+      "saveFailed_one": "{{count}} Spiel konnte nicht gespeichert werden: {{message}}",
+      "saveFailed_other": "{{count}} Spiele konnten nicht gespeichert werden: {{message}}",
+      "guestName": "Name eines Gasts",
+      "addGuest": "Gast hinzufügen",
+      "removePlayer": "{{name}} entfernen",
+      "playersHintFree": "Pin: spielt nächste Runde sicher. Schalter: spielt mit oder setzt aus. Wer ausgeschaltet ist, kann entfernt werden.",
+      "deleteRound": "Runde {{number}} löschen",
+      "deleteRoundHint": "Löscht die Spiele dieser Runde, z. B. nach einem Fehler. Spiele, für die schon Ergebnisse eingetragen sind, bleiben."
     },
     "attendanceTab": {
-      "title": "Teilnehmerliste",
-      "attending": "Zusagen ({{n}})",
-      "requested": "Anfragen ({{n}})",
-      "waiting": "Warteliste ({{n}})",
-      "declined": "Absagen ({{n}})",
+      "attending": "Zusagen",
+      "requested": "Anfragen",
+      "waiting": "Warteliste",
+      "declined": "Absagen",
       "trainer": "Trainer",
       "trial": "Probetraining",
       "noAttendances": "Noch keine Zusagen.",
-      "pending": "Wartend",
-      "accept": "{{name}} annehmen"
+      "accept": "{{name}} annehmen",
+      "statIn": "Dabei",
+      "statWaiting": "Wartend",
+      "statOut": "Abgesagt",
+      "you": "{{name}} (du)",
+      "decline": "{{name}} ablehnen",
+      "waitingPlace": "Platz {{place}} · seit {{since}}",
+      "requestedHint": "Nach der Antwortfrist angefragt"
     },
     "commentsTab": {
       "addError": "Kommentar konnte nicht hinzugefügt werden.",
-      "title": "Kommentare",
-      "empty": "Noch keine Kommentare.<br />Sei der Erste!",
-      "placeholder": "Kommentar schreiben..."
+      "placeholder": "Nachricht schreiben…",
+      "emptyTitle": "Noch keine Nachrichten",
+      "emptyDescription": "Stell eine Frage oder sag den anderen etwas zu diesem Event.",
+      "send": "Nachricht senden",
+      "cancelReply": "Antwort abbrechen",
+      "closed": "Das Event ist vorbei, der Chat ist geschlossen.",
+      "seriesPush": "Push bei neuen Nachrichten in dieser Terminserie",
+      "seriesPushHint": "Gilt für alle Termine dieser Serie, bei denen du zugesagt hast.",
+      "seriesPushOn": "Push für Nachrichten in dieser Serie ist an.",
+      "seriesPushOff": "Push für Nachrichten in dieser Serie ist aus.",
+      "seriesPushError": "Einstellung konnte nicht gespeichert werden."
     },
     "detailsTab": {
-      "title": "Information",
-      "description": "Beschreibung",
       "noDescription": "Keine Beschreibung angegeben.",
       "meetingPoint": "Treffpunkt",
       "recurrence": "Wiederholung",
-      "location": "Standort",
-      "planRouteHere": "Route hierher planen"
+      "minutesBefore_one": "{{count}} Min. vorher",
+      "minutesBefore_other": "{{count}} Min. vorher",
+      "planRouteTo": "Route zu {{place}} planen"
     },
     "matchesTab": {
-      "empty": "Noch keine Spiele.<br />Sei der Erste!",
-      "addMatch": "Spiel hinzufügen",
+      "addMatch": "Spiel eintragen",
       "emptyTitle": "Noch keine Spiele",
-      "emptyDescription": "Füge als Erste:r ein Spiel für dieses Event hinzu."
+      "emptyDescription": "Habt ihr bei diesem Event gespielt? Trag das Ergebnis ein, damit es für die Rangliste zählt.",
+      "played_one": "{{count}} Spiel gespielt",
+      "played_other": "{{count}} Spiele gespielt",
+      "setScore": "Sätze {{a}} zu {{b}}"
     },
     "recurring": {
       "title": "Wiederkehrende Events",
@@ -534,14 +617,24 @@
     "matches": "Spiele",
     "leaderboard": "Rangliste",
     "groups": "Gruppen",
-    "search": "Suchen",
     "costs": "Turnierkosten",
     "bundesliga": "Bundesliga",
     "home": "Home",
     "account": "Account",
     "adminHeader": "Admin",
     "help": "Hilfe und Information",
-    "refresh": "Aktualisieren"
+    "refresh": "Aktualisieren",
+    "tabs": {
+      "label": "Hauptnavigation",
+      "home": "Start",
+      "events": "Termine",
+      "notifications": "Mitteilungen",
+      "account": "Konto",
+      "more": "Mehr",
+      "moreAttention": "Offene Aufgaben",
+      "moreDescription": "Alle weiteren Bereiche der App"
+    },
+    "constellations": "Konstellationen"
   },
   "search": {
     "title": "Spieler suchen",
@@ -677,6 +770,14 @@
     "acceptTrialMember": "Als Vollmitglied aufnehmen",
     "memberCount_one": "{{count}} Mitglied",
     "memberCount_other": "{{count}} Mitglieder",
+    "membersTitle": "Mitglieder · {{group}}",
+    "showAllMembers_one": "{{count}} Mitglied anzeigen",
+    "showAllMembers_other": "Alle {{count}} Mitglieder anzeigen",
+    "manageMembers": "Mitglieder verwalten",
+    "adminCount_one": "{{count}} Admin",
+    "adminCount_other": "{{count}} Admins",
+    "trialCount_one": "{{count}} Trial",
+    "trialCount_other": "{{count}} Trials",
     "requestedHint": "Deine Anfrage wartet auf die Freigabe durch einen Gruppen-Admin.",
     "reviewRequests": "Prüfen",
     "select": "Auswählen",
@@ -695,7 +796,9 @@
       "memberOnlyHint": "Events kannst du nur in Gruppen anlegen, in denen du Mitglied bist.",
       "noMemberGroups": "Keine Gruppe, in der du Mitglied bist",
       "noMemberGroupsDescription": "Tritt zuerst einer Gruppe bei. Solange deine Anfrage offen ist oder du im Probetraining bist, kannst du dort noch keine Events anlegen."
-    }
+    },
+    "noneSelected": "Keine Gruppe ausgewählt",
+    "noneSelectedDescription": "Wähle links eine Gruppe, um sie hier zu sehen."
   },
   "costs": {
     "title": "Turnierkosten",
@@ -774,7 +877,9 @@
       "maxPerDay_other": "max. {{count}} / Tag",
       "automated": "Automatisch",
       "endedOn": "Beendet am {{date}}",
-      "noPoints": "Keine Punkte eingetragen"
+      "noPoints": "Keine Punkte eingetragen",
+      "noneSelected": "Keine Challenge ausgewählt",
+      "noneSelectedDescription": "Wähle links eine Challenge, um sie hier zu sehen."
     },
     "dialog": {
       "titleUpdate": "Challenge aktualisieren",
@@ -846,42 +951,211 @@
     "mtvStorage": "MTV Keller"
   },
   "help": {
-    "titles": {
-      "installation": "📲 Installieren der Anwendung",
-      "refresh": "🔄 Aktualisieren der Daten",
-      "groups": "🫂 Gruppen",
-      "events": "🤾 Events",
-      "faq": "⁉️ FAQ / Häufige Fragen"
+    "title": "Hilfe und Information",
+    "intro": "So funktioniert {{app}}. Tippe auf ein Thema, um direkt dorthin zu springen.",
+    "version": "Version {{version}}",
+    "noGroup": {
+      "title": "Du bist noch in keiner Gruppe",
+      "description": "Tritt einer Gruppe bei, dann siehst du ihre Trainings und Events.",
+      "action": "Gruppen ansehen"
+    },
+    "topics": {
+      "start": "Erste Schritte",
+      "install": "App installieren",
+      "push": "Benachrichtigungen",
+      "groups": "Gruppen",
+      "events": "Trainings und Events",
+      "more": "Weitere Bereiche",
+      "tips": "Tipps zur App",
+      "faq": "Häufige Fragen"
+    },
+    "start": {
+      "done": "Erledigt",
+      "groups": {
+        "title": "Einer Gruppe beitreten",
+        "description": "Ohne Gruppe siehst du keine Trainings. Bei manchen Gruppen bist du sofort dabei, bei anderen bestätigt ein Gruppen-Admin deine Anfrage."
+      },
+      "install": {
+        "title": "App installieren",
+        "description": "Dann startest du direkt vom Startbildschirm. Auf dem iPhone bekommst du nur so Push-Benachrichtigungen."
+      },
+      "push": {
+        "title": "Benachrichtigungen erlauben",
+        "description": "So erfährst du sofort von neuen Events, Absagen und Nachrichten im Chat."
+      },
+      "events": {
+        "title": "Zu Trainings antworten",
+        "description": "Sag bei jedem Training zu oder ab, damit alle wissen, wer kommt."
+      }
+    },
+    "install": {
+      "installed": "Die App ist auf diesem Gerät installiert.",
+      "ios": {
+        "step1": "Öffne die App in Safari.",
+        "step2": "Tippe unten auf „Teilen“ (das Quadrat mit dem Pfeil nach oben).",
+        "step3": "Wähle „Zum Home-Bildschirm“ und tippe auf „Hinzufügen“.",
+        "step4": "Öffne die App ab jetzt über das neue Icon auf deinem Home-Bildschirm.",
+        "pushNote": "Auf iPhone und iPad bekommst du Push-Benachrichtigungen nur in der installierten App."
+      },
+      "other": {
+        "step1": "Öffne das Menü deines Browsers, meist die drei Punkte oben rechts.",
+        "step2": "Tippe auf „App installieren“ oder „Zum Startbildschirm hinzufügen“.",
+        "step3": "Bestätige mit „Installieren“. Die App erscheint auf deinem Startbildschirm."
+      },
+      "promptHint": "Dein Browser kann die App direkt installieren."
+    },
+    "push": {
+      "status": {
+        "granted": "Erlaubt",
+        "denied": "Blockiert",
+        "default": "Noch nicht erlaubt",
+        "off": "Ausgeschaltet",
+        "unsupported": "Nicht verfügbar"
+      },
+      "statusLabel": "Auf diesem Gerät",
+      "deniedHint": "Mitteilungen sind für die App blockiert. Erlaube sie in den Einstellungen deines Geräts oder Browsers.",
+      "unsupportedHint": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Auf dem iPhone installiere zuerst die App.",
+      "enable": {
+        "title": "Ein- und ausschalten",
+        "description": "Unter Account → Benachrichtigungen schaltest du Push für dieses Gerät ein und wählst, worüber du informiert wirst."
+      },
+      "ios": {
+        "title": "iPhone und iPad",
+        "description": "Push geht nur, wenn die App auf dem Home-Bildschirm installiert ist. Öffne sie dafür über das Icon, nicht in Safari."
+      },
+      "off": {
+        "title": "Aus bleibt aus",
+        "description": "Schaltest du Push aus, bleibt es auf diesem Gerät aus, bis du es selbst wieder einschaltest."
+      },
+      "inbox": {
+        "title": "Nichts verpassen",
+        "description": "Alle Benachrichtigungen findest du auch im Menü unter „Benachrichtigungen“. Auf vielen Geräten zeigt das App-Icon, wie viele noch ungelesen sind."
+      },
+      "action": "Zu den Einstellungen"
+    },
+    "groups": {
+      "join": {
+        "title": "Beitreten",
+        "description": "Unter Gruppen siehst du alle Gruppen. Bei manchen trittst du direkt bei, bei anderen bestätigt ein Gruppen-Admin deine Anfrage."
+      },
+      "content": {
+        "title": "Was du siehst",
+        "description": "Als Mitglied siehst du die Trainings und Events deiner Gruppen und kannst dich dort anmelden."
+      },
+      "otherGroup": {
+        "title": "Events anderer Gruppen",
+        "description": "Manche Events gehören zu einer Gruppe, in der du nicht bist. Die kannst du ansehen, zusagen und schreiben geht erst nach dem Beitritt."
+      },
+      "requests": {
+        "title": "Für Gruppen-Admins",
+        "description": "Offene Beitrittsanfragen stehen als Zahl neben „Gruppen“ im Menü."
+      },
+      "action": "Zu den Gruppen"
+    },
+    "events": {
+      "answer": {
+        "title": "Zu- und absagen",
+        "description": "Tippe in der Liste oder auf der Eventseite auf „Teilnehmen“ oder „Absagen“. Danach zeigt die Liste deine Antwort, ändern kannst du sie auf der Eventseite."
+      },
+      "trainer": {
+        "title": "Als Trainer:in",
+        "description": "Mit „Als Trainer teilnehmen“ sagst du als Trainer:in zu."
+      },
+      "window": {
+        "title": "Antwortzeitraum",
+        "description": "Bei manchen Events kannst du erst ab einem bestimmten Zeitpunkt oder nur bis zu einer Frist antworten. Die Eventseite zeigt dir, bis wann deine Antwort geändert werden kann."
+      },
+      "request": {
+        "title": "Frist verpasst",
+        "description": "Nach der Frist kannst du die Teilnahme noch anfragen. Die Organisator:innen entscheiden dann."
+      },
+      "waitingList": {
+        "title": "Voll? Warteliste",
+        "description": "Sind alle Plätze belegt, trägst du dich auf die Warteliste ein und siehst deinen Platz. Sagt jemand ab, rückst du automatisch nach."
+      },
+      "cancelled": {
+        "title": "Abgesagte Events",
+        "description": "Abgesagte Events sind rot markiert. Antworten ist dann nicht mehr möglich."
+      },
+      "calendar": {
+        "title": "Im eigenen Kalender",
+        "description": "Unter Account → Kalender holst du alle Events, zu denen du zugesagt hast, in deinen Kalender."
+      },
+      "pageTitle": "Auf der Eventseite",
+      "tabs": {
+        "details": "Beschreibung, Treffpunkt, Ort mit Route und Wetter.",
+        "people": "Wer zugesagt, abgesagt oder auf der Warteliste ist.",
+        "bring": "Nur bei Events mit Mitbringliste: Trag ein, was du mitbringst.",
+        "chat": "Fragen und Absprachen zum Event.",
+        "matches": "Die Spiele, die bei diesem Event gespielt wurden."
+      },
+      "share": {
+        "title": "Teilen",
+        "description": "Mit dem Teilen-Symbol oben rechts schickst du den Link zu einem Event oder Spiel weiter, zum Beispiel per Messenger."
+      },
+      "action": "Zu den Trainings"
+    },
+    "more": {
+      "matches": "Ergebnisse eintragen und deine Spiele ansehen.",
+      "leaderboard": "Die Rangliste aus allen eingetragenen Spielen.",
+      "challenges": "Wettbewerbe innerhalb deiner Gruppen.",
+      "drinks": "Getränke eintragen und deinen Stand sehen.",
+      "keys": "Wer gerade welchen Schlüssel hat.",
+      "costs": "Deine Kosten für Turniere erfassen.",
+      "bundesliga": "Dein Team, die Spieltage und die Aufstellung planen."
+    },
+    "tips": {
+      "pull": {
+        "title": "Nach unten ziehen",
+        "description": "Auf den meisten Seiten lädst du die Daten neu, indem du die Seite nach unten ziehst."
+      },
+      "reload": {
+        "title": "Alles neu laden",
+        "description": "Im Menü ganz unten lädt „Aktualisieren“ die ganze App mit allen Daten neu."
+      },
+      "updates": {
+        "title": "Updates",
+        "description": "Neue Versionen lädt die App im Hintergrund, den Fortschritt siehst du im Menü. Danach startet sie einmal kurz neu."
+      },
+      "shortcuts": {
+        "title": "Schnellzugriff am App-Icon",
+        "description": "Halte das Icon der installierten App gedrückt, um direkt zu Benachrichtigungen oder Gruppen zu springen. Das geht auf Android und am Computer."
+      },
+      "language": {
+        "title": "Sprache",
+        "description": "Unter Account stellst du Deutsch oder Englisch ein."
+      }
     },
     "faq": {
       "push": {
-        "title": "Warum funktionieren Push-Benachrichtigungen nicht?",
-        "answer": "Stelle sicher, dass du Push zugelassen hast und die App installiert ist (PWA). Manchmal blockiert der Browser Benachrichtigungen — überprüfe Browser-Einstellungen. Unter Account > Benachrichtigungen kannst du den aktuellen Status einsehen. Sollte dort ein Fehler sein, kopple dich erneut mit dem vorhandenen Button."
+        "title": "Warum bekomme ich keine Push-Benachrichtigungen?",
+        "answer": "Schau unter Account → Benachrichtigungen, ob Push für dieses Gerät eingeschaltet ist. Auf dem iPhone muss die App installiert sein. Hast du Mitteilungen blockiert, erlaube sie in den Einstellungen deines Geräts. Zeigt die Seite einen Fehler, tippe auf „Neu koppeln“."
+      },
+      "missingEvent": {
+        "title": "Ich sehe ein Training nicht.",
+        "answer": "Du siehst nur Events deiner Gruppen. Prüfe unter Gruppen, ob du Mitglied bist oder deine Anfrage noch offen ist. Zieh danach die Liste nach unten, um sie neu zu laden."
+      },
+      "cantAnswer": {
+        "title": "Warum kann ich nicht zusagen?",
+        "answer": "Antworten geht nur im Antwortzeitraum und bis zum Beginn. Nach der Frist kannst du die Teilnahme anfragen. Bei Events einer anderen Gruppe musst du erst beitreten. Fehlen die Buttons ganz, ist Anmelden für dich nicht freigeschaltet. Frag dann deine Admins."
+      },
+      "missingFeature": {
+        "title": "Mir fehlt ein Bereich, den andere haben.",
+        "answer": "Welche Bereiche du siehst, legen dein Verein und deine Admins fest. Nicht jede Funktion ist für alle freigeschaltet. Wenn dir etwas fehlt, frag deine Admins."
+      },
+      "staleData": {
+        "title": "Die App zeigt alte Daten.",
+        "answer": "Zieh die Seite nach unten oder tippe im Menü auf „Aktualisieren“. Hilft das nicht, schließe die App ganz und öffne sie neu."
+      },
+      "password": {
+        "title": "Ich habe mein Passwort vergessen.",
+        "answer": "Melde dich ab und tippe beim Anmelden auf „Passwort vergessen?“. Angemeldet änderst du es unter Account → Passwort ändern."
+      },
+      "deleteAccount": {
+        "title": "Wie lösche ich mein Konto?",
+        "answer": "Unter Account findest du im Gefahrenbereich „Konto löschen“. Dein Konto wird dann anonymisiert, das lässt sich nicht rückgängig machen."
       }
-    },
-    "updateAvailable": "💭 Sobald ein Update verfügbar ist wird dieses automatisch im Hintergrund heruntergeladen und angewand. Dabei aktualisiert sich die Seite der App einmal neu und es werden die erforderlichen Daten geladen",
-    "openShareMenuIOS": "Öffne das Teilen Menü, welches oben oder unten in deinem Browser verfügbar ist",
-    "clickAddToHomeScreen": "Klicke auf 'Zum Home-Bildschirm' hinzufügen",
-    "clickInstallApp": "Klicke auf 'App installieren'",
-    "confirmInstallation": "Es öffnet sich ein Dialog. Dieser muss mit 'Installieren' bestätigt werden.",
-    "confirmName": "Bestätige den Namen der App. Dieser ist editierbar.",
-    "clickAdd": "Klicke auf Hinzufügen. Auf iOS und iPadOS sehen Lesezeichen und Apps auf dem Homebildschirm gleich aus",
-    "openMenuAndroid": "Öffne das Menü in deinem Browser. Meistens drei Punkte auf der oberen Seite des Browsers",
-    "navigateToGroups": "Im Menü auf der linken Seite (☰) zu den Gruppen navigieren",
-    "listAllGroups": "Es werden alle verfügbaren Gruppen aufgelistet",
-    "joinGroup": "Bei manchen Gruppen kann man direkt beitreten, bei anderen muss ein Administrator der Gruppe die Anfrage bestätigen",
-    "eventsFromGroupInfo": "💭 Als Teilnehmer eine Gruppe sieht man die für diese Gruppe erstellen Events",
-    "challengesFromGroupInfo": "💭 Als Teilnehmer eine Gruppe sieht man die für diese Gruppe erstellen Challenges",
-    "navigateToEvents": "Im Menü auf der linken Seite (☰) zu den Events navigieren",
-    "listAllEvents": "Es werden alle Events aus deinen Gruppen angezeigt. Diesen kannst du über die Daumen hoch und runter Buttons beitreten oder absagen.",
-    "eventInformation": "Mit einem Klick auf ein Event siehst du alle Informationen zu diesem.",
-    "eventComments": "✉️ Kommentare lassen sich unten für das jeweilige Event einsehen und erstellen.",
-    "eventAttendance": "🟢🔴 Die Zu-und Absagen zu dem Event können detailliert durch einen Klick auf die jeweilige Zeile angezeigt werden.",
-    "eventMap": "🏞️ Ist dem Event ein Standort zugeordnet lässt sich durch ein Klick auf die Karte die (externe) Navigation dorthin starten",
-    "pullToRefresh": "Auf den meisten Seiten gibt es eine Pull-to-Refresh Funktionalität. Ziehe die Seite einfach nach unten um die Daten zu aktualisieren.",
-    "refreshApplication": "Um alle Daten der Anwendung zu aktualisieren, klicke auf 'App aktualisieren' in der Seitennavigation ganz unten",
-    "title": "Informationen",
-    "toGroups": "Zu den Gruppen"
+    }
   },
   "errors": {
     "mutation": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
@@ -927,7 +1201,9 @@
       "noneMissingDescription": "Für alle deine Spiele sind Scores eingetragen.",
       "emptyMine": "Du hast noch keine Spiele gespielt.",
       "you": "Du",
-      "add": "Spiel eintragen"
+      "add": "Spiel eintragen",
+      "noneSelected": "Kein Spiel ausgewählt",
+      "noneSelectedDescription": "Wähle links ein Spiel, um es hier zu sehen."
     },
     "history": {
       "noGames": "Keine Spiele",
@@ -1069,24 +1345,25 @@
       "placeholder": "••••••••••••••••",
       "submit": "Neues Passwort setzen",
       "mismatch": "Die Passwörter stimmen nicht überein.",
+      "samePassword": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
       "showPassword": "Passwort anzeigen",
       "hidePassword": "Passwort verbergen"
     },
     "playerzone": {
       "useAsAvatar": "Dieses Bild als Profilbild verwenden",
-      "urlLabel": "Playerzone URL",
-      "urlPlaceholder": "https://playerzone.de/user/123",
+      "rgIdLabel": "RG-ID",
+      "rgIdPlaceholder": "z. B. SAR221",
+      "rgIdHint": "Die ersten drei Buchstaben deines Vornamens und deine Playerzone-Nummer.",
       "gender": "Geschlecht",
       "genderPlaceholder": "Geschlecht auswählen",
       "genderOpen": "Open",
       "genderWomen": "Women",
       "saveChanges": "Änderungen Speichern",
-      "rgId": "Roundnet Germany ID",
       "rgIndex": "Roundnet Germany Index",
       "internalIndex": "Interner Index",
       "hideIndex": "Index verbergen?",
       "hideIndexDescription": "Dein Index wird anderen Spielern verborgen. Für die Berechnung wird er aber weiterhin verwendet",
-      "invalidUrl": "Bitte vergewissere dich, dass die URL stimmt. Kopiere die URL aus deinem Playerzone Profil.",
+      "invalidRgId": "Gib deine RG-ID ein: drei Buchstaben und eine Zahl, z. B. SAR221.",
       "noGender": "Du musst ein Geschlecht auswählen, damit dein Profil korrekt angezeigt wird.",
       "updateError": "Playerzone Profil konnte nicht aktualisiert werden: {{error}}",
       "updateSuccess": "Profil erfolgreich aktualisiert",
@@ -1095,14 +1372,33 @@
     },
     "calendar": {
       "title": "Kalender",
-      "description": "Zeige alle deine zugesagten Events in deinem persönlichen Kalender an.",
-      "sync": "Kalender synchronisieren"
+      "description": "Abonniere deine Events in deiner Kalender-App. Sie aktualisiert sich, wenn sich Events ändern.",
+      "attendedThisMonth_one": "Event diesen Monat",
+      "attendedThisMonth_other": "Events diesen Monat",
+      "legendAttending": "Dabei",
+      "subscribeTitle": "Im Kalender abonnieren",
+      "scopeLabel": "Welche Events",
+      "scopeAttending": "Nur Zusagen",
+      "scopeAll": "Alle außer Absagen",
+      "scopeAttendingHint": "Nur Events, bei denen du zugesagt hast.",
+      "scopeAllHint": "Alle Events deiner Gruppen, vergangene und kommende, außer denen, bei denen du abgesagt hast. Auch Events, auf die du noch nicht geantwortet hast.",
+      "google": "Zu Google Kalender hinzufügen",
+      "apple": "Zu Apple Kalender hinzufügen",
+      "copy": "Link kopieren",
+      "copyHint": "Für andere Kalender-Apps: Kalender „per URL“ hinzufügen und den Link einfügen. Google aktualisiert ihn alle paar Stunden.",
+      "copied": "Kalender-Link kopiert",
+      "copyFailed": "Link konnte nicht kopiert werden",
+      "loadError": "Dein Kalender-Link konnte nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "reset": "Kalender-Link zurücksetzen",
+      "resetDescription": "Falls jemand anderes deinen Kalender-Link hat, setz ihn zurück. Kalender mit dem alten Link werden nicht mehr aktualisiert, und du musst den Kalender neu hinzufügen.",
+      "resetConfirm": "Kalender-Link zurücksetzen? Kalender mit dem alten Link werden nicht mehr aktualisiert.",
+      "resetSuccess": "Neuer Kalender-Link erstellt. Füge den Kalender neu hinzu.",
+      "resetError": "Kalender-Link konnte nicht zurückgesetzt werden"
     },
     "notifications": {
       "notSupported": "Push-Benachrichtigungen nicht unterstützt",
       "notSupportedDescription": "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
-      "permission": "Berechtigung",
-      "registered": "Registriert",
       "device": "Gerät",
       "categoryEvents": "Veranstaltungen",
       "categoryChallenges": "Challenges",
@@ -1112,12 +1408,36 @@
       "installHintIos": "Für iOS Web Push die App über Teilen → 'Zum Home-Bildschirm hinzufügen' installieren.",
       "installHintAndroid": "Für Android Web Push die App über 'Zum Home-Bildschirm hinzufügen' installieren.",
       "deniedAlert": "Mitteilungen sind deaktiviert. Öffne die Einstellungen → Mitteilungen → App und erlaube Mitteilungen. Falls die App dort nicht erscheint: App deinstallieren, Seite in Safari öffnen, 'Zum Home-Bildschirm' hinzufügen und hier erneut aktivieren.",
-      "enable": "Benachrichtigungen aktivieren",
-      "registerDevice": "Gerät registrieren",
       "rebind": "Neu koppeln",
-      "disable": "Keine Benachrichtigungen",
       "vapidMissing": "VAPID Public Key fehlt.",
-      "serviceWorkerNotSupported": "Service Worker wird nicht unterstützt"
+      "serviceWorkerNotSupported": "Service Worker wird nicht unterstützt",
+      "thisDevice": "Dieses Gerät",
+      "pushOnThisDevice": "Push auf diesem Gerät",
+      "statusOn": "An",
+      "statusOff": "Aus",
+      "statusBlockedDescription": "Mitteilungen sind für diese App blockiert.",
+      "statusBlocked": "Blockiert",
+      "statusOnDescription": "Du bekommst Push-Benachrichtigungen auf diesem Gerät.",
+      "statusOffDescription": "Einschalten, um Push-Benachrichtigungen auf diesem Gerät zu bekommen.",
+      "noPushesArriving": "Kommen keine Pushes an?",
+      "rebindDescription": "Verbinde dieses Gerät neu.",
+      "topicsHint": "Worüber du benachrichtigt werden willst. Gilt für alle deine Geräte.",
+      "enabledCount": "{{count}}/{{total}} an",
+      "topics": {
+        "event_canceled": "Event abgesagt",
+        "event_updated": "Event geändert",
+        "event_group_updated": "Neues Event in deiner Gruppe",
+        "event_comment_created": "Neuer Kommentar",
+        "event_waitinglist_promoted": "Warteliste: Platz freigeworden",
+        "event_answer_deadline_reminder": "Erinnerung: Anmeldeschluss naht",
+        "challenge_added": "Neue Challenge",
+        "challenge_entry_added": "Neuer Challenge-Eintrag",
+        "game_added": "Neues Spiel mit dir",
+        "group_request_received": "Neue Beitrittsanfrage",
+        "group_request_confirmed": "Beitrittsanfrage bestätigt",
+        "item_handover": "Schlüsselübergabe",
+        "drink_payment_fulfilled": "Zahlung bestätigt"
+      }
     },
     "lastSeenAt": "Zuletzt aktiv {{ date, ago }}",
     "offline": "Du bist offline. Es werden gespeicherte Daten angezeigt.",
@@ -1132,6 +1452,16 @@
       "account": "Account",
       "playerzone": "Playerzone Profil",
       "testlab": "Test-Labor"
+    },
+    "sections": {
+      "account": "Name, Profilbild und Sprache",
+      "calendar": "Deine Termine im eigenen Kalender",
+      "notifications": "Push und Themen",
+      "testlab": "Neue Funktionen ausprobieren",
+      "rgId": "RG-ID {{rgId}}",
+      "playerzoneNotLinked": "Noch nicht verknüpft",
+      "pushOn": "An",
+      "pushOff": "Aus"
     },
     "dialog": {
       "error": "Fehler",
@@ -1169,6 +1499,75 @@
     "unknownPlayer": "Unbekannter Spieler"
   },
   "admin": {
+    "bundesliga": {
+      "title": "Bundesliga-Daten",
+      "loadErrorTitle": "Saison konnte nicht geladen werden",
+      "loadErrorDescription": "Die Bundesliga-Daten sind gerade nicht abrufbar.",
+      "season": "Saison",
+      "noSeason": "Noch keine Saison festgelegt.",
+      "linkLabel": "Playerzone-Link der Saison",
+      "linkHint": "Der Link zum Turnier der Deutschen Roundnet Liga. Die Ligen werden daraus automatisch erkannt.",
+      "linkInvalid": "Das ist kein Playerzone-Turnierlink (…/tournaments/793-…).",
+      "saveSeason": "Saison übernehmen",
+      "seasonSaved_one": "{{name}} übernommen: {{count}} Liga gefunden",
+      "seasonSaved_other": "{{name}} übernommen: {{count}} Ligen gefunden",
+      "leagues_one": "{{count}} Liga",
+      "leagues_other": "{{count}} Ligen",
+      "refreshedAt": "Stand: {{date}}",
+      "neverRefreshed": "Noch nie geladen",
+      "lastFailed": "Zuletzt fehlgeschlagen",
+      "reloadAll": "Alle Ligen neu laden",
+      "reloadHint": "Lädt Teams, Kader, alle Spieltage mit Ergebnissen und Einzelspielen und die Tabellen neu, eine Liga nach der anderen. Das dauert etwa {{minutes}} Min. Ergebnisse und Tabellen werden außerdem jede Nacht automatisch aktualisiert.",
+      "start": "Jetzt neu laden",
+      "confirm": "Alle Ligen neu von Playerzone laden? Das dauert etwa {{minutes}} Min.",
+      "progressLabel": "Fortschritt",
+      "progress": "{{done}} von {{total}} Ligen",
+      "keepOpen": "Lass die Seite offen, bis alle Ligen geladen sind.",
+      "stop": "Anhalten",
+      "stopped": "Angehalten nach {{done}} von {{total}} Ligen.",
+      "result": "{{teams}} Teams · {{players}} Spieler · {{played}} von {{encounters}} Begegnungen gespielt · {{games}} Begegnungen mit Einzelspielen neu",
+      "gamesPending_one": "{{name}} · Spiele von {{count}} Begegnung fehlen noch",
+      "gamesPending_other": "{{name}} · Spiele von {{count}} Begegnungen fehlen noch",
+      "done_one": "{{count}} Liga neu geladen",
+      "done_other": "{{count}} Ligen neu geladen",
+      "doneWithErrors_one": "{{count}} Liga konnte nicht geladen werden",
+      "doneWithErrors_other": "{{count}} Ligen konnten nicht geladen werden"
+    },
+    "playerzone": {
+      "title": "Playerzone-Daten",
+      "linked_one": "{{count}} Spieler mit RG-ID",
+      "linked_other": "{{count}} Spieler mit RG-ID",
+      "withoutIndex_one": "{{count}} ohne RG-Index",
+      "withoutIndex_other": "{{count}} ohne RG-Index",
+      "description": "RG-Index, Profilbild und Pro-Status kommen von Playerzone. Sie werden geladen, wenn ein Spieler seine RG-ID speichert.",
+      "reloadAll": "Alle neu laden",
+      "reloadAllHint": "Lädt die Daten aller Spieler mit RG-ID neu, einen nach dem anderen. Das dauert etwa {{minutes}} Min.",
+      "start": "Jetzt neu laden",
+      "confirm_one": "Daten von {{count}} Spieler neu von Playerzone laden? Das dauert etwa {{minutes}} Min.",
+      "confirm_other": "Daten von {{count}} Spielern neu von Playerzone laden? Das dauert etwa {{minutes}} Min.",
+      "progressLabel": "Fortschritt",
+      "progress": "{{processed}} von {{total}} Spielern",
+      "keepOpen": "Lass die Seite offen, bis alle geladen sind.",
+      "stop": "Anhalten",
+      "done_one": "{{count}} Spieler aktualisiert",
+      "done_other": "{{count}} Spieler aktualisiert",
+      "error": "Das Neuladen wurde unterbrochen.",
+      "resultDone": "Alle Spieler wurden neu geladen.",
+      "resultStopped": "Angehalten nach {{processed}} von {{total}} Spielern.",
+      "resultError": "Fehler nach {{processed}} von {{total}} Spielern. Du kannst es erneut starten.",
+      "updated": "aktualisiert",
+      "unrated": "ohne Rating",
+      "failed": "fehlgeschlagen",
+      "statsErrorTitle": "Stand konnte nicht geladen werden",
+      "statsErrorDescription": "Die Zahlen zu den Playerzone-Daten sind gerade nicht abrufbar.",
+      "reasons": {
+        "invalid_rg_id": "Keine gültige RG-ID",
+        "not_found": "Auf Playerzone nicht gefunden",
+        "fetch_failed": "Playerzone nicht erreichbar",
+        "unreadable": "Profilseite nicht lesbar",
+        "internal": "Interner Fehler"
+      }
+    },
     "dashboard": {
       "title": "Admin Übersicht",
       "pendingPayments": "Offene Zahlungen",
@@ -1191,6 +1590,8 @@
         "access": "Zugriff & Auswertung"
       },
       "tools": {
+        "bundesliga": "Saison festlegen und Ligen von Playerzone neu laden",
+        "playerzone": "RG-Index, Profilbilder und Pro-Status neu laden",
         "users": "Konten, E-Mails und Passwörter bearbeiten",
         "mergeAccounts": "Spieler mit Benutzerkonten verknüpfen",
         "notify": "Push-Nachricht an Mitglieder senden",
@@ -1198,7 +1599,8 @@
         "payments": "Offene Zahlungen bestätigen",
         "history": "Alle Getränkebuchungen",
         "permissions": "Rollen und Berechtigungen",
-        "analytics": "Teilnahme- und Getränkestatistiken"
+        "analytics": "Teilnahme- und Getränkestatistiken",
+        "auditLog": "Wer hat was wann geändert"
       },
       "noEvent": "Kein Training gefunden",
       "total": "Gesamt: {{amount}} €",
@@ -1256,7 +1658,29 @@
       "password": "Passwort",
       "passwordResetSuccess": "Passwort erfolgreich zurückgesetzt",
       "passwordResetError": "Fehler beim Zurücksetzen des Passworts: {{error}}",
-      "saveChanges": "Änderungen speichern"
+      "saveChanges": "Änderungen speichern",
+      "viewLabel": "Benutzer filtern",
+      "viewAll": "Alle",
+      "viewNoGroup": "Ohne Gruppe",
+      "viewNoPush": "Ohne Push",
+      "viewEmpty": "Niemand in dieser Ansicht.",
+      "pushDevices_one": "Push · {{count}} Gerät",
+      "pushDevices_other": "Push · {{count}} Geräte",
+      "noPush": "Kein Push",
+      "noGroup": "Keine Gruppe",
+      "pushSection": "Push-Geräte",
+      "pushNone": "Kein aktives Gerät. Diese Person bekommt keine Push-Benachrichtigungen.",
+      "deviceLastSeen": "Zuletzt gesehen {{ date, ago }}",
+      "platform": {
+        "ios": "iPhone / iPad",
+        "android": "Android",
+        "desktop": "Computer",
+        "unknown": "Unbekanntes Gerät"
+      },
+      "noneSelected": "Kein Benutzer ausgewählt",
+      "noneSelectedDescription": "Wähle links einen Benutzer, um ihn zu bearbeiten.",
+      "columnName": "Name",
+      "columnActivity": "Aktivität"
     },
     "payments": {
       "searchPlaceholder": "Suche nach einem Nutzer",
@@ -1284,18 +1708,141 @@
       "removed": "Kommentar entfernt.",
       "dismissed": "Meldung abgelehnt.",
       "error": "Das hat nicht geklappt. Bitte versuche es erneut."
+    },
+    "audit": {
+      "title": "Änderungsprotokoll",
+      "summary": "Letzte 30 Tage · ältere Änderungen werden automatisch gelöscht",
+      "view": "Ansicht",
+      "important": "Wichtig",
+      "all": "Alles",
+      "direction": "Richtung",
+      "concernsPerson": "Betrifft {{name}}",
+      "byPerson": "Von {{name}}",
+      "removeFilter": "Filter entfernen",
+      "search": "Person oder Thema suchen",
+      "system": "System",
+      "unknown": "Unbekannt",
+      "op": {
+        "INSERT": "{{actor}} hat {{what}} angelegt",
+        "UPDATE": "{{actor}} hat {{what}} geändert",
+        "DELETE": "{{actor}} hat {{what}} gelöscht"
+      },
+      "tables": {
+        "history": "eine Getränkebuchung",
+        "payments": "eine Zahlung",
+        "vouchers": "einen Gutschein",
+        "drink": "ein Getränk",
+        "tournament_costs": "Turnierkosten",
+        "items": "einen Gegenstand",
+        "item_history": "eine Übergabe",
+        "group_user_mapping": "eine Mitgliedschaft",
+        "user": "ein Profil",
+        "event_group": "eine Gruppe",
+        "trial_invites": "einen Probetraining-Link",
+        "group_permissions": "Gruppenrechte",
+        "group_features": "Gruppenfunktionen",
+        "permissions": "ein Recht",
+        "features": "eine Funktion",
+        "user_direct_grants": "ein persönliches Recht",
+        "events": "ein Event",
+        "event_series": "eine Terminserie",
+        "event_attendance_user_mapping": "eine Zu- oder Absage",
+        "event_comments": "einen Kommentar",
+        "event_bring_items": "eine Mitbringliste",
+        "event_bring_pledges": "ein Mitbringen",
+        "match": "ein Spiel",
+        "sets": "einen Satz",
+        "fallback": "einen Eintrag"
+      },
+      "areas": {
+        "money": "Getränke & Geld",
+        "keys": "Schlüssel",
+        "members": "Mitglieder",
+        "rights": "Rechte",
+        "events": "Events",
+        "games": "Spiele",
+        "other": "Sonstiges"
+      },
+      "concerns": "betrifft {{name}}",
+      "changedBy": "Geändert von",
+      "concernsLabel": "Betrifft",
+      "area": "Bereich",
+      "changes": "Was sich geändert hat",
+      "created": "Neu angelegt",
+      "deleted": "Gelöscht",
+      "emptyValue": "leer",
+      "loadError": "Änderungen konnten nicht geladen werden",
+      "empty": "Keine Änderungen",
+      "emptyDescription": "In den letzten 30 Tagen wurde hier nichts geändert.",
+      "noMatch": "Nichts gefunden",
+      "noMatchDescription": "Probier einen anderen Namen oder ein anderes Thema.",
+      "clearSearch": "Suche löschen",
+      "retention": "Ältere Änderungen werden nach 30 Tagen automatisch gelöscht.",
+      "about": "Worum es geht",
+      "fields": {
+        "user": "Person",
+        "group": "Gruppe",
+        "event": "Event",
+        "event_id": "Event",
+        "drink": "Getränk",
+        "key": "Schlüssel / Recht",
+        "current_user": "Hat jetzt",
+        "past_user": "Hatte vorher",
+        "current_holder": "Hat gerade",
+        "series_id": "Terminserie",
+        "parent_group": "Übergruppe",
+        "challenge": "Challenge",
+        "created_by": "Angelegt von",
+        "created_at": "Angelegt am",
+        "role": "Rolle",
+        "paymentState": "Status",
+        "amountToPay": "Betrag",
+        "amount": "Betrag",
+        "count": "Anzahl",
+        "price": "Preis",
+        "stock": "Bestand",
+        "name": "Name",
+        "displayName": "Anzeigename",
+        "title": "Titel",
+        "description": "Beschreibung",
+        "email": "E-Mail",
+        "disabled": "Gesperrt",
+        "language": "Sprache",
+        "startingDateTime": "Beginn",
+        "endDateTime": "Ende",
+        "meetingDateTime": "Treffpunkt",
+        "answerDeadline": "Antwortfrist",
+        "place": "Ort",
+        "maxAttendees": "Max. Teilnehmer",
+        "isCancelled": "Abgesagt",
+        "state": "Antwort",
+        "comment": "Kommentar",
+        "permission": "Recht",
+        "feature": "Funktion",
+        "kind": "Art",
+        "active": "Aktiv",
+        "voucher": "Gutschein",
+        "payment": "Zahlung",
+        "trial_event_limit": "Probetrainings",
+        "trial_started_at": "Probezeit seit",
+        "visible": "Sichtbar",
+        "is_public": "Öffentlich"
+      }
     }
   },
   "notifications": {
     "screen": {
       "title": "Benachrichtigungen",
       "empty": "Du hast keine neuen Benachrichtigungen.",
-      "clear": "Alle Benachrichtigungen löschen",
       "clearTitle": "Alle Benachrichtigungen löschen?",
       "clearDescription": "Alle deine Benachrichtigungen werden entfernt. Das kann nicht rückgängig gemacht werden.",
       "clearConfirm": "Alle löschen",
       "loadError": "Benachrichtigungen konnten nicht geladen werden",
-      "emptyDescription": "Neue Benachrichtigungen zu Terminen, Spielen und Gruppen erscheinen hier."
+      "emptyDescription": "Neue Benachrichtigungen zu Terminen, Spielen und Gruppen erscheinen hier.",
+      "unreadCount_one": "{{count}} ungelesen",
+      "unreadCount_other": "{{count}} ungelesen",
+      "readAll": "Alle gelesen",
+      "clearShort": "Alle löschen"
     }
   },
   "auth": {
@@ -1358,6 +1905,8 @@
     "groupHint": "Änderungen gelten für alle Mitglieder der Gruppe.",
     "userHint": "Hier stehen nur direkte Rechte. Gruppenrechte siehst du beim Öffnen eines Nutzers.",
     "noDirectUsers": "Noch kein Nutzer hat direkte Rechte. Tippe auf +, um einen hinzuzufügen.",
+    "noneSelected": "Keine Gruppe und kein Nutzer gewählt",
+    "noneSelectedDescription": "Wähle links eine Gruppe oder einen Nutzer, um die Rechte hier zu bearbeiten.",
     "permissionCount_one": "{{count}} Berechtigung",
     "permissionCount_other": "{{count}} Berechtigungen",
     "featureCount_one": "{{count}} Feature",
@@ -1385,8 +1934,49 @@
     }
   },
   "bundesliga": {
+    "plannerTitle": "Aufstellung planen",
+    "team": {
+      "pickTitle": "Team ansehen",
+      "team": "Team",
+      "backToMine": "Zurück zu meinem Team",
+      "errorTitle": "Bundesliga konnte nicht geladen werden",
+      "errorDescription": "Die Daten sind gerade nicht abrufbar.",
+      "noDataTitle": "Noch keine Bundesliga-Daten",
+      "noDataDescription": "Ein Admin kann die Saison unter Admin → Bundesliga-Daten von Playerzone laden.",
+      "notFoundTitle": "Kein Team gefunden",
+      "notFoundWithId": "Deine RG-ID {{rgId}} steht in keinem Kader dieser Saison. Wähle ein Team, um es dir anzusehen.",
+      "notFoundNoId": "Hinterlege deine RG-ID im Profil unter Playerzone, dann finden wir dein Team. Bis dahin kannst du ein Team wählen.",
+      "myTeam": "Mein Team",
+      "rank_one": "Platz {{position}} von {{count}}",
+      "rank_other": "Platz {{position}} von {{count}}",
+      "record": "{{wins}} S · {{draws}} U · {{losses}} N",
+      "planLineup": "Aufstellung planen",
+      "otherTeam": "Anderes Team",
+      "matchdays": "Spieltage",
+      "noMatchdays": "Für dieses Team stehen noch keine Spieltage fest.",
+      "asOf": "Stand: {{date}}",
+      "sets": "Sätze {{ours}}:{{theirs}}",
+      "myGames_one": "{{count}} Spiel von dir",
+      "myGames_other": "{{count}} Spiele von dir",
+      "myGame": "Dein Spiel",
+      "gameLabel": "{{discipline}}: {{ours}} gegen {{theirs}}, {{sets}}",
+      "showGames": "Spiele gegen {{opponent}} anzeigen",
+      "result": {
+        "win": "Sieg",
+        "loss": "Niederlage",
+        "draw": "Remis",
+        "open": "Offen"
+      },
+      "next": "Nächster Spieltag · {{number}}. Spieltag",
+      "opponents": "Gegen {{names}}",
+      "matchday": "{{number}}. Spieltag",
+      "won_one": "{{wins}} von {{count}} gewonnen",
+      "won_other": "{{wins}} von {{count}} gewonnen",
+      "table": "Tabelle · {{league}}",
+      "recordHeader": "S-U-N",
+      "setsDiff": "Sätze ±"
+    },
     "title": "Bundesliga-Aufstellung",
-    "reloadData": "Daten neu laden (Admin)",
     "setup": "Spieltag einrichten",
     "league": "Liga",
     "selectLeague": "Liga wählen",
@@ -1400,6 +1990,7 @@
     "mySquad": "Mein Kader ({{present}}/{{total}} dabei)",
     "squadHint": "Wer ist am Spieltag dabei? Nur dabei-Spieler stehen zur Aufstellung. Geschlecht wird automatisch erkannt – bei Bedarf korrigieren (zählt für Women & Mixed).",
     "gamesPerPlayer": "Spiele pro Spieler",
+    "playTimeLegend": "Rot: unter der Hälfte des Schnitts · Orange: unter dem Schnitt · Grün: Schnitt erreicht (Schnitt: {{share}} Spiele pro Spieler, wenn alle Plätze besetzt sind)",
     "reset": "Zurücksetzen",
     "chooseLeagueAndTeam": "Wähle deine Liga und dein Team, um die Aufstellung zu planen.",
     "gender": {
@@ -1413,7 +2004,6 @@
     "versus": "gegen",
     "we": "Wir",
     "issuePrefixed": "{{team}}: {{message}}",
-    "notAuthenticated": "Nicht angemeldet",
     "issues": {
       "incomplete": "{{label}}: noch nicht vollständig besetzt.",
       "duplicate": "{{label}}: ein Spieler ist doppelt eingetragen.",
@@ -1422,6 +2012,49 @@
       "oneGameOpenWomen": "{{name}} ist in {{labels}} eingeteilt — pro Open/Women-Block ist nur ein Spiel erlaubt.",
       "oneGameMixed": "{{name}} ist in {{labels}} eingeteilt — pro Mixed-Block ist nur ein Spiel erlaubt.",
       "rgxOrder": "{{label}} 1 muss einen höheren (oder gleichen) kombinierten RGX als {{label}} 2 haben."
+    },
+    "playsAlready": "spielt {{board}}",
+    "swapBoards": "{{board1}} und {{board2}} tauschen",
+    "publish": {
+      "title": "Für das Team veröffentlichen",
+      "hint": "Eingeplante Spieler sehen ihre Spiele im Bundesliga-Tab und auf der Startseite. Es wird keine Push-Nachricht gesendet.",
+      "published": "Veröffentlicht",
+      "notPublished": "Noch nicht veröffentlicht",
+      "changed": "Änderungen nicht veröffentlicht",
+      "publish": "Aufstellung veröffentlichen",
+      "publishChanges": "Änderungen veröffentlichen",
+      "hasErrors": "Die Aufstellung hat noch Fehler. Du kannst sie trotzdem veröffentlichen.",
+      "noCaptain": "Nur Captains können die Aufstellung für das Team veröffentlichen. Ein Admin kann dir die Berechtigung „bundesliga.captain“ geben.",
+      "noMatchDay": "Die Gegner sind von Hand gewählt. Veröffentlichen geht nur für den erkannten nächsten Spieltag deines Teams.",
+      "success": "Aufstellung veröffentlicht",
+      "error": "Veröffentlichen fehlgeschlagen: {{error}}"
+    },
+    "lineup": {
+      "myGames_one": "Dein Spiel · {{count}}",
+      "myGames_other": "Deine Spiele · {{count}}",
+      "notSet": "Du bist in der Aufstellung des Captains nicht eingeplant.",
+      "versus": "gegen {{name}}",
+      "with": "mit {{name}}",
+      "partnerOpen": "Partner noch offen",
+      "free": "frei",
+      "block": "Block {{block}}",
+      "showAll": "Ganze Aufstellung ansehen",
+      "hideAll": "Ganze Aufstellung ausblenden",
+      "publishedAt": "Vom Captain veröffentlicht am {{date}}"
+    },
+    "home": {
+      "title": "Bundesliga · {{number}}. Spieltag",
+      "games_one": "du spielst {{count}} Spiel",
+      "games_other": "du spielst {{count}} Spiele"
+    },
+    "search": {
+      "team": "Team suchen",
+      "otherTeam": "Anderes Team suchen",
+      "opponent": "Gegner suchen und hinzufügen",
+      "remove": "{{name}} entfernen",
+      "noMatch": "Kein Team gefunden",
+      "more_one": "… und {{count}} weiteres, weitertippen",
+      "more_other": "… und {{count}} weitere, weitertippen"
     }
   },
   "home": {
@@ -1466,7 +2099,15 @@
       "title": "App aktualisiert",
       "description": "Du nutzt die neueste Version."
     },
-    "downloading": "Neue Version wird geladen…"
+    "downloading": "Neue Version wird geladen…",
+    "downloadingHint": "Du kannst die App weiter nutzen. Danach startet sie kurz neu.",
+    "install": {
+      "title": "App installieren",
+      "description": "Mit der App startest du direkt vom Startbildschirm und bekommst Push-Benachrichtigungen.",
+      "iosHint": "Tippe unten auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Nur so bekommst du auf dem iPhone Push-Benachrichtigungen.",
+      "action": "Installieren",
+      "dismiss": "Hinweis ausblenden"
+    }
   },
   "cropImage": {
     "title": "Bild zuschneiden",
@@ -1476,6 +2117,7 @@
     "confirmTitle": "Sind Sie sich sicher?"
   },
   "ui": {
+    "back": "Zurück",
     "dataTable": {
       "comparison": "VERGLEICH",
       "equals": "Gleich",
@@ -1851,5 +2493,16 @@
       "limitReached": "Deine Probetrainings sind aufgebraucht. Sag ein anderes Training ab oder frag deine Trainer:innen.",
       "eventClosed": "Dieses Training ist nicht für Probetraining offen."
     }
+  },
+  "constellations": {
+    "savedRoundHint": "Diese Runde ist gespeichert. Die Spieler tragen ihre Ergebnisse unter „Spiele“ ein.",
+    "reset": "Neu starten",
+    "resetTitle": "Neu starten?",
+    "resetDescription": "Entfernt alle Spieler und gespeicherten Runden von diesem Gerät.",
+    "deleteRoundTitle": "Runde {{number}} löschen?",
+    "roundDeleted": "Runde {{number}} gelöscht",
+    "roundPartlyDeleted_one": "{{count}} Spiel hat schon Ergebnisse und bleibt",
+    "roundPartlyDeleted_other": "{{count}} Spiele haben schon Ergebnisse und bleiben",
+    "deleteRoundFailed": "Die Runde konnte nicht gelöscht werden"
   }
 }

@@ -71,6 +71,13 @@ test.describe('Sätze korrigieren', () => {
     await expect(page.getByRole('button', { name: 'Ergebnis bearbeiten' })).toHaveCount(0);
   });
 
+  test('back leads to the match list when the match was opened directly (shared link, push)', { annotation: flow('games.sets') }, async ({ page }) => {
+    await signIn(page, P.OUTSIDER.email);
+    await page.goto(`/matches/${matchId}`);
+    await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+    await expect(page).toHaveURL(/\/matches\/list$/);
+  });
+
   test.afterAll(async () => {
     try {
       if (matchId) {

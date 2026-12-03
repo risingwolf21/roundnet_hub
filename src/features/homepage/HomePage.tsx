@@ -1,6 +1,7 @@
 import { groupSideBar, ListSkeleton } from '@/components/list/ListParts';
 import { PullToRefresh } from '@/components/PullToRefresh';
 import { TrialHomeSection } from '@/features/trials/TrialHomeSection';
+import { InstallAppCard } from '@/features/pwa/InstallAppCard';
 import { AppBar } from '@/components/ui/appbar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -34,7 +35,6 @@ import {
   Megaphone,
   Plus,
   Receipt,
-  Search,
   Swords,
   Target,
   Trophy,
@@ -47,6 +47,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
+import { BundesligaHomeRow } from '../bundesliga/BundesligaHomeRow';
 import { EventItem } from '../events/components/EventItem';
 import { PlaceType } from '../events/types';
 
@@ -368,7 +369,7 @@ const HomePage = () => {
   const today = new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
 
   const pendingFor = (event: EventsUserView) =>
-    updateAttendance.isPending && updateAttendance.variables?.event.id === event.id;
+    updateAttendance.isPending && !updateAttendance.isPaused && updateAttendance.variables?.event.id === event.id;
   const answer = (event: EventsUserView, newState: EventAttendance) => updateAttendance.mutate({ user, event, newState });
 
   const tiles: Tile[] = [
@@ -380,7 +381,6 @@ const HomePage = () => {
     { key: 'drinks-payments', label: t('browse.payment'), path: '/drinks/payments', icon: <Euro />, feat: 'drinks' },
     { key: 'costs', label: t('navigation.costs'), path: '/costs', icon: <Receipt />, feat: 'costs' },
     { key: 'bundesliga', label: t('navigation.bundesliga'), path: '/bundesliga', icon: <Trophy />, feat: 'bundesliga' },
-    { key: 'search', label: t('navigation.search'), path: '/search', icon: <Search /> },
   ];
 
   return (
@@ -388,7 +388,7 @@ const HomePage = () => {
       <AppBar className='!border-b !shadow-sm' title={t('home.title')} user={user} />
       <main className='flex-1 size-full pb-safe-bottom'>
         <PullToRefresh onRefresh={() => queryClient.invalidateQueries({ type: 'active' })}>
-          <div className='flex flex-col gap-5 p-4'>
+          <div className='mx-auto flex w-full max-w-6xl flex-col gap-5 p-4'>
             <header className="flex flex-col gap-0.5 px-2">
               <h1 className="text-2xl font-semibold leading-tight">
                 {greeting}, {user.displayName}
@@ -398,8 +398,10 @@ const HomePage = () => {
 
             <TrialHomeSection />
 
+            <InstallAppCard />
+
             {(unanswered > 0 || unreadNotifications > 0) && (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
                 <Has feat="events">
                   {unanswered > 0 && (
                     <AttentionRow
@@ -419,6 +421,8 @@ const HomePage = () => {
               </div>
             )}
 
+            {/* Wider screens: next event, upcoming list and the rest side by side, in the phone's order. */}
+            <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start xl:grid-cols-3">
             <Has feat="events">
               {isEventsLoading ? (
                 <div className="flex flex-col gap-3">
@@ -464,6 +468,11 @@ const HomePage = () => {
               )}
             </Has>
 
+            <div className="flex flex-col gap-5">
+            <Has feat="bundesliga">
+              <BundesligaHomeRow />
+            </Has>
+
             <Has feat="drinks" perm="drinks.select">
               <DrinksSection />
             </Has>
@@ -491,6 +500,8 @@ const HomePage = () => {
                 ))}
               </div>
             </section>
+            </div>
+            </div>
           </div>
         </PullToRefresh>
       </main>

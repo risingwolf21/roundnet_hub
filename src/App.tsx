@@ -5,10 +5,12 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { AuthGate } from './features/auth/AuthGate';
 import { UpdatePage, UpdateSuccess } from './features/pwa/AppUpdate';
 import { checkForAppUpdate, setUpdateRegistration } from './features/pwa/checkForUpdate';
+import './features/pwa/installPrompt';
+import { UpdateDownload, UpdateDownloadContext } from './features/pwa/updateDownload';
 
 export const ServiceWorkerGate = ({ children }: PropsWithChildren) => {
-  // undefined = no download running, null = running but progress not known yet, else 0..1
-  const [downloadProgress, setDownloadProgress] = useState<number | null | undefined>(undefined);
+  // Shown in the sidebar while it runs; the app stays usable until the new version is installed.
+  const [downloadProgress, setDownloadProgress] = useState<UpdateDownload>(undefined);
   const activationStarted = useRef(false);
 
   useEffect(() => {
@@ -19,6 +21,14 @@ export const ServiceWorkerGate = ({ children }: PropsWithChildren) => {
     };
     navigator.serviceWorker?.addEventListener('message', onMessage);
     return () => navigator.serviceWorker?.removeEventListener('message', onMessage);
+  }, []);
+
+  // The one page-side reload: once a new version controls this page (in every open tab, not only the one that
+  // activated it). The SW's activate handler also navigates open windows, for pages whose JS never ran.
+  useEffect(() => {
+    const onControllerChange = () => window.location.reload();
+    navigator.serviceWorker?.addEventListener('controllerchange', onControllerChange, { once: true });
+    return () => navigator.serviceWorker?.removeEventListener('controllerchange', onControllerChange);
   }, []);
 
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
@@ -52,15 +62,13 @@ export const ServiceWorkerGate = ({ children }: PropsWithChildren) => {
     },
   });
 
-  // Sends SKIP_WAITING to the waiting SW and reloads once the new SW controls the page. The plugin
-  // reloads too, but only when the page was controlled at load (an uncontrolled page stays stuck here).
+  // Sends SKIP_WAITING to the waiting SW; the controllerchange listener above reloads the page.
   const activate = useCallback(() => {
     try {
       sessionStorage.setItem('pwa-update-applied', '1');
     } catch {
       // Storage may be unavailable.
     }
-    navigator.serviceWorker?.addEventListener('controllerchange', () => window.location.reload(), { once: true });
     updateServiceWorker().catch((error) => {
       console.error('Failed to activate service worker:', error);
       try {
@@ -86,21 +94,14 @@ export const ServiceWorkerGate = ({ children }: PropsWithChildren) => {
     else window.location.reload();
   }, [activate]);
 
-  // Block the whole app while a new version downloads or activates.
-  if (needRefresh || downloadProgress !== undefined) {
-    return (
-      <UpdatePage
-        progress={needRefresh ? 1 : (downloadProgress ?? null)}
-        onUpdate={needRefresh ? updateNow : undefined}
-      />
-    );
-  }
+  // Block the whole app once the new version is installed and activates.
+  if (needRefresh) return <UpdatePage onUpdate={updateNow} />;
 
   return (
-    <>
+    <UpdateDownloadContext value={downloadProgress}>
       {children}
       <UpdateSuccess />
-    </>
+    </UpdateDownloadContext>
   );
 };
 

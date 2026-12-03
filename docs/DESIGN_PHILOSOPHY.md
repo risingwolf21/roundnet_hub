@@ -14,7 +14,7 @@ The app is a mobile-first PWA and Capacitor store app used by sports clubs. Most
 6. **Always show the state of the whole.** Show totals, counts and summaries ("12 permissions · 3 features", "x/y active"), badges for things needing attention, and where a value is inherited from ("über Gruppe X"). The user should never have to open something to learn what it contains.
 7. **Make danger obvious and separate.** Destructive actions live in their own "danger zone" box (`border-destructive/50 bg-destructive/10`, `TriangleAlert` icon, explanation, destructive button), never next to a harmless action. Always confirm.
 8. **Don't make mistakes easy, don't punish them.** Validate inline next to the field (`FieldHint error`, `aria-invalid`) after the first submit attempt, not on every keystroke. Disable Save until something changed when editing a diff. Highlight unsaved changes (`bg-primary/5`). Still keep the server-side check and a toast for failures.
-9. **Hub and spoke for admin.** Admin has one overview with a "Needs attention" list on top (counts, with badges that are repeated in the sidebar), then grouped tool lists. Do not add a sidebar entry per tool.
+9. **Hub and spoke for admin.** Admin has one overview with a "Needs attention" list on top (counts, with badges that are repeated in the sidebar), then grouped tool lists. Do not add a sidebar entry per tool. The one exception is the phone's "Mehr" panel, which shows the tools as tiles from the same list (`useAdminTools`), so admins reach them in one tap.
 10. **Empty, loading and error states are part of the design.** Every list has an empty state with a hint on what to do next, a skeleton or spinner while loading, and a clear error toast with a retry path.
 
 ## Building blocks
@@ -44,9 +44,15 @@ If you need a pattern that more than one screen will use (e.g. a section card), 
 - Screen background of forms is `bg-muted/30`; cards are `rounded-xl border bg-card p-4` with `gap-4` between fields and `gap-3` between cards.
 - One column. Put two fields side by side only when they belong together and are short (From/Until, date/time).
 - Touch targets are at least 40 px (`size="icon-lg"` for icon buttons, full-width buttons for primary actions). Primary action is one full-width button in the sticky footer.
-- Respect the safe area: bottom-fixed elements use `env(safe-area-inset-bottom)` or `pb-safe-bottom`. Floating action buttons sit at `bottom: calc(1.5rem + env(safe-area-inset-bottom))`.
+- Respect the safe area and the phone tab bar (`BottomTabBar`, height in `--tab-bar`, 0 from `md` up): bottom-fixed bars sit at `bottom: var(--tab-bar, 0px)` with `padding-bottom: calc(… + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))`. Floating action buttons sit at `bottom: calc(1.5rem + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))`.
+- Phone navigation is the tab bar (Start, Termine, Mitteilungen, Konto, Mehr). A new page goes into `useNavCategories` (`components/layout/navigation.tsx`); the sidebar and the "Mehr" panel both read it.
 - Titles and descriptions inside `DialogHeader` must be stacked in their own `flex flex-col` wrapper; the default header is a row.
 - Truncate long text (`truncate`, `min-w-0`) rather than letting it wrap and push buttons off screen.
+- Tablets (768–1279 px) get the sidebar as an icon bar; from 1280 px (`useIsWide`) it shows its labels.
+- From 1280 px a list whose rows open a page shows that page next to it with `SplitView` (`src/components/layout/SplitView.tsx`): list left, item right, each scrolling on its own, the item without a back button and an empty state when nothing is open. Groups, games, challenges, profile sections and the rights manager do this. List routes use the `SplitRoute` layout route, the rights editor sits in the item pane instead of its dialog, and a floating add button must not cover the item pane (games moves it into the list's app bar). Admin users and events show a table with the item in a panel on the right; the table stops at about its natural width (`max-w-[64rem]` / `max-w-[52rem]`) and the panel takes all the remaining room, never narrower than a phone, with the event page uncapped inside it (events: date, event, group, places, answer; the answer cell uses the list's ✕ / ✓ buttons via `EventAnswer`, and the group column hides when the table is narrower than `@2xl`). Phones and tablets keep one page at a time.
+- Full-screen create/edit dialogs become a centred window from 768 px and put their topic cards in two columns from 1024 px, in the phone's order (see `CreateOrUpdateEventDialog`); the primary button is no longer full width there.
+- Admin stays hub and spoke on wide screens: the overview caps at `max-w-6xl`, insights become one row of tiles and the tool groups sit side by side from 1024 px. Admin forms put their parts in two columns (notify: recipients | message); plain lists cap at `max-w-3xl`, card lists become a grid. The same goes for the rest of the app: drinks history, payment and costs cap at `max-w-3xl`, notifications, keys and recurring events at `max-w-5xl`, and the drinks list shows two drinks per row.
+- Pages with several blocks spread into columns on wide screens in the phone's order (`lg:grid-cols-2 xl:grid-cols-3`, see the home page) instead of one stretched column.
 
 ## Colour, type and tone
 
@@ -56,6 +62,7 @@ If you need a pattern that more than one screen will use (e.g. a section card), 
 - Icons come from `lucide-react`, size 16 px in rows and chips. Icons support text; they never replace it for important actions. Icon-only buttons need an `aria-label`.
 - Write labels as short noun phrases or verbs ("Ort auswählen", "Event erstellen"). Buttons say what will happen, not "OK" or "Submit". Use "Speichern" only when editing.
 - Interaction feedback: toast on success and on failure (`sonner`), one toast per user action, never two.
+- Feel native on phones: `Dialog`, `Sheet` and `AlertDialog` close on Android's back button by themselves, so build overlays on them. Tappable `Item` rows get a pressed state when they are links or carry `cursor-pointer`. Going back restores the page scroll (`ScrollRestorer`), so don't move the page from an effect (no `scrollIntoView` on mount).
 
 ## Internationalisation
 

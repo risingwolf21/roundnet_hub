@@ -1,88 +1,166 @@
+import { SplitView } from "@/components/layout/SplitView";
 import { AppBar } from "@/components/ui/appbar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { AVAILABLE_FEATURES } from "@/contexts/FeatureToggleContext";
 import { Feature } from "@/generated/supabase-types";
+import { useIsWide } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 import { useUserAttendanceInMonth } from "@/tanstack/events";
 import { usePlayer } from "@/tanstack/player_data";
 import { getInitials } from "@/utils";
-import { Bell, CalendarIcon, FlaskConical, RectangleEllipsis, User as UserIcon, Volleyball } from "lucide-react";
+import { Bell, CalendarIcon, ChevronRight, FlaskConical, LogOut, RectangleEllipsis, User as UserIcon, Volleyball } from "lucide-react";
 import { getMonth } from "date-fns";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, Navigate, useParams } from "react-router";
 import { useGrants } from "../auth/GrantsContext";
 import { AccountTab } from "./tabs/AccountTab";
 import { CalendarTab } from "./tabs/CalendarTab";
 import { ChangePasswordTab } from "./tabs/ChangePasswordTab";
-import { NotificationsTab } from "./tabs/NotificationsTab";
+import { isPushActiveOnThisDevice, NotificationsTab } from "./tabs/NotificationsTab";
 import { PlayerzoneTab } from "./tabs/PlayerzoneTab";
 import { TestLabTab } from "./tabs/TestLabTab";
 
-export type TabItem = {
+export type SectionItem = {
   title: string;
+  /** Second line of the overview row; Playerzone shows the RG ID instead. */
+  description?: string;
   icon: React.ReactNode;
   disabled: boolean;
   /** Only shown when the user has this feature. */
   feat?: Feature;
 };
 
-export type SettingsTabs = {
-  account: TabItem;
-  changePassword: TabItem;
-  playerzone: TabItem;
-  calendar: TabItem;
-  notifications: TabItem;
-  testlab: TabItem;
-};
-
-const tabs: SettingsTabs = {
-  account: {
-    title: "profile.tabs.account",
-    icon: <UserIcon />,
+// The keys are the URL of each section: /user/<key>.
+const sections = {
+  notifications: {
+    title: "navigation.notifications",
+    description: "profile.sections.notifications",
+    icon: <Bell />,
     disabled: false,
   },
-  changePassword: {
-    title: "profile.password.title",
-    icon: <RectangleEllipsis />,
+  calendar: {
+    title: "profile.calendar.title",
+    description: "profile.sections.calendar",
+    icon: <CalendarIcon />,
     disabled: false,
+    feat: "events",
   },
   playerzone: {
     title: "profile.tabs.playerzone",
     icon: <Volleyball />,
     disabled: false,
   },
-  calendar: {
-    title: "profile.calendar.title",
-    icon: <CalendarIcon />,
+  account: {
+    title: "profile.tabs.account",
+    description: "profile.sections.account",
+    icon: <UserIcon />,
     disabled: false,
-    feat: "events",
   },
-  notifications: {
-    title: "navigation.notifications",
-    icon: <Bell />,
+  password: {
+    title: "profile.password.title",
+    icon: <RectangleEllipsis />,
     disabled: false,
   },
   testlab: {
     title: "profile.tabs.testlab",
+    description: "profile.sections.testlab",
     icon: <FlaskConical />,
     disabled: AVAILABLE_FEATURES.length < 1,
   },
-};
+} satisfies Record<string, SectionItem>;
+
+type SectionKey = keyof typeof sections;
+
+// Settings people come for first, then the account itself.
+const SECTION_GROUPS: SectionKey[][] = [
+  ['notifications', 'calendar', 'playerzone'],
+  ['account', 'password', 'testlab'],
+];
 
 const MAX_GROUP_CHIPS = 3;
 
+const SectionRow = ({ to, icon, title, description, badge, active }: { to: string; icon: React.ReactNode; title: string; description?: string; badge?: React.ReactNode; active?: boolean }) => (
+  <Link
+    to={to}
+    aria-current={active ? 'page' : undefined}
+    className={cn("flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 active:bg-muted", active && "bg-primary/5")}
+  >
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4">
+      {icon}
+    </span>
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="text-sm font-medium">{title}</span>
+      {description && <span className="truncate text-xs text-muted-foreground">{description}</span>}
+    </span>
+    {badge}
+    <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+  </Link>
+);
+
+// Push state of this device; unknown until the service worker answers, then "On" or "Off".
+const PushBadge = () => {
+  const { t } = useTranslation();
+  const [active, setActive] = useState<boolean | null>(null);
+  useEffect(() => {
+    isPushActiveOnThisDevice().then(setActive);
+  }, []);
+  if (active === null) return null;
+  return (
+    <Badge variant={active ? 'success' : 'secondary'} className="shrink-0">
+      {t(active ? 'profile.sections.pushOn' : 'profile.sections.pushOff')}
+    </Badge>
+  );
+};
+
 const User = () => {
   const { t } = useTranslation();
+  const { section } = useParams();
   const { user, signOut, hasFeat } = useGrants();
+  const isWide = useIsWide();
   const { data: player_data = null } = usePlayer(user);
 
   const now = getMonth(new Date()) + 1;
   const { data: userAttendance = [] } = useUserAttendanceInMonth(user.id, now);
 
   const groups = user.groups ?? [];
-  const visibleTabs = Object.entries(tabs).filter(([, tab]) => !tab.disabled && (!tab.feat || hasFeat(tab.feat)));
+  const isVisible = (key: SectionKey) => {
+    const item: SectionItem = sections[key];
+    return !item.disabled && (!item.feat || hasFeat(item.feat));
+  };
 
-  return (
+  if (section && (!(section in sections) || !isVisible(section as SectionKey))) return <Navigate to="/user" replace />;
+  // Wide screens show the overview next to a section, so one is always open there.
+  const openKey = (section as SectionKey | undefined) ?? (isWide ? SECTION_GROUPS.flat().find(isVisible) : undefined);
+
+  const sectionPage = openKey && (
+    <div>
+      <AppBar title={t(sections[openKey].title)} primaryAction={isWide ? null : "back"} navigateBackPath="/user" />
+      <main className='flex-1 size-full pb-safe-bottom'>
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
+          {openKey === 'account' && <AccountTab user={user} />}
+          {openKey === 'password' && <ChangePasswordTab />}
+          {openKey === 'playerzone' && <PlayerzoneTab user={user} player_data={player_data} />}
+          {openKey === 'calendar' && <CalendarTab user={user} userAttendance={userAttendance} />}
+          {openKey === 'notifications' && <NotificationsTab user={user} />}
+          {openKey === 'testlab' && <TestLabTab />}
+        </div>
+      </main>
+    </div>
+  );
+  if (sectionPage && !isWide) return sectionPage;
+
+  const describe = (key: SectionKey) => {
+    if (key === 'playerzone') {
+      return player_data?.rg_id ? t('profile.sections.rgId', { rgId: player_data.rg_id }) : t('profile.sections.playerzoneNotLinked');
+    }
+    const description: string | undefined = (sections[key] as SectionItem).description;
+    return description && t(description);
+  };
+
+  const overview = (
     <div>
       <AppBar title={t('profile.title')} />
       <main className='flex-1 size-full pb-safe-bottom'>
@@ -115,38 +193,32 @@ const User = () => {
             </div>
           </section>
 
-          <Tabs defaultValue="account" className="gap-4">
-            <TabsList variant="line" className="w-full justify-start overflow-x-auto no-scrollbar overscroll-none">
-              {visibleTabs.map(([key, { title, icon }]) => (
-                <TabsTrigger key={key} value={key} className="flex items-center gap-2">
-                  {icon}
-                  {t(title)}
-                </TabsTrigger>
+          {SECTION_GROUPS.map((keys) => keys.filter(isVisible)).filter((keys) => keys.length > 0).map((keys) => (
+            <nav key={keys[0]} className="flex flex-col divide-y overflow-hidden rounded-xl border bg-card">
+              {keys.map((key) => (
+                <SectionRow
+                  key={key}
+                  to={`/user/${key}`}
+                  icon={sections[key].icon}
+                  title={t(sections[key].title)}
+                  description={describe(key)}
+                  badge={key === 'notifications' ? <PushBadge /> : undefined}
+                  active={isWide && key === openKey}
+                />
               ))}
-            </TabsList>
-            <TabsContent value="account">
-              <AccountTab user={user} handleSignOut={signOut} />
-            </TabsContent>
-            <TabsContent value="changePassword">
-              <ChangePasswordTab />
-            </TabsContent>
-            <TabsContent value="playerzone">
-              <PlayerzoneTab user={user} player_data={player_data} />
-            </TabsContent>
-            <TabsContent value="calendar">
-              <CalendarTab user={user} userAttendance={userAttendance} />
-            </TabsContent>
-            <TabsContent value="notifications">
-              <NotificationsTab user={user} />
-            </TabsContent>
-            <TabsContent value="testlab">
-              <TestLabTab />
-            </TabsContent>
-          </Tabs>
+            </nav>
+          ))}
+
+          <Button variant="outline" className='max-sm:w-full sm:self-start' onClick={signOut}>
+            <LogOut />
+            {t('profile.account.logout')}
+          </Button>
         </div>
       </main>
     </div>
   );
+
+  return isWide ? <SplitView list={overview} detail={sectionPage} /> : overview;
 };
 
 export default User;

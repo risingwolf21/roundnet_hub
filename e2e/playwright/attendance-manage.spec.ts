@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { SupabaseClient } from '@supabase/supabase-js';
+import { Page } from '@playwright/test';
 import { test, expect, flow } from './fixtures';
 import { adminClient, ensureUser, grantGroup, grantUser, logPageOnFailure, signIn } from './helpers';
 
 // The "Teilnehmer" tab: attendees are listed by state, and a trainer with
-// event.manage.attendees accepts a pending request (RequestedAttendance → Attending).
+// event.manage.attendees accepts a pending request (RequestedAttendance → Attending), also when
+// the event is already full (limit 1, taken by ATTENDEE).
 const stamp = Date.now();
 const GROUP = randomUUID();
 const EVENT = randomUUID();
@@ -15,6 +17,9 @@ const REQUESTER = { email: `e2e_att_req_${stamp}@test.com`, name: `E2E Anfrager 
 
 let admin: SupabaseClient;
 const ids: Record<string, string> = {};
+
+/** A section of the "Teilnehmer" tab, by its header title ("Zusagen", "Anfragen", …). */
+const section = (page: Page, title: string) => page.locator('section', { has: page.getByText(title, { exact: true }) });
 
 const stateOf = async (userId: string) => {
   const { data } = await admin.from('event_attendance_user_mapping').select('state')
@@ -38,7 +43,7 @@ test.describe('Teilnehmerliste', () => {
 
     const now = Date.now();
     await admin.from('events').insert({
-      id: EVENT, title: TITLE, description: '—', group: GROUP,
+      id: EVENT, title: TITLE, description: '—', group: GROUP, maxAttendees: 1,
       startingDateTime: new Date(now + 3 * 864e5).toISOString(),
       endDateTime: new Date(now + 3 * 864e5 + 2 * 36e5).toISOString(),
     }).throwOnError();
@@ -55,13 +60,13 @@ test.describe('Teilnehmerliste', () => {
     await page.goto(`/training/event/${EVENT}`);
     await page.getByRole('tab', { name: /Teilnehmer/ }).click();
 
-    await expect(page.getByText('Zusagen (1)')).toBeVisible();
-    await expect(page.getByText(ATTENDEE.name, { exact: true })).toBeVisible();
-    await expect(page.getByText('Anfragen (1)')).toBeVisible();
-    await expect(page.getByText(REQUESTER.name, { exact: true })).toBeVisible();
+    await expect(section(page, 'Zusagen').getByText('· 1', { exact: true })).toBeVisible();
+    await expect(section(page, 'Zusagen').getByText(ATTENDEE.name, { exact: true })).toBeVisible();
+    await expect(section(page, 'Anfragen').getByText('· 1', { exact: true })).toBeVisible();
+    await expect(section(page, 'Anfragen').getByText(REQUESTER.name, { exact: true })).toBeVisible();
   });
 
-  test('a trainer accepts a pending request', { annotation: flow('attendance.admin') }, async ({ page }) => {
+  test('a trainer accepts a pending request on a full event', { annotation: flow('attendance.admin') }, async ({ page }) => {
     await signIn(page, TRAINER.email);
     await page.goto(`/training/event/${EVENT}`);
     await page.getByRole('tab', { name: /Teilnehmer/ }).click();
@@ -70,7 +75,7 @@ test.describe('Teilnehmerliste', () => {
     await row.locator('button:has(svg.lucide-check)').click();
 
     await expect.poll(() => stateOf(ids.REQUESTER)).toBe('Attending');
-    await expect(page.getByText('Zusagen (2)')).toBeVisible();
+    await expect(section(page, 'Zusagen').getByText('· 2', { exact: true })).toBeVisible();
   });
 
   test('a member without event.manage.attendees cannot accept requests', { annotation: flow('attendance.admin') }, async ({ page }) => {

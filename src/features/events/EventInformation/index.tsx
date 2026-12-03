@@ -1,5 +1,5 @@
-import { trialAttendanceError } from '@/features/trials/trialErrors';
 import { PullToRefresh } from "@/components/PullToRefresh";
+import { ShareButton } from "@/components/ShareButton";
 import {
   Alert,
   AlertAction,
@@ -22,15 +22,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDialogs } from "@/contexts/DialogsProvider";
+import { trialAttendanceError } from '@/features/trials/trialErrors';
+import { useIsWide } from "@/hooks/use-mobile";
+import { cn } from '@/lib/utils';
 import { Has } from "@/hooks/useGrants";
 import { useAttendance, useBringItems, useCancelTrainingMutation, useComments, useDeleteTrainingMutation, useEvent, useEventMatches, useUpdateAttendanceMutation } from "@/tanstack/events";
 import { answerDeadlineExpired, answerNotOpenYet, eventHasStarted, eventInThePast, EventsUserView, isMemberOfEventGroup, maxAttendeesExceeded } from '@/types/supabaseTypes';
 import { formatSafeDateFromDatabase } from "@/utils";
 import { captureException } from "@sentry/react";
-import { isBefore, isSameDay } from 'date-fns';
+import { isBefore } from 'date-fns';
 import {
   Ban,
+  CalendarDays,
   CheckCircle2,
+  ChevronRight,
   CircleAlert,
   CircleCheck,
   Clock,
@@ -40,12 +45,12 @@ import {
   MapPin,
   Megaphone,
   Pencil,
-  ShoppingBag,
+  Send,
   SquareArrowRightExit,
   Trash2,
-  Users,
   Volleyball,
-  XCircle
+  XCircle,
+  type LucideIcon
 } from "lucide-react";
 import { TFunction } from 'node_modules/i18next/typescript/t';
 import { Trans, useTranslation } from "react-i18next";
@@ -57,11 +62,17 @@ import { CreateOrUpdateEventDialog } from "../dialogs/CreateOrUpdateEventDialog"
 import { DeleteEventDialog } from "../dialogs/DeleteEventDialog";
 import { EditEventOptionsDialog } from "../dialogs/EditEventOptionsDialog";
 import { PlaceType } from '../types';
+import { AttendanceSummary } from "./AttendanceSummary";
+import { eventDateTimeLabels } from "./eventDateTime";
+import { InfoRow } from "./InfoRow";
 import AttendanceTab from "./tabs/AttendanceTab";
 import BringItemsTab from "./tabs/BringItemsTab";
 import CommentsTab from "./tabs/CommentsTab";
 import EventDetailsTab, { EventWeatherData } from "./tabs/EventDetailsTab";
 import MatchesTab from "./tabs/MatchesTab";
+
+const routeUrl = (place: string, parsed: PlaceType | null) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(parsed ? `${parsed.lat},${parsed.lon}` : place)}`;
 
 type EventInformationProps = {
   event: EventsUserView;
@@ -90,14 +101,23 @@ const statusOf = (state: EventsUserView['user_state']) => {
   }
 };
 
+/** The chosen answer, shown in place of its button: a full-width chip in the button's colour. */
+const AnswerChip = ({ variant, icon: Icon, label }: { variant: 'success' | 'error' | 'info'; icon: LucideIcon; label: string }) => (
+  <Badge variant={variant} className="h-8 w-auto min-w-0 flex-1 gap-1.5 text-sm [&>svg]:size-4!">
+    <Icon aria-hidden="true" />
+    <span className="truncate">{label}</span>
+  </Badge>
+);
+
 const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 'event'>) => {
   const { user } = useGrants();
   const { t } = useTranslation();
   const updateAttendance = useUpdateAttendanceMutation();
   const { data: attendance = [] } = useAttendance(event.id);
 
-  const pendingState = updateAttendance.isPending ? updateAttendance.variables?.newState : undefined;
-  const busy = updateAttendance.isPending;
+  // An answer queued offline (paused) already shows as given, so it doesn't keep the buttons busy.
+  const busy = updateAttendance.isPending && !updateAttendance.isPaused;
+  const pendingState = busy ? updateAttendance.variables?.newState : undefined;
   const status = statusOf(event.user_state);
   const isOver = eventInThePast(event);
   const locked = event.isCancelled || isOver || eventHasStarted(event) || answerNotOpenYet(event);
@@ -123,103 +143,123 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
 
   const full = maxAttendeesExceeded(event, attendance);
   const deadlinePassed = answerDeadlineExpired(event);
-  // Someone who already attends keeps the attend button; waiting list and request are for everyone else.
+  // Someone who already attends keeps the attend chip; waiting list and request are for everyone else.
   const attendingNow = event.user_state === 'Attending' || event.user_state === 'AttendingAsTrial';
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-muted/30 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">{t('events.information.yourAttendance')}</p>
-        <Badge variant={status.variant}>{t(`events.information.${status.key}`)}</Badge>
-      </div>
+    <Card>
+      <CardContent className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-semibold">{t('events.information.yourAttendance')}</p>
+          {/* While answering is possible, the chosen answer shows as a chip in place of its button. */}
+          {isOver && <Badge variant={status.variant}>{t(`events.information.${status.key}`)}</Badge>}
+        </div>
 
-      {waitingState && (
-        <Alert variant="info">
-          <InfoIcon />
-          <AlertTitle>{t('events.information.waitingList')}</AlertTitle>
-          <AlertDescription>
-            {t('events.information.waitingListAccepted', {
-              place: waitingList.findIndex((x) => x.user.id === user.id) + 1,
-              waitingListLength: waitingList.length,
-            })}
-          </AlertDescription>
-          <AlertAction>
-            <Button
-              variant="outline"
-              aria-label={t('events.information.leaveWaitingList')}
-              disabled={busy}
-              onClick={() => changeAttendance('Declined')}
-            >
-              {pendingState === 'Declined' ? <Spinner /> : <SquareArrowRightExit />}
-            </Button>
-          </AlertAction>
-        </Alert>
-      )}
-
-      {!isOver && (
-        <Has perm={'event.signup'}>
-          <div className="flex gap-2">
-            {full && !deadlinePassed && !attendingNow
-              ? <Button
-                onClick={() => changeAttendance('Waiting')}
-                variant={event.user_state === 'Waiting' ? 'info' : 'outline'}
-                className="flex-1"
-                disabled={busy || locked || event.user_state === 'Waiting'}
+        {waitingState && (
+          <Alert variant="info">
+            <InfoIcon />
+            <AlertTitle>{t('events.information.waitingList')}</AlertTitle>
+            <AlertDescription>
+              {t('events.information.waitingListAccepted', {
+                place: waitingList.findIndex((x) => x.user.id === user.id) + 1,
+                waitingListLength: waitingList.length,
+              })}
+            </AlertDescription>
+            <AlertAction>
+              <Button
+                variant="outline"
+                aria-label={t('events.information.leaveWaitingList')}
+                disabled={busy}
+                onClick={() => changeAttendance('Declined')}
               >
-                {pendingState === 'Waiting' ? <Spinner /> : <Hourglass className="size-4" />}
-                {t('events.information.waitingList')}
+                {pendingState === 'Declined' ? <Spinner /> : <SquareArrowRightExit />}
               </Button>
-              : deadlinePassed && !attendingNow
-                ? <Button
-                  onClick={() => changeAttendance('RequestedAttendance')}
-                  variant={event.user_state === 'RequestedAttendance' ? 'info' : 'outline'}
-                  className="flex-1"
-                  disabled={busy || locked}
-                >
-                  {pendingState === 'RequestedAttendance' ? <Spinner /> : <CheckCircle2 className="size-4" />}
-                  {t('events.information.requestAttendance')}
-                </Button>
-                : <Button
-                  onClick={() => changeAttendance('Attending')}
-                  variant={attendingNow ? 'success' : 'outline'}
-                  className="flex-1"
-                  disabled={busy || locked}
-                >
-                  {pendingState === 'Attending' ? <Spinner /> : <CheckCircle2 className="size-4" />}
-                  {t('events.information.attend')}
-                </Button>
-            }
-            <Button
-              onClick={() => changeAttendance('Declined')}
-              variant={event.user_state === 'Declined' ? 'error' : 'outline'}
-              className="flex-1"
-              disabled={busy || locked}
-            >
-              {pendingState === 'Declined' && !waitingState ? <Spinner /> : <XCircle className="size-4" />}
-              {t('events.information.decline')}
-            </Button>
-          </div>
-        </Has>
-      )}
+            </AlertAction>
+          </Alert>
+        )}
 
-      {!isOver && (
-        <Has perm={'event.signup.trainer'}>
-          <Button
-            onClick={() => changeAttendance('AttendingAsTrainer')}
-            variant={event.user_state === 'AttendingAsTrainer' ? 'success' : 'outline'}
-            disabled={busy || locked}
-          >
-            {pendingState === 'AttendingAsTrainer' ? <Spinner /> : <Megaphone className="size-4" />}
-            {t('events.information.attendAsTrainer')}
-          </Button>
-        </Has>
-      )}
-    </section>
+        {!isOver && (
+          <Has perm={'event.signup'}>
+            <div className="flex gap-2">
+              {full && !deadlinePassed && !attendingNow
+                ? waitingState
+                  ? <AnswerChip variant="info" icon={Hourglass} label={t('events.information.waitingList')} />
+                  : <Button
+                    onClick={() => changeAttendance('Waiting')}
+                    variant="outline"
+                    className="flex-1"
+                    disabled={busy || locked}
+                  >
+                    {pendingState === 'Waiting' ? <Spinner /> : <Hourglass className="size-4" />}
+                    {t('events.information.waitingList')}
+                  </Button>
+                : deadlinePassed && !attendingNow
+                  ? event.user_state === 'RequestedAttendance'
+                    ? <AnswerChip variant="info" icon={Send} label={t('events.information.statusRequested')} />
+                    : <Button
+                      onClick={() => changeAttendance('RequestedAttendance')}
+                      variant="outline"
+                      className="flex-1"
+                      disabled={busy || locked}
+                    >
+                      {pendingState === 'RequestedAttendance' ? <Spinner /> : <Send className="size-4" />}
+                      {t('events.information.requestAttendance')}
+                    </Button>
+                  : attendingNow
+                    ? <AnswerChip variant="success" icon={CheckCircle2} label={t('events.information.statusAttending')} />
+                    : <Button
+                      onClick={() => changeAttendance('Attending')}
+                      variant="outline"
+                      className="flex-1"
+                      disabled={busy || locked}
+                    >
+                      {pendingState === 'Attending' ? <Spinner /> : <CheckCircle2 className="size-4" />}
+                      {t('events.information.attend')}
+                    </Button>
+              }
+              {event.user_state === 'Declined'
+                ? <AnswerChip variant="error" icon={XCircle} label={t('events.information.statusDeclined')} />
+                : <Button
+                  onClick={() => changeAttendance('Declined')}
+                  variant="outline"
+                  className="flex-1"
+                  disabled={busy || locked}
+                >
+                  {pendingState === 'Declined' && !waitingState ? <Spinner /> : <XCircle className="size-4" />}
+                  {t('events.information.decline')}
+                </Button>
+              }
+            </div>
+          </Has>
+        )}
+
+        {!isOver && (
+          <Has perm={'event.signup.trainer'}>
+            {event.user_state === 'AttendingAsTrainer'
+              ? <AnswerChip variant="success" icon={Megaphone} label={t('events.information.statusTrainer')} />
+              : <Button
+                onClick={() => changeAttendance('AttendingAsTrainer')}
+                variant="outline"
+                disabled={busy || locked}
+              >
+                {pendingState === 'AttendingAsTrainer' ? <Spinner /> : <Megaphone className="size-4" />}
+                {t('events.information.attendAsTrainer')}
+              </Button>}
+          </Has>
+        )}
+
+        <div className="border-t pt-3">
+          <AttendanceSummary event={event} attendance={attendance} showAnswerWindow={!isOver} />
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 
 export const EventInformation = ({ event, selectedEventPlace }: EventInformationProps) => {
   const { t, i18n } = useTranslation();
+  // On wide screens the event list stays visible next to the event, so there is nothing to go back to.
+  const isWide = useIsWide();
   const updateAttendance = useUpdateAttendanceMutation();
   const cancelTrainingMutation = useCancelTrainingMutation();
   const deleteTrainingMutation = useDeleteTrainingMutation();
@@ -262,11 +302,7 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
   const lang = i18n.resolvedLanguage;
   const start = new Date(event.startingDateTime);
   const end = event.endDateTime ? new Date(event.endDateTime) : null;
-  const timeFormat = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' });
-  const dayFormat = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' });
-  const dateTimeFormat = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const sameDay = end ? isSameDay(start, end) : true;
-  const attendingCount = attendance.filter((x) => x.state === 'Attending').length;
+  const when = eventDateTimeLabels(start, end, lang, t);
   const isFull = maxAttendeesExceeded(event, attendance);
   // Event of a subgroup the user is no member of: view only (RLS enforces it too).
   const readOnly = !isMemberOfEventGroup(event);
@@ -276,11 +312,14 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
       <AppBar
         className='!border-b !shadow-sm'
         title={t('events.information.title')}
-        primaryAction="back"
+        primaryAction={isWide ? null : "back"}
         navigateBackPath="/training"
         user={user}
-        actions={
-          !readOnly && <Has perm={['event.delete', 'event.edit', 'event.transform', 'event.cancel']} any>
+        actions={<>
+          <ShareButton
+            title={event.title}
+          />
+          {!readOnly && <Has perm={['event.delete', 'event.edit', 'event.transform', 'event.cancel']} any>
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="ghost" size={"icon-lg"}>
                 <EllipsisVertical />
@@ -361,78 +400,59 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
                 </Has>
               </DropdownMenuContent>
             </DropdownMenu>
-          </Has>
-        }
+          </Has>}
+        </>}
       />
       <main className='flex-1 size-full pb-safe-bottom'>
         <PullToRefresh onRefresh={() => refetch()}>
-          <div className="mx-auto max-w-2xl w-full p-4 space-y-4">
+          <div className={cn("mx-auto w-full p-4 space-y-4", !isWide && "max-w-2xl")}>
             <Card className="border-t-4 border-t-[color:var(--group-color)]"
               style={{ "--group-color": event.group?.color ?? 'var(--primary)' } as React.CSSProperties}>
-              <CardHeader className="pb-0">
-                <div className="flex items-start gap-4">
-                  <div
-                    className="flex size-16 shrink-0 flex-col items-center justify-center rounded-xl bg-[color:var(--group-color)]/10 text-[color:var(--group-color)]"
-                    aria-hidden="true"
-                  >
-                    <span className="text-xs font-semibold uppercase">{new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(start)}</span>
-                    <span className="text-2xl font-bold leading-none">{start.getDate()}</span>
-                    <span className="text-xs uppercase">{new Intl.DateTimeFormat(lang, { month: 'short' }).format(start)}</span>
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <Badge variant="outline" className="w-fit font-medium border-[color:var(--group-color)] bg-[color:var(--group-color)]/5 text-[color:var(--group-color)]">
+              <CardContent className="flex flex-col gap-4">
+                <div className="flex flex-col items-start gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="outline" className="font-medium border-[color:var(--group-color)] bg-[color:var(--group-color)]/5 text-[color:var(--group-color)]">
                       {event.group?.name || t('events.information.general')}
                     </Badge>
-                    <CardTitle className="text-xl sm:text-2xl font-semibold leading-tight break-words">
-                      {event.title}
-                    </CardTitle>
+                    {event.isCancelled && <Badge variant="error"><Ban />{t('events.information.cancelledBadge')}</Badge>}
+                    {isFull && !event.isCancelled && <Badge variant="warning">{t('events.information.full')}</Badge>}
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {event.isCancelled && <Badge variant="error"><Ban />{t('events.information.cancelledBadge')}</Badge>}
-                  {isFull && !event.isCancelled && <Badge variant="warning">{t('events.information.full')}</Badge>}
-                  {!!event.maxAttendees && event.maxAttendees > 0 && (
-                    <Badge variant="outline"><Users />{t('events.information.capacity', { count: attendingCount, max: event.maxAttendees })}</Badge>
-                  )}
-                  {event.answerDeadline && !answerDeadlineExpired(event) && !event.isCancelled && (
-                    <Badge variant="outline"><Clock />{t('events.information.answerBy', { date: dateTimeFormat.format(new Date(event.answerDeadline)) })}</Badge>
-                  )}
+                  <CardTitle className="text-xl sm:text-2xl font-semibold leading-tight break-words">
+                    {event.title}
+                  </CardTitle>
                 </div>
 
-                <div className="grid grid-cols-2 max-[375px]:grid-cols-1 gap-4">
-                  <div className="flex items-start gap-3 text-sm text-foreground">
-                    <Clock className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium">{dayFormat.format(start)}</p>
-                      <p className="text-muted-foreground text-xs mt-0.5">
-                        {sameDay
-                          ? end ? `${timeFormat.format(start)} – ${timeFormat.format(end)}` : timeFormat.format(start)
-                          : `${timeFormat.format(start)} · ${t('events.information.until', { end: dateTimeFormat.format(end!) })}`}
-                      </p>
+                <div className="flex flex-col gap-3">
+                  {/* Columns sized by their content, so a long time range isn't cut while the date has room to spare. */}
+                  <div className="flex gap-3">
+                    <div className="min-w-0 flex-auto">
+                      <InfoRow tinted icon={CalendarDays} title={when.date} subtitle={when.weekday} />
+                    </div>
+                    <div className="min-w-0 flex-auto">
+                      <InfoRow tinted icon={Clock} title={when.time} subtitle={when.duration} />
                     </div>
                   </div>
+
+                  {event.place && (
+                    <a
+                      href={routeUrl(event.place, selectedEventPlace)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t('events.detailsTab.planRouteTo', { place: selectedEventPlace?.name || event.place })}
+                      className="rounded-lg outline-none transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/50 active:opacity-70"
+                    >
+                      <InfoRow
+                        tinted
+                        icon={MapPin}
+                        title={selectedEventPlace?.name || event.place}
+                        subtitle={selectedEventPlace?.description}
+                        action={<ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+                      />
+                    </a>
+                  )}
 
                   {selectedEventPlace && (
                     <EventWeatherData place={selectedEventPlace} date={formatSafeDateFromDatabase(event?.startingDateTime)} />
-                  )}
-
-                  {event.place && (
-                    <div className="flex items-start gap-3 text-sm text-foreground">
-                      <MapPin className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                      <div className="min-w-0">
-                        <p className="font-medium truncate">{selectedEventPlace?.name || event.place}</p>
-                        <a
-                          href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.place)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary text-xs hover:underline mt-0.5 inline-block"
-                        >
-                          {t('events.information.planRoute')}
-                        </a>
-                      </div>
-                    </div>
                   )}
                 </div>
 
@@ -442,23 +462,7 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
                     <AlertTitle><Trans i18nKey="events.information.eventCancelled" components={{ strong: <strong /> }} /></AlertTitle>
                   </Alert>
                 )}
-                {answerNotOpenYet(event) && event.answerStart && !event.isCancelled && (
-                  <Alert variant={"info"}>
-                    <InfoIcon />
-                    <AlertTitle>{t('events.information.answerNotOpenYet', {
-                      date: dateTimeFormat.format(new Date(event.answerStart)),
-                    })}</AlertTitle>
-                  </Alert>
-                )}
-                {answerDeadlineExpired(event) && event.answerDeadline && !event.isCancelled && (
-                  <Alert variant={"info"}>
-                    <InfoIcon />
-                    <AlertTitle>{t('events.information.answerDeadlineExceeded', {
-                      answerDeadline: new Date(event.answerDeadline),
-                    })}</AlertTitle>
-                  </Alert>
-                )}
-                {readOnly ? (
+                {readOnly && (
                   <Alert variant="info">
                     <InfoIcon />
                     <AlertTitle>{t('events.information.viewOnlyTitle', { group: event.group?.name ?? '' })}</AlertTitle>
@@ -471,69 +475,61 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
                       </AlertAction>
                     )}
                   </Alert>
-                ) : (
-                  <EventInformationAttendanceState event={event} />
-                )}
-
-                {!readOnly && event.constellations_enabled && (
-                  <Has perm={"event.create.constellations"}>
-                    <Button className={"w-full"} onClick={async () => {
-                      dialogs.open(ConstellationCreationDialog, {
-                        users: attendance.filter(x => x.state === "Attending").map(x => x.user),
-                        event
-                      });
-                    }}>
-                      <Volleyball />
-                      {t('events.information.createConstellations')}
-                    </Button>
-                  </Has>
                 )}
               </CardContent>
             </Card>
 
-            <Tabs defaultValue={"information"} className="w-full mt-6">
-              <TabsList className="flex w-full justify-start overscroll-y-none overflow-x-auto bg-card border !h-12 shadow-sm [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                <TabsTrigger
-                  value="information"
-                  className="flex-1 whitespace-nowrap h-10 px-4 data-[state=active]:bg-primary/5"
-                >
+            {readOnly ? (
+              <Card>
+                <CardContent>
+                  <AttendanceSummary event={event} attendance={attendance} showAnswerWindow={false} />
+                </CardContent>
+              </Card>
+            ) : (
+              <EventInformationAttendanceState event={event} />
+            )}
+
+            {!readOnly && event.constellations_enabled && (
+              <Has perm={"event.create.constellations"}>
+                <Button className={"w-full"} onClick={async () => {
+                  dialogs.open(ConstellationCreationDialog, {
+                    users: attendance.filter(x => x.state === "Attending").map(x => x.user),
+                    event
+                  });
+                }}>
+                  <Volleyball />
+                  {t('events.information.createConstellations')}
+                </Button>
+              </Has>
+            )}
+
+            <Tabs defaultValue={"information"} className="w-full mt-3">
+              <TabsList className="flex !h-12 w-full justify-start gap-1 overflow-x-auto overscroll-y-none rounded-xl p-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <TabsTrigger value="information" className="h-10 flex-none grow px-3 font-semibold">
                   {t('events.information.tabInformation')}
                 </TabsTrigger>
-
-                <TabsTrigger
-                  value="attendance"
-                  className="flex-1 whitespace-nowrap h-10 px-4 data-[state=active]:bg-primary/5"
-                >
-                  {t('events.information.tabAttendance', { n: attendance.filter(x => ["Attending", "AttendingAsTrainer", "AttendingAsTrial"].includes(x.state)).length })}
+                <TabsTrigger value="attendance" className="h-10 flex-none grow px-3 font-semibold">
+                  {t('events.information.tabAttendance')}
+                  <span className="font-normal tabular-nums text-muted-foreground">{attendance.filter(x => ["Attending", "AttendingAsTrainer", "AttendingAsTrial"].includes(x.state)).length}</span>
                 </TabsTrigger>
-
-                <TabsTrigger
-                  value="comments"
-                  className="flex-1 whitespace-nowrap h-10 px-4 data-[state=active]:bg-primary/5"
-                >
-                  {t('events.information.tabComments', { n: comments.reduce((a, c) => a + c.replies.length + 1, 0) })}
-                </TabsTrigger>
-
-                <Has feat={"games"}>
-                  <TabsTrigger
-                    value="matches"
-                    className="flex-1 whitespace-nowrap h-10 px-4 data-[state=active]:bg-primary/5"
-                  >
-                    {t('events.information.tabMatches', { n: matches.length })}
-                  </TabsTrigger>
-                </Has>
-
                 {allItems.length > 0 && (
-                  <TabsTrigger
-                    value="bring-items"
-                    className="flex-1 whitespace-nowrap h-10 px-4 data-[state=active]:bg-primary/5 gap-1.5"
-                  >
-                    <ShoppingBag className="size-4" />
+                  <TabsTrigger value="bring-items" className="h-10 flex-none grow px-3 font-semibold">
                     {t('events.bringItems.tab')}
+                    <span className="font-normal tabular-nums text-muted-foreground">{allItems.length}</span>
                   </TabsTrigger>
                 )}
+                <TabsTrigger value="comments" className="h-10 flex-none grow px-3 font-semibold">
+                  {t('events.information.tabComments')}
+                  <span className="font-normal tabular-nums text-muted-foreground">{comments.reduce((a, c) => a + c.replies.length + 1, 0)}</span>
+                </TabsTrigger>
+                <Has feat={"games"}>
+                  <TabsTrigger value="matches" className="h-10 flex-none grow px-3 font-semibold">
+                    {t('events.information.tabMatches')}
+                    <span className="font-normal tabular-nums text-muted-foreground">{matches.length}</span>
+                  </TabsTrigger>
+                </Has>
               </TabsList>
-              <div className="pt-4">
+              <div className="pt-1">
                 <EventDetailsTab event={event} selectedEventPlace={selectedEventPlace} />
                 <AttendanceTab event={event} attendance={attendance} changeAttendance={changeAttendance} readOnly={readOnly} />
                 <CommentsTab event={event} user={user} comments={comments} readOnly={readOnly} />
@@ -571,20 +567,21 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
 };
 
 export const EventInformationSkeleton = () => {
+  const isWide = useIsWide();
   return (
     <div className="flex flex-col h-full w-full bg-background text-foreground overscroll-none min-h-0">
       <div className="shrink-0 bg-background relative z-10">
         <AppBar
           className='!border-b !shadow-sm'
           title={""}
-          primaryAction="back"
+          primaryAction={isWide ? null : "back"}
           user={null as any}
         />
       </div>
 
       <main className='flex-1 relative flex flex-col min-h-0 overflow-hidden'>
         <div className="flex-1 overflow-y-auto overscroll-none w-full relative min-h-0">
-          <div className="mx-auto max-w-2xl w-full p-4 space-y-4 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+          <div className={cn("mx-auto w-full p-4 space-y-4 pb-[calc(2rem+env(safe-area-inset-bottom))]", !isWide && "max-w-2xl")}>
 
             <Card className="border-t-4 border-t-muted">
               <CardHeader className="pb-4">
@@ -680,6 +677,7 @@ export const EventInformationSkeleton = () => {
 
 export const EventInformationError = () => {
   const { t } = useTranslation();
+  const isWide = useIsWide();
   const { user } = useGrants();
   const navigate = useNavigate();
 
@@ -689,7 +687,7 @@ export const EventInformationError = () => {
         <AppBar
           className='!border-b !shadow-sm'
           title={t('events.information.errorTitle')}
-          primaryAction="back"
+          primaryAction={isWide ? null : "back"}
           user={user}
         />
       </div>
