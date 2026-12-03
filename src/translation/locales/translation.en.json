@@ -481,6 +481,8 @@
       "courtLimit": "Limit nets",
       "courtLimitHint": "At most this many games per round, everyone else sits out",
       "courts": "Nets",
+      "unrated": "Don't count for the index",
+      "unratedHint": "The games don't change anyone's index",
       "fixedTeams": "Fixed teams",
       "fixedTeamsHint_zero": "Pick two players who always play together",
       "fixedTeamsHint_one": "{{count}} team always plays together",

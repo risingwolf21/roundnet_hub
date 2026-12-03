@@ -481,6 +481,8 @@
       "courtLimit": "Netze begrenzen",
       "courtLimitHint": "Höchstens so viele Spiele pro Runde, alle anderen pausieren",
       "courts": "Netze",
+      "unrated": "Ohne Index-Wertung",
+      "unratedHint": "Die Spiele zählen nicht für den Index",
       "fixedTeams": "Feste Teams",
       "fixedTeamsHint_zero": "Wähle zwei Spieler, die immer zusammen spielen",
       "fixedTeamsHint_one": "{{count}} Team spielt immer zusammen",

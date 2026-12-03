@@ -66,8 +66,8 @@ const ConstellationsPage = () => {
   const names = new Map(Object.entries(session.names));
 
   /** Saves the round as matches without scores; the players enter them afterwards. */
-  const saveRound = async (matches: Match[]) => {
-    const { saved, failed } = await saveRoundMatches(matches, { roster: session.roster, names });
+  const saveRound = async (matches: Match[], rated: boolean) => {
+    const { saved, failed } = await saveRoundMatches(matches, { roster: session.roster, names, rated });
     if (failed.length) toast.error(t('events.constellations.saveFailed', { count: failed.length, message: failed[0] }));
     if (!saved.length) return session.rounds;
     const rounds = [...session.rounds, saved];
