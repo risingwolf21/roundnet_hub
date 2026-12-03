@@ -549,21 +549,31 @@ The application has three deployment targets:
 ### Release Process
 
 > [!IMPORTANT]
-> Production deployments are triggered automatically via GitHub Actions when merging to the `production` branch.
+> Production deployments are triggered by a version tag (e.g. `2.1.2`) on the `production` branch. A merge into `production` alone only runs the tests.
 
 1. **Create a Pull Request from `master` to `production`**
    
    [Create PR](https://github.com/risingwolf21/roundnet_hub/compare/production...master)
 
-2. **Review and merge the PR**
+2. **Review and merge the PR** (merge commit)
    
-   The GitHub Actions workflow will automatically:
-   - Build the application for both tenants
-   - Run tests (if configured)
-   - Deploy to Firebase Hosting
-   - Upload source maps to Sentry
+   The Production workflow runs the database, unit and e2e tests.
 
-3. **Monitor deployment**
+3. **Tag the release on `production`**
+   
+   ```bash
+   git fetch origin production
+   git tag 2.1.2 origin/production
+   git push origin 2.1.2
+   ```
+   
+   Only `X.Y.Z` tags deploy. The workflow runs the tests again, then:
+   - Builds the application for both tenants, with the tag name as the app version
+   - Pushes migrations and deploys edge functions
+   - Deploys to Firebase Hosting
+   - Uploads source maps to Sentry
+
+4. **Monitor deployment**
    
    Check the [Actions tab](https://github.com/risingwolf21/roundnet_hub/actions) for deployment status.
 
@@ -730,7 +740,7 @@ roundnet_hub/
 
 5. Request review and merge to `master`
 
-6. For production releases, merge `master` to `production` branch
+6. For production releases, merge `master` to `production` branch, then tag it (see Release Process)
 
 ## 📝 Additional Resources
 
