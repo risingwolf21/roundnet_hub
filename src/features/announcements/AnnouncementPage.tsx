@@ -1,5 +1,6 @@
 import { DangerZone } from '@/components/DangerZone';
 import { ListError } from '@/components/list/ListParts';
+import { PullToRefresh } from '@/components/PullToRefresh';
 import { AppBar } from '@/components/ui/appbar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDialogs } from '@/contexts/DialogsProvider';
-import { useAnnouncement, useAnnouncementReadStatus, useDeleteAnnouncement, useMarkAnnouncementRead } from '@/tanstack/announcements';
+import { queryClient } from '@/lib/queryClient';
+import { announcementKeys, useAnnouncement, useAnnouncementReadStatus, useDeleteAnnouncement, useMarkAnnouncementRead } from '@/tanstack/announcements';
 import { useEvent } from '@/tanstack/events';
 import { getInitials } from '@/utils';
 import { withProfiler } from '@sentry/react';
@@ -137,69 +139,72 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
   return (
     <div>
       {appBar}
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-3 p-3 pb-safe-bottom" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
-        <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {announcement.is_pinned && announcement.pinned_until && (
-              <Badge variant="secondary">
-                <Pin />
-                {t('announcements.detail.pinnedUntil', { date: format(new Date(announcement.pinned_until), 'dd.MM.') })}
-              </Badge>
-            )}
-            <GroupTags groupIds={announcement.groups} />
-          </div>
-          <h1 className="text-xl leading-tight font-semibold break-words">{announcement.title}</h1>
-          <div className="flex items-center gap-2.5">
-            <Avatar size="sm">
-              <AvatarImage src={announcement.author_avatar ?? undefined} alt={announcement.author_name ?? ''} />
-              <AvatarFallback>{getInitials(announcement.author_name ?? '?')}</AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 text-sm leading-tight">
-              <div className="truncate font-medium">{announcement.author_name ?? t('announcements.unknownAuthor')}</div>
-              <div className="text-xs text-muted-foreground">
-                {format(created, 'dd.MM.yyyy, HH:mm')}
-                {announcement.edited_at && ` · ${t('announcements.detail.edited')}`}
+      {/* Pull down to see new comments, reactions and who has read it since the page opened. */}
+      <PullToRefresh onRefresh={() => queryClient.invalidateQueries({ queryKey: announcementKeys.all, type: 'active' })}>
+        <main className="mx-auto flex w-full max-w-2xl flex-col gap-3 p-3 pb-safe-bottom" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
+          <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {announcement.is_pinned && announcement.pinned_until && (
+                <Badge variant="secondary">
+                  <Pin />
+                  {t('announcements.detail.pinnedUntil', { date: format(new Date(announcement.pinned_until), 'dd.MM.') })}
+                </Badge>
+              )}
+              <GroupTags groupIds={announcement.groups} />
+            </div>
+            <h1 className="text-xl leading-tight font-semibold break-words">{announcement.title}</h1>
+            <div className="flex items-center gap-2.5">
+              <Avatar size="sm">
+                <AvatarImage src={announcement.author_avatar ?? undefined} alt={announcement.author_name ?? ''} />
+                <AvatarFallback>{getInitials(announcement.author_name ?? '?')}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 text-sm leading-tight">
+                <div className="truncate font-medium">{announcement.author_name ?? t('announcements.unknownAuthor')}</div>
+                <div className="text-xs text-muted-foreground">
+                  {format(created, 'dd.MM.yyyy, HH:mm')}
+                  {announcement.edited_at && ` · ${t('announcements.detail.edited')}`}
+                </div>
               </div>
             </div>
-          </div>
-          {announcement.body && (
-            <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
-              <Linkified text={announcement.body} />
-            </p>
+            {announcement.body && (
+              <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+                <Linkified text={announcement.body} />
+              </p>
+            )}
+            <AnnouncementImageGrid id={id} />
+            <AnnouncementReactions id={id} />
+          </article>
+
+          {announcement.event && <LinkedEvent eventId={announcement.event} />}
+
+          {announcement.can_manage && readers && (
+            <button
+              type="button"
+              onClick={() => dialogs.open(ReadStatusDialog, { id })}
+              className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left"
+            >
+              <Eye className="size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">{t('announcements.readStatus.title', { read: readCount, total: readers.length })}</span>
+                <span className="block text-xs text-muted-foreground">{t('announcements.readStatus.onlyYou')}</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+            </button>
           )}
-          <AnnouncementImageGrid id={id} />
-          <AnnouncementReactions id={id} />
-        </article>
 
-        {announcement.event && <LinkedEvent eventId={announcement.event} />}
+          <AnnouncementComments announcement={announcement} />
 
-        {announcement.can_manage && readers && (
-          <button
-            type="button"
-            onClick={() => dialogs.open(ReadStatusDialog, { id })}
-            className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left"
-          >
-            <Eye className="size-4 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">{t('announcements.readStatus.title', { read: readCount, total: readers.length })}</span>
-              <span className="block text-xs text-muted-foreground">{t('announcements.readStatus.onlyYou')}</span>
-            </span>
-            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-          </button>
-        )}
-
-        <AnnouncementComments announcement={announcement} />
-
-        {announcement.can_manage && (
-          <DangerZone
-            description={t('announcements.delete.description')}
-            actionLabel={t('announcements.delete.action')}
-            icon={<Trash2 />}
-            loading={remove.isPending}
-            onAction={handleDelete}
-          />
-        )}
-      </main>
+          {announcement.can_manage && (
+            <DangerZone
+              description={t('announcements.delete.description')}
+              actionLabel={t('announcements.delete.action')}
+              icon={<Trash2 />}
+              loading={remove.isPending}
+              onAction={handleDelete}
+            />
+          )}
+        </main>
+      </PullToRefresh>
     </div>
   );
 };
