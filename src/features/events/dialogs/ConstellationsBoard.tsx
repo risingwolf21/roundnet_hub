@@ -67,7 +67,9 @@ type ConstellationsBoardProps = {
   history: Match[][];
   /** Full names of players in saved rounds who may no longer be in the roster. */
   names?: Map<string, string>;
-  savedRoundHint: string;
+  savedRoundHint: (index: number) => string;
+  /** Extra footer of a saved round, e.g. to publish it. */
+  savedRoundFooter?: (index: number) => ReactNode;
   /** Deletes a saved round's matches and returns all saved rounds afterwards, or null when nothing changed. */
   onDeleteRound?: (index: number) => Promise<Match[][] | null>;
   /** Saves the drawn round and returns all saved rounds afterwards; unrated matches don't count for the index. */
@@ -87,6 +89,7 @@ export const ConstellationsBoard = ({
   history,
   names,
   savedRoundHint,
+  savedRoundFooter,
   onSaveRound,
   onDeleteRound,
   freePlayers = false,
@@ -232,7 +235,7 @@ export const ConstellationsBoard = ({
 
           {!isDraft && (
             <Alert variant='info'>
-              <AlertDescription>{savedRoundHint}</AlertDescription>
+              <AlertDescription>{savedRoundHint(viewedRound)}</AlertDescription>
             </Alert>
           )}
 
@@ -533,6 +536,7 @@ export const ConstellationsBoard = ({
           </Button>
         </Footer>
       )}
+      {!isDraft && savedRoundFooter?.(viewedRound)}
     </>
   );
 };

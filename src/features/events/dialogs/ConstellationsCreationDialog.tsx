@@ -89,7 +89,7 @@ export const ConstellationCreationDialog = ({
             onRosterChange={setRoster}
             history={history}
             names={names}
-            savedRoundHint={t('events.constellations.savedRoundHint')}
+            savedRoundHint={() => t('events.constellations.savedRoundHint')}
             onSaveRound={saveRound}
             Body={Body}
             Footer={Footer}

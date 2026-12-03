@@ -1,19 +1,23 @@
 import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Send } from 'lucide-react';
 import { captureException } from '@sentry/react';
 import { toast } from 'sonner';
 
 import { DangerZone } from '@/components/DangerZone';
 import { AppBar } from '@/components/ui/appbar';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { ConstellationsBoard, RosterPlayer, saveRoundMatches } from '@/features/events/dialogs/ConstellationsBoard';
 import { Match } from '@/features/events/dialogs/constellationGenerator';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { useGrants } from '../auth/GrantsContext';
 
-/** Players, saved rounds (their matches are in the database) and the names of everyone who played, kept on this device. */
-type Session = { roster: RosterPlayer[]; rounds: Match[][]; names: Record<string, string> };
+/** A saved round; its matches are only created in the database once it is published. */
+type Round = { matches: Match[]; rated: boolean; published: boolean };
+/** Players, saved rounds and the names of everyone who played, kept on this device. */
+type Session = { roster: RosterPlayer[]; rounds: Round[]; names: Record<string, string> };
 
 const STORAGE_KEY = 'constellations.session';
 const EMPTY: Session = { roster: [], rounds: [], names: {} };
@@ -21,7 +25,11 @@ const EMPTY: Session = { roster: [], rounds: [], names: {} };
 const loadSession = (): Session => {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? { ...EMPTY, ...JSON.parse(stored) } : EMPTY;
+    if (!stored) return EMPTY;
+    const session = { ...EMPTY, ...JSON.parse(stored) };
+    // Rounds stored before publishing was a separate step were saved as matches right away.
+    const rounds = session.rounds.map((r: Round | Match[]) => (Array.isArray(r) ? { matches: r, rated: true, published: true } : r));
+    return { ...session, rounds };
   } catch {
     return EMPTY;
   }
@@ -54,6 +62,7 @@ const ConstellationsPage = () => {
   const [session, setSession] = useState(loadSession);
   // A new key starts the board over after a reset.
   const [boardKey, setBoardKey] = useState(0);
+  const [publishing, setPublishing] = useState(false);
 
   const update = (next: Session) => {
     setSession(next);
@@ -65,33 +74,53 @@ const ConstellationsPage = () => {
 
   const names = new Map(Object.entries(session.names));
 
-  /** Saves the round as matches without scores; the players enter them afterwards. */
+  const history = session.rounds.map((r) => r.matches);
+
+  /** Keeps the round on this device; its matches are created when it is published. */
   const saveRound = async (matches: Match[], rated: boolean) => {
-    const { saved, failed } = await saveRoundMatches(matches, { roster: session.roster, names, rated });
-    if (failed.length) toast.error(t('events.constellations.saveFailed', { count: failed.length, message: failed[0] }));
-    if (!saved.length) return session.rounds;
-    const rounds = [...session.rounds, saved];
+    const rounds = [...session.rounds, { matches, rated, published: false }];
     update({ ...session, rounds });
-    if (!failed.length) toast.success(t('events.constellations.roundSaved', { number: rounds.length }));
-    return rounds;
+    toast.success(t('events.constellations.roundSaved', { number: rounds.length }));
+    return rounds.map((r) => r.matches);
+  };
+
+  /** Creates the round's matches without scores after confirming; the players enter them afterwards. */
+  const publishRound = async (index: number) => {
+    const round = session.rounds[index];
+    const number = index + 1;
+    const confirmed = await dialogs.confirm(t('constellations.publishTitle', { number }), {
+      message: t('constellations.publishDescription', { count: round.matches.length })
+        + ' ' + t(round.rated ? 'constellations.publishRated' : 'constellations.publishUnrated'),
+      okText: t('constellations.publish'),
+    });
+    if (!confirmed) return;
+    setPublishing(true);
+    const { saved, failed } = await saveRoundMatches(round.matches, { roster: session.roster, names, rated: round.rated });
+    setPublishing(false);
+    if (failed.length) toast.error(t('events.constellations.saveFailed', { count: failed.length, message: failed[0] }));
+    if (!saved.length) return;
+    // Matches that failed are dropped from the round, like before when saving created them right away.
+    update({ ...session, rounds: session.rounds.map((r, i) => (i === index ? { ...r, matches: saved, published: true } : r)) });
+    if (!failed.length) toast.success(t('constellations.published', { number }));
   };
 
   const deleteRound = async (index: number) => {
     const number = index + 1;
+    const { published } = session.rounds[index];
     const confirmed = await dialogs.confirm(t('constellations.deleteRoundTitle', { number }), {
-      message: t('events.constellations.deleteRoundHint'),
+      message: published ? t('events.constellations.deleteRoundHint') : t('constellations.deleteDraftRoundHint'),
       okText: t('common.delete'),
     });
     if (!confirmed || !user) return null;
     try {
-      const kept = await GamesRepository.deleteConstellationRound(user.id, session.rounds[index]);
+      const kept = published ? await GamesRepository.deleteConstellationRound(user.id, session.rounds[index].matches) : [];
       const rounds = kept.length
-        ? session.rounds.map((round, i) => (i === index ? kept : round))
+        ? session.rounds.map((round, i) => (i === index ? { ...round, matches: kept } : round))
         : session.rounds.filter((_, i) => i !== index);
       update({ ...session, rounds });
       if (kept.length) toast.warning(t('constellations.roundPartlyDeleted', { count: kept.length }));
       else toast.success(t('constellations.roundDeleted', { number }));
-      return rounds;
+      return rounds.map((r) => r.matches);
     } catch (error) {
       captureException(error);
       toast.error(t('constellations.deleteRoundFailed'));
@@ -116,9 +145,19 @@ const ConstellationsPage = () => {
         key={boardKey}
         roster={session.roster}
         onRosterChange={changeRoster}
-        history={session.rounds}
+        history={history}
         names={names}
-        savedRoundHint={t('constellations.savedRoundHint')}
+        savedRoundHint={(i) => t(session.rounds[i]?.published ? 'constellations.savedRoundHint' : 'constellations.draftRoundHint')}
+        savedRoundFooter={(i) =>
+          !session.rounds[i]?.published && (
+            <Footer>
+              <Button className='flex-1 md:flex-none md:min-w-48' onClick={() => publishRound(i)} disabled={publishing}>
+                {publishing ? <Spinner /> : <Send />}
+                {t('constellations.publishRound', { number: i + 1 })}
+              </Button>
+            </Footer>
+          )
+        }
         onSaveRound={saveRound}
         onDeleteRound={deleteRound}
         freePlayers
