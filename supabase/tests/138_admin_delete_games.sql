@@ -1,7 +1,7 @@
 -- Regression tests for 20261203190000_admin_delete_games.sql:
--- holders of games.admin delete any game, and deleting a played game takes back its rating changes.
+-- holders of games.admin enter scores in and delete any game, and deleting a played game takes back its rating changes.
 BEGIN;
-SELECT plan(6);
+SELECT plan(8);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
@@ -35,6 +35,14 @@ SELECT ok(EXISTS (SELECT 1 FROM games.match WHERE id = (SELECT id FROM _m)),
 SELECT tests.authenticate_as('adg_admin');
 SELECT is((SELECT count(*) FROM games.match WHERE id = (SELECT id FROM _m)), 1::bigint,
   'games.admin sees a private game they did not play in');
+-- Enters a score in a private game they did not play in (as the app does: upsert, then read back).
+INSERT INTO games.sets(match, set_number, team_a_score, team_b_score)
+VALUES ((SELECT id FROM _m), 2, 21, 19);
+SELECT is((SELECT count(*) FROM games.sets WHERE match = (SELECT id FROM _m)), 2::bigint,
+  'games.admin enters and sees the sets of a private game they did not play in');
+UPDATE games.sets SET team_b_score = 17 WHERE match = (SELECT id FROM _m) AND set_number = 2;
+SELECT is((SELECT team_b_score FROM games.sets WHERE match = (SELECT id FROM _m) AND set_number = 2), 17::bigint,
+  'games.admin corrects a set of a game they did not play in');
 DELETE FROM games.match WHERE id = (SELECT id FROM _m);
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
