@@ -3,15 +3,17 @@ import { act, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// jsdom has no layout: scrollTo just records the position and fires a scroll event.
-const scrollTo = vi.fn((_x: number, y: number) => {
-  Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
-  window.dispatchEvent(new Event('scroll'));
+// MainLayout's scrolling column. jsdom has no layout: scrollTo just records the position and fires a scroll event.
+const page = document.createElement('div');
+page.id = 'page-scroll';
+page.scrollTo = vi.fn((_x?: ScrollToOptions | number, y = 0) => {
+  page.scrollTop = y;
+  page.dispatchEvent(new Event('scroll'));
 });
 
 beforeEach(() => {
-  scrollTo.mockClear();
-  vi.stubGlobal('scrollTo', scrollTo);
+  page.scrollTop = 0;
+  document.body.append(page);
 });
 
 const setup = () => {
@@ -23,12 +25,12 @@ const setup = () => {
 describe('ScrollRestorer', () => {
   it('opens a new page at the top and goes back to where the list was left', async () => {
     const router = setup();
-    act(() => window.scrollTo(0, 1200));
+    act(() => page.scrollTo(0, 1200));
 
     await act(() => router.navigate('/event/1'));
-    expect(window.scrollY).toBe(0);
+    expect(page.scrollTop).toBe(0);
 
     await act(() => router.navigate(-1));
-    expect(window.scrollY).toBe(1200);
+    expect(page.scrollTop).toBe(1200);
   });
 });
