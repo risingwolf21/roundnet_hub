@@ -66,16 +66,16 @@ test.describe('Native app feel', () => {
     await page.goto('/training/list');
     const target = page.getByText(TITLE(15), { exact: true });
     await target.scrollIntoViewIfNeeded();
-    const left = await page.evaluate(() => window.scrollY);
+    const left = await page.evaluate(() => document.getElementById('page-scroll')!.scrollTop);
     expect(left).toBeGreaterThan(300);
 
     await target.click();
     await expect(page).toHaveURL(/\/training\/event\//);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect.poll(() => page.evaluate(() => document.getElementById('page-scroll')!.scrollTop)).toBe(0);
 
     await page.goBack();
     await expect(page).toHaveURL(/\/training\/list/);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(left);
+    await expect.poll(() => page.evaluate(() => document.getElementById('page-scroll')!.scrollTop)).toBe(left);
   });
 
   test.afterAll(async () => {
