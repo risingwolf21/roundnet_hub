@@ -48,9 +48,12 @@ export function AppBar({
 
   useEffect(() => {
     if (!withScrollEffect) return;
-    const handleScroll = () => setScrolled(window.scrollY > 0);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    // MainLayout's scrolling column; pages outside it scroll the window.
+    const page = document.getElementById("page-scroll");
+    const target = page ?? window;
+    const handleScroll = () => setScrolled((page ? page.scrollTop : window.scrollY) > 0);
+    target.addEventListener("scroll", handleScroll);
+    return () => target.removeEventListener("scroll", handleScroll);
   }, [withScrollEffect]);
 
   return (
