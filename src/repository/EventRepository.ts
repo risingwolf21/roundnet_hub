@@ -276,6 +276,33 @@ export const EventRepository = {
     return (result.data ?? []) as unknown as EventsUserView[];
   },
 
+  /** Coach page: every upcoming event (next 8 weeks) the user can see, own groups and visible subgroups. */
+  async fetchCoachingEvents(): Promise<EventsUserView[]> {
+    const result = await supabase
+      .schema('public')
+      .from('events_user_view')
+      .select('*, group: event_group(*)')
+      .gt('startingDateTime', formatDateToDatabase(startOfDay(new Date())))
+      .lt('startingDateTime', formatDateToDatabase(add(new Date(), { weeks: 8 })))
+      .order('startingDateTime', { ascending: true })
+      .throwOnError();
+
+    return (result.data ?? []) as unknown as EventsUserView[];
+  },
+
+  /** Who attends the given events as trainer. */
+  async fetchTrainers(eventIds: string[]) {
+    if (eventIds.length === 0) return [];
+    const result = await supabase
+      .from('event_attendance_user_mapping')
+      .select('event, user(id, displayName, avatarUrl, name)')
+      .eq('state', 'AttendingAsTrainer')
+      .in('event', eventIds)
+      .returns<Pick<FullAttendance, 'event' | 'user'>[]>()
+      .throwOnError();
+    return result.data ?? [];
+  },
+
   /** Active series with their group and their occurrences in [from, to). */
   async fetchSeriesOverview(from: Date, to: Date) {
     const result = await supabase

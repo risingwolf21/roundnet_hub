@@ -153,6 +153,19 @@ const createRouter = (user: UserWithGroups | null) =>
               ],
             },
             {
+              path: '/coaching',
+              element: (
+                <Has feat={'coaching'} perm={'event.signup.trainer'} fallback={<Pages.FeatureLockedRouteElement />}>
+                  <Pages.CoachingSplitView />
+                </Has>
+              ),
+              errorElement: <Pages.ErrorRouteElement />,
+              children: [
+                { index: true, element: <Pages.CoachingPage /> },
+                { path: 'event/:selectedEventId', element: <Pages.EventInformation /> },
+              ],
+            },
+            {
               path: '/constellations',
               element: (
                 <Has perm={'constellations.use'} fallback={<Pages.UnauthorizedRouteElement />}>

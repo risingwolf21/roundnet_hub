@@ -55,6 +55,7 @@ export type Feature =
   | 'announcements'
   | 'bundesliga'
   | 'challenges'
+  | 'coaching'
   | 'costs'
   | 'drinks'
   | 'events'

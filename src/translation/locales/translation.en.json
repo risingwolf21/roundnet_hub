@@ -638,7 +638,8 @@
       "moreDescription": "All other sections of the app"
     },
     "constellations": "Constellations",
-    "announcements": "Announcements"
+    "announcements": "Announcements",
+    "coaching": "Coaching"
   },
   "search": {
     "title": "Search players",
@@ -2641,5 +2642,28 @@
       "allow": "Allow comments",
       "allowHint": "Recipients can comment and reply."
     }
+  },
+  "coaching": {
+    "title": "Coaching",
+    "tabAll": "All",
+    "tabOpen": "No coach",
+    "tabMine": "Mine",
+    "noCoach": "No coach yet",
+    "you": "You",
+    "playerHint": "You attend as a player",
+    "take": "Coach this training",
+    "taken": "You coach “{{title}}” ({{date}})",
+    "undo": "Undo",
+    "updateError": "Could not take the training.",
+    "empty": "No trainings",
+    "emptyDescription": "There are no trainings in the next 8 weeks.",
+    "allCovered": "Every training has a coach",
+    "allCoveredDescription": "Every training in the next 8 weeks is covered.",
+    "noneMine": "You don't coach anything yet",
+    "noneMineDescription": "Take a training under “No coach”.",
+    "loadError": "Trainings could not be loaded",
+    "columnTrainer": "Coach",
+    "eventCardTitle": "Your coaching",
+    "eventCardHint": "You are not a member of this group, but you can coach this training."
   }
 }
