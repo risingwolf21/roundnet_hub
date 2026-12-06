@@ -148,6 +148,14 @@
         {
           "id": "attendance.admin",
           "title": "Trainer/Admin setzt Teilnahme anderer"
+        },
+        {
+          "id": "attendance.coaching",
+          "title": "Trainereinsätze: Training mit einem Tipp übernehmen"
+        },
+        {
+          "id": "attendance.coaching.withdraw",
+          "title": "Trainer:in ohne Gruppenmitgliedschaft sagt auf der Eventseite ab"
         }
       ]
     },

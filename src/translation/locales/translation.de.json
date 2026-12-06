@@ -638,7 +638,8 @@
       "moreDescription": "Alle weiteren Bereiche der App"
     },
     "constellations": "Konstellationen",
-    "announcements": "Ankündigungen"
+    "announcements": "Ankündigungen",
+    "coaching": "Trainereinsätze"
   },
   "search": {
     "title": "Spieler suchen",
@@ -2641,5 +2642,28 @@
       "allow": "Kommentare erlauben",
       "allowHint": "Empfänger können kommentieren und antworten."
     }
+  },
+  "coaching": {
+    "title": "Trainereinsätze",
+    "tabAll": "Alle",
+    "tabOpen": "Ohne Trainer",
+    "tabMine": "Meine",
+    "noCoach": "Noch kein Trainer",
+    "you": "Du",
+    "playerHint": "Du bist als Spieler:in dabei",
+    "take": "Als Trainer übernehmen",
+    "taken": "Du bist Trainer bei „{{title}}“ ({{date}})",
+    "undo": "Rückgängig",
+    "updateError": "Das Training konnte nicht übernommen werden.",
+    "empty": "Keine Trainings",
+    "emptyDescription": "In den nächsten 8 Wochen stehen keine Trainings an.",
+    "allCovered": "Alle Trainings haben einen Trainer",
+    "allCoveredDescription": "In den nächsten 8 Wochen ist jedes Training besetzt.",
+    "noneMine": "Du trainierst noch nichts",
+    "noneMineDescription": "Übernimm ein Training unter „Ohne Trainer“.",
+    "loadError": "Trainings konnten nicht geladen werden",
+    "columnTrainer": "Trainer",
+    "eventCardTitle": "Dein Trainereinsatz",
+    "eventCardHint": "Du bist kein Mitglied dieser Gruppe, kannst das Training aber als Trainer:in übernehmen."
   }
 }

@@ -257,6 +257,51 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
   );
 };
 
+/**
+ * A coach who is no member of the event's group (sees it through the parent group) takes the training
+ * as trainer here, or withdraws. The database allows only these answers for them.
+ */
+const CoachAttendanceState = ({ event }: Pick<EventInformationProps, 'event'>) => {
+  const { user } = useGrants();
+  const { t } = useTranslation();
+  const updateAttendance = useUpdateAttendanceMutation();
+  const busy = updateAttendance.isPending && !updateAttendance.isPaused;
+  const pendingState = busy ? updateAttendance.variables?.newState : undefined;
+  const locked = event.isCancelled || eventHasStarted(event) || answerNotOpenYet(event);
+  const trainer = event.user_state === 'AttendingAsTrainer';
+
+  const changeAttendance = (newState: EventAttendance) =>
+    updateAttendance.mutate(
+      { user, event, newState },
+      { onError: (error) => toast.error(userErrorMessage(error, 'events.information.attendanceUpdateError')) }
+    );
+
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-semibold">{t('coaching.eventCardTitle')}</p>
+          <p className="text-xs text-muted-foreground">{t('coaching.eventCardHint')}</p>
+        </div>
+        <div className="flex gap-2">
+          {trainer
+            ? <AnswerChip variant="success" icon={Megaphone} label={t('events.information.statusTrainer')} />
+            : <Button onClick={() => changeAttendance('AttendingAsTrainer')} variant="outline" className="flex-1" disabled={busy || locked}>
+              {pendingState === 'AttendingAsTrainer' ? <Spinner /> : <Megaphone className="size-4" />}
+              {t('events.information.attendAsTrainer')}
+            </Button>}
+          {trainer && (
+            <Button onClick={() => changeAttendance('Declined')} variant="outline" className="flex-1" disabled={busy || locked}>
+              {pendingState === 'Declined' ? <Spinner /> : <XCircle className="size-4" />}
+              {t('events.information.decline')}
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 export const EventInformation = ({ event, selectedEventPlace }: EventInformationProps) => {
   const { t, i18n } = useTranslation();
   // On wide screens the event list stays visible next to the event, so there is nothing to go back to.
@@ -479,6 +524,12 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
                 )}
               </CardContent>
             </Card>
+
+            {readOnly && !eventInThePast(event) && (
+              <Has perm={'event.signup.trainer'}>
+                <CoachAttendanceState event={event} />
+              </Has>
+            )}
 
             {readOnly ? (
               <Card>

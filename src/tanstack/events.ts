@@ -22,6 +22,8 @@ export const eventKeys = {
   all: ['events'] as const,
   list: (fetchMode: 'past' | 'upcoming') => [...eventKeys.all, fetchMode] as const,
   other: () => [...eventKeys.all, 'other'] as const,
+  coaching: () => [...eventKeys.all, 'coaching'] as const,
+  coachingTrainers: (ids: string[]) => [...eventKeys.coaching(), 'trainers', ids] as const,
   event: (id?: string) => [...eventKeys.all, id] as const,
   eventComments: (id?: string) => [...eventKeys.event(id), 'comments'] as const,
   eventBringOverview: (id?: string) => [...eventKeys.event(id), 'bringOverview'] as const,
@@ -37,7 +39,10 @@ export const eventKeys = {
 
 const EVENT_LIST_MODES = ['past', 'upcoming'] as const;
 
-type EventListSnapshot = Array<[ReturnType<typeof eventKeys.list>, EventsUserView[] | undefined]>;
+/** The cached event lists an answer changes: both list modes and the coach page. */
+const eventListKeys = () => [...EVENT_LIST_MODES.map((mode) => eventKeys.list(mode)), eventKeys.coaching()];
+
+type EventListSnapshot = Array<[ReturnType<typeof eventListKeys>[number], EventsUserView[] | undefined]>;
 
 /**
  * Invalidates every events query (both lists, details, recurring series, ...). Mutations return this
@@ -50,13 +55,17 @@ export const invalidateEvents = (excludeEventId?: string) =>
   });
 
 const invalidateEventLists = () =>
-  Promise.all(EVENT_LIST_MODES.map((mode) => queryClient.invalidateQueries({ queryKey: eventKeys.list(mode), exact: true })));
+  Promise.all([
+    ...EVENT_LIST_MODES.map((mode) => queryClient.invalidateQueries({ queryKey: eventKeys.list(mode), exact: true })),
+    // Prefix match: the coach page's events and its trainers.
+    queryClient.invalidateQueries({ queryKey: eventKeys.coaching() }),
+  ]);
 
 const cancelEventLists = () =>
-  Promise.all(EVENT_LIST_MODES.map((mode) => queryClient.cancelQueries({ queryKey: eventKeys.list(mode), exact: true })));
+  Promise.all(eventListKeys().map((key) => queryClient.cancelQueries({ queryKey: key, exact: true })));
 
 const snapshotEventLists = (): EventListSnapshot =>
-  EVENT_LIST_MODES.map((mode) => [eventKeys.list(mode), queryClient.getQueryData<EventsUserView[]>(eventKeys.list(mode))]);
+  eventListKeys().map((key) => [key, queryClient.getQueryData<EventsUserView[]>(key)]);
 
 const restoreEventLists = (snapshot: EventListSnapshot) =>
   snapshot.forEach(([key, data]) => {
@@ -64,8 +73,8 @@ const restoreEventLists = (snapshot: EventListSnapshot) =>
   });
 
 const updateEventLists = (updater: (events: EventsUserView[]) => EventsUserView[]) =>
-  EVENT_LIST_MODES.forEach((mode) =>
-    queryClient.setQueryData<EventsUserView[]>(eventKeys.list(mode), (old) => (old ? updater(old) : old))
+  eventListKeys().forEach((key) =>
+    queryClient.setQueryData<EventsUserView[]>(key, (old) => (old ? updater(old) : old))
   );
 
 /** Applies an optimistic change to an event in both lists and in its detail cache. */
@@ -103,6 +112,21 @@ export const useOtherEvents = (enabled: boolean) =>
     queryKey: eventKeys.other(),
     enabled,
     queryFn: () => EventRepository.fetchOtherEvents(),
+  });
+
+/** Coach page: upcoming events of all groups the user can see. */
+export const useCoachingEvents = () =>
+  useQuery<EventsUserView[]>({
+    queryKey: eventKeys.coaching(),
+    queryFn: () => EventRepository.fetchCoachingEvents(),
+  });
+
+/** Trainers of the given events. */
+export const useTrainers = (eventIds: string[]) =>
+  useQuery({
+    queryKey: eventKeys.coachingTrainers(eventIds),
+    enabled: eventIds.length > 0,
+    queryFn: () => EventRepository.fetchTrainers(eventIds),
   });
 
 export const useEvent = (eventId?: string) =>

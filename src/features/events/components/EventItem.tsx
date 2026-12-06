@@ -1,4 +1,4 @@
-import { sideBar } from '@/components/list/ListParts';
+import { sideBar, SideBarTone } from '@/components/list/ListParts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Item } from '@/components/ui/item';
@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { answerDeadlineExpired, answerNotOpenYet, eventHasStarted, eventInThePast, EventsUserView } from '@/types/supabaseTypes';
 import { format, isBefore, isSameDay } from 'date-fns';
 import { Ban, Check, Clock, Hourglass, MapPin, Megaphone, UserCheck, Users, UserX, X } from 'lucide-react';
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlaceType } from '../types';
 
@@ -22,6 +22,11 @@ type EventItemProps = {
   readOnly?: boolean;
   /** Open next to the list on wide screens. */
   selected?: boolean;
+  /** Coach page: left edge, text after the group name, extra lines and the right-hand action instead of the answer. */
+  tone?: SideBarTone;
+  groupDetail?: string;
+  extra?: ReactNode;
+  action?: ReactNode;
 };
 
 const parsePlace = (place: string | null): PlaceType => {
@@ -196,7 +201,7 @@ const EventAnswer = ({
   return <AnswerStatus state={event.user_state} />;
 };
 
-export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanceUpdating, readOnly = false, selected = false }: EventItemProps) => {
+export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanceUpdating, readOnly = false, selected = false, tone, groupDetail, extra, action }: EventItemProps) => {
   const { t, i18n } = useTranslation();
 
   const place = parsePlace(event.place);
@@ -242,7 +247,7 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
         'cursor-pointer flex-nowrap gap-3',
         selected && 'bg-primary/5 ring-1 ring-primary/40',
         sideBar(
-          event.isCancelled
+          tone ?? (event.isCancelled
             ? 'neutral'
             : needsAnswer
               ? 'warning'
@@ -252,7 +257,7 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
                   ? 'error'
                   : event.user_state === 'Waiting' || event.user_state === 'WaitingAsTrial' || event.user_state === 'RequestedAttendance'
                     ? 'info'
-                    : 'neutral'
+                    : 'neutral')
         )
       )}
     >
@@ -270,6 +275,7 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
           <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             <Users className="size-3.5 shrink-0" />
             <span className="truncate">{event.group.name}</span>
+            {groupDetail && <span className="shrink-0 tabular-nums">· {groupDetail}</span>}
           </span>
         )}
         {locationName && (
@@ -278,20 +284,21 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
             <span className="truncate">{locationName}</span>
           </span>
         )}
+        {extra}
         {hint && (
           <span className={cn('text-xs', hint.warn ? 'font-medium text-warning' : 'text-muted-foreground')}>{hint.text}</span>
         )}
       </div>
 
       <div className="flex shrink-0 items-center">
-        <EventAnswer event={event} readOnly={readOnly} attendEvent={attendEvent} declineEvent={declineEvent} attendanceUpdating={attendanceUpdating} />
+        {action ?? <EventAnswer event={event} readOnly={readOnly} attendEvent={attendEvent} declineEvent={declineEvent} attendanceUpdating={attendanceUpdating} />}
       </div>
     </Item>
   );
 };
 
 /** The same event as a table row, for the event table on wide screens. */
-export const EventRow = ({ event, onClick, attendEvent, declineEvent, attendanceUpdating, readOnly = false, selected = false }: EventItemProps) => {
+export const EventRow = ({ event, onClick, attendEvent, declineEvent, attendanceUpdating, readOnly = false, selected = false, extra, action }: EventItemProps) => {
   const { i18n } = useTranslation();
   const start = new Date(event.startingDateTime);
   const end = new Date(event.endDateTime);
@@ -348,8 +355,9 @@ export const EventRow = ({ event, onClick, attendEvent, declineEvent, attendance
           </span>
         )}
       </TableCell>
+      {extra !== undefined && <TableCell>{extra}</TableCell>}
       <TableCell className="pr-4">
-        <EventAnswer event={event} readOnly={readOnly} attendEvent={attendEvent} declineEvent={declineEvent} attendanceUpdating={attendanceUpdating} />
+        {action ?? <EventAnswer event={event} readOnly={readOnly} attendEvent={attendEvent} declineEvent={declineEvent} attendanceUpdating={attendanceUpdating} />}
       </TableCell>
     </TableRow>
   );

@@ -2,14 +2,18 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { useIsWide } from '@/hooks/use-mobile';
 import { CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ReactNode } from 'react';
 import { Outlet, useMatch } from 'react-router';
 import EventScreen from './EventList';
 
-/** /training/list and /training/event/:id: on wide screens the event table stays and the event opens in a panel on the right. */
-const EventsSplitView = () => {
+/**
+ * An event list and its event page (`eventPath` matches the page, with :selectedEventId): on wide screens
+ * the list stays and the event opens in a panel on the right. Phones and tablets show one page at a time.
+ */
+export const EventSplitLayout = ({ eventPath, list }: { eventPath: string; list: (selectedEventId?: string) => ReactNode }) => {
   const { t } = useTranslation();
   const isWide = useIsWide();
-  const selectedEventId = useMatch('/training/event/:selectedEventId')?.params.selectedEventId;
+  const selectedEventId = useMatch(eventPath)?.params.selectedEventId;
 
   if (!isWide) return <Outlet />;
 
@@ -18,7 +22,7 @@ const EventsSplitView = () => {
   return (
     <div className="flex h-svh">
       <div className="w-full min-w-0 max-w-[52rem] overflow-y-auto">
-        <EventScreen selectedEventId={selectedEventId} />
+        {list(selectedEventId)}
       </div>
       <aside className="flex min-w-[22.5rem] flex-1 flex-col overflow-y-auto border-l bg-muted/30">
         {selectedEventId ? <Outlet /> : (
@@ -34,5 +38,10 @@ const EventsSplitView = () => {
     </div>
   );
 };
+
+/** /training/list and /training/event/:id. */
+const EventsSplitView = () => (
+  <EventSplitLayout eventPath="/training/event/:selectedEventId" list={(id) => <EventScreen selectedEventId={id} />} />
+);
 
 export default EventsSplitView;
