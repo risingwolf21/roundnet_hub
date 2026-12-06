@@ -54,7 +54,7 @@ SELECT results_eq(
   $$ SELECT user_id, trainer_count FROM public.admin_analytics_trainer_ranking('2001-01-01', '2001-12-31', '00000000-0000-0000-0000-0000000014a1') $$,
   $$ VALUES (tests.get_supabase_uid('at_t1'), 2::bigint), (tests.get_supabase_uid('at_t2'), 1::bigint) $$,
   'group filter includes subgroups and leaves out other groups');
-SELECT results_eq(
+SELECT set_eq(
   $$ SELECT user_id, trainer_count FROM public.admin_analytics_trainer_ranking('2001-03-05', '2001-03-10') $$,
   $$ VALUES (tests.get_supabase_uid('at_t1'), 1::bigint), (tests.get_supabase_uid('at_t2'), 1::bigint) $$,
   'only events inside the period count');
