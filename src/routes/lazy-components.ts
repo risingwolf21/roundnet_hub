@@ -29,6 +29,8 @@ export const AnnouncementList = lazyWithRetry(() => import('@/features/announcem
 export const AnnouncementPage = lazyWithRetry(() => import('@/features/announcements/AnnouncementPage'));
 export const GameList = lazyWithRetry(() => import('@/features/games/GameList'));
 export const Leaderboard = lazyWithRetry(() => import('@/features/games/Leaderboard'));
+export const CoachingSplitView = lazyWithRetry(() => import('@/features/coaching/CoachingSplitView'));
+export const CoachingPage = lazyWithRetry(() => import('@/features/coaching/CoachingPage'));
 export const ConstellationsPage = lazyWithRetry(() => import('@/features/constellations/ConstellationsPage'));
 export const MatchInformation = lazyWithRetry(() => import('@/features/games/MatchInformation'));
 export const HomePage = lazyWithRetry(() => import('@/features/homepage/HomePage'));
