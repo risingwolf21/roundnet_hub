@@ -402,6 +402,12 @@ const createRouter = (user: UserWithGroups | null) =>
                   </Has>
                 },
                 {
+                  path: 'analytics/:report',
+                  element: <Has perm={'admin.analytics.view'} fallback={<Pages.UnauthorizedRouteElement />}>
+                    <Pages.AdminAnalytics />
+                  </Has>
+                },
+                {
                   path: 'grants',
                   element: (
                     <Has perm={'grants.manage'}>
