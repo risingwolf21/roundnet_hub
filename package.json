@@ -147,7 +147,7 @@
     "rollup-plugin-visualizer": "6.0.5",
     "selenium-webdriver": "4.40.0",
     "supabase": "3.4.0",
-    "ts-jest": "29.4.6",
+    "ts-jest": "29.4.15",
     "typescript-eslint": "8.56.0",
     "vite": "7.3.2",
     "vite-node": "3.2.4",
