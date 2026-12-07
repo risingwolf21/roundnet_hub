@@ -2367,6 +2367,7 @@ export type Database = {
           rrule: string
           timezone: string
           title: string
+          needs_trainer: boolean
           trials_open: boolean
           until: string | null
         }
@@ -2395,6 +2396,7 @@ export type Database = {
           rrule: string
           timezone?: string
           title?: string
+          needs_trainer?: boolean
           trials_open?: boolean
           until?: string | null
         }
@@ -2423,6 +2425,7 @@ export type Database = {
           rrule?: string
           timezone?: string
           title?: string
+          needs_trainer?: boolean
           trials_open?: boolean
           until?: string | null
         }
@@ -2578,6 +2581,7 @@ export type Database = {
           series_id: string | null
           startingDateTime: string
           title: string
+          needs_trainer: boolean
           trials_open: boolean
         }
         Insert: {
@@ -2606,6 +2610,7 @@ export type Database = {
           series_id?: string | null
           startingDateTime: string
           title?: string
+          needs_trainer?: boolean
           trials_open?: boolean
         }
         Update: {
@@ -2634,6 +2639,7 @@ export type Database = {
           series_id?: string | null
           startingDateTime?: string
           title?: string
+          needs_trainer?: boolean
           trials_open?: boolean
         }
         Relationships: [
@@ -3745,6 +3751,7 @@ export type Database = {
           series_id: string | null
           startingDateTime: string | null
           title: string | null
+          needs_trainer: boolean | null
           trials_open: boolean | null
           user_group_role: Database["public"]["Enums"]["GroupRole"] | null
           user_state: Database["public"]["Enums"]["EventAttendance"] | null

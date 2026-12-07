@@ -35,7 +35,9 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
   // eslint-disable-next-line @eslint-react/naming-convention/use-state
   const [today] = useState(() => new Date());
 
-  const { data: events = [], isLoading, error, refetch } = useCoachingEvents();
+  const { data: allEvents = [], isLoading, error, refetch } = useCoachingEvents();
+  // Events switched to "Trainer benötigt" off (e.g. a Christmas party) are not listed.
+  const events = useMemo(() => allEvents.filter((x) => x.needs_trainer !== false), [allEvents]);
   const eventIds = useMemo(() => events.map((x) => x.id), [events]);
   const trainers = useTrainers(eventIds);
   const updateAttendance = useUpdateAttendanceMutation();

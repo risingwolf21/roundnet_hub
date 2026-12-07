@@ -272,7 +272,9 @@
       "trialsOpen": "Open for trial training",
       "trialsOpenHint": "Trial members and guests see the event and can sign up.",
       "trialSeatsLimit": "Limit trial seats",
-      "maxTrialAttendeesHint": "Without a limit there are unlimited trial seats."
+      "maxTrialAttendeesHint": "Without a limit there are unlimited trial seats.",
+      "needsTrainer": "Needs a coach",
+      "needsTrainerHint": "Off: not listed under Coaching, e.g. for a Christmas party."
     },
     "information": {
       "answerDeadlineExceededTitle": "Registration period expired",

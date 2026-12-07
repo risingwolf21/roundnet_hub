@@ -134,6 +134,7 @@ export type EventsUserView = {
   user_group_role: GroupRole | null;
   constellations_enabled: boolean;
   series_id: string | null;
+  needs_trainer: boolean;
 };
 
 export type EventGroupsView = {
