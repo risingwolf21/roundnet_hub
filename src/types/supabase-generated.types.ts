@@ -3018,6 +3018,261 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_item_images: {
+        Row: {
+          id: string
+          item: string
+          path: string
+          position: number
+        }
+        Insert: {
+          id?: string
+          item: string
+          path: string
+          position?: number
+        }
+        Update: {
+          id?: string
+          item?: string
+          path?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_item_images_item_fkey"
+            columns: ["item"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_item_variants: {
+        Row: {
+          id: string
+          item: string
+          position: number
+          stock: number
+          value1: string
+          value2: string
+        }
+        Insert: {
+          id?: string
+          item: string
+          position?: number
+          stock?: number
+          value1?: string
+          value2?: string
+        }
+        Update: {
+          id?: string
+          item?: string
+          position?: number
+          stock?: number
+          value1?: string
+          value2?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_item_variants_item_fkey"
+            columns: ["item"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_items: {
+        Row: {
+          archived_at: string | null
+          axis1: string | null
+          axis2: string | null
+          created_at: string
+          description: string
+          group: string
+          id: string
+          name: string
+          price_cents: number
+          size_chart_path: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          axis1?: string | null
+          axis2?: string | null
+          created_at?: string
+          description?: string
+          group: string
+          id?: string
+          name: string
+          price_cents: number
+          size_chart_path?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          axis1?: string | null
+          axis2?: string | null
+          created_at?: string
+          description?: string
+          group?: string
+          id?: string
+          name?: string
+          price_cents?: number
+          size_chart_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_items_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_group"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_items_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_groups_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_order_lines: {
+        Row: {
+          id: string
+          item: string | null
+          item_name: string
+          order: string
+          quantity: number
+          unit_price_cents: number
+          variant: string | null
+          variant_label: string
+        }
+        Insert: {
+          id?: string
+          item?: string | null
+          item_name: string
+          order: string
+          quantity: number
+          unit_price_cents: number
+          variant?: string | null
+          variant_label?: string
+        }
+        Update: {
+          id?: string
+          item?: string | null
+          item_name?: string
+          order?: string
+          quantity?: number
+          unit_price_cents?: number
+          variant?: string | null
+          variant_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_order_lines_item_fkey"
+            columns: ["item"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_order_lines_order_fkey"
+            columns: ["order"]
+            isOneToOne: false
+            referencedRelation: "shop_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_order_lines_variant_fkey"
+            columns: ["variant"]
+            isOneToOne: false
+            referencedRelation: "shop_item_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_orders: {
+        Row: {
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          group: string
+          handed_out_at: string | null
+          handed_out_by: string | null
+          id: string
+          paid_at: string | null
+          paid_by: string | null
+          user: string | null
+        }
+        Insert: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          group: string
+          handed_out_at?: string | null
+          handed_out_by?: string | null
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          user?: string | null
+        }
+        Update: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          group?: string
+          handed_out_at?: string | null
+          handed_out_by?: string | null
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          user?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_orders_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_group"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_groups_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_handed_out_by_fkey"
+            columns: ["handed_out_by"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_paid_by_fkey"
+            columns: ["paid_by"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_user_fkey"
+            columns: ["user"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_costs: {
         Row: {
           amount: number
@@ -3719,10 +3974,12 @@ export type Database = {
         Args: { p_announcement: string }
         Returns: boolean
       }
+      can_manage_shop: { Args: { p_group: string }; Returns: boolean }
       can_see_announcement: {
         Args: { p_announcement: string }
         Returns: boolean
       }
+      can_see_shop: { Args: { p_group: string }; Returns: boolean }
       check_reply_to: {
         Args: {
           value: string
@@ -4154,6 +4411,25 @@ export type Database = {
           duration_s: number
           until: string
         }[]
+      }
+      shop_cancel_order: { Args: { p_order: string }; Returns: undefined }
+      shop_item_group: { Args: { p_item: string }; Returns: string }
+      shop_my_groups: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          can_manage: boolean
+          color: string
+          group: string
+          name: string
+        }[]
+      }
+      shop_place_order: {
+        Args: { p_quantity: number; p_variant: string }
+        Returns: string
+      }
+      shop_set_order_status: {
+        Args: { p_handed_out?: boolean; p_order: string; p_paid?: boolean }
+        Returns: undefined
       }
       trial_events_used: {
         Args: {

@@ -35,6 +35,7 @@ import {
   Megaphone,
   Plus,
   Receipt,
+  ShoppingBag,
   Swords,
   Target,
   Trophy,
@@ -383,6 +384,7 @@ const HomePage = () => {
     { key: 'drinks-payments', label: t('browse.payment'), path: '/drinks/payments', icon: <Euro />, feat: 'drinks' },
     { key: 'costs', label: t('navigation.costs'), path: '/costs', icon: <Receipt />, feat: 'costs' },
     { key: 'bundesliga', label: t('navigation.bundesliga'), path: '/bundesliga', icon: <Trophy />, feat: 'bundesliga' },
+    { key: 'shop', label: t('navigation.shop'), path: '/shop', icon: <ShoppingBag />, feat: 'shop' },
   ];
 
   return (

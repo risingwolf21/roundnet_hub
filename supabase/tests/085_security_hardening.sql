@@ -234,7 +234,14 @@ SELECT set_eq(
     'public.can_manage_announcement',
     'public.create_announcement',
     'public.mark_announcement_read',
-    'public.announcement_read_status'
+    'public.announcement_read_status',
+    'public.can_manage_shop',
+    'public.can_see_shop',
+    'public.shop_item_group',
+    'public.shop_my_groups',
+    'public.shop_place_order',
+    'public.shop_cancel_order',
+    'public.shop_set_order_status'
   ],
   'only allow-listed SECURITY DEFINER functions are executable by authenticated'
 );

@@ -49,7 +49,8 @@ export type Permission =
   | 'games.create.guest-player.with_index'
   | 'testlab'
   | 'games.admin.merge_accounts'
-  | 'playerzone.refresh';
+  | 'playerzone.refresh'
+  | 'shop.manage';
 
 export type Feature =
   | 'announcements'
@@ -63,4 +64,5 @@ export type Feature =
   | 'events.trials.guests'
   | 'events.transformations'
   | 'games'
-  | 'items';
+  | 'items'
+  | 'shop';
