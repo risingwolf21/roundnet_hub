@@ -11,8 +11,10 @@ const SUB = 'c0ac0000-0000-0000-0000-0000000000a2';
 const TRAINERS = 'c0ac0000-0000-0000-0000-0000000000a3';
 const EVENT_SUB = 'c0ac0000-0000-0000-0000-0000000000e1';
 const EVENT_PARENT = 'c0ac0000-0000-0000-0000-0000000000e2';
+const EVENT_PARTY = 'c0ac0000-0000-0000-0000-0000000000e3';
 const TITLE_SUB = `E2E Coaching Sub ${stamp}`;
 const TITLE_PARENT = `E2E Coaching Parent ${stamp}`;
+const TITLE_PARTY = `E2E Coaching Party ${stamp}`;
 const coachEmail = `e2e_coach_${stamp}@test.com`;
 const otherEmail = `e2e_coach_other_${stamp}@test.com`;
 
@@ -55,8 +57,9 @@ test.describe('Coach page', () => {
     await admin.from('events').upsert([
       { id: EVENT_SUB, title: TITLE_SUB, description: '—', startingDateTime: start, endDateTime: end, group: SUB },
       { id: EVENT_PARENT, title: TITLE_PARENT, description: '—', startingDateTime: start, endDateTime: end, group: PARENT },
+      { id: EVENT_PARTY, title: TITLE_PARTY, description: '—', startingDateTime: start, endDateTime: end, group: PARENT, needs_trainer: false },
     ]).throwOnError();
-    await admin.from('event_attendance_user_mapping').delete().in('event', [EVENT_SUB, EVENT_PARENT]);
+    await admin.from('event_attendance_user_mapping').delete().in('event', [EVENT_SUB, EVENT_PARENT, EVENT_PARTY]);
     await admin.from('event_attendance_user_mapping').insert({ user: otherId, event: EVENT_PARENT, state: 'AttendingAsTrainer' }).throwOnError();
   });
 
@@ -70,6 +73,8 @@ test.describe('Coach page', () => {
 
     await expect(row(TITLE_PARENT).getByText(`Kollegin ${stamp}`)).toBeVisible();
     await expect(row(TITLE_SUB).getByText('Noch kein Trainer', { exact: true })).toBeVisible();
+    // An event switched to "Trainer benötigt" off is not listed.
+    await expect(page.getByText(TITLE_PARTY)).toHaveCount(0);
 
     await row(TITLE_SUB).getByRole('button', { name: 'Als Trainer übernehmen' }).click();
     await expect.poll(() => stateFor(EVENT_SUB, coachId)).toBe('AttendingAsTrainer');
@@ -87,7 +92,7 @@ test.describe('Coach page', () => {
 
   test.afterAll(async () => {
     try {
-      const events = [EVENT_SUB, EVENT_PARENT];
+      const events = [EVENT_SUB, EVENT_PARENT, EVENT_PARTY];
       await admin.from('event_attendance_user_mapping').delete().in('event', events);
       await admin.from('events').delete().in('id', events);
       await admin.from('group_user_mapping').delete().in('group', [PARENT, SUB, TRAINERS]);

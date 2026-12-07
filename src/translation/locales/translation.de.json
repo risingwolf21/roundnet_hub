@@ -272,7 +272,9 @@
       "trialsOpen": "Offen für Probetraining",
       "trialsOpenHint": "Probe-Mitglieder und Gäste sehen das Event und können zusagen.",
       "trialSeatsLimit": "Probeplätze begrenzen",
-      "maxTrialAttendeesHint": "Ohne Begrenzung gibt es beliebig viele Probeplätze."
+      "maxTrialAttendeesHint": "Ohne Begrenzung gibt es beliebig viele Probeplätze.",
+      "needsTrainer": "Trainer benötigt",
+      "needsTrainerHint": "Aus: erscheint nicht unter Trainereinsätze, z. B. bei einer Weihnachtsfeier."
     },
     "information": {
       "answerDeadlineExceededTitle": "Anmeldezeitraum vorbei",

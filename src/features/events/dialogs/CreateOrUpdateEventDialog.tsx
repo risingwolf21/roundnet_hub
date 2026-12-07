@@ -50,6 +50,7 @@ const createEmptyEvent = () => ({
   maxAttendees: null,
   max_trial_attendees: null,
   trials_open: false,
+  needs_trainer: true,
   required_item: null,
   answerDeadline: null,
   answerStart: formatDateToDatabase(
@@ -89,6 +90,7 @@ const buildSeriesFromEvent = (
     max_attendees: ev.maxAttendees ?? null,
     max_trial_attendees: ev.max_trial_attendees ?? null,
     trials_open: ev.trials_open ?? false,
+    needs_trainer: ev.needs_trainer ?? true,
     required_item: ev.required_item ?? null,
     items_enabled: items.length > 0,
     constellations_enabled: ev.constellations_enabled ?? false,
@@ -731,6 +733,14 @@ export const CreateOrUpdateEventDialog = ({
                 </div>
               </ToggleRow>
             </Has>
+
+            <ToggleRow
+              id="event-needs-trainer"
+              title={t('events.creation.needsTrainer')}
+              description={t('events.creation.needsTrainerHint')}
+              checked={editedEvent.needs_trainer ?? true}
+              onCheckedChange={(checked) => patch({ needs_trainer: checked })}
+            />
           </FormSection>
 
           <Has feat={["items", "games"]} any>
