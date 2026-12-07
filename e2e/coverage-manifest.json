@@ -567,6 +567,18 @@
         {
           "id": "shop.order.cancel",
           "title": "Mitglied storniert eine offene Bestellung"
+        },
+        {
+          "id": "shop.round.create",
+          "title": "Verwalter legt eine Sammelbestellung mit eigenem Feld an und öffnet sie"
+        },
+        {
+          "id": "shop.round.order",
+          "title": "Mitglied legt Artikel mit Feldwerten in den Warenkorb und schickt die Bestellung ab"
+        },
+        {
+          "id": "shop.round.csv",
+          "title": "Verwalter schließt die Sammelbestellung und lädt die Lieferantenliste"
         }
       ]
     },

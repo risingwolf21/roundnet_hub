@@ -3018,6 +3018,53 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_item_fields: {
+        Row: {
+          id: string
+          item: string
+          kind: string
+          label: string
+          max_length: number | null
+          max_value: number | null
+          min_value: number | null
+          options: string[]
+          position: number
+          required: boolean
+        }
+        Insert: {
+          id?: string
+          item: string
+          kind: string
+          label: string
+          max_length?: number | null
+          max_value?: number | null
+          min_value?: number | null
+          options?: string[]
+          position?: number
+          required?: boolean
+        }
+        Update: {
+          id?: string
+          item?: string
+          kind?: string
+          label?: string
+          max_length?: number | null
+          max_value?: number | null
+          min_value?: number | null
+          options?: string[]
+          position?: number
+          required?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_item_fields_item_fkey"
+            columns: ["item"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_item_images: {
         Row: {
           id: string
@@ -3093,6 +3140,7 @@ export type Database = {
           id: string
           name: string
           price_cents: number
+          round: string | null
           size_chart_path: string | null
         }
         Insert: {
@@ -3105,6 +3153,7 @@ export type Database = {
           id?: string
           name: string
           price_cents: number
+          round?: string | null
           size_chart_path?: string | null
         }
         Update: {
@@ -3117,6 +3166,7 @@ export type Database = {
           id?: string
           name?: string
           price_cents?: number
+          round?: string | null
           size_chart_path?: string | null
         }
         Relationships: [
@@ -3138,6 +3188,7 @@ export type Database = {
       }
       shop_order_lines: {
         Row: {
+          fields: Json
           id: string
           item: string | null
           item_name: string
@@ -3148,6 +3199,7 @@ export type Database = {
           variant_label: string
         }
         Insert: {
+          fields?: Json
           id?: string
           item?: string | null
           item_name: string
@@ -3158,6 +3210,7 @@ export type Database = {
           variant_label?: string
         }
         Update: {
+          fields?: Json
           id?: string
           item?: string | null
           item_name?: string
@@ -3202,6 +3255,7 @@ export type Database = {
           id: string
           paid_at: string | null
           paid_by: string | null
+          round: string | null
           user: string | null
         }
         Insert: {
@@ -3214,6 +3268,7 @@ export type Database = {
           id?: string
           paid_at?: string | null
           paid_by?: string | null
+          round?: string | null
           user?: string | null
         }
         Update: {
@@ -3226,6 +3281,7 @@ export type Database = {
           id?: string
           paid_at?: string | null
           paid_by?: string | null
+          round?: string | null
           user?: string | null
         }
         Relationships: [
@@ -3269,6 +3325,50 @@ export type Database = {
             columns: ["user"]
             isOneToOne: false
             referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_rounds: {
+        Row: {
+          arrived_at: string | null
+          closed_at: string | null
+          closes_at: string
+          created_at: string
+          group: string
+          id: string
+          name: string
+          opened_at: string | null
+          reminder_sent_at: string | null
+        }
+        Insert: {
+          arrived_at?: string | null
+          closed_at?: string | null
+          closes_at: string
+          created_at?: string
+          group: string
+          id?: string
+          name: string
+          opened_at?: string | null
+          reminder_sent_at?: string | null
+        }
+        Update: {
+          arrived_at?: string | null
+          closed_at?: string | null
+          closes_at?: string
+          created_at?: string
+          group?: string
+          id?: string
+          name?: string
+          opened_at?: string | null
+          reminder_sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_rounds_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_group"
             referencedColumns: ["id"]
           },
         ]
@@ -4430,6 +4530,10 @@ export type Database = {
       shop_set_order_status: {
         Args: { p_handed_out?: boolean; p_order: string; p_paid?: boolean }
         Returns: undefined
+      }
+      shop_submit_round_order: {
+        Args: { p_lines: Json; p_round: string }
+        Returns: string
       }
       trial_events_used: {
         Args: {

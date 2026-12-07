@@ -18,6 +18,8 @@ const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
   { match: (e) => e.hint === 'shop_out_of_stock', key: 'errors.reasons.shopOutOfStock' },
   { match: (e) => e.hint === 'shop_order_locked', key: 'errors.reasons.shopOrderLocked' },
   { match: (e) => e.hint === 'shop_order_cancelled', key: 'errors.reasons.shopOrderCancelled' },
+  { match: (e) => e.hint === 'shop_round_closed', key: 'errors.reasons.shopRoundClosed' },
+  { match: (e) => e.hint === 'shop_field_invalid', key: 'errors.reasons.shopFieldInvalid' },
   { match: (e) => e.message.includes('announcements are off'), key: 'errors.reasons.announcementsOff' },
   { match: (e) => e.message.includes('not a member of every group'), key: 'errors.reasons.notMemberOfEveryGroup' },
   { match: (e) => /not a member of the|membership in group required|not in group/.test(e.message), key: 'errors.reasons.notGroupMember' },

@@ -16,52 +16,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { ItemPhoto, useMoney } from './ShopParts';
+import { AxisOptions, ItemPhoto, useMoney } from './ShopParts';
 
 const LOW_STOCK = 3;
 
 const unique = (values: string[]) => [...new Set(values)];
-
-/** Visible options of one variant axis; options without stock (for the other choice) are struck through. */
-const AxisOptions = ({
-  label,
-  options,
-  value,
-  isOut,
-  onChange,
-}: {
-  label: string;
-  options: string[];
-  value: string | null;
-  isOut: (option: string) => boolean;
-  onChange: (value: string) => void;
-}) => (
-  <div className="flex flex-col gap-2">
-    <p className="text-sm font-medium">{label}</p>
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
-      {options.map((option) => {
-        const out = isOut(option);
-        return (
-          <button
-            key={option}
-            type="button"
-            role="radio"
-            aria-checked={value === option}
-            disabled={out}
-            onClick={() => onChange(option)}
-            className={cn(
-              'h-10 min-w-12 rounded-lg border px-3 text-sm font-medium',
-              value === option ? 'border-primary bg-primary/10 text-primary' : 'bg-card',
-              out && 'text-muted-foreground line-through opacity-60'
-            )}
-          >
-            {option}
-          </button>
-        );
-      })}
-    </div>
-  </div>
-);
 
 const ItemDetail = ({ item }: { item: ShopItem }) => {
   const { t } = useTranslation();
@@ -191,7 +150,7 @@ const ShopItemPage = () => {
   const { user } = useGrants();
   const { itemId } = useParams();
   const { data: items, isLoading, error, refetch } = useShopItems();
-  const item = items?.find((x) => x.id === itemId && !x.archived_at);
+  const item = items?.find((x) => x.id === itemId && !x.archived_at && !x.round);
 
   return (
     <div>

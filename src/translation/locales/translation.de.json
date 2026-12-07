@@ -1186,7 +1186,9 @@
       "unknown": "Bitte versuche es erneut.",
       "shopOutOfStock": "Davon ist nicht mehr genug auf Lager. Wähl eine andere Variante oder eine kleinere Anzahl.",
       "shopOrderLocked": "Bezahlte oder ausgegebene Bestellungen kann nur die Shop-Verwaltung stornieren.",
-      "shopOrderCancelled": "Diese Bestellung ist storniert."
+      "shopOrderCancelled": "Diese Bestellung ist storniert.",
+      "shopRoundClosed": "Der Bestellschluss ist vorbei.",
+      "shopFieldInvalid": "Eine Angabe passt nicht. Prüfe die Felder und versuche es erneut."
     },
     "route": {
       "title": "Etwas ist schiefgelaufen",
@@ -1466,7 +1468,8 @@
         "item_handover": "Schlüsselübergabe",
         "drink_payment_fulfilled": "Zahlung bestätigt",
         "announcement_created": "Neue Ankündigung",
-        "announcement_comment_created": "Neuer Kommentar zu einer Ankündigung"
+        "announcement_comment_created": "Neuer Kommentar zu einer Ankündigung",
+        "shop_round_reminder": "Erinnerung: Sammelbestellung endet bald"
       },
       "categoryAnnouncements": "Ankündigungen"
     },
@@ -2772,7 +2775,9 @@
       "cancelledHint": "Diese Bestellung wurde storniert.",
       "cannotCancel": "Bezahlte oder ausgegebene Bestellungen kann nur die Shop-Verwaltung stornieren.",
       "notFound": "Bestellung nicht gefunden",
-      "notFoundDescription": "Sie gehört jemand anderem oder wurde gelöscht."
+      "notFoundDescription": "Sie gehört jemand anderem oder wurde gelöscht.",
+      "fromRound": "Sammelbestellung: {{name}}",
+      "stepArrived": "Ware ist da"
     },
     "manage": {
       "title": "Shop verwalten",
@@ -2846,7 +2851,124 @@
       "archiveDescription": "Der Artikel verschwindet aus dem Shop. Offene Bestellungen bleiben erhalten, und du kannst ihn wiederherstellen.",
       "archived": "Artikel archiviert",
       "restore": "Wiederherstellen",
-      "restored": "Artikel wiederhergestellt"
+      "restored": "Artikel wiederhergestellt",
+      "fields": "Eigene Felder",
+      "fieldsHint": "Was Mitglieder pro Stück angeben, z. B. Name und Nummer auf dem Trikot. Die Werte stehen in der Liste für den Lieferanten.",
+      "fieldLabel": "Bezeichnung",
+      "fieldLabelPlaceholder": "z. B. Name auf dem Trikot",
+      "removeField": "Feld {{index}} entfernen",
+      "fieldKind": "Art",
+      "fieldKinds": {
+        "text": "Text",
+        "number": "Zahl",
+        "choice": "Auswahl"
+      },
+      "fieldMaxLength": "Höchstens Zeichen",
+      "fieldMin": "Kleinste Zahl",
+      "fieldMax": "Größte Zahl",
+      "fieldOptions": "Optionen",
+      "fieldOptionsPlaceholder": "z. B. kurz, lang",
+      "fieldRequired": "Pflichtfeld",
+      "fieldInvalid": "Bitte Bezeichnung angeben; eine Auswahl braucht Optionen, die kleinste Zahl darf nicht größer als die größte sein.",
+      "addField": "Feld hinzufügen"
+    },
+    "round": {
+      "title": "Sammelbestellung",
+      "sectionTitle": "Sammelbestellungen",
+      "deadline": "Bestellschluss: {{date}}",
+      "ordered": "Bestellt",
+      "manage": "Sammelbestellung verwalten",
+      "notFound": "Sammelbestellung nicht gefunden",
+      "notFoundDescription": "Sie wurde gelöscht oder ist noch nicht geöffnet.",
+      "state": {
+        "draft": "Entwurf",
+        "open": "Offen",
+        "closed": "Geschlossen",
+        "arrived": "Ware ist da"
+      },
+      "stateHint": {
+        "draft": "Noch nicht geöffnet.",
+        "open": "Du kannst deine Bestellung bis zum Bestellschluss ändern.",
+        "closed": "Bestellschluss ist vorbei. Die Ware wird bestellt.",
+        "arrived": "Die Ware ist da und wird ausgegeben."
+      },
+      "draftHint": "Entwurf: Mitglieder sehen diese Sammelbestellung erst, wenn du sie öffnest.",
+      "items": "Artikel",
+      "addItem": "{{name}} hinzufügen",
+      "cart": "Dein Warenkorb",
+      "cartEmpty": "Noch leer. Tippe auf einen Artikel, um ihn hinzuzufügen.",
+      "removeLine": "{{name}} entfernen",
+      "lockedHint": "Deine Bestellung ist schon bezahlt und kann nicht mehr geändert werden.",
+      "yourOrder": "Deine Bestellung",
+      "noOrder": "Du hast bei dieser Sammelbestellung nicht bestellt.",
+      "cancelDescription": "Deine Bestellung wird storniert. Bis zum Bestellschluss kannst du neu bestellen.",
+      "updated": "Bestellung geändert",
+      "submitted": "Bestellung abgeschickt",
+      "update": "Bestellung ändern · {{total}}",
+      "submit": "Bestellung abschicken · {{total}}",
+      "optional": "(optional)",
+      "fieldRange": "Erlaubt: {{min}} bis {{max}}",
+      "fieldError": {
+        "required": "Bitte ausfüllen.",
+        "tooLong": "Höchstens {{max}} Zeichen.",
+        "number": "Bitte eine ganze Zahl eingeben.",
+        "range": "Diese Zahl ist nicht erlaubt.",
+        "choice": "Bitte eine Option wählen."
+      },
+      "chooseVariant": "Bitte eine Variante wählen.",
+      "fieldsPerPiece": "Die Angaben gelten für jedes Stück dieser Position. Für unterschiedliche Angaben füge den Artikel mehrmals hinzu.",
+      "updateLine": "Übernehmen · {{total}}",
+      "addToCart": "In den Warenkorb · {{total}}"
+    },
+    "rounds": {
+      "createTitle": "Neue Sammelbestellung",
+      "editTitle": "Sammelbestellung bearbeiten",
+      "reopenTitle": "Wieder öffnen",
+      "reopened": "Sammelbestellung wieder geöffnet",
+      "saved": "Gespeichert",
+      "created": "Sammelbestellung angelegt",
+      "basics": "Name und Bestellschluss",
+      "name": "Name",
+      "namePlaceholder": "z. B. Trikots 2027",
+      "closesOn": "Bestellschluss",
+      "closesAt": "Uhrzeit",
+      "deadlinePast": "Der Bestellschluss muss in der Zukunft liegen.",
+      "deadlineHint": "Danach schließt die Sammelbestellung automatisch. 24 Stunden vorher erinnert die App alle, die noch nicht bestellt haben.",
+      "reopen": "Wieder öffnen",
+      "create": "Anlegen",
+      "stateHint": {
+        "draft": "Nur Shop-Verwaltung sieht sie. Füge Artikel hinzu und öffne sie.",
+        "open": "Mitglieder können bis zum Bestellschluss bestellen.",
+        "closed": "Bestellschluss vorbei. Lade die Liste für den Lieferanten herunter.",
+        "arrived": "Die Ware ist da. Gib die Bestellungen aus."
+      },
+      "open": "Sammelbestellung öffnen",
+      "needsItems": "Füge zuerst mindestens einen Artikel hinzu.",
+      "openConfirm": "Sammelbestellung öffnen?",
+      "openDescription": "Alle Mitglieder der Gruppe sehen sie dann und können bis zum Bestellschluss bestellen.",
+      "opened": "Sammelbestellung geöffnet",
+      "close": "Jetzt schließen",
+      "closeConfirm": "Sammelbestellung schließen?",
+      "closeDescription": "Danach kann niemand mehr bestellen oder ändern. Du kannst sie wieder öffnen.",
+      "closed": "Sammelbestellung geschlossen",
+      "arrived": "Ware ist da",
+      "arrivedConfirm": "Ist die Ware da?",
+      "arrivedDescription": "Die Bestellungen erscheinen dann unter „Zum Ausgeben“.",
+      "arrivedDone": "Als angekommen markiert",
+      "items": "Artikel",
+      "itemArchived": "archiviert",
+      "summary": "Bestellübersicht",
+      "noOrders": "Noch keine Bestellungen.",
+      "totals_one": "{{pieces}} Stück aus {{count}} Bestellung · {{total}}",
+      "totals_other": "{{pieces}} Stück aus {{count}} Bestellungen · {{total}}",
+      "csv": "Liste für Lieferanten (CSV)",
+      "csvItem": "Artikel",
+      "csvBuyer": "Besteller",
+      "orders": "Bestellungen",
+      "delete": "Entwurf löschen",
+      "deleteConfirm": "Entwurf löschen?",
+      "deleteDescription": "Der Entwurf und seine Artikel werden gelöscht.",
+      "deleted": "Entwurf gelöscht"
     }
   }
 }

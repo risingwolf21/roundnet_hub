@@ -36,6 +36,8 @@ export const ShopItemPage = lazyWithRetry(() => import('@/features/shop/ShopItem
 export const ShopOrdersPage = lazyWithRetry(() => import('@/features/shop/ShopOrdersPage'));
 export const ShopOrderPage = lazyWithRetry(() => import('@/features/shop/ShopOrderPage'));
 export const ShopManagePage = lazyWithRetry(() => import('@/features/shop/ShopManagePage'));
+export const ShopRoundPage = lazyWithRetry(() => import('@/features/shop/ShopRoundPage'));
+export const ShopRoundManagePage = lazyWithRetry(() => import('@/features/shop/ShopRoundManagePage'));
 export const ConstellationsPage = lazyWithRetry(() => import('@/features/constellations/ConstellationsPage'));
 export const MatchInformation = lazyWithRetry(() => import('@/features/games/MatchInformation'));
 export const HomePage = lazyWithRetry(() => import('@/features/homepage/HomePage'));

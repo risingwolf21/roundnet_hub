@@ -1,7 +1,7 @@
 import { useGrants } from '@/features/auth/GrantsContext';
 import { compressImage } from '@/features/announcements/imageResize';
 import { queryClient } from '@/lib/queryClient';
-import { ShopItem, ShopItemDraft, ShopOrder, ShopRepository } from '@/repository/ShopRepository';
+import { ShopCartLine, ShopItem, ShopItemDraft, ShopOrder, ShopRepository, ShopRound, ShopRoundDraft } from '@/repository/ShopRepository';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const shopKeys = {
@@ -9,6 +9,7 @@ export const shopKeys = {
   groups: () => [...shopKeys.all, 'groups'] as const,
   items: () => [...shopKeys.all, 'items'] as const,
   orders: () => [...shopKeys.all, 'orders'] as const,
+  rounds: () => [...shopKeys.all, 'rounds'] as const,
 };
 
 export const useShopGroups = () => {
@@ -20,6 +21,8 @@ export const useShopItems = () => useQuery({ queryKey: shopKeys.items(), queryFn
 
 export const useShopOrders = () => useQuery({ queryKey: shopKeys.orders(), queryFn: () => ShopRepository.fetchOrders() });
 
+export const useShopRounds = () => useQuery({ queryKey: shopKeys.rounds(), queryFn: () => ShopRepository.fetchRounds() });
+
 /** Open = not cancelled and not yet both paid and handed out. */
 export const isOrderOpen = (order: ShopOrder) => !order.cancelled_at && !(order.paid_at && order.handed_out_at);
 
@@ -30,6 +33,35 @@ const invalidateAll = () => queryClient.invalidateQueries({ queryKey: shopKeys.a
 export const usePlaceShopOrder = () =>
   useMutation({
     mutationFn: ({ variant, quantity }: { variant: string; quantity: number }) => ShopRepository.placeOrder(variant, quantity),
+    onSettled: invalidateAll,
+  });
+
+export const useSubmitRoundOrder = () =>
+  useMutation({
+    mutationFn: ({ round, lines }: { round: string; lines: ShopCartLine[] }) => ShopRepository.submitRoundOrder(round, lines),
+    onSettled: invalidateAll,
+  });
+
+/** Creates a round (no id) or changes it; `reopen` also takes a closed round back to taking orders. Returns the round id. */
+export const useSaveShopRound = () =>
+  useMutation({
+    mutationFn: async ({ id, draft, reopen }: { id?: string; draft: ShopRoundDraft; reopen?: boolean }) => {
+      if (!id) return ShopRepository.createRound(draft);
+      await ShopRepository.updateRound(id, { name: draft.name, closes_at: draft.closes_at, ...(reopen && { closed_at: null }) });
+      return id;
+    },
+    onSettled: invalidateAll,
+  });
+
+export const useUpdateShopRound = () =>
+  useMutation({
+    mutationFn: ({ id, ...changes }: { id: string } & Parameters<typeof ShopRepository.updateRound>[1]) => ShopRepository.updateRound(id, changes),
+    onSettled: invalidateAll,
+  });
+
+export const useDeleteShopRound = () =>
+  useMutation({
+    mutationFn: (round: ShopRound) => ShopRepository.deleteRound(round.id),
     onSettled: invalidateAll,
   });
 

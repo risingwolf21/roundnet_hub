@@ -18,6 +18,8 @@ describe('userErrorMessage', () => {
     [pg('Maximum points per day already reached'), de.errors.reasons.challengeDayLimit],
     [pg('count must be > 0', '22023'), de.errors.reasons.mustBePositive],
     [pg('shop: out of stock', '22023', 'shop_out_of_stock'), de.errors.reasons.shopOutOfStock],
+    [pg('shop: round is closed', '22023', 'shop_round_closed'), de.errors.reasons.shopRoundClosed],
+    [pg('shop: Name is required', '22023', 'shop_field_invalid'), de.errors.reasons.shopFieldInvalid],
     [pg('shop: order already paid or handed out', '22023', 'shop_order_locked'), de.errors.reasons.shopOrderLocked],
     [pg('trial event limit reached (2)', 'P0001', 'trial_event_limit_reached'), de.trials.errors.limitReached],
     [pg('duplicate key value violates unique constraint "group_user_mapping_pkey"', '23505'), de.errors.reasons.duplicate],

@@ -3,10 +3,11 @@ import { Badge } from '@/components/ui/badge';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { useCurrency } from '@/hooks/useCurrency';
 import { cn } from '@/lib/utils';
-import { ShopItem, ShopOrder } from '@/repository/ShopRepository';
+import { ShopItem, ShopOrder, ShopOrderLine, ShopRound } from '@/repository/ShopRepository';
 import { orderTotalCents } from '@/tanstack/shop';
 import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { roundState } from './shopForm';
 
 /** Formats cents as euros ("35,00 €"). */
 export const useMoney = () => {
@@ -24,6 +25,22 @@ export const ItemPhoto = ({ item, className }: { item: ShopItem; className?: str
       <Package className="size-1/3" aria-hidden />
     </span>
   );
+
+/** "Name: Karl · Nummer: 7" */
+export const lineFieldsText = (line: ShopOrderLine) => line.fields.map((f) => `${f.label}: ${f.value}`).join(' · ');
+
+export const RoundBadge = ({ round }: { round: ShopRound }) => {
+  const { t } = useTranslation();
+  const state = roundState(round);
+  const variant = state === 'open' ? 'success' : state === 'draft' ? 'secondary' : state === 'closed' ? 'warning' : 'info';
+  return <Badge variant={variant}>{t(`shop.round.state.${state}`)}</Badge>;
+};
+
+/** "Mo., 14. Dez., 20:00" */
+export const useDeadline = () => {
+  const { i18n } = useTranslation();
+  return (iso: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+};
 
 export const orderTone = (order: ShopOrder): SideBarTone =>
   order.cancelled_at ? 'neutral' : order.paid_at && order.handed_out_at ? 'success' : !order.paid_at ? 'warning' : 'info';
@@ -64,3 +81,44 @@ export const OrderRow = ({ order, showBuyer, onClick }: { order: ShopOrder; show
     </Item>
   );
 };
+
+/** Options of one variant axis (or choice field); options without stock (for the other choice) are struck through. */
+export const AxisOptions = ({
+  label,
+  options,
+  value,
+  isOut,
+  onChange,
+}: {
+  label: string;
+  options: string[];
+  value: string | null;
+  isOut?: (option: string) => boolean;
+  onChange: (value: string) => void;
+}) => (
+  <div className="flex flex-col gap-2">
+    <p className="text-sm font-medium">{label}</p>
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const out = isOut?.(option) ?? false;
+        return (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={value === option}
+            disabled={out}
+            onClick={() => onChange(option)}
+            className={cn(
+              'h-10 min-w-12 rounded-lg border px-3 text-sm font-medium',
+              value === option ? 'border-primary bg-primary/10 text-primary' : 'bg-card',
+              out && 'text-muted-foreground line-through opacity-60'
+            )}
+          >
+            {option}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);

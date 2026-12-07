@@ -241,7 +241,8 @@ SELECT set_eq(
     'public.shop_my_groups',
     'public.shop_place_order',
     'public.shop_cancel_order',
-    'public.shop_set_order_status'
+    'public.shop_set_order_status',
+    'public.shop_submit_round_order'
   ],
   'only allow-listed SECURITY DEFINER functions are executable by authenticated'
 );

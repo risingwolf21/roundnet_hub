@@ -3,6 +3,32 @@ import { supabase } from '@/lib/supabase';
 /** A group whose shop the signed-in person sees, and whether they run it (group admin or shop.manage). */
 export type ShopGroup = { group: string; name: string; color: string; can_manage: boolean };
 
+/** A group order round (Sammelbestellung). Drafts (opened_at null) are only visible to managers. */
+export type ShopRound = {
+  id: string;
+  group: string;
+  name: string;
+  closes_at: string;
+  opened_at: string | null;
+  closed_at: string | null;
+  arrived_at: string | null;
+  created_at: string;
+};
+
+/** A value a round item asks for per piece, e.g. the name on a jersey. */
+export type ShopItemField = {
+  id: string;
+  item: string;
+  label: string;
+  kind: 'text' | 'number' | 'choice';
+  required: boolean;
+  max_length: number | null;
+  min_value: number | null;
+  max_value: number | null;
+  options: string[];
+  position: number;
+};
+
 export type ShopVariant = { id: string; item: string; value1: string; value2: string; position: number; stock: number };
 
 export type ShopItem = {
@@ -17,7 +43,10 @@ export type ShopItem = {
   size_chart_path: string | null;
   archived_at: string | null;
   created_at: string;
+  /** The order round the item belongs to; null for stock items. */
+  round: string | null;
   variants: ShopVariant[];
+  fields: ShopItemField[];
   /** Public URLs of the photos, in order. */
   images: { id: string; path: string; position: number; url: string }[];
 };
@@ -30,7 +59,11 @@ export type ShopOrderLine = {
   variant_label: string;
   quantity: number;
   unit_price_cents: number;
+  /** Custom field values, copied with their labels. */
+  fields: ShopLineField[];
 };
+
+export type ShopLineField = { field: string; label: string; value: string };
 
 export type ShopOrder = {
   id: string;
@@ -40,6 +73,7 @@ export type ShopOrder = {
   paid_at: string | null;
   handed_out_at: string | null;
   cancelled_at: string | null;
+  round: string | null;
   lines: ShopOrderLine[];
   buyer: { displayName: string | null; avatarUrl: string | null } | null;
 };
@@ -52,14 +86,23 @@ export type ShopItemDraft = {
   price_cents: number;
   axis1: string | null;
   axis2: string | null;
+  round: string | null;
   variants: { value1: string; value2: string; stock: number }[];
+  fields: ShopFieldDraft[];
 };
+
+export type ShopFieldDraft = Omit<ShopItemField, 'id' | 'item' | 'position'> & { id?: string };
+
+export type ShopRoundDraft = { group: string; name: string; closes_at: string };
+
+/** One cart entry of a round order; `fields` maps field id to value. */
+export type ShopCartLine = { variant: string; quantity: number; fields: Record<string, string> };
 
 const BUCKET = 'shop';
 
 export const shopFileUrl = (path: string) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 
-const ITEM_SELECT = '*, variants:shop_item_variants(*), images:shop_item_images(id, path, position)';
+const ITEM_SELECT = '*, variants:shop_item_variants(*), images:shop_item_images(id, path, position), fields:shop_item_fields(*)';
 const ORDER_SELECT = '*, lines:shop_order_lines(*), buyer:user!shop_orders_user_fkey(displayName, avatarUrl)';
 
 type ItemRow = Omit<ShopItem, 'images'> & { images: { id: string; path: string; position: number }[] };
@@ -67,6 +110,7 @@ type ItemRow = Omit<ShopItem, 'images'> & { images: { id: string; path: string; 
 const toItem = (row: ItemRow): ShopItem => ({
   ...row,
   variants: [...row.variants].sort((a, b) => a.position - b.position),
+  fields: [...row.fields].sort((a, b) => a.position - b.position),
   images: [...row.images].sort((a, b) => a.position - b.position).map((x) => ({ ...x, url: shopFileUrl(x.path) })),
 });
 
@@ -86,6 +130,30 @@ export const ShopRepository = {
   async fetchOrders(): Promise<ShopOrder[]> {
     const { data } = await supabase.from('shop_orders').select(ORDER_SELECT).order('created_at', { ascending: false }).limit(500).throwOnError();
     return (data ?? []) as unknown as ShopOrder[];
+  },
+
+  async fetchRounds(): Promise<ShopRound[]> {
+    const { data } = await supabase.from('shop_rounds').select('*').order('closes_at', { ascending: false }).throwOnError();
+    return data ?? [];
+  },
+
+  async createRound(draft: ShopRoundDraft): Promise<string> {
+    const { data } = await supabase.from('shop_rounds').insert(draft).select('id').single().throwOnError();
+    return data.id;
+  },
+
+  async updateRound(id: string, changes: Partial<Pick<ShopRound, 'name' | 'closes_at' | 'opened_at' | 'closed_at' | 'arrived_at'>>): Promise<void> {
+    await supabase.from('shop_rounds').update(changes).eq('id', id).throwOnError();
+  },
+
+  async deleteRound(id: string): Promise<void> {
+    await supabase.from('shop_rounds').delete().eq('id', id).throwOnError();
+  },
+
+  /** Places or replaces the caller's order in the round; returns the order id. */
+  async submitRoundOrder(round: string, lines: ShopCartLine[]): Promise<string> {
+    const { data } = await supabase.rpc('shop_submit_round_order', { p_round: round, p_lines: lines }).throwOnError();
+    return data as string;
   },
 
   async placeOrder(variant: string, quantity: number): Promise<string> {
@@ -114,8 +182,18 @@ export const ShopRepository = {
     if (id) {
       await supabase.from('shop_items').update(fields).eq('id', id).throwOnError();
     } else {
-      const { data } = await supabase.from('shop_items').insert({ ...fields, group: draft.group }).select('id').single().throwOnError();
+      const { data } = await supabase.from('shop_items').insert({ ...fields, group: draft.group, round: draft.round }).select('id').single().throwOnError();
       id = data.id;
+    }
+
+    const keptFields = new Set(draft.fields.flatMap((f) => (f.id ? [f.id] : [])));
+    const removedFields = (item?.fields ?? []).filter((f) => !keptFields.has(f.id));
+    if (removedFields.length > 0) {
+      await supabase.from('shop_item_fields').delete().in('id', removedFields.map((f) => f.id)).throwOnError();
+    }
+    for (const [position, { id: fieldId, ...field }] of draft.fields.entries()) {
+      if (fieldId) await supabase.from('shop_item_fields').update({ ...field, position }).eq('id', fieldId).throwOnError();
+      else await supabase.from('shop_item_fields').insert({ ...field, position, item: id! }).throwOnError();
     }
 
     const key = (v: { value1: string; value2: string }) => `${v.value1}\u0000${v.value2}`;
