@@ -185,18 +185,32 @@ grant execute on function public.shop_item_group(uuid) to authenticated, service
 drop policy if exists shop_item_variants_select on public.shop_item_variants;
 create policy shop_item_variants_select on public.shop_item_variants for select to authenticated
   using (public.can_see_shop(public.shop_item_group(item)));
-drop policy if exists shop_item_variants_write on public.shop_item_variants;
-create policy shop_item_variants_write on public.shop_item_variants for all to authenticated
+-- One policy per action: a FOR ALL policy would be a second permissive SELECT policy.
+drop policy if exists shop_item_variants_insert on public.shop_item_variants;
+create policy shop_item_variants_insert on public.shop_item_variants for insert to authenticated
+  with check (public.can_manage_shop(public.shop_item_group(item)));
+drop policy if exists shop_item_variants_update on public.shop_item_variants;
+create policy shop_item_variants_update on public.shop_item_variants for update to authenticated
   using (public.can_manage_shop(public.shop_item_group(item)))
   with check (public.can_manage_shop(public.shop_item_group(item)));
+drop policy if exists shop_item_variants_delete on public.shop_item_variants;
+create policy shop_item_variants_delete on public.shop_item_variants for delete to authenticated
+  using (public.can_manage_shop(public.shop_item_group(item)));
 
 drop policy if exists shop_item_images_select on public.shop_item_images;
 create policy shop_item_images_select on public.shop_item_images for select to authenticated
   using (public.can_see_shop(public.shop_item_group(item)));
-drop policy if exists shop_item_images_write on public.shop_item_images;
-create policy shop_item_images_write on public.shop_item_images for all to authenticated
+-- One policy per action: a FOR ALL policy would be a second permissive SELECT policy.
+drop policy if exists shop_item_images_insert on public.shop_item_images;
+create policy shop_item_images_insert on public.shop_item_images for insert to authenticated
+  with check (public.can_manage_shop(public.shop_item_group(item)));
+drop policy if exists shop_item_images_update on public.shop_item_images;
+create policy shop_item_images_update on public.shop_item_images for update to authenticated
   using (public.can_manage_shop(public.shop_item_group(item)))
   with check (public.can_manage_shop(public.shop_item_group(item)));
+drop policy if exists shop_item_images_delete on public.shop_item_images;
+create policy shop_item_images_delete on public.shop_item_images for delete to authenticated
+  using (public.can_manage_shop(public.shop_item_group(item)));
 
 -- Members see their own orders, managers all orders of their group.
 drop policy if exists shop_orders_select on public.shop_orders;
