@@ -9,14 +9,16 @@ import { useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { cn } from '@/lib/utils';
 import { ShopItem } from '@/repository/ShopRepository';
-import { useShopGroups, useShopItems, useShopOrders } from '@/tanstack/shop';
+import { useShopGroups, useShopItems, useShopOrders, useShopRounds } from '@/tanstack/shop';
 import { withProfiler } from '@sentry/react';
-import { Archive, Lock, Package, Plus, Receipt } from 'lucide-react';
+import { Archive, ChevronRight, ClipboardList, Lock, Package, Plus, Receipt } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ShopItemDialog } from './dialogs/ShopItemDialog';
-import { ItemPhoto, OrderRow, totalStock, useMoney } from './ShopParts';
+import { ShopRoundDialog } from './dialogs/ShopRoundDialog';
+import { ItemPhoto, OrderRow, RoundBadge, totalStock, useDeadline, useMoney } from './ShopParts';
+import { roundState } from './shopForm';
 
 type Tab = 'unpaid' | 'toHandOut' | 'done' | 'items';
 
@@ -51,6 +53,8 @@ const ShopManagePage = () => {
   const groups = useShopGroups();
   const items = useShopItems();
   const orders = useShopOrders();
+  const rounds = useShopRounds();
+  const deadline = useDeadline();
   const [tab, setTab] = useState<Tab>('unpaid');
 
   const managed = (groups.data ?? []).filter((g) => g.can_manage);
@@ -58,14 +62,17 @@ const ShopManagePage = () => {
   const groupOrders = (orders.data ?? []).filter((x) => managedIds.includes(x.group));
   const active = groupOrders.filter((x) => !x.cancelled_at);
   const unpaid = active.filter((x) => !x.paid_at);
-  const toHandOut = active.filter((x) => !x.handed_out_at);
+  // Pieces of a group order can only be handed out once the goods are in.
+  const arrivedRounds = new Set((rounds.data ?? []).filter((r) => r.arrived_at).map((r) => r.id));
+  const toHandOut = active.filter((x) => !x.handed_out_at && (!x.round || arrivedRounds.has(x.round)));
+  const activeRounds = (rounds.data ?? []).filter((r) => managedIds.includes(r.group) && roundState(r) !== 'arrived');
   const done = groupOrders.filter((x) => x.cancelled_at || (x.paid_at && x.handed_out_at));
-  const groupItems = (items.data ?? []).filter((x) => managedIds.includes(x.group));
+  const groupItems = (items.data ?? []).filter((x) => managedIds.includes(x.group) && !x.round);
   const current = groupItems.filter((x) => !x.archived_at);
   const archived = groupItems.filter((x) => x.archived_at);
 
-  const isLoading = groups.isLoading || items.isLoading || orders.isLoading;
-  const error = groups.error ?? items.error ?? orders.error;
+  const isLoading = groups.isLoading || items.isLoading || orders.isLoading || rounds.isLoading;
+  const error = groups.error ?? items.error ?? orders.error ?? rounds.error;
 
   const openItem = (item?: ShopItem) => dialogs.open(ShopItemDialog, { item, groups: managed });
 
@@ -101,8 +108,36 @@ const ShopManagePage = () => {
         }
       />
       <main className="flex-1 size-full pb-safe-bottom">
-        <PullToRefresh onRefresh={async () => { await Promise.all([groups.refetch(), items.refetch(), orders.refetch()]); }}>
+        <PullToRefresh onRefresh={async () => { await Promise.all([groups.refetch(), items.refetch(), orders.refetch(), rounds.refetch()]); }}>
           <div className="mx-auto flex max-w-3xl flex-col gap-2 p-3" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
+            {!isLoading && !error && (
+              <section className="mb-2 flex flex-col gap-2">
+                <ListSectionHeader icon={<ClipboardList />} title={t('shop.round.sectionTitle')} count={activeRounds.length} />
+                {activeRounds.map((round) => (
+                  <Item key={round.id} variant="outline" className="cursor-pointer" onClick={() => navigate(`/shop/manage/rounds/${round.id}`)}>
+                    <ItemContent>
+                      <ItemTitle className="w-full"><span className="truncate">{round.name}</span></ItemTitle>
+                      <ItemDescription>{t('shop.round.deadline', { date: deadline(round.closes_at) })}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <RoundBadge round={round} />
+                      <ChevronRight className="size-4 text-muted-foreground" />
+                    </ItemActions>
+                  </Item>
+                ))}
+                <Button
+                  variant="outline"
+                  className="self-start"
+                  onClick={async () => {
+                    const id = await dialogs.open(ShopRoundDialog, { groups: managed });
+                    if (id) navigate(`/shop/manage/rounds/${id}`);
+                  }}
+                >
+                  <Plus />
+                  {t('shop.rounds.createTitle')}
+                </Button>
+              </section>
+            )}
             <SegmentedControl
               ariaLabel={t('shop.manage.title')}
               value={tab}

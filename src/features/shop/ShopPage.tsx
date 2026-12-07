@@ -1,4 +1,4 @@
-import { ListError, ListSectionHeader, ListSkeleton } from '@/components/list/ListParts';
+import { ListError, ListSectionHeader, ListSkeleton, sideBar } from '@/components/list/ListParts';
 import { PullToRefresh } from '@/components/PullToRefresh';
 import { AppBar } from '@/components/ui/appbar';
 import { Badge } from '@/components/ui/badge';
@@ -8,12 +8,13 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle }
 import { useGrants } from '@/features/auth/GrantsContext';
 import { cn } from '@/lib/utils';
 import { ShopItem } from '@/repository/ShopRepository';
-import { isOrderOpen, useShopGroups, useShopItems, useShopOrders } from '@/tanstack/shop';
+import { isOrderOpen, useShopGroups, useShopItems, useShopOrders, useShopRounds } from '@/tanstack/shop';
 import { withProfiler } from '@sentry/react';
-import { ChevronRight, Receipt, Settings2, ShoppingBag } from 'lucide-react';
+import { ChevronRight, ClipboardList, Receipt, Settings2, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { ItemPhoto, totalStock, useMoney } from './ShopParts';
+import { ItemPhoto, totalStock, useDeadline, useMoney } from './ShopParts';
+import { roundState } from './shopForm';
 
 const ItemCard = ({ item, onClick }: { item: ShopItem; onClick: () => void }) => {
   const { t } = useTranslation();
@@ -41,8 +42,11 @@ const ShopPage = () => {
   const groups = useShopGroups();
   const items = useShopItems();
   const { data: orders = [] } = useShopOrders();
+  const { data: rounds = [] } = useShopRounds();
+  const deadline = useDeadline();
 
-  const visible = (items.data ?? []).filter((x) => !x.archived_at);
+  const visible = (items.data ?? []).filter((x) => !x.archived_at && !x.round);
+  const openRounds = rounds.filter((r) => roundState(r) === 'open').reverse();
   const openOrders = orders.filter((x) => x.user === user.id && isOrderOpen(x)).length;
   const manages = (groups.data ?? []).some((g) => g.can_manage);
   const multipleShops = (groups.data ?? []).length > 1;
@@ -83,13 +87,34 @@ const ShopPage = () => {
               <ItemActions><ChevronRight className="size-4 text-muted-foreground" /></ItemActions>
             </Item>
 
+            {openRounds.length > 0 && (
+              <section className="flex flex-col gap-2">
+                <ListSectionHeader icon={<ClipboardList />} title={t('shop.round.sectionTitle')} count={openRounds.length} />
+                {openRounds.map((round) => {
+                  const ordered = orders.some((o) => o.round === round.id && o.user === user.id && !o.cancelled_at);
+                  return (
+                    <Item key={round.id} variant="outline" className={cn('cursor-pointer', sideBar(ordered ? 'success' : 'info'))} onClick={() => navigate(`/shop/rounds/${round.id}`)}>
+                      <ItemContent>
+                        <ItemTitle className="w-full"><span className="truncate">{round.name}</span></ItemTitle>
+                        <ItemDescription>{t('shop.round.deadline', { date: deadline(round.closes_at) })}</ItemDescription>
+                      </ItemContent>
+                      <ItemActions>
+                        {ordered && <Badge variant="success">{t('shop.round.ordered')}</Badge>}
+                        <ChevronRight className="size-4 text-muted-foreground" />
+                      </ItemActions>
+                    </Item>
+                  );
+                })}
+              </section>
+            )}
+
             {isLoading && <ListSkeleton rows={3} />}
 
             {!isLoading && error && (
               <ListError title={t('shop.loadError')} description={error.message} retryLabel={t('challenge.list.retry')} onRetry={() => items.refetch()} />
             )}
 
-            {!isLoading && !error && visible.length === 0 && (
+            {!isLoading && !error && visible.length === 0 && openRounds.length === 0 && (
               <Empty className="mt-8">
                 <EmptyHeader>
                   <EmptyMedia variant="icon"><ShoppingBag /></EmptyMedia>

@@ -1188,7 +1188,9 @@
       "unknown": "Please try again.",
       "shopOutOfStock": "Not enough left in stock. Choose another variant or a smaller quantity.",
       "shopOrderLocked": "Only the shop manager can cancel paid or handed-out orders.",
-      "shopOrderCancelled": "This order is cancelled."
+      "shopOrderCancelled": "This order is cancelled.",
+      "shopRoundClosed": "The order deadline has passed.",
+      "shopFieldInvalid": "One of the details is not valid. Check the fields and try again."
     },
     "route": {
       "title": "Something went wrong",
@@ -1468,7 +1470,8 @@
         "item_handover": "Key handover",
         "drink_payment_fulfilled": "Payment confirmed",
         "announcement_created": "New announcement",
-        "announcement_comment_created": "New comment on an announcement"
+        "announcement_comment_created": "New comment on an announcement",
+        "shop_round_reminder": "Reminder: group order ends soon"
       },
       "categoryAnnouncements": "Announcements"
     },
@@ -2774,7 +2777,9 @@
       "cancelledHint": "This order was cancelled.",
       "cannotCancel": "Only the shop manager can cancel paid or handed-out orders.",
       "notFound": "Order not found",
-      "notFoundDescription": "It belongs to someone else or was deleted."
+      "notFoundDescription": "It belongs to someone else or was deleted.",
+      "fromRound": "Group order: {{name}}",
+      "stepArrived": "Goods arrived"
     },
     "manage": {
       "title": "Manage shop",
@@ -2848,7 +2853,124 @@
       "archiveDescription": "The item disappears from the shop. Open orders stay, and you can restore it.",
       "archived": "Item archived",
       "restore": "Restore",
-      "restored": "Item restored"
+      "restored": "Item restored",
+      "fields": "Custom fields",
+      "fieldsHint": "What members enter per piece, e.g. name and number on the jersey. The values appear in the list for the supplier.",
+      "fieldLabel": "Label",
+      "fieldLabelPlaceholder": "e.g. Name on the jersey",
+      "removeField": "Remove field {{index}}",
+      "fieldKind": "Type",
+      "fieldKinds": {
+        "text": "Text",
+        "number": "Number",
+        "choice": "Choice"
+      },
+      "fieldMaxLength": "Max characters",
+      "fieldMin": "Smallest number",
+      "fieldMax": "Largest number",
+      "fieldOptions": "Options",
+      "fieldOptionsPlaceholder": "e.g. short, long",
+      "fieldRequired": "Required",
+      "fieldInvalid": "Please enter a label; a choice needs options, and the smallest number must not exceed the largest.",
+      "addField": "Add field"
+    },
+    "round": {
+      "title": "Group order",
+      "sectionTitle": "Group orders",
+      "deadline": "Order deadline: {{date}}",
+      "ordered": "Ordered",
+      "manage": "Manage group order",
+      "notFound": "Group order not found",
+      "notFoundDescription": "It was deleted or is not open yet.",
+      "state": {
+        "draft": "Draft",
+        "open": "Open",
+        "closed": "Closed",
+        "arrived": "Arrived"
+      },
+      "stateHint": {
+        "draft": "Not opened yet.",
+        "open": "You can change your order until the deadline.",
+        "closed": "The deadline has passed. The goods are being ordered.",
+        "arrived": "The goods have arrived and are being handed out."
+      },
+      "draftHint": "Draft: members only see this group order once you open it.",
+      "items": "Items",
+      "addItem": "Add {{name}}",
+      "cart": "Your cart",
+      "cartEmpty": "Still empty. Tap an item to add it.",
+      "removeLine": "Remove {{name}}",
+      "lockedHint": "Your order is already paid and can no longer be changed.",
+      "yourOrder": "Your order",
+      "noOrder": "You did not order in this group order.",
+      "cancelDescription": "Your order is cancelled. You can order again until the deadline.",
+      "updated": "Order changed",
+      "submitted": "Order sent",
+      "update": "Change order · {{total}}",
+      "submit": "Send order · {{total}}",
+      "optional": "(optional)",
+      "fieldRange": "Allowed: {{min}} to {{max}}",
+      "fieldError": {
+        "required": "Please fill in.",
+        "tooLong": "At most {{max}} characters.",
+        "number": "Please enter a whole number.",
+        "range": "This number is not allowed.",
+        "choice": "Please choose an option."
+      },
+      "chooseVariant": "Please choose a variant.",
+      "fieldsPerPiece": "These details apply to every piece of this line. For different details, add the item again.",
+      "updateLine": "Apply · {{total}}",
+      "addToCart": "Add to cart · {{total}}"
+    },
+    "rounds": {
+      "createTitle": "New group order",
+      "editTitle": "Edit group order",
+      "reopenTitle": "Open again",
+      "reopened": "Group order opened again",
+      "saved": "Saved",
+      "created": "Group order created",
+      "basics": "Name and deadline",
+      "name": "Name",
+      "namePlaceholder": "e.g. Jerseys 2027",
+      "closesOn": "Order deadline",
+      "closesAt": "Time",
+      "deadlinePast": "The deadline must be in the future.",
+      "deadlineHint": "The group order closes automatically then. 24 hours before, the app reminds everyone who has not ordered yet.",
+      "reopen": "Open again",
+      "create": "Create",
+      "stateHint": {
+        "draft": "Only shop managers see it. Add items and open it.",
+        "open": "Members can order until the deadline.",
+        "closed": "The deadline has passed. Download the list for the supplier.",
+        "arrived": "The goods have arrived. Hand out the orders."
+      },
+      "open": "Open group order",
+      "needsItems": "Add at least one item first.",
+      "openConfirm": "Open group order?",
+      "openDescription": "All members of the group will see it and can order until the deadline.",
+      "opened": "Group order opened",
+      "close": "Close now",
+      "closeConfirm": "Close group order?",
+      "closeDescription": "Nobody can order or change anything afterwards. You can open it again.",
+      "closed": "Group order closed",
+      "arrived": "Goods arrived",
+      "arrivedConfirm": "Have the goods arrived?",
+      "arrivedDescription": "The orders then show up under “To hand out”.",
+      "arrivedDone": "Marked as arrived",
+      "items": "Items",
+      "itemArchived": "archived",
+      "summary": "Order summary",
+      "noOrders": "No orders yet.",
+      "totals_one": "{{pieces}} pieces from {{count}} order · {{total}}",
+      "totals_other": "{{pieces}} pieces from {{count}} orders · {{total}}",
+      "csv": "List for the supplier (CSV)",
+      "csvItem": "Item",
+      "csvBuyer": "Ordered by",
+      "orders": "Orders",
+      "delete": "Delete draft",
+      "deleteConfirm": "Delete draft?",
+      "deleteDescription": "The draft and its items are deleted.",
+      "deleted": "Draft deleted"
     }
   }
 }

@@ -9,14 +9,15 @@ import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { cn } from '@/lib/utils';
-import { ShopOrder } from '@/repository/ShopRepository';
-import { orderTotalCents, useCancelShopOrder, useSetShopOrderStatus, useShopGroups, useShopOrders } from '@/tanstack/shop';
+import { ShopOrder, ShopRound } from '@/repository/ShopRepository';
+import { orderTotalCents, useCancelShopOrder, useSetShopOrderStatus, useShopGroups, useShopOrders, useShopRounds } from '@/tanstack/shop';
 import { withProfiler } from '@sentry/react';
 import { Ban, Check, Circle, HandCoins, PackageCheck, Receipt, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { OrderBadges, useMoney } from './ShopParts';
+import { lineFieldsText, OrderBadges, useMoney } from './ShopParts';
+import { roundState } from './shopForm';
 
 const Step = ({ done, title, date }: { done: boolean; title: string; date: string | null }) => {
   const { i18n } = useTranslation();
@@ -35,7 +36,7 @@ const Step = ({ done, title, date }: { done: boolean; title: string; date: strin
   );
 };
 
-const OrderDetail = ({ order, canManage }: { order: ShopOrder; canManage: boolean }) => {
+const OrderDetail = ({ order, round, canManage }: { order: ShopOrder; round?: ShopRound; canManage: boolean }) => {
   const { t } = useTranslation();
   const { user } = useGrants();
   const money = useMoney();
@@ -46,7 +47,8 @@ const OrderDetail = ({ order, canManage }: { order: ShopOrder; canManage: boolea
 
   const own = order.user === user.id;
   const cancelled = !!order.cancelled_at;
-  const canCancel = !cancelled && (canManage || (own && !order.paid_at && !order.handed_out_at));
+  const roundOpen = !order.round || (!!round && roundState(round) === 'open');
+  const canCancel = !cancelled && (canManage || (own && !order.paid_at && !order.handed_out_at && roundOpen));
   const pending = (key: 'paid' | 'handedOut') => setStatus.isPending && setStatus.variables?.[key] !== undefined;
 
   const toggle = (key: 'paid' | 'handedOut', value: boolean) =>
@@ -71,6 +73,11 @@ const OrderDetail = ({ order, canManage }: { order: ShopOrder; canManage: boolea
             <p className="text-xs text-muted-foreground">{t('shop.order.total')}</p>
             <p className="text-2xl font-semibold">{money(orderTotalCents(order))}</p>
             {canManage && !own && <p className="truncate text-sm text-muted-foreground">{order.buyer?.displayName ?? t('shop.unknownBuyer')}</p>}
+            {round && (
+              <button type="button" className="truncate text-sm text-muted-foreground underline" onClick={() => navigate(`/shop/rounds/${round.id}`)}>
+                {t('shop.order.fromRound', { name: round.name })}
+              </button>
+            )}
           </div>
           <div className="flex flex-wrap justify-end gap-1">
             <OrderBadges order={order} />
@@ -82,6 +89,7 @@ const OrderDetail = ({ order, canManage }: { order: ShopOrder; canManage: boolea
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{line.quantity}× {line.item_name}</span>
                 {line.variant_label && <span className="block truncate text-xs text-muted-foreground">{line.variant_label}</span>}
+                {line.fields.length > 0 && <span className="block text-xs text-muted-foreground">{lineFieldsText(line)}</span>}
               </span>
               <span className="shrink-0">{money(line.quantity * line.unit_price_cents)}</span>
             </li>
@@ -99,6 +107,7 @@ const OrderDetail = ({ order, canManage }: { order: ShopOrder; canManage: boolea
           <p className="text-sm font-semibold">{t('shop.order.progress')}</p>
           <ol className="flex flex-col gap-3">
             <Step done title={t('shop.order.stepOrdered')} date={order.created_at} />
+            {round && <Step done={!!round.arrived_at} title={t('shop.order.stepArrived')} date={round.arrived_at} />}
             <Step done={!!order.paid_at} title={t('shop.order.stepPaid')} date={order.paid_at} />
             <Step done={!!order.handed_out_at} title={t('shop.order.stepHandedOut')} date={order.handed_out_at} />
           </ol>
@@ -139,7 +148,9 @@ const ShopOrderPage = () => {
   const { orderId } = useParams();
   const { data: orders, isLoading, error, refetch } = useShopOrders();
   const { data: groups = [] } = useShopGroups();
+  const { data: rounds = [] } = useShopRounds();
   const order = orders?.find((x) => x.id === orderId);
+  const round = rounds.find((r) => r.id === order?.round);
   const canManage = !!order && groups.some((g) => g.group === order.group && g.can_manage);
 
   return (
@@ -170,7 +181,7 @@ const ShopOrderPage = () => {
           </EmptyHeader>
         </Empty>
       )}
-      {order && <OrderDetail order={order} canManage={canManage} />}
+      {order && <OrderDetail order={order} round={round} canManage={canManage} />}
     </div>
   );
 };

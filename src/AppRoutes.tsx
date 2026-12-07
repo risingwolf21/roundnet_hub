@@ -178,7 +178,9 @@ const createRouter = (user: UserWithGroups | null) =>
                 { path: 'items/:itemId', element: <Pages.ShopItemPage /> },
                 { path: 'orders', element: <Pages.ShopOrdersPage /> },
                 { path: 'orders/:orderId', element: <Pages.ShopOrderPage /> },
+                { path: 'rounds/:roundId', element: <Pages.ShopRoundPage /> },
                 { path: 'manage', element: <Pages.ShopManagePage /> },
+                { path: 'manage/rounds/:roundId', element: <Pages.ShopRoundManagePage /> },
               ],
             },
             {

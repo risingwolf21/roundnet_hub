@@ -9,10 +9,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { DialogProps, useDialogs } from '@/contexts/DialogsProvider';
 import { FieldHint, FormSection, Stepper, ToggleRow } from '@/features/events/dialogs/EventFormParts';
 import { cn } from '@/lib/utils';
-import { shopFileUrl, ShopGroup, ShopItem } from '@/repository/ShopRepository';
+import { ShopFieldDraft, shopFileUrl, ShopGroup, ShopItem, ShopItemField, ShopRound } from '@/repository/ShopRepository';
 import { useArchiveShopItem, useSaveShopItem } from '@/tanstack/shop';
 import { parsePrice, splitValues } from '../shopForm';
-import { Archive, ArchiveRestore, Boxes, FileText, ImageIcon, Layers, Plus, Type, X } from 'lucide-react';
+import { Archive, ArchiveRestore, Boxes, FileText, ImageIcon, Layers, ListChecks, Plus, Trash2, Type, X } from 'lucide-react';
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -20,6 +20,48 @@ import { toast } from 'sonner';
 const FORM_ID = 'shop-item-form';
 const MAX_IMAGES = 6;
 const NAME_MAX = 80;
+
+type FormField = {
+  key: string;
+  id?: string;
+  label: string;
+  kind: ShopItemField['kind'];
+  required: boolean;
+  maxLength: string;
+  min: string;
+  max: string;
+  options: string;
+};
+
+const toFormField = (f: ShopItemField): FormField => ({
+  key: f.id,
+  id: f.id,
+  label: f.label,
+  kind: f.kind,
+  required: f.required,
+  maxLength: f.max_length?.toString() ?? '',
+  min: f.min_value?.toString() ?? '',
+  max: f.max_value?.toString() ?? '',
+  options: f.options.join(', '),
+});
+
+const parseWhole = (text: string) => (/^-?\d{1,9}$/.test(text.trim()) ? Number(text.trim()) : null);
+
+const toFieldDraft = (f: FormField): ShopFieldDraft => ({
+  id: f.id,
+  label: f.label.trim(),
+  kind: f.kind,
+  required: f.required,
+  max_length: f.kind === 'text' ? Math.min(Math.max(parseWhole(f.maxLength) ?? 30, 1), 100) : null,
+  min_value: f.kind === 'number' ? parseWhole(f.min) : null,
+  max_value: f.kind === 'number' ? parseWhole(f.max) : null,
+  options: f.kind === 'choice' ? splitValues(f.options) : [],
+});
+
+const fieldInvalid = (f: FormField) => {
+  const d = toFieldDraft(f);
+  return !d.label || (f.kind === 'choice' && d.options.length === 0) || (d.min_value !== null && d.max_value !== null && d.min_value > d.max_value);
+};
 
 type FormImage = { key: string; url: string; stored?: ShopItem['images'][number]; file?: File };
 
@@ -40,14 +82,16 @@ type FormState = {
   sizeChartOn: boolean;
   /** A newly picked size chart; the stored one stays while this is unset. */
   sizeChart?: File;
+  /** Custom fields per piece (round items only). */
+  fields: FormField[];
 };
 
 const variantKey = (value1: string, value2: string) => `${value1}\u0000${value2}`;
 
-const initialState = (item: ShopItem | undefined, groups: ShopGroup[]): FormState => {
+const initialState = (item: ShopItem | undefined, groups: ShopGroup[], round?: ShopRound): FormState => {
   const unique = (values: string[]) => [...new Set(values)].filter(Boolean).join(', ');
   return {
-    group: item?.group ?? groups[0]?.group ?? '',
+    group: item?.group ?? round?.group ?? groups[0]?.group ?? '',
     name: item?.name ?? '',
     description: item?.description ?? '',
     price: item ? (item.price_cents / 100).toFixed(2).replace('.', ',') : '',
@@ -60,18 +104,27 @@ const initialState = (item: ShopItem | undefined, groups: ShopGroup[]): FormStat
     stock: Object.fromEntries((item?.variants ?? []).map((v) => [variantKey(v.value1, v.value2), v.stock])),
     images: (item?.images ?? []).map((x) => ({ key: x.id, url: x.url, stored: x })),
     sizeChartOn: !!item?.size_chart_path,
+    fields: (item?.fields ?? []).map(toFormField),
   };
 };
 
-type Payload = { item?: ShopItem; groups: ShopGroup[] };
+type Payload = { item?: ShopItem; groups: ShopGroup[]; round?: ShopRound };
 
-/** Creates or edits a stock item: basics, photos, size chart, variants and stock per variant. */
-export const ShopItemDialog = ({ payload: { item, groups }, open, onClose }: DialogProps<Payload, string>) => {
+/**
+ * Creates or edits an item: basics, photos, size chart, variants, and either stock per variant (stock
+ * items) or custom fields per piece (items of a group order round).
+ */
+export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose }: DialogProps<Payload, string>) => {
   const { t } = useTranslation();
   const dialogs = useDialogs();
   const save = useSaveShopItem();
   const archive = useArchiveShopItem();
-  const [state, setState] = useState<FormState>(() => initialState(item, groups));
+  const [state, setState] = useState<FormState>(() => initialState(item, groups, round));
+  const isRound = !!(round ?? item?.round);
+  const patchField = (key: string, changes: Partial<FormField>) =>
+    patch({ fields: state.fields.map((f) => (f.key === key ? { ...f, ...changes } : f)) });
+  const addField = () =>
+    patch({ fields: [...state.fields, { key: crypto.randomUUID(), label: '', kind: 'text', required: true, maxLength: '15', min: '', max: '', options: '' }] });
   const patch = (changes: Partial<FormState>) => setState((prev) => ({ ...prev, ...changes }));
   const [submitted, setSubmitted] = useState(false);
   const objectUrls = useRef<string[]>([]);
@@ -96,6 +149,7 @@ export const ShopItemDialog = ({ payload: { item, groups }, open, onClose }: Dia
     axis2: state.hasVariants && state.hasAxis2 && state.axis2.trim().length === 0,
     values2: state.hasVariants && state.hasAxis2 && values2.length === 0,
     sizeChart: state.sizeChartOn && !state.sizeChart && !item?.size_chart_path,
+    fields: state.fields.some(fieldInvalid),
   };
   const show = (key: keyof typeof errors) => submitted && errors[key];
 
@@ -136,7 +190,9 @@ export const ShopItemDialog = ({ payload: { item, groups }, open, onClose }: Dia
           price_cents: priceCents,
           axis1: state.hasVariants ? state.axis1.trim() : null,
           axis2: state.hasVariants && state.hasAxis2 ? state.axis2.trim() : null,
+          round: round?.id ?? item?.round ?? null,
           variants,
+          fields: state.fields.map(toFieldDraft),
         },
         files: {
           kept: state.images.flatMap((x) => (x.stored ? [x.stored] : [])),
@@ -172,7 +228,7 @@ export const ShopItemDialog = ({ payload: { item, groups }, open, onClose }: Dia
         <DialogBody className="bg-muted/30 p-0">
           <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 p-3 pb-6">
             <FormSection icon={Type} title={t('shop.form.basics')}>
-              {!item && groups.length > 1 && (
+              {!item && !isRound && groups.length > 1 && (
                 <Field className="gap-1.5">
                   <FieldLabel>{t('shop.form.group')}</FieldLabel>
                   <SegmentedControl
@@ -300,7 +356,66 @@ export const ShopItemDialog = ({ payload: { item, groups }, open, onClose }: Dia
               </ToggleRow>
             </FormSection>
 
-            <FormSection icon={Boxes} title={t('shop.form.stock', { count: total })}>
+            {isRound && (
+              <FormSection icon={ListChecks} title={t('shop.form.fields')}>
+                <FieldHint>{t('shop.form.fieldsHint')}</FieldHint>
+                {state.fields.map((field, i) => {
+                  const invalid = submitted && fieldInvalid(field);
+                  const id = `shop-field-${i}`;
+                  return (
+                    <div key={field.key} className={cn('flex flex-col gap-3 rounded-lg border bg-background p-3', invalid && 'border-destructive')}>
+                      <div className="flex items-end gap-2">
+                        <Field className="flex-1 gap-1.5" data-invalid={submitted && !field.label.trim()}>
+                          <FieldLabel htmlFor={`${id}-label`}>{t('shop.form.fieldLabel')}</FieldLabel>
+                          <Input id={`${id}-label`} maxLength={40} placeholder={t('shop.form.fieldLabelPlaceholder')} value={field.label} onChange={(e) => patchField(field.key, { label: e.target.value })} />
+                        </Field>
+                        <Button type="button" variant="ghost" size="icon" aria-label={t('shop.form.removeField', { index: i + 1 })} onClick={() => patch({ fields: state.fields.filter((f) => f.key !== field.key) })}>
+                          <Trash2 />
+                        </Button>
+                      </div>
+                      <SegmentedControl
+                        ariaLabel={t('shop.form.fieldKind')}
+                        value={field.kind}
+                        onChange={(kind) => patchField(field.key, { kind })}
+                        options={(['text', 'number', 'choice'] as const).map((kind) => ({ value: kind, label: t(`shop.form.fieldKinds.${kind}`) }))}
+                      />
+                      {field.kind === 'text' && (
+                        <Field className="gap-1.5">
+                          <FieldLabel htmlFor={`${id}-max-length`}>{t('shop.form.fieldMaxLength')}</FieldLabel>
+                          <Input id={`${id}-max-length`} type="number" inputMode="numeric" min={1} max={100} value={field.maxLength} onChange={(e) => patchField(field.key, { maxLength: e.target.value })} />
+                        </Field>
+                      )}
+                      {field.kind === 'number' && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <Field className="gap-1.5">
+                            <FieldLabel htmlFor={`${id}-min`}>{t('shop.form.fieldMin')}</FieldLabel>
+                            <Input id={`${id}-min`} inputMode="numeric" value={field.min} onChange={(e) => patchField(field.key, { min: e.target.value })} />
+                          </Field>
+                          <Field className="gap-1.5">
+                            <FieldLabel htmlFor={`${id}-max`}>{t('shop.form.fieldMax')}</FieldLabel>
+                            <Input id={`${id}-max`} inputMode="numeric" value={field.max} onChange={(e) => patchField(field.key, { max: e.target.value })} />
+                          </Field>
+                        </div>
+                      )}
+                      {field.kind === 'choice' && (
+                        <Field className="gap-1.5" data-invalid={submitted && splitValues(field.options).length === 0}>
+                          <FieldLabel htmlFor={`${id}-options`}>{t('shop.form.fieldOptions')}</FieldLabel>
+                          <Input id={`${id}-options`} placeholder={t('shop.form.fieldOptionsPlaceholder')} value={field.options} onChange={(e) => patchField(field.key, { options: e.target.value })} />
+                        </Field>
+                      )}
+                      <ToggleRow id={`${id}-required`} title={t('shop.form.fieldRequired')} checked={field.required} onCheckedChange={(required) => patchField(field.key, { required })} />
+                      {invalid && <FieldHint error>{t('shop.form.fieldInvalid')}</FieldHint>}
+                    </div>
+                  );
+                })}
+                <Button type="button" variant="outline" className="self-start" onClick={addField}>
+                  <Plus />
+                  {t('shop.form.addField')}
+                </Button>
+              </FormSection>
+            )}
+
+            {!isRound && <FormSection icon={Boxes} title={t('shop.form.stock', { count: total })}>
               {!state.hasVariants ? (
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-medium">{t('shop.form.pieces')}</span>
@@ -346,7 +461,7 @@ export const ShopItemDialog = ({ payload: { item, groups }, open, onClose }: Dia
                 </div>
               )}
               <FieldHint>{t('shop.form.stockHint')}</FieldHint>
-            </FormSection>
+            </FormSection>}
 
             {item && (item.archived_at ? (
               <Button type="button" variant="outline" className="self-start" disabled={archive.isPending} onClick={handleArchive}>
