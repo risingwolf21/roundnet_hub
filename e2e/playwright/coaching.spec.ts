@@ -55,8 +55,8 @@ test.describe('Coach page', () => {
     const start = new Date(now + 2 * 864e5).toISOString();
     const end = new Date(now + 2 * 864e5 + 2 * 36e5).toISOString();
     await admin.from('events').upsert([
-      { id: EVENT_SUB, title: TITLE_SUB, description: '—', startingDateTime: start, endDateTime: end, group: SUB },
-      { id: EVENT_PARENT, title: TITLE_PARENT, description: '—', startingDateTime: start, endDateTime: end, group: PARENT },
+      { id: EVENT_SUB, title: TITLE_SUB, description: '—', startingDateTime: start, endDateTime: end, group: SUB, needs_trainer: true },
+      { id: EVENT_PARENT, title: TITLE_PARENT, description: '—', startingDateTime: start, endDateTime: end, group: PARENT, needs_trainer: true },
       { id: EVENT_PARTY, title: TITLE_PARTY, description: '—', startingDateTime: start, endDateTime: end, group: PARENT, needs_trainer: false },
     ]).throwOnError();
     await admin.from('event_attendance_user_mapping').delete().in('event', [EVENT_SUB, EVENT_PARENT, EVENT_PARTY]);
