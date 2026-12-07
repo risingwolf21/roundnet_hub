@@ -166,6 +166,24 @@ const createRouter = (user: UserWithGroups | null) =>
               ],
             },
             {
+              path: '/shop',
+              element: (
+                <Has feat={'shop'} fallback={<Pages.FeatureLockedRouteElement />}>
+                  <Outlet />
+                </Has>
+              ),
+              errorElement: <Pages.ErrorRouteElement />,
+              children: [
+                { index: true, element: <Pages.ShopPage /> },
+                { path: 'items/:itemId', element: <Pages.ShopItemPage /> },
+                { path: 'orders', element: <Pages.ShopOrdersPage /> },
+                { path: 'orders/:orderId', element: <Pages.ShopOrderPage /> },
+                { path: 'rounds/:roundId', element: <Pages.ShopRoundPage /> },
+                { path: 'manage', element: <Pages.ShopManagePage /> },
+                { path: 'manage/rounds/:roundId', element: <Pages.ShopRoundManagePage /> },
+              ],
+            },
+            {
               path: '/constellations',
               element: (
                 <Has perm={'constellations.use'} fallback={<Pages.UnauthorizedRouteElement />}>

@@ -34,6 +34,7 @@ const event = (id: string, title: string, extra: Partial<EventsUserView> = {}) =
     attending_count: 14,
     maxAttendees: 20,
     place: null,
+    needs_trainer: true,
     group: { id: 'g', name: 'Gruppe A', color: '#2b8a6e' },
     ...extra,
   }) as unknown as EventsUserView;
@@ -91,6 +92,14 @@ describe('CoachingPage', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Meine' }));
     expect(screen.getByText('Bundesliga Training')).toBeInTheDocument();
     expect(screen.queryByText('Anfängertraining')).not.toBeInTheDocument();
+  });
+
+  test('leaves out events that need no trainer', () => {
+    state.events = [...state.events, event('party', 'Weihnachtsfeier', { needs_trainer: false })];
+    renderPage();
+    expect(screen.queryByText('Weihnachtsfeier')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Ohne Trainer/ }));
+    expect(screen.queryByText('Weihnachtsfeier')).not.toBeInTheDocument();
   });
 
   test('says so when every training has a coach', () => {

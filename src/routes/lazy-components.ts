@@ -31,6 +31,13 @@ export const GameList = lazyWithRetry(() => import('@/features/games/GameList'))
 export const Leaderboard = lazyWithRetry(() => import('@/features/games/Leaderboard'));
 export const CoachingSplitView = lazyWithRetry(() => import('@/features/coaching/CoachingSplitView'));
 export const CoachingPage = lazyWithRetry(() => import('@/features/coaching/CoachingPage'));
+export const ShopPage = lazyWithRetry(() => import('@/features/shop/ShopPage'));
+export const ShopItemPage = lazyWithRetry(() => import('@/features/shop/ShopItemPage'));
+export const ShopOrdersPage = lazyWithRetry(() => import('@/features/shop/ShopOrdersPage'));
+export const ShopOrderPage = lazyWithRetry(() => import('@/features/shop/ShopOrderPage'));
+export const ShopManagePage = lazyWithRetry(() => import('@/features/shop/ShopManagePage'));
+export const ShopRoundPage = lazyWithRetry(() => import('@/features/shop/ShopRoundPage'));
+export const ShopRoundManagePage = lazyWithRetry(() => import('@/features/shop/ShopRoundManagePage'));
 export const ConstellationsPage = lazyWithRetry(() => import('@/features/constellations/ConstellationsPage'));
 export const MatchInformation = lazyWithRetry(() => import('@/features/games/MatchInformation'));
 export const HomePage = lazyWithRetry(() => import('@/features/homepage/HomePage'));

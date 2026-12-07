@@ -109,7 +109,7 @@ const CATEGORIES: { key: string; scopes: string[]; label: string; icon: LucideIc
   { key: 'challenge', scopes: ['challenge'],       label: 'profile.notifications.categoryChallenges', icon: Trophy },
   { key: 'game',      scopes: ['game'],            label: 'profile.notifications.categoryGames',      icon: Swords },
   { key: 'group',     scopes: ['group'],           label: 'profile.notifications.categoryGroups',     icon: Users },
-  { key: 'other',     scopes: ['item', 'payment'], label: 'profile.notifications.categoryOther',      icon: Bell },
+  { key: 'other',     scopes: ['item', 'payment', 'shop'], label: 'profile.notifications.categoryOther',      icon: Bell },
 ];
 
 const Section = ({ icon: Icon, title, badge, children }: { icon: LucideIcon; title: string; badge?: ReactNode; children: ReactNode }) => (
