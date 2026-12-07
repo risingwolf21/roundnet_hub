@@ -51,20 +51,23 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
     setCart((prev) => (index === undefined ? [...prev, line] : prev.map((x, i) => (i === index ? line : x))));
   };
 
+  // mutateAsync, not mutate callbacks: the refetched order changes this component's key, so it remounts
+  // before per-call onSuccess would run. Errors are toasted by the global MutationCache.
   const send = () =>
-    submit.mutate(
-      { round: round.id, lines: cart },
-      { onSuccess: () => toast.success(order && !order.cancelled_at ? t('shop.round.updated') : t('shop.round.submitted')) }
-    );
+    submit
+      .mutateAsync({ round: round.id, lines: cart })
+      .then(() => toast.success(order && !order.cancelled_at ? t('shop.round.updated') : t('shop.round.submitted')))
+      .catch(() => {});
 
   const handleCancel = async () => {
     if (!order || !(await dialogs.confirm(t('shop.order.cancelConfirm'), { message: t('shop.round.cancelDescription'), okText: t('shop.order.cancel') }))) return;
-    cancel.mutate(order.id, {
-      onSuccess: () => {
+    await cancel
+      .mutateAsync(order.id)
+      .then(() => {
         setCart([]);
         toast.success(t('shop.order.cancelled'));
-      },
-    });
+      })
+      .catch(() => {});
   };
 
   const activeOrder = order && !order.cancelled_at ? order : undefined;
