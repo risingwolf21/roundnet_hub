@@ -221,6 +221,8 @@ SELECT set_eq(
     'public.admin_analytics_attendance_ranking',
     'public.admin_analytics_drinks_ranking',
     'public.admin_challenge_zero_points_candidates',
+    'public.admin_analytics_trainer_ranking',
+    'public.admin_analytics_trainings_without_trainer',
     'public.create_next_occurrences',
     'public.series_for_expansion',
     'public.expand_series',

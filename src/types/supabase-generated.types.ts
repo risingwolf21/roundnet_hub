@@ -3576,6 +3576,27 @@ export type Database = {
           total_spend: number
         }[]
       }
+      admin_analytics_trainer_ranking: {
+        Args: {
+          p_start: string
+          p_end: string
+          p_group?: string
+        }
+        Returns: {
+          user_id: string
+          user_name: string
+          trainer_count: number
+          last_trained: string
+        }[]
+      }
+      admin_analytics_trainings_without_trainer: {
+        Args: {
+          p_start: string
+          p_end: string
+          p_group?: string
+        }
+        Returns: number
+      }
       admin_challenge_zero_points_candidates: {
         Args: {
           p_challenge_id: string

@@ -1625,7 +1625,7 @@
         "payments": "Offene Zahlungen bestätigen",
         "history": "Alle Getränkebuchungen",
         "permissions": "Rollen und Berechtigungen",
-        "analytics": "Teilnahme- und Getränkestatistiken",
+        "analytics": "Trainer-, Teilnahme- und Getränkestatistiken",
         "auditLog": "Wer hat was wann geändert"
       },
       "noEvent": "Kein Training gefunden",
@@ -1634,21 +1634,57 @@
       "noTrendData": "Keine Daten der letzten 30 Tage"
     },
     "analytics": {
-      "title": "Admin Analysen",
-      "inactiveParticipants": "Inaktive Challenge Teilnehmer (Top Trainingsbesucher)",
-      "inactiveParticipantsDescription": "Zeigt User mit 0 Punkten in der Challenge, sortiert nach Trainingshäufigkeit.",
+      "title": "Analysen",
       "selectChallenge": "Challenge auswählen",
-      "trainingPeriod": "Trainings-Zeitraum",
-      "trainingRegistrations": "Trainingsanmeldungen pro Nutzer (Zeitraum)",
-      "trainingRegistrationsDescription": "Wer war im gewählten Zeitraum am häufigsten beim Training?",
       "period": "Zeitraum",
-      "drinkBookings": "Getränke Buchungen pro Nutzer (Zeitraum)",
-      "drinkBookingsDescription": "Wer hat die meisten Getränke konsumiert?",
       "from": "Von",
       "to": "Bis",
       "datePlaceholder": "Datum wählen",
-      "fetch": "Abrufen",
-      "selectFunction": "Funktion auswählen"
+      "ranges": {
+        "30d": "30 Tage",
+        "3m": "3 Monate",
+        "12m": "12 Monate",
+        "custom": "Eigener"
+      },
+      "reportsTitle": "Berichte",
+      "overviewHint": "Trainings zählen nur, wenn sie vorbei und nicht abgesagt sind.",
+      "reports": {
+        "trainers": {
+          "title": "Trainereinsätze",
+          "description": "Wer hat wie viele Trainings gegeben?"
+        },
+        "attendance": {
+          "title": "Trainingsbesuche",
+          "description": "Wer war am häufigsten beim Training?"
+        },
+        "drinks": {
+          "title": "Getränke",
+          "description": "Wer hat die meisten Getränke gebucht?"
+        },
+        "inactive": {
+          "title": "Inaktive Challenge-Teilnehmer",
+          "description": "0 Punkte, aber oft im Training"
+        }
+      },
+      "tiles": {
+        "trainings": "Einsätze",
+        "trainers": "Trainer",
+        "withoutTrainer": "ohne Trainer",
+        "visits": "Trainings",
+        "people": "Personen",
+        "average": "Ø pro Person",
+        "drinks": "Getränke",
+        "spend": "Umsatz"
+      },
+      "group": "Gruppe",
+      "allGroups": "Alle Gruppen",
+      "lastTrained": "zuletzt {{date}}",
+      "pickChallenge": "Wähle eine Challenge aus",
+      "loadError": "Bericht konnte nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "emptyTitle": "Keine Daten im Zeitraum",
+      "emptyDescription": "Wähle einen längeren Zeitraum oder eine andere Gruppe.",
+      "notFound": "Diesen Bericht gibt es nicht"
     },
     "history": {
       "title": "Admin Getränke Verlauf"
