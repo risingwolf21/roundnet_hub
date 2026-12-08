@@ -1922,7 +1922,9 @@
       "alreadyRegistered": "Diese E-Mail ist bereits registriert",
       "alreadyRegisteredDescription": "Melde dich mit deinem Passwort an. Wenn du es vergessen hast, setze es zurück.",
       "toLogin": "Zum Login",
-      "toResetPassword": "Passwort zurücksetzen"
+      "toResetPassword": "Passwort zurücksetzen",
+      "rgIdLabel": "RG-ID (optional)",
+      "rgIdHint": "Für deine Bundesliga- und Playerzone-Daten. Die ersten drei Buchstaben deines Vornamens und deine Playerzone-Nummer."
     },
     "forgot": {
       "failed": "Zurücksetzen des Passworts fehlgeschlagen. Versuche es erneut!",

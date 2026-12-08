@@ -179,6 +179,7 @@ test('signing up creates an account and opens the app', { annotation: flow('auth
   await page.locator('#email').fill(email);
   await page.locator('#name').fill('Neue');
   await page.locator('#surname').fill('Spielerin');
+  await page.locator('#rgId').fill('neu42');
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#repeat-password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Registrieren' }).click();
@@ -187,6 +188,9 @@ test('signing up creates an account and opens the app', { annotation: flow('auth
   await expect(page).toHaveURL(/\/help|\/auth\/login/);
   const { data } = await admin2.from('user').select('id, name, displayName').eq('email', email).maybeSingle();
   expect(data).toMatchObject({ name: 'Neue Spielerin', displayName: 'Neue' });
+  const { data: player } = await admin2.schema('games').from('players').select('rg_id')
+    .eq('linked_user_id', (data as { id: string }).id).maybeSingle();
+  expect(player).toMatchObject({ rg_id: 'NEU42' });
   await admin2.auth.admin.deleteUser((data as { id: string }).id).catch(() => undefined);
 });
 
