@@ -2741,7 +2741,6 @@
     "item": {
       "photo": "Foto {{index}} von {{count}}",
       "sizeChart": "Größentabelle",
-      "priceFrom": "ab {{price}}",
       "soldOutHint": "Dieser Artikel ist gerade ausverkauft.",
       "variantSoldOut": "Diese Variante ist ausverkauft.",
       "lowStock_one": "Nur noch {{count}} Stück auf Lager",

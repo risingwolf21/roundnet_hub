@@ -2741,7 +2741,6 @@
     "item": {
       "photo": "Photo {{index}} of {{count}}",
       "sizeChart": "Size chart",
-      "priceFrom": "from {{price}}",
       "soldOutHint": "This item is sold out right now.",
       "variantSoldOut": "This variant is sold out.",
       "lowStock_one": "Only {{count}} left in stock",

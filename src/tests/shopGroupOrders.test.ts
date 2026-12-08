@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldError, FieldRule, priceRange, roundState, unitPrice } from '@/features/shop/shopForm';
+import { fieldError, FieldRule, defaultValue1, roundState, unitPrice } from '@/features/shop/shopForm';
 import { supplierCsv } from '@/features/shop/supplierCsv';
 import type { ShopItem, ShopOrder } from '@/repository/ShopRepository';
 
@@ -45,7 +45,7 @@ describe('custom field rules (same as shop_submit_round_order)', () => {
 describe('unit price', () => {
   const plain = { price_cents: null };
   const long = { price_cents: 4200 };
-  const item = { price_cents: 3000, variants: [plain, long], fields: [{ id: 'f1', price_cents: 300 }, { id: 'f2', price_cents: 0 }] };
+  const item = { price_cents: 3000, fields: [{ id: 'f1', price_cents: 300 }, { id: 'f2', price_cents: 0 }] };
   it('adds the surcharge of filled fields only', () => {
     expect(unitPrice(item, plain, {})).toBe(3000);
     expect(unitPrice(item, plain, { f1: ' ' })).toBe(3000);
@@ -55,9 +55,14 @@ describe('unit price', () => {
     expect(unitPrice(item, long, { f1: 'YN' })).toBe(4500);
     expect(unitPrice(item, undefined, {})).toBe(3000);
   });
-  it('spans the variant prices', () => {
-    expect(priceRange(item)).toEqual({ min: 3000, max: 4200 });
-    expect(priceRange({ ...item, variants: [] })).toEqual({ min: 3000, max: 3000 });
+});
+
+describe('default choice', () => {
+  const v = (value1: string, price_cents: number | null = null) => ({ value1, price_cents });
+  it('picks the only value, or the one at the item price when others cost extra', () => {
+    expect(defaultValue1([v('M')])).toBe('M');
+    expect(defaultValue1([v('S'), v('M')])).toBeNull();
+    expect(defaultValue1([v('Longsleeve', 4200), v('Trikot'), v('Tank Top', 3200)])).toBe('Trikot');
   });
 });
 

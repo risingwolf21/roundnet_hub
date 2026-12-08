@@ -18,14 +18,13 @@ import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { ShopItemDialog } from './dialogs/ShopItemDialog';
 import { ShopRoundDialog } from './dialogs/ShopRoundDialog';
-import { ItemPhoto, OrderRow, RoundBadge, useDeadline, useItemPrice, useMoney } from './ShopParts';
+import { ItemPhoto, OrderRow, RoundBadge, useDeadline, useMoney } from './ShopParts';
 import { roundState } from './shopForm';
 import { supplierCsv } from './supplierCsv';
 
 const RoundManage = ({ round, group, items, orders }: { round: ShopRound; group: ShopGroup; items: ShopItem[]; orders: ShopOrder[] }) => {
   const { t } = useTranslation();
   const money = useMoney();
-  const itemPrice = useItemPrice();
   const deadline = useDeadline();
   const dialogs = useDialogs();
   const navigate = useNavigate();
@@ -131,7 +130,7 @@ const RoundManage = ({ round, group, items, orders }: { round: ShopRound; group:
             <ItemContent>
               <ItemTitle className="w-full"><span className="truncate">{item.name}</span></ItemTitle>
               <ItemDescription>
-                {itemPrice(item)}
+                {money(item.price_cents)}
                 {item.fields.length > 0 && ` · ${item.fields.map((f) => f.label).join(', ')}`}
                 {item.archived_at && ` · ${t('shop.rounds.itemArchived')}`}
               </ItemDescription>

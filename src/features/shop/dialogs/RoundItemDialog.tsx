@@ -7,8 +7,8 @@ import { ShopCartLine, shopFileUrl, ShopItem } from '@/repository/ShopRepository
 import { FileText, ShoppingCart } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AxisOptions, FieldInput, ItemGallery, useItemPrice, useMoney } from '../ShopParts';
-import { fieldError, unitPrice } from '../shopForm';
+import { AxisOptions, FieldInput, ItemGallery, useMoney } from '../ShopParts';
+import { defaultValue1, fieldError, unitPrice } from '../shopForm';
 
 const FORM_ID = 'shop-round-item-form';
 
@@ -20,11 +20,10 @@ type Payload = { item: ShopItem; line?: ShopCartLine };
 export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: DialogProps<Payload, ShopCartLine>) => {
   const { t } = useTranslation();
   const money = useMoney();
-  const itemPrice = useItemPrice();
   const current = item.variants.find((v) => v.id === line?.variant);
   const values1 = unique(item.variants.map((v) => v.value1));
   const values2 = unique(item.variants.map((v) => v.value2));
-  const [value1, setValue1] = useState<string | null>(current?.value1 ?? (values1.length === 1 ? values1[0] : null));
+  const [value1, setValue1] = useState<string | null>(() => current?.value1 ?? defaultValue1(item.variants));
   const [value2, setValue2] = useState<string | null>(current?.value2 ?? (values2.length === 1 ? values2[0] : null));
   const [quantity, setQuantity] = useState(line?.quantity ?? 1);
   const [fields, setFields] = useState<Record<string, string>>(line?.fields ?? {});
@@ -56,7 +55,7 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
           <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 p-3 pb-6">
             {item.images.length > 0 && <ItemGallery item={item} />}
             <div>
-              <p className="font-semibold">{variant ? money(unitPrice(item, variant, {})) : itemPrice(item)}</p>
+              <p className="font-semibold">{money(unitPrice(item, variant, {}))}</p>
               {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
             </div>
             {item.size_chart_path && (

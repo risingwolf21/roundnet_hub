@@ -16,8 +16,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { AxisOptions, FieldInput, ItemGallery, useItemPrice, useMoney } from './ShopParts';
-import { fieldError, unitPrice } from './shopForm';
+import { AxisOptions, FieldInput, ItemGallery, useMoney } from './ShopParts';
+import { defaultValue1, fieldError, unitPrice } from './shopForm';
 
 const LOW_STOCK = 3;
 
@@ -26,14 +26,13 @@ const unique = (values: string[]) => [...new Set(values)];
 const ItemDetail = ({ item }: { item: ShopItem }) => {
   const { t } = useTranslation();
   const money = useMoney();
-  const itemPrice = useItemPrice();
   const navigate = useNavigate();
   const placeOrder = usePlaceShopOrder();
 
   const values1 = unique(item.variants.map((v) => v.value1));
   const values2 = unique(item.variants.map((v) => v.value2));
   // A single option is chosen from the start.
-  const [value1, setValue1] = useState<string | null>(values1.length === 1 ? values1[0] : null);
+  const [value1, setValue1] = useState<string | null>(() => defaultValue1(item.variants));
   const [value2, setValue2] = useState<string | null>(values2.length === 1 ? values2[0] : null);
   const [quantity, setQuantity] = useState(1);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -73,7 +72,7 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
             <h1 className="text-lg font-semibold leading-tight">{item.name}</h1>
             {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
           </div>
-          <span className="shrink-0 text-lg font-semibold">{variant ? money(unitPrice(item, variant, {})) : itemPrice(item)}</span>
+          <span className="shrink-0 text-lg font-semibold">{money(unitPrice(item, variant, {}))}</span>
         </div>
 
         {item.size_chart_path && (

@@ -37,14 +37,19 @@ export const fieldError = (field: FieldRule, raw: string | undefined): 'required
   return (field.min_value !== null && n < field.min_value) || (field.max_value !== null && n > field.max_value) ? 'range' : null;
 };
 
-type PricedItem = { price_cents: number; variants: { price_cents: number | null }[]; fields: { id: string; price_cents: number }[] };
+type PricedItem = { price_cents: number; fields: { id: string; price_cents: number }[] };
 
 /** Price of one piece: the variant's price (or the item's) plus the surcharge of every filled field, as in the order RPCs. */
 export const unitPrice = (item: PricedItem, variant: { price_cents: number | null } | undefined, values: Record<string, string> | undefined) =>
   (variant?.price_cents ?? item.price_cents) + item.fields.reduce((sum, f) => sum + (values?.[f.id]?.trim() ? f.price_cents : 0), 0);
 
-/** Lowest and highest price of the item's variants (without surcharges). */
-export const priceRange = (item: PricedItem) => {
-  const prices = item.variants.length > 0 ? item.variants.map((v) => v.price_cents ?? item.price_cents) : [item.price_cents];
-  return { min: Math.min(...prices), max: Math.max(...prices) };
+/**
+ * The first-axis value chosen when an item opens: the only one, or the one at the item's own price when
+ * other values cost extra (e.g. Trikot next to Longsleeve and Tank Top); otherwise none.
+ */
+export const defaultValue1 = (variants: { value1: string; price_cents: number | null }[]): string | null => {
+  const values = [...new Set(variants.map((v) => v.value1))];
+  if (values.length === 1) return values[0];
+  if (!variants.some((v) => v.price_cents !== null)) return null;
+  return variants.find((v) => v.price_cents === null)?.value1 ?? null;
 };

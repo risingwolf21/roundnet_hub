@@ -10,7 +10,7 @@ import { ShopItem, ShopItemField, ShopOrder, ShopOrderLine, ShopRound } from '@/
 import { orderTotalCents } from '@/tanstack/shop';
 import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { priceRange, roundState } from './shopForm';
+import { roundState } from './shopForm';
 
 /** Formats cents as euros ("35,00 €"). */
 export const useMoney = () => {
@@ -185,12 +185,3 @@ export const FieldInput = ({ field, value, error, onChange }: { field: ShopItemF
   );
 };
 
-/** "35,00 €", or "ab 32,00 €" when the variants cost different amounts. */
-export const useItemPrice = () => {
-  const { t } = useTranslation();
-  const money = useMoney();
-  return (item: ShopItem) => {
-    const { min, max } = priceRange(item);
-    return min === max ? money(min) : t('shop.item.priceFrom', { price: money(min) });
-  };
-};

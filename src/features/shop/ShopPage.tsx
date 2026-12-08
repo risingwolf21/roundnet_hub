@@ -13,12 +13,12 @@ import { withProfiler } from '@sentry/react';
 import { ChevronRight, ClipboardList, Receipt, Settings2, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { ItemPhoto, totalStock, useDeadline, useItemPrice } from './ShopParts';
+import { ItemPhoto, totalStock, useDeadline, useMoney } from './ShopParts';
 import { roundState } from './shopForm';
 
 const ItemCard = ({ item, onClick }: { item: ShopItem; onClick: () => void }) => {
   const { t } = useTranslation();
-  const itemPrice = useItemPrice();
+  const money = useMoney();
   const soldOut = totalStock(item) === 0;
   return (
     <button type="button" onClick={onClick} className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-left active:bg-muted/60">
@@ -26,7 +26,7 @@ const ItemCard = ({ item, onClick }: { item: ShopItem; onClick: () => void }) =>
       <span className="flex min-w-0 flex-col gap-0.5 p-2.5">
         <span className="line-clamp-2 text-sm font-medium">{item.name}</span>
         <span className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-          {itemPrice(item)}
+          {money(item.price_cents)}
           {soldOut && <Badge variant="secondary">{t('shop.soldOut')}</Badge>}
         </span>
       </span>
