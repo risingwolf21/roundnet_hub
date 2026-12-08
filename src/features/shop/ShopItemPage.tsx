@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { AxisOptions, FieldInput, ItemGallery, useMoney } from './ShopParts';
+import { AxisOptions, FieldInput, ItemGallery, useItemPrice, useMoney } from './ShopParts';
 import { fieldError, unitPrice } from './shopForm';
 
 const LOW_STOCK = 3;
@@ -26,6 +26,7 @@ const unique = (values: string[]) => [...new Set(values)];
 const ItemDetail = ({ item }: { item: ShopItem }) => {
   const { t } = useTranslation();
   const money = useMoney();
+  const itemPrice = useItemPrice();
   const navigate = useNavigate();
   const placeOrder = usePlaceShopOrder();
 
@@ -72,7 +73,7 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
             <h1 className="text-lg font-semibold leading-tight">{item.name}</h1>
             {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
           </div>
-          <span className="shrink-0 text-lg font-semibold">{money(item.price_cents)}</span>
+          <span className="shrink-0 text-lg font-semibold">{variant ? money(unitPrice(item, variant, {})) : itemPrice(item)}</span>
         </div>
 
         {item.size_chart_path && (
@@ -141,7 +142,7 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
         >
           <Button size="lg" className="mx-auto flex w-full max-w-2xl" disabled={!canOrder || placeOrder.isPending} onClick={order}>
             {placeOrder.isPending ? <Spinner /> : <ShoppingBag />}
-            {variant ? t('shop.item.order', { total: money(unitPrice(item, fields) * quantity) }) : t('shop.item.chooseVariant')}
+            {variant ? t('shop.item.order', { total: money(unitPrice(item, variant, fields) * quantity) }) : t('shop.item.chooseVariant')}
           </Button>
         </div>
       )}

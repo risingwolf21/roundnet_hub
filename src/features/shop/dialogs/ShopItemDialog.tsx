@@ -82,6 +82,9 @@ type FormState = {
   values2: string;
   /** Stock per variant, keyed by `variantKey`; kept when values are renamed back. */
   stock: Record<string, number>;
+  /** Own prices per value of the first axis (e.g. Longsleeve 42 €), as typed; empty = the item's price. */
+  variantPricesOn: boolean;
+  variantPrices: Record<string, string>;
   images: FormImage[];
   sizeChartOn: boolean;
   /** A newly picked size chart; the stored one stays while this is unset. */
@@ -92,13 +95,16 @@ type FormState = {
 
 const variantKey = (value1: string, value2: string) => `${value1}\u0000${value2}`;
 
+/** 4200 → "42,00", as typed into a price field. */
+const formatPrice = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
+
 const initialState = (item: ShopItem | undefined, groups: ShopGroup[], round?: ShopRound): FormState => {
   const unique = (values: string[]) => [...new Set(values)].filter(Boolean).join(', ');
   return {
     group: item?.group ?? round?.group ?? groups[0]?.group ?? '',
     name: item?.name ?? '',
     description: item?.description ?? '',
-    price: item ? (item.price_cents / 100).toFixed(2).replace('.', ',') : '',
+    price: item ? formatPrice(item.price_cents) : '',
     hasVariants: !!item?.axis1,
     axis1: item?.axis1 ?? '',
     values1: unique(item?.variants.map((v) => v.value1) ?? []),
@@ -106,6 +112,10 @@ const initialState = (item: ShopItem | undefined, groups: ShopGroup[], round?: S
     axis2: item?.axis2 ?? '',
     values2: unique(item?.variants.map((v) => v.value2) ?? []),
     stock: Object.fromEntries((item?.variants ?? []).map((v) => [variantKey(v.value1, v.value2), v.stock])),
+    variantPricesOn: !!item?.variants.some((v) => v.price_cents !== null),
+    variantPrices: Object.fromEntries(
+      [...(item?.variants ?? [])].reverse().flatMap((v) => (v.price_cents !== null ? [[v.value1, formatPrice(v.price_cents)]] : []))
+    ),
     images: (item?.images ?? []).map((x) => ({ key: x.id, url: x.url, stored: x })),
     sizeChartOn: !!item?.size_chart_path,
     fields: (item?.fields ?? []).map(toFormField),
@@ -139,7 +149,12 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
 
   const values1 = state.hasVariants ? splitValues(state.values1) : [''];
   const values2 = state.hasVariants && state.hasAxis2 ? splitValues(state.values2) : [''];
-  const variants = values1.flatMap((value1) => values2.map((value2) => ({ value1, value2, stock: state.stock[variantKey(value1, value2)] ?? 0 })));
+  const pricesOn = state.hasVariants && state.variantPricesOn;
+  const variantPrice = (value1: string) => (pricesOn && state.variantPrices[value1]?.trim() ? parsePrice(state.variantPrices[value1]) : null);
+  const variantPriceInvalid = (value1: string) => pricesOn && !!state.variantPrices[value1]?.trim() && parsePrice(state.variantPrices[value1]) === null;
+  const variants = values1.flatMap((value1) =>
+    values2.map((value2) => ({ value1, value2, stock: state.stock[variantKey(value1, value2)] ?? 0, price_cents: variantPrice(value1) }))
+  );
   const total = variants.reduce((sum, v) => sum + v.stock, 0);
   const setStock = (value1: string, value2: string, stock: number) =>
     patch({ stock: { ...state.stock, [variantKey(value1, value2)]: Math.min(Math.max(0, stock), 100000) } });
@@ -154,6 +169,7 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
     values2: state.hasVariants && state.hasAxis2 && values2.length === 0,
     sizeChart: state.sizeChartOn && !state.sizeChart && !item?.size_chart_path,
     fields: state.fields.some(fieldInvalid),
+    variantPrices: values1.some(variantPriceInvalid),
   };
   const show = (key: keyof typeof errors) => submitted && errors[key];
 
@@ -356,6 +372,32 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
                     </Field>
                   </div>
                   {(show('axis2') || show('values2')) && <FieldHint error>{t('shop.form.axisRequired')}</FieldHint>}
+                </ToggleRow>
+                <ToggleRow
+                  id="shop-item-variant-prices"
+                  title={t('shop.form.variantPrices', { axis: state.axis1.trim() || t('shop.form.defaultAxis1') })}
+                  description={t('shop.form.variantPricesHint')}
+                  checked={state.variantPricesOn}
+                  onCheckedChange={(variantPricesOn) => patch({ variantPricesOn })}
+                >
+                  {values1.map((value1, i) => (
+                    <Field key={value1} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-2" data-invalid={submitted && variantPriceInvalid(value1)}>
+                      <FieldLabel htmlFor={`shop-item-variant-price-${i}`} className="truncate">{value1}</FieldLabel>
+                      <div className="relative">
+                        <Input
+                          id={`shop-item-variant-price-${i}`}
+                          inputMode="decimal"
+                          placeholder={state.price || '0,00'}
+                          className="pr-8"
+                          aria-invalid={submitted && variantPriceInvalid(value1)}
+                          value={state.variantPrices[value1] ?? ''}
+                          onChange={(e) => patch({ variantPrices: { ...state.variantPrices, [value1]: e.target.value } })}
+                        />
+                        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground">€</span>
+                      </div>
+                    </Field>
+                  ))}
+                  {show('variantPrices') && <FieldHint error>{t('shop.form.priceInvalid')}</FieldHint>}
                 </ToggleRow>
               </ToggleRow>
             </FormSection>

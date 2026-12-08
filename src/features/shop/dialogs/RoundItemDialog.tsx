@@ -7,7 +7,7 @@ import { ShopCartLine, shopFileUrl, ShopItem } from '@/repository/ShopRepository
 import { FileText, ShoppingCart } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AxisOptions, FieldInput, ItemGallery, useMoney } from '../ShopParts';
+import { AxisOptions, FieldInput, ItemGallery, useItemPrice, useMoney } from '../ShopParts';
 import { fieldError, unitPrice } from '../shopForm';
 
 const FORM_ID = 'shop-round-item-form';
@@ -20,6 +20,7 @@ type Payload = { item: ShopItem; line?: ShopCartLine };
 export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: DialogProps<Payload, ShopCartLine>) => {
   const { t } = useTranslation();
   const money = useMoney();
+  const itemPrice = useItemPrice();
   const current = item.variants.find((v) => v.id === line?.variant);
   const values1 = unique(item.variants.map((v) => v.value1));
   const values2 = unique(item.variants.map((v) => v.value2));
@@ -55,7 +56,7 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
           <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 p-3 pb-6">
             {item.images.length > 0 && <ItemGallery item={item} />}
             <div>
-              <p className="font-semibold">{money(item.price_cents)}</p>
+              <p className="font-semibold">{variant ? money(unitPrice(item, variant, {})) : itemPrice(item)}</p>
               {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
             </div>
             {item.size_chart_path && (
@@ -86,7 +87,7 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
         <DialogFooter variant="fullscreen">
           <Button type="submit" form={FORM_ID} size="lg" className="w-full">
             <ShoppingCart />
-            {line ? t('shop.round.updateLine', { total: money(unitPrice(item, fields) * quantity) }) : t('shop.round.addToCart', { total: money(unitPrice(item, fields) * quantity) })}
+            {line ? t('shop.round.updateLine', { total: money(unitPrice(item, variant, fields) * quantity) }) : t('shop.round.addToCart', { total: money(unitPrice(item, variant, fields) * quantity) })}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldError, FieldRule, roundState, unitPrice } from '@/features/shop/shopForm';
+import { fieldError, FieldRule, priceRange, roundState, unitPrice } from '@/features/shop/shopForm';
 import { supplierCsv } from '@/features/shop/supplierCsv';
 import type { ShopItem, ShopOrder } from '@/repository/ShopRepository';
 
@@ -43,11 +43,21 @@ describe('custom field rules (same as shop_submit_round_order)', () => {
 });
 
 describe('unit price', () => {
-  const item = { price_cents: 3000, fields: [{ id: 'f1', price_cents: 300 }, { id: 'f2', price_cents: 0 }] };
+  const plain = { price_cents: null };
+  const long = { price_cents: 4200 };
+  const item = { price_cents: 3000, variants: [plain, long], fields: [{ id: 'f1', price_cents: 300 }, { id: 'f2', price_cents: 0 }] };
   it('adds the surcharge of filled fields only', () => {
-    expect(unitPrice(item, {})).toBe(3000);
-    expect(unitPrice(item, { f1: ' ' })).toBe(3000);
-    expect(unitPrice(item, { f1: 'YN', f2: 'x' })).toBe(3300);
+    expect(unitPrice(item, plain, {})).toBe(3000);
+    expect(unitPrice(item, plain, { f1: ' ' })).toBe(3000);
+    expect(unitPrice(item, plain, { f1: 'YN', f2: 'x' })).toBe(3300);
+  });
+  it('takes the variant price when it has one', () => {
+    expect(unitPrice(item, long, { f1: 'YN' })).toBe(4500);
+    expect(unitPrice(item, undefined, {})).toBe(3000);
+  });
+  it('spans the variant prices', () => {
+    expect(priceRange(item)).toEqual({ min: 3000, max: 4200 });
+    expect(priceRange({ ...item, variants: [] })).toEqual({ min: 3000, max: 3000 });
   });
 });
 

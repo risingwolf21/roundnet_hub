@@ -31,7 +31,8 @@ export type ShopItemField = {
   price_cents: number;
 };
 
-export type ShopVariant = { id: string; item: string; value1: string; value2: string; position: number; stock: number };
+/** price_cents: the variant's own price; null = the item's price. */
+export type ShopVariant = { id: string; item: string; value1: string; value2: string; position: number; stock: number; price_cents: number | null };
 
 export type ShopItem = {
   id: string;
@@ -89,7 +90,7 @@ export type ShopItemDraft = {
   axis1: string | null;
   axis2: string | null;
   round: string | null;
-  variants: { value1: string; value2: string; stock: number }[];
+  variants: { value1: string; value2: string; stock: number; price_cents: number | null }[];
   fields: ShopFieldDraft[];
 };
 
@@ -207,7 +208,7 @@ export const ShopRepository = {
     await supabase
       .from('shop_item_variants')
       .upsert(
-        draft.variants.map((v, position) => ({ item: id!, value1: v.value1, value2: v.value2, stock: v.stock, position })),
+        draft.variants.map((v, position) => ({ item: id!, value1: v.value1, value2: v.value2, stock: v.stock, price_cents: v.price_cents, position })),
         { onConflict: 'item,value1,value2' }
       )
       .throwOnError();

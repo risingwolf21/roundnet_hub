@@ -2741,6 +2741,7 @@
     "item": {
       "photo": "Photo {{index}} of {{count}}",
       "sizeChart": "Size chart",
+      "priceFrom": "from {{price}}",
       "soldOutHint": "This item is sold out right now.",
       "variantSoldOut": "This variant is sold out.",
       "lowStock_one": "Only {{count}} left in stock",
@@ -2837,6 +2838,8 @@
       "axisRequired": "Enter a property and at least one value.",
       "hasAxis2": "Second property",
       "hasAxis2Hint": "e.g. colour",
+      "variantPrices": "Own price per {{axis}}",
+      "variantPricesHint": "Leave empty to use the item's price.",
       "defaultAxis1": "Size",
       "defaultAxis2": "Colour",
       "defaultAxis2Values": "Black",

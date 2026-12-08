@@ -3108,6 +3108,7 @@ export type Database = {
           id: string
           item: string
           position: number
+          price_cents: number | null
           stock: number
           value1: string
           value2: string
@@ -3116,6 +3117,7 @@ export type Database = {
           id?: string
           item: string
           position?: number
+          price_cents?: number | null
           stock?: number
           value1?: string
           value2?: string
@@ -3124,6 +3126,7 @@ export type Database = {
           id?: string
           item?: string
           position?: number
+          price_cents?: number | null
           stock?: number
           value1?: string
           value2?: string

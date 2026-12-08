@@ -1,4 +1,5 @@
--- Shop (part 3): custom fields for stock items, a surcharge per field and the field kind `code`.
+-- Shop (part 3): prices per variant, custom fields for stock items, a surcharge per field and the
+-- field kind `code`.
 --
 --   * Stock items can ask for custom fields per piece too (e.g. initials on slippers), not only items
 --     of a group order round. shop_place_order() takes the values like shop_submit_round_order().
@@ -7,6 +8,12 @@
 --     line's unit price.
 --   * Kind `code`: capital letters and digits only, up to max_length (e.g. 2 for initials). Values are
 --     stored in capitals.
+--   * A variant can have its own price (shop_item_variants.price_cents, e.g. the long sleeve of a
+--     jersey); null = the item's price. Orders copy the variant's price plus the surcharges.
+
+alter table public.shop_item_variants add column if not exists price_cents integer;
+alter table public.shop_item_variants drop constraint if exists shop_item_variants_price_check;
+alter table public.shop_item_variants add constraint shop_item_variants_price_check check (price_cents between 0 and 10000000);
 
 alter table public.shop_item_fields add column if not exists price_cents integer not null default 0;
 alter table public.shop_item_fields drop constraint if exists shop_item_fields_price_check;
@@ -59,7 +66,7 @@ $$;
 revoke all on function public.shop_line_fields(uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.shop_line_fields(uuid, jsonb) to service_role;
 
--- Stock orders now take field values.
+-- Stock orders now take field values and use the variant's price.
 drop function if exists public.shop_place_order(uuid, integer);
 create or replace function public.shop_place_order(p_variant uuid, p_quantity integer, p_fields jsonb default '{}'::jsonb)
 returns uuid
@@ -109,7 +116,7 @@ begin
   insert into public.shop_order_lines ("order", item, variant, item_name, variant_label, quantity, unit_price_cents, fields)
   values (v_order, v_item.id, v_variant.id, v_item.name,
           concat_ws(' · ', nullif(v_variant.value1, ''), nullif(v_variant.value2, '')),
-          p_quantity, v_item.price_cents + v_surcharge, v_fields);
+          p_quantity, coalesce(v_variant.price_cents, v_item.price_cents) + v_surcharge, v_fields);
 
   return v_order;
 end;
@@ -118,7 +125,7 @@ $$;
 revoke all on function public.shop_place_order(uuid, integer, jsonb) from public, anon;
 grant execute on function public.shop_place_order(uuid, integer, jsonb) to authenticated;
 
--- Round orders: same field check, surcharge in the unit price.
+-- Round orders: same field check, variant price plus surcharge as unit price.
 create or replace function public.shop_submit_round_order(p_round uuid, p_lines jsonb)
 returns uuid
 language plpgsql
@@ -185,7 +192,7 @@ begin
     insert into public.shop_order_lines ("order", item, variant, item_name, variant_label, quantity, unit_price_cents, fields)
     values (v_order.id, v_item.id, v_variant.id, v_item.name,
             concat_ws(' · ', nullif(v_variant.value1, ''), nullif(v_variant.value2, '')),
-            v_quantity, v_item.price_cents + v_surcharge, v_fields);
+            v_quantity, coalesce(v_variant.price_cents, v_item.price_cents) + v_surcharge, v_fields);
   end loop;
 
   return v_order.id;

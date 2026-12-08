@@ -2741,6 +2741,7 @@
     "item": {
       "photo": "Foto {{index}} von {{count}}",
       "sizeChart": "Größentabelle",
+      "priceFrom": "ab {{price}}",
       "soldOutHint": "Dieser Artikel ist gerade ausverkauft.",
       "variantSoldOut": "Diese Variante ist ausverkauft.",
       "lowStock_one": "Nur noch {{count}} Stück auf Lager",
@@ -2837,6 +2838,8 @@
       "axisRequired": "Gib eine Eigenschaft und mindestens einen Wert ein.",
       "hasAxis2": "Zweite Eigenschaft",
       "hasAxis2Hint": "z. B. Farbe",
+      "variantPrices": "Eigener Preis je {{axis}}",
+      "variantPricesHint": "Leer lassen = Grundpreis des Artikels.",
       "defaultAxis1": "Größe",
       "defaultAxis2": "Farbe",
       "defaultAxis2Values": "Schwarz",
