@@ -32,7 +32,11 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
   const values1 = unique(item.variants.map((v) => v.value1));
   const values2 = unique(item.variants.map((v) => v.value2));
   // A single option is chosen from the start.
-  const [value1, setValue1] = useState<string | null>(() => defaultValue1(item.variants));
+  const [value1, setValue1] = useState<string | null>(() => {
+    // Among several values, a sold-out one is not preselected.
+    const v = defaultValue1(item.variants);
+    return values1.length > 1 && !item.variants.some((x) => x.value1 === v && x.stock > 0) ? null : v;
+  });
   const [value2, setValue2] = useState<string | null>(values2.length === 1 ? values2[0] : null);
   const [quantity, setQuantity] = useState(1);
   const [fields, setFields] = useState<Record<string, string>>({});

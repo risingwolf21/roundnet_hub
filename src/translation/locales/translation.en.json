@@ -2720,6 +2720,7 @@
     "emptyDescription": "Jerseys and merch will show up here once there are any.",
     "emptyManager": "Add the first item with the gear button above.",
     "soldOut": "Sold out",
+    "priceFrom": "from {{price}}",
     "unknownBuyer": "Unknown",
     "status": {
       "paid": "Paid",
@@ -2879,7 +2880,7 @@
       "fieldPrice": "Surcharge per piece (optional)",
       "fieldPriceHint": "Only charged when the field is filled.",
       "fieldRequired": "Required",
-      "fieldInvalid": "Please enter a label; a choice needs options, the smallest number must not exceed the largest, and the surcharge must be an amount.",
+      "fieldInvalid": "Please enter a label; a choice needs options, the smallest number must not exceed the largest, and the surcharge must be an amount up to €1,000.",
       "addField": "Add field"
     },
     "round": {

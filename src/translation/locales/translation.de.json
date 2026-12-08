@@ -2720,6 +2720,7 @@
     "emptyDescription": "Sobald es Trikots oder Merch gibt, findest du sie hier.",
     "emptyManager": "Lege über das Zahnrad oben den ersten Artikel an.",
     "soldOut": "Ausverkauft",
+    "priceFrom": "ab {{price}}",
     "unknownBuyer": "Unbekannt",
     "status": {
       "paid": "Bezahlt",
@@ -2879,7 +2880,7 @@
       "fieldPrice": "Aufpreis pro Stück (optional)",
       "fieldPriceHint": "Wird nur berechnet, wenn das Feld ausgefüllt ist.",
       "fieldRequired": "Pflichtfeld",
-      "fieldInvalid": "Bitte Bezeichnung angeben; eine Auswahl braucht Optionen, die kleinste Zahl darf nicht größer als die größte sein, und der Aufpreis muss ein Betrag sein.",
+      "fieldInvalid": "Bitte Bezeichnung angeben; eine Auswahl braucht Optionen, die kleinste Zahl darf nicht größer als die größte sein, und der Aufpreis muss ein Betrag bis 1.000 € sein.",
       "addField": "Feld hinzufügen"
     },
     "round": {

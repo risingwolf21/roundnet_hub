@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { RoundItemDialog } from './dialogs/RoundItemDialog';
-import { ItemPhoto, OrderRow, RoundBadge, useDeadline, useMoney } from './ShopParts';
+import { ItemPhoto, OrderRow, RoundBadge, useDeadline, useItemPrice, useMoney } from './ShopParts';
 import { roundState, unitPrice } from './shopForm';
 
 const cartFromOrder = (order: ShopOrder | undefined): ShopCartLine[] =>
@@ -29,6 +29,7 @@ const cartFromOrder = (order: ShopOrder | undefined): ShopCartLine[] =>
 const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopItem[]; order?: ShopOrder }) => {
   const { t } = useTranslation();
   const money = useMoney();
+  const itemPrice = useItemPrice();
   const deadline = useDeadline();
   const dialogs = useDialogs();
   const navigate = useNavigate();
@@ -102,7 +103,7 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
                 <ItemMedia><ItemPhoto item={item} className="size-12 rounded-md" /></ItemMedia>
                 <ItemContent>
                   <ItemTitle className="w-full"><span className="truncate">{item.name}</span></ItemTitle>
-                  <ItemDescription>{money(item.price_cents)}</ItemDescription>
+                  <ItemDescription>{itemPrice(item)}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <Button variant="outline" size="icon" aria-label={t('shop.round.addItem', { name: item.name })}>

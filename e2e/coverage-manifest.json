@@ -569,6 +569,14 @@
           "title": "Mitglied storniert eine offene Bestellung"
         },
         {
+          "id": "shop.item.prices",
+          "title": "Verwalter legt einen Artikel mit eigenem Preis je Schnitt und Kürzel-Feld mit Aufpreis an"
+        },
+        {
+          "id": "shop.order.prices",
+          "title": "Mitglied bestellt den teureren Schnitt mit Initialen und zahlt Preis plus Aufpreis"
+        },
+        {
           "id": "shop.round.create",
           "title": "Verwalter legt eine Sammelbestellung mit eigenem Feld an und öffnet sie"
         },

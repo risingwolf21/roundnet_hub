@@ -18,6 +18,16 @@ export const useMoney = () => {
   return (cents: number) => format(cents / 100);
 };
 
+/** List price of an item: "from" the lowest price when its variants cost different amounts. */
+export const useItemPrice = () => {
+  const { t } = useTranslation();
+  const money = useMoney();
+  return (item: ShopItem) => {
+    const prices = [...new Set(item.variants.map((v) => v.price_cents ?? item.price_cents))];
+    return prices.length > 1 ? t('shop.priceFrom', { price: money(Math.min(...prices)) }) : money(prices[0] ?? item.price_cents);
+  };
+};
+
 export const totalStock = (item: ShopItem) => item.variants.reduce((sum, v) => sum + v.stock, 0);
 
 export const ItemPhoto = ({ item, className }: { item: ShopItem; className?: string }) =>

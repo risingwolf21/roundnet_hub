@@ -62,9 +62,12 @@ const toFieldDraft = (f: FormField): ShopFieldDraft => ({
   price_cents: parsePrice(f.price) ?? 0,
 });
 
+/** A surcharge must be an amount up to 1,000 € (the database limit). */
+const surchargeInvalid = (text: string) => text.trim() !== '' && !((parsePrice(text) ?? Infinity) <= 100000);
+
 const fieldInvalid = (f: FormField) => {
   const d = toFieldDraft(f);
-  return !d.label || (f.price.trim() !== '' && parsePrice(f.price) === null) || (f.kind === 'choice' && d.options.length === 0) || (d.min_value !== null && d.max_value !== null && d.min_value > d.max_value);
+  return !d.label || surchargeInvalid(f.price) || (f.kind === 'choice' && d.options.length === 0) || (d.min_value !== null && d.max_value !== null && d.min_value > d.max_value);
 };
 
 type FormImage = { key: string; url: string; stored?: ShopItem['images'][number]; file?: File };
@@ -150,6 +153,18 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
   const values1 = state.hasVariants ? splitValues(state.values1) : [''];
   const values2 = state.hasVariants && state.hasAxis2 ? splitValues(state.values2) : [''];
   const pricesOn = state.hasVariants && state.variantPricesOn;
+  // A renamed value (same count, same position) keeps its own price.
+  const setValues1 = (text: string) => {
+    const before = splitValues(state.values1);
+    const after = splitValues(text);
+    const variantPrices = { ...state.variantPrices };
+    if (before.length === after.length) {
+      before.forEach((old, i) => {
+        if (old !== after[i] && variantPrices[old] !== undefined) variantPrices[after[i]] = variantPrices[old];
+      });
+    }
+    patch({ values1: text, variantPrices });
+  };
   const variantPrice = (value1: string) => (pricesOn && state.variantPrices[value1]?.trim() ? parsePrice(state.variantPrices[value1]) : null);
   const variantPriceInvalid = (value1: string) => pricesOn && !!state.variantPrices[value1]?.trim() && parsePrice(state.variantPrices[value1]) === null;
   const variants = values1.flatMap((value1) =>
@@ -347,7 +362,7 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
                   </Field>
                   <Field className="gap-1.5" data-invalid={show('values1')}>
                     <FieldLabel htmlFor="shop-item-values1">{t('shop.form.axisValues')}</FieldLabel>
-                    <Input id="shop-item-values1" aria-invalid={show('values1')} value={state.values1} onChange={(e) => patch({ values1: e.target.value })} />
+                    <Input id="shop-item-values1" aria-invalid={show('values1')} value={state.values1} onChange={(e) => setValues1(e.target.value)} />
                   </Field>
                 </div>
                 {(show('axis1') || show('values1')) && <FieldHint error>{t('shop.form.axisRequired')}</FieldHint>}
@@ -448,7 +463,7 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
                         <Input id={`${id}-options`} placeholder={t('shop.form.fieldOptionsPlaceholder')} value={field.options} onChange={(e) => patchField(field.key, { options: e.target.value })} />
                       </Field>
                     )}
-                    <Field className="gap-1.5" data-invalid={submitted && field.price.trim() !== '' && parsePrice(field.price) === null}>
+                    <Field className="gap-1.5" data-invalid={submitted && surchargeInvalid(field.price)}>
                       <FieldLabel htmlFor={`${id}-price`}>{t('shop.form.fieldPrice')}</FieldLabel>
                       <div className="relative">
                         <Input id={`${id}-price`} inputMode="decimal" placeholder="0,00" className="pr-8" value={field.price} onChange={(e) => patchField(field.key, { price: e.target.value })} />
