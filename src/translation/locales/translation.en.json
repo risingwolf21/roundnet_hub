@@ -1922,7 +1922,9 @@
       "alreadyRegistered": "This e-mail is already registered",
       "alreadyRegisteredDescription": "Sign in with your password. If you forgot it, reset it.",
       "toLogin": "Go to login",
-      "toResetPassword": "Reset password"
+      "toResetPassword": "Reset password",
+      "rgIdLabel": "RG ID (optional)",
+      "rgIdHint": "For your Bundesliga and Playerzone data. The first three letters of your first name and your Playerzone number."
     },
     "forgot": {
       "failed": "Password reset failed. Try again!",
