@@ -15,18 +15,20 @@ export type ShopRound = {
   created_at: string;
 };
 
-/** A value a round item asks for per piece, e.g. the name on a jersey. */
+/** A value an item asks for per piece, e.g. the name on a jersey; a filled field adds price_cents per piece. */
 export type ShopItemField = {
   id: string;
   item: string;
   label: string;
-  kind: 'text' | 'number' | 'choice';
+  kind: 'text' | 'number' | 'choice' | 'code';
   required: boolean;
   max_length: number | null;
   min_value: number | null;
   max_value: number | null;
   options: string[];
   position: number;
+  /** Surcharge per piece when the field is filled. */
+  price_cents: number;
 };
 
 export type ShopVariant = { id: string; item: string; value1: string; value2: string; position: number; stock: number };
@@ -156,8 +158,8 @@ export const ShopRepository = {
     return data as string;
   },
 
-  async placeOrder(variant: string, quantity: number): Promise<string> {
-    const { data } = await supabase.rpc('shop_place_order', { p_variant: variant, p_quantity: quantity }).throwOnError();
+  async placeOrder(variant: string, quantity: number, fields: Record<string, string>): Promise<string> {
+    const { data } = await supabase.rpc('shop_place_order', { p_variant: variant, p_quantity: quantity, p_fields: fields }).throwOnError();
     return data as string;
   },
 

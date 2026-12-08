@@ -19,7 +19,7 @@ import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { RoundItemDialog } from './dialogs/RoundItemDialog';
 import { ItemPhoto, OrderRow, RoundBadge, useDeadline, useMoney } from './ShopParts';
-import { roundState } from './shopForm';
+import { roundState, unitPrice } from './shopForm';
 
 const cartFromOrder = (order: ShopOrder | undefined): ShopCartLine[] =>
   (order && !order.cancelled_at ? order.lines : []).flatMap((line) =>
@@ -42,7 +42,10 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
   const locked = !!order && (!!order.paid_at || !!order.handed_out_at);
   const canEdit = isOpen && !locked;
   const findItem = (variant: string) => items.find((i) => i.variants.some((v) => v.id === variant));
-  const total = cart.reduce((sum, line) => sum + line.quantity * (findItem(line.variant)?.price_cents ?? 0), 0);
+  const total = cart.reduce((sum, line) => {
+    const item = findItem(line.variant);
+    return sum + line.quantity * (item ? unitPrice(item, line.fields) : 0);
+  }, 0);
   const changed = JSON.stringify(cart) !== JSON.stringify(initial);
 
   const editLine = async (item: ShopItem, index?: number) => {
@@ -129,7 +132,7 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
                     {details && <ItemDescription className="line-clamp-2">{details}</ItemDescription>}
                   </ItemContent>
                   <ItemActions className="gap-1">
-                    <span className="text-sm font-semibold">{money(line.quantity * (item?.price_cents ?? 0))}</span>
+                    <span className="text-sm font-semibold">{money(line.quantity * (item ? unitPrice(item, line.fields) : 0))}</span>
                     {canEdit && (
                       <Button
                         variant="ghost"

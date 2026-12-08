@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldError, FieldRule, roundState } from '@/features/shop/shopForm';
+import { fieldError, FieldRule, roundState, unitPrice } from '@/features/shop/shopForm';
 import { supplierCsv } from '@/features/shop/supplierCsv';
 import type { ShopItem, ShopOrder } from '@/repository/ShopRepository';
 
@@ -32,8 +32,22 @@ describe('custom field rules (same as shop_submit_round_order)', () => {
     [rule({ kind: 'number' }), '1.5', 'number'],
     [rule({ kind: 'choice', options: ['kurz', 'lang'] }), 'lang', null],
     [rule({ kind: 'choice', options: ['kurz', 'lang'] }), 'ohne', 'choice'],
+    [rule({ kind: 'code', max_length: 2 }), 'yn', null],
+    [rule({ kind: 'code', max_length: 2 }), '07', null],
+    [rule({ kind: 'code', max_length: 2 }), 'ABC', 'tooLong'],
+    [rule({ kind: 'code', max_length: 2 }), 'Ä', 'code'],
+    [rule({ kind: 'code', max_length: 2 }), 'A B', 'code'],
   ] as const)('%j with %j → %j', (field, value, error) => {
     expect(fieldError(field, value)).toBe(error);
+  });
+});
+
+describe('unit price', () => {
+  const item = { price_cents: 3000, fields: [{ id: 'f1', price_cents: 300 }, { id: 'f2', price_cents: 0 }] };
+  it('adds the surcharge of filled fields only', () => {
+    expect(unitPrice(item, {})).toBe(3000);
+    expect(unitPrice(item, { f1: ' ' })).toBe(3000);
+    expect(unitPrice(item, { f1: 'YN', f2: 'x' })).toBe(3300);
   });
 });
 

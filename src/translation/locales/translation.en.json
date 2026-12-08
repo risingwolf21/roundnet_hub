@@ -2858,6 +2858,7 @@
       "restored": "Item restored",
       "fields": "Custom fields",
       "fieldsHint": "What members enter per piece, e.g. name and number on the jersey. The values appear in the list for the supplier.",
+      "fieldsHintStock": "What members enter per piece, e.g. initials on the slides. The values appear in the order.",
       "fieldLabel": "Label",
       "fieldLabelPlaceholder": "e.g. Name on the jersey",
       "removeField": "Remove field {{index}}",
@@ -2865,15 +2866,18 @@
       "fieldKinds": {
         "text": "Text",
         "number": "Number",
-        "choice": "Choice"
+        "choice": "Choice",
+        "code": "Code"
       },
       "fieldMaxLength": "Max characters",
       "fieldMin": "Smallest number",
       "fieldMax": "Largest number",
       "fieldOptions": "Options",
       "fieldOptionsPlaceholder": "e.g. short, long",
+      "fieldPrice": "Surcharge per piece (optional)",
+      "fieldPriceHint": "Only charged when the field is filled.",
       "fieldRequired": "Required",
-      "fieldInvalid": "Please enter a label; a choice needs options, and the smallest number must not exceed the largest.",
+      "fieldInvalid": "Please enter a label; a choice needs options, the smallest number must not exceed the largest, and the surcharge must be an amount.",
       "addField": "Add field"
     },
     "round": {
@@ -2912,12 +2916,16 @@
       "submit": "Send order · {{total}}",
       "optional": "(optional)",
       "fieldRange": "Allowed: {{min}} to {{max}}",
+      "surcharge": "+{{price}}",
+      "codeHint_one": "Capital letters and digits, at most {{count}} character",
+      "codeHint_other": "Capital letters and digits, at most {{count}} characters",
       "fieldError": {
         "required": "Please fill in.",
         "tooLong": "At most {{max}} characters.",
         "number": "Please enter a whole number.",
         "range": "This number is not allowed.",
-        "choice": "Please choose an option."
+        "choice": "Please choose an option.",
+        "code": "Only letters A–Z and digits."
       },
       "chooseVariant": "Please choose a variant.",
       "fieldsPerPiece": "These details apply to every piece of this line. For different details, add the item again.",

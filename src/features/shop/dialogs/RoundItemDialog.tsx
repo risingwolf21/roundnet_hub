@@ -1,53 +1,18 @@
 import { buttonVariants, Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { DialogProps } from '@/contexts/DialogsProvider';
 import { FieldHint, Stepper } from '@/features/events/dialogs/EventFormParts';
 import { cn } from '@/lib/utils';
-import { ShopCartLine, shopFileUrl, ShopItem, ShopItemField } from '@/repository/ShopRepository';
+import { ShopCartLine, shopFileUrl, ShopItem } from '@/repository/ShopRepository';
 import { FileText, ShoppingCart } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AxisOptions, ItemGallery, useMoney } from '../ShopParts';
-import { fieldError } from '../shopForm';
+import { AxisOptions, FieldInput, ItemGallery, useMoney } from '../ShopParts';
+import { fieldError, unitPrice } from '../shopForm';
 
 const FORM_ID = 'shop-round-item-form';
 
 const unique = (values: string[]) => [...new Set(values)];
-
-const FieldInput = ({ field, value, error, onChange }: { field: ShopItemField; value: string; error: string | null; onChange: (value: string) => void }) => {
-  const { t } = useTranslation();
-  const label = field.required ? field.label : `${field.label} ${t('shop.round.optional')}`;
-  const hint =
-    field.kind === 'number' && (field.min_value !== null || field.max_value !== null)
-      ? t('shop.round.fieldRange', { min: field.min_value ?? '…', max: field.max_value ?? '…' })
-      : null;
-  if (field.kind === 'choice') {
-    return (
-      <div className="flex flex-col gap-1.5">
-        <AxisOptions label={label} options={field.options} value={value || null} onChange={onChange} />
-        {error && <FieldHint error>{t(`shop.round.fieldError.${error}`)}</FieldHint>}
-      </div>
-    );
-  }
-  const id = `shop-field-${field.id}`;
-  return (
-    <Field className="gap-1.5" data-invalid={!!error}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input
-        id={id}
-        inputMode={field.kind === 'number' ? 'numeric' : undefined}
-        maxLength={field.kind === 'text' ? (field.max_length ?? 100) : 10}
-        aria-invalid={!!error}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {error && <FieldHint error>{t(`shop.round.fieldError.${error}`, { max: field.max_length ?? 100 })}</FieldHint>}
-      {hint && <FieldHint>{hint}</FieldHint>}
-    </Field>
-  );
-};
 
 type Payload = { item: ShopItem; line?: ShopCartLine };
 
@@ -121,7 +86,7 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
         <DialogFooter variant="fullscreen">
           <Button type="submit" form={FORM_ID} size="lg" className="w-full">
             <ShoppingCart />
-            {line ? t('shop.round.updateLine', { total: money(item.price_cents * quantity) }) : t('shop.round.addToCart', { total: money(item.price_cents * quantity) })}
+            {line ? t('shop.round.updateLine', { total: money(unitPrice(item, fields) * quantity) }) : t('shop.round.addToCart', { total: money(unitPrice(item, fields) * quantity) })}
           </Button>
         </DialogFooter>
       </DialogContent>

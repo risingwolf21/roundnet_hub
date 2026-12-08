@@ -3035,6 +3035,7 @@ export type Database = {
           min_value: number | null
           options: string[]
           position: number
+          price_cents: number
           required: boolean
         }
         Insert: {
@@ -3047,6 +3048,7 @@ export type Database = {
           min_value?: number | null
           options?: string[]
           position?: number
+          price_cents?: number
           required?: boolean
         }
         Update: {
@@ -3059,6 +3061,7 @@ export type Database = {
           min_value?: number | null
           options?: string[]
           position?: number
+          price_cents?: number
           required?: boolean
         }
         Relationships: [
@@ -4531,7 +4534,7 @@ export type Database = {
         }[]
       }
       shop_place_order: {
-        Args: { p_quantity: number; p_variant: string }
+        Args: { p_fields?: Json; p_quantity: number; p_variant: string }
         Returns: string
       }
       shop_set_order_status: {
