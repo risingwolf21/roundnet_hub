@@ -9,7 +9,7 @@ import { ShopCartLine, shopFileUrl, ShopItem, ShopItemField } from '@/repository
 import { FileText, ShoppingCart } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AxisOptions, ItemPhoto, useMoney } from '../ShopParts';
+import { AxisOptions, ItemGallery, useMoney } from '../ShopParts';
 import { fieldError } from '../shopForm';
 
 const FORM_ID = 'shop-round-item-form';
@@ -88,12 +88,10 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
         </DialogHeader>
         <DialogBody className="p-0">
           <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 p-3 pb-6">
-            <div className="flex items-start gap-3">
-              <ItemPhoto item={item} className="size-20 shrink-0 rounded-lg" />
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{money(item.price_cents)}</p>
-                {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
-              </div>
+            {item.images.length > 0 && <ItemGallery item={item} />}
+            <div>
+              <p className="font-semibold">{money(item.price_cents)}</p>
+              {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
             </div>
             {item.size_chart_path && (
               <a href={shopFileUrl(item.size_chart_path)} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 self-start px-3')}>

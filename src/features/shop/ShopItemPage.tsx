@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { AxisOptions, ItemPhoto, useMoney } from './ShopParts';
+import { AxisOptions, ItemGallery, useMoney } from './ShopParts';
 
 const LOW_STOCK = 3;
 
@@ -57,20 +57,7 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
   return (
     <>
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-3" style={{ paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom))' }}>
-        {item.images.length > 1 ? (
-          <div className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 [scrollbar-width:none]">
-            {item.images.map((image, i) => (
-              <img
-                key={image.id}
-                src={image.url}
-                alt={t('shop.item.photo', { index: i + 1, count: item.images.length })}
-                className="aspect-square w-[85%] shrink-0 snap-center rounded-xl bg-muted object-cover sm:w-[60%]"
-              />
-            ))}
-          </div>
-        ) : (
-          <ItemPhoto item={item} className="aspect-square w-full rounded-xl sm:mx-auto sm:w-2/3" />
-        )}
+        <ItemGallery item={item} />
 
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
