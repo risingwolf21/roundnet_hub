@@ -13,7 +13,8 @@ vi.mock('react-router', async (importOriginal) => ({
 
 import SignUpForm from '@/features/auth/SignUpForm';
 
-const fillAndSubmit = () => {
+const fillAndSubmit = (rgId = '') => {
+  fireEvent.change(document.getElementById('rgId')!, { target: { value: rgId } });
   fireEvent.change(document.getElementById('email')!, { target: { value: 'max@example.com' } });
   fireEvent.change(document.getElementById('name')!, { target: { value: 'Max' } });
   fireEvent.change(document.getElementById('surname')!, { target: { value: 'Muster' } });
@@ -55,5 +56,31 @@ describe('SignUpForm', () => {
 
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/auth/login'));
     expect(screen.queryByText('Diese E-Mail ist bereits registriert')).not.toBeInTheDocument();
+  });
+
+  test('an RG ID is sent upper-cased with the sign-up', async () => {
+    signUp.mockResolvedValue({ data: { user: { id: 'x', identities: [{ id: 'i' }] }, session: null }, error: null });
+    renderForm();
+    fillAndSubmit(' sar221 ');
+
+    await vi.waitFor(() => expect(signUp).toHaveBeenCalled());
+    expect(signUp.mock.calls[0][0].options.data.rg_id).toBe('SAR221');
+  });
+
+  test('without an RG ID none is sent', async () => {
+    signUp.mockResolvedValue({ data: { user: { id: 'x', identities: [{ id: 'i' }] }, session: null }, error: null });
+    renderForm();
+    fillAndSubmit();
+
+    await vi.waitFor(() => expect(signUp).toHaveBeenCalled());
+    expect(signUp.mock.calls[0][0].options.data).not.toHaveProperty('rg_id');
+  });
+
+  test('a malformed RG ID shows a hint and does not sign up', async () => {
+    renderForm();
+    fillAndSubmit('https://playerzone');
+
+    expect(await screen.findByText(/drei Buchstaben und eine Zahl/)).toBeInTheDocument();
+    expect(signUp).not.toHaveBeenCalled();
   });
 });

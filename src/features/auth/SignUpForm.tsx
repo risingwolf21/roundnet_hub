@@ -22,6 +22,7 @@ const SignUpForm = () => {
   const [repeatPassword, setRepeatPassword] = useState('')
   const [name, setName] = useState('')
   const [surname, setSurname] = useState('')
+  const [rgId, setRgId] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [alreadyRegistered, setAlreadyRegistered] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -59,6 +60,12 @@ const SignUpForm = () => {
       return;
     }
 
+    const normalizedRgId = rgId.trim().toUpperCase();
+    if (normalizedRgId !== '' && !/^[A-Z]{3}[0-9]+$/.test(normalizedRgId)) {
+      setError(t('profile.playerzone.invalidRgId'));
+      return;
+    }
+
     setIsLoading(true);
 
     const { error, data } = await supabase.auth.signUp({
@@ -71,6 +78,7 @@ const SignUpForm = () => {
           email,
           role: 'user',
           language: i18n.resolvedLanguage,
+          ...(normalizedRgId && { rg_id: normalizedRgId }),
         },
       },
     });
@@ -150,6 +158,19 @@ const SignUpForm = () => {
               value={surname}
               onChange={(e) => setSurname(e.target.value)}
             />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="rgId">{t('auth.signup.rgIdLabel')}</Label>
+            <Input
+              id="rgId"
+              autoCapitalize="characters"
+              autoComplete="off"
+              placeholder={t('profile.playerzone.rgIdPlaceholder')}
+              value={rgId}
+              onChange={(e) => setRgId(e.target.value)}
+              aria-describedby="rgId-hint"
+            />
+            <p id="rgId-hint" className="text-xs text-muted-foreground">{t('auth.signup.rgIdHint')}</p>
           </div>
           <div className="grid gap-2">
             <div className="flex items-center">
