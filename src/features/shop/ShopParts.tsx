@@ -26,6 +26,25 @@ export const ItemPhoto = ({ item, className }: { item: ShopItem; className?: str
     </span>
   );
 
+/** All photos of an item: swipeable when there are several, otherwise one large photo. */
+export const ItemGallery = ({ item }: { item: ShopItem }) => {
+  const { t } = useTranslation();
+  return item.images.length > 1 ? (
+    <div className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 [scrollbar-width:none]">
+      {item.images.map((image, i) => (
+        <img
+          key={image.id}
+          src={image.url}
+          alt={t('shop.item.photo', { index: i + 1, count: item.images.length })}
+          className="aspect-square w-[85%] shrink-0 snap-center rounded-xl bg-muted object-cover sm:w-[60%]"
+        />
+      ))}
+    </div>
+  ) : (
+    <ItemPhoto item={item} className="aspect-square w-full rounded-xl sm:mx-auto sm:w-2/3" />
+  );
+};
+
 /** "Name: Karl · Nummer: 7" */
 export const lineFieldsText = (line: ShopOrderLine) => line.fields.map((f) => `${f.label}: ${f.value}`).join(' · ');
 
