@@ -30,6 +30,8 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
   const [submitted, setSubmitted] = useState(false);
 
   const variant = item.variants.find((v) => v.value1 === value1 && v.value2 === value2);
+  // Prices are set per value of the first axis, so the price shows as soon as that is chosen.
+  const priced = variant ?? item.variants.find((v) => v.value1 === value1);
   const errors = Object.fromEntries(item.fields.map((f) => [f.id, fieldError(f, fields[f.id])]));
   const valid = !!variant && Object.values(errors).every((e) => e === null);
 
@@ -55,7 +57,7 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
           <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 p-3 pb-6">
             {item.images.length > 0 && <ItemGallery item={item} />}
             <div>
-              <p className="font-semibold">{money(unitPrice(item, variant, {}))}</p>
+              <p className="font-semibold">{money(unitPrice(item, priced, {}))}</p>
               {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
             </div>
             {item.size_chart_path && (
@@ -86,7 +88,7 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
         <DialogFooter variant="fullscreen">
           <Button type="submit" form={FORM_ID} size="lg" className="w-full">
             <ShoppingCart />
-            {line ? t('shop.round.updateLine', { total: money(unitPrice(item, variant, fields) * quantity) }) : t('shop.round.addToCart', { total: money(unitPrice(item, variant, fields) * quantity) })}
+            {line ? t('shop.round.updateLine', { total: money(unitPrice(item, priced, fields) * quantity) }) : t('shop.round.addToCart', { total: money(unitPrice(item, priced, fields) * quantity) })}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -39,6 +39,8 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
   const [submitted, setSubmitted] = useState(false);
 
   const variant: ShopVariant | undefined = item.variants.find((v) => v.value1 === value1 && v.value2 === value2);
+  // Prices are set per value of the first axis, so the price shows as soon as that is chosen.
+  const priced = variant ?? item.variants.find((v) => v.value1 === value1);
   const stockWhere = (match: (v: ShopVariant) => boolean) => item.variants.filter(match).reduce((sum, v) => sum + v.stock, 0);
   const soldOut = stockWhere(() => true) === 0;
   const stock = variant?.stock ?? 0;
@@ -72,7 +74,7 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
             <h1 className="text-lg font-semibold leading-tight">{item.name}</h1>
             {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
           </div>
-          <span className="shrink-0 text-lg font-semibold">{money(unitPrice(item, variant, {}))}</span>
+          <span className="shrink-0 text-lg font-semibold">{money(unitPrice(item, priced, {}))}</span>
         </div>
 
         {item.size_chart_path && (
@@ -141,7 +143,7 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
         >
           <Button size="lg" className="mx-auto flex w-full max-w-2xl" disabled={!canOrder || placeOrder.isPending} onClick={order}>
             {placeOrder.isPending ? <Spinner /> : <ShoppingBag />}
-            {variant ? t('shop.item.order', { total: money(unitPrice(item, variant, fields) * quantity) }) : t('shop.item.chooseVariant')}
+            {variant ? t('shop.item.order', { total: money(unitPrice(item, priced, fields) * quantity) }) : t('shop.item.chooseVariant')}
           </Button>
         </div>
       )}
