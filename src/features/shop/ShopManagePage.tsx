@@ -17,14 +17,14 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ShopItemDialog } from './dialogs/ShopItemDialog';
 import { ShopRoundDialog } from './dialogs/ShopRoundDialog';
-import { ItemPhoto, OrderRow, RoundBadge, totalStock, useDeadline, useMoney } from './ShopParts';
+import { ItemPhoto, OrderRow, RoundBadge, totalStock, useDeadline, useItemPrice } from './ShopParts';
 import { roundState } from './shopForm';
 
 type Tab = 'unpaid' | 'toHandOut' | 'done' | 'items';
 
 const StockRow = ({ item, onClick }: { item: ShopItem; onClick: () => void }) => {
   const { t } = useTranslation();
-  const money = useMoney();
+  const itemPrice = useItemPrice();
   const stock = totalStock(item);
   const empty = item.variants.filter((v) => v.stock === 0).length;
   return (
@@ -34,7 +34,7 @@ const StockRow = ({ item, onClick }: { item: ShopItem; onClick: () => void }) =>
       </ItemMedia>
       <ItemContent>
         <ItemTitle className="w-full"><span className="truncate">{item.name}</span></ItemTitle>
-        <ItemDescription>{money(item.price_cents)} · {t('shop.manage.inStock', { count: stock })}</ItemDescription>
+        <ItemDescription>{itemPrice(item)} · {t('shop.manage.inStock', { count: stock })}</ItemDescription>
       </ItemContent>
       {!item.archived_at && empty > 0 && item.variants.length > 1 && stock > 0 && (
         <ItemActions><Badge variant="warning">{t('shop.manage.emptyVariants', { count: empty })}</Badge></ItemActions>

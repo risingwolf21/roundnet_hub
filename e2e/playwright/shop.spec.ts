@@ -5,9 +5,11 @@ import { adminClient, ensureUser, grantGroup, logPageOnFailure, signIn } from '.
 
 // Shop, stock items: a group admin creates an item with sizes and stock, a member orders it (stock is
 // reserved), the admin ticks paid and handed out, and a member cancels an open order (stock returns).
+// Then an item with its own price per cut and a paid initials field is created and ordered.
 const stamp = Date.now();
 const GROUP = randomUUID();
 const ITEM = `E2E Hoodie ${stamp}`;
+const PRICED = `E2E Trikot ${stamp}`;
 const adminEmail = `e2e_shop_admin_${stamp}@test.com`;
 const memberEmail = `e2e_shop_member_${stamp}@test.com`;
 const memberName = `Shopper ${stamp}`;
@@ -104,5 +106,60 @@ test.describe('Shop', () => {
 
     await expect(page.getByText('Bestellung storniert')).toBeVisible();
     await expect.poll(() => stockOf('M')).toBe(1);
+  });
+
+  test('a group admin adds an item with an own price per cut and a paid initials field', { annotation: flow('shop.item.prices') }, async ({ page }) => {
+    await signIn(page, adminEmail);
+    await page.goto('/shop/manage');
+    await page.getByRole('radio', { name: /Artikel/ }).click();
+    await page.getByRole('banner').getByRole('button', { name: 'Artikel anlegen' }).click();
+
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Name').fill(PRICED);
+    await dialog.getByLabel('Preis').fill('35,00');
+    await dialog.locator('label[for="shop-item-variants"]').click();
+    await dialog.getByLabel('Werte').fill('Trikot, Longsleve');
+    await dialog.locator('label[for="shop-item-variant-prices"]').click();
+    await dialog.getByLabel('Longsleve', { exact: true }).fill('42,00');
+    // Fixing a typo in the value keeps its own price.
+    await dialog.getByLabel('Werte').fill('Trikot, Longsleeve');
+    await expect(dialog.getByLabel('Longsleeve', { exact: true })).toHaveValue('42,00');
+    await dialog.getByLabel('Bestand Trikot').fill('3');
+    await dialog.getByLabel('Bestand Longsleeve').fill('3');
+
+    await dialog.getByRole('button', { name: 'Feld hinzufügen' }).click();
+    await dialog.getByLabel('Bezeichnung').fill('Initialen');
+    await dialog.getByRole('radio', { name: 'Kürzel' }).click();
+    await dialog.getByLabel('Aufpreis').fill('3,00');
+    await dialog.locator('label[for="shop-field-0-required"]').click();
+    await dialog.getByRole('button', { name: 'Artikel anlegen' }).click();
+
+    await expect(page.getByText('Artikel angelegt')).toBeVisible();
+    const { data } = await admin.from('shop_item_variants').select('value1, price_cents, item:shop_items!inner(name)').eq('shop_items.name', PRICED);
+    expect(Object.fromEntries((data ?? []).map((v) => [v.value1, v.price_cents]))).toEqual({ Trikot: null, Longsleeve: 4200 });
+  });
+
+  test('a member orders the dearer cut with initials and pays price plus surcharge', { annotation: flow('shop.order.prices') }, async ({ page }) => {
+    await signIn(page, memberEmail);
+    await page.goto('/shop');
+    const card = page.getByRole('button', { name: new RegExp(PRICED) });
+    await expect(card).toContainText('ab 35,00');
+    await card.click();
+
+    // The cut at the item's price is preselected.
+    await expect(page.getByRole('button', { name: /Bestellen · 35,00/ })).toBeVisible();
+    await page.getByRole('radio', { name: 'Longsleeve' }).click();
+    await expect(page.getByRole('button', { name: /Bestellen · 42,00/ })).toBeVisible();
+    await page.getByLabel(/Initialen/).fill('kw');
+    await expect(page.getByLabel(/Initialen/)).toHaveValue('KW');
+    await page.getByRole('button', { name: /Bestellen · 45,00/ }).click();
+
+    await expect(page.getByText('Bestellt. Der Artikel ist für dich reserviert.')).toBeVisible();
+    await expect
+      .poll(async () => {
+        const { data } = await admin.from('shop_order_lines').select('unit_price_cents, fields').eq('item_name', PRICED).maybeSingle();
+        return data && { price: data.unit_price_cents, value: (data.fields as { value: string }[])[0]?.value };
+      })
+      .toEqual({ price: 4500, value: 'KW' });
   });
 });

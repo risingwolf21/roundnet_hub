@@ -31,6 +31,8 @@ type FormField = {
   min: string;
   max: string;
   options: string;
+  /** Surcharge per piece when filled, as typed ("3,00"); empty = none. */
+  price: string;
 };
 
 const toFormField = (f: ShopItemField): FormField => ({
@@ -43,6 +45,7 @@ const toFormField = (f: ShopItemField): FormField => ({
   min: f.min_value?.toString() ?? '',
   max: f.max_value?.toString() ?? '',
   options: f.options.join(', '),
+  price: f.price_cents ? (f.price_cents / 100).toFixed(2).replace('.', ',') : '',
 });
 
 const parseWhole = (text: string) => (/^-?\d{1,9}$/.test(text.trim()) ? Number(text.trim()) : null);
@@ -52,15 +55,19 @@ const toFieldDraft = (f: FormField): ShopFieldDraft => ({
   label: f.label.trim(),
   kind: f.kind,
   required: f.required,
-  max_length: f.kind === 'text' ? Math.min(Math.max(parseWhole(f.maxLength) ?? 30, 1), 100) : null,
+  max_length: f.kind === 'text' || f.kind === 'code' ? Math.min(Math.max(parseWhole(f.maxLength) ?? 30, 1), 100) : null,
   min_value: f.kind === 'number' ? parseWhole(f.min) : null,
   max_value: f.kind === 'number' ? parseWhole(f.max) : null,
   options: f.kind === 'choice' ? splitValues(f.options) : [],
+  price_cents: parsePrice(f.price) ?? 0,
 });
+
+/** A surcharge must be an amount up to 1,000 € (the database limit). */
+const surchargeInvalid = (text: string) => text.trim() !== '' && !((parsePrice(text) ?? Infinity) <= 100000);
 
 const fieldInvalid = (f: FormField) => {
   const d = toFieldDraft(f);
-  return !d.label || (f.kind === 'choice' && d.options.length === 0) || (d.min_value !== null && d.max_value !== null && d.min_value > d.max_value);
+  return !d.label || surchargeInvalid(f.price) || (f.kind === 'choice' && d.options.length === 0) || (d.min_value !== null && d.max_value !== null && d.min_value > d.max_value);
 };
 
 type FormImage = { key: string; url: string; stored?: ShopItem['images'][number]; file?: File };
@@ -78,15 +85,21 @@ type FormState = {
   values2: string;
   /** Stock per variant, keyed by `variantKey`; kept when values are renamed back. */
   stock: Record<string, number>;
+  /** Own prices per value of the first axis (e.g. Longsleeve 42 €), as typed; empty = the item's price. */
+  variantPricesOn: boolean;
+  variantPrices: Record<string, string>;
   images: FormImage[];
   sizeChartOn: boolean;
   /** A newly picked size chart; the stored one stays while this is unset. */
   sizeChart?: File;
-  /** Custom fields per piece (round items only). */
+  /** Custom fields per piece. */
   fields: FormField[];
 };
 
 const variantKey = (value1: string, value2: string) => `${value1}\u0000${value2}`;
+
+/** 4200 → "42,00", as typed into a price field. */
+const formatPrice = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
 
 const initialState = (item: ShopItem | undefined, groups: ShopGroup[], round?: ShopRound): FormState => {
   const unique = (values: string[]) => [...new Set(values)].filter(Boolean).join(', ');
@@ -94,7 +107,7 @@ const initialState = (item: ShopItem | undefined, groups: ShopGroup[], round?: S
     group: item?.group ?? round?.group ?? groups[0]?.group ?? '',
     name: item?.name ?? '',
     description: item?.description ?? '',
-    price: item ? (item.price_cents / 100).toFixed(2).replace('.', ',') : '',
+    price: item ? formatPrice(item.price_cents) : '',
     hasVariants: !!item?.axis1,
     axis1: item?.axis1 ?? '',
     values1: unique(item?.variants.map((v) => v.value1) ?? []),
@@ -102,6 +115,10 @@ const initialState = (item: ShopItem | undefined, groups: ShopGroup[], round?: S
     axis2: item?.axis2 ?? '',
     values2: unique(item?.variants.map((v) => v.value2) ?? []),
     stock: Object.fromEntries((item?.variants ?? []).map((v) => [variantKey(v.value1, v.value2), v.stock])),
+    variantPricesOn: !!item?.variants.some((v) => v.price_cents !== null),
+    variantPrices: Object.fromEntries(
+      [...(item?.variants ?? [])].reverse().flatMap((v) => (v.price_cents !== null ? [[v.value1, formatPrice(v.price_cents)]] : []))
+    ),
     images: (item?.images ?? []).map((x) => ({ key: x.id, url: x.url, stored: x })),
     sizeChartOn: !!item?.size_chart_path,
     fields: (item?.fields ?? []).map(toFormField),
@@ -111,8 +128,8 @@ const initialState = (item: ShopItem | undefined, groups: ShopGroup[], round?: S
 type Payload = { item?: ShopItem; groups: ShopGroup[]; round?: ShopRound };
 
 /**
- * Creates or edits an item: basics, photos, size chart, variants, and either stock per variant (stock
- * items) or custom fields per piece (items of a group order round).
+ * Creates or edits an item: basics, photos, size chart, variants, custom fields per piece, and stock
+ * per variant (stock items only; items of a group order round have no stock).
  */
 export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose }: DialogProps<Payload, string>) => {
   const { t } = useTranslation();
@@ -124,7 +141,7 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
   const patchField = (key: string, changes: Partial<FormField>) =>
     patch({ fields: state.fields.map((f) => (f.key === key ? { ...f, ...changes } : f)) });
   const addField = () =>
-    patch({ fields: [...state.fields, { key: crypto.randomUUID(), label: '', kind: 'text', required: true, maxLength: '15', min: '', max: '', options: '' }] });
+    patch({ fields: [...state.fields, { key: crypto.randomUUID(), label: '', kind: 'text', required: true, maxLength: '15', min: '', max: '', options: '', price: '' }] });
   const patch = (changes: Partial<FormState>) => setState((prev) => ({ ...prev, ...changes }));
   const [submitted, setSubmitted] = useState(false);
   const objectUrls = useRef<string[]>([]);
@@ -135,7 +152,24 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
 
   const values1 = state.hasVariants ? splitValues(state.values1) : [''];
   const values2 = state.hasVariants && state.hasAxis2 ? splitValues(state.values2) : [''];
-  const variants = values1.flatMap((value1) => values2.map((value2) => ({ value1, value2, stock: state.stock[variantKey(value1, value2)] ?? 0 })));
+  const pricesOn = state.hasVariants && state.variantPricesOn;
+  // A renamed value (same count, same position) keeps its own price.
+  const setValues1 = (text: string) => {
+    const before = splitValues(state.values1);
+    const after = splitValues(text);
+    const variantPrices = { ...state.variantPrices };
+    if (before.length === after.length) {
+      before.forEach((old, i) => {
+        if (old !== after[i] && variantPrices[old] !== undefined) variantPrices[after[i]] = variantPrices[old];
+      });
+    }
+    patch({ values1: text, variantPrices });
+  };
+  const variantPrice = (value1: string) => (pricesOn && state.variantPrices[value1]?.trim() ? parsePrice(state.variantPrices[value1]) : null);
+  const variantPriceInvalid = (value1: string) => pricesOn && !!state.variantPrices[value1]?.trim() && parsePrice(state.variantPrices[value1]) === null;
+  const variants = values1.flatMap((value1) =>
+    values2.map((value2) => ({ value1, value2, stock: state.stock[variantKey(value1, value2)] ?? 0, price_cents: variantPrice(value1) }))
+  );
   const total = variants.reduce((sum, v) => sum + v.stock, 0);
   const setStock = (value1: string, value2: string, stock: number) =>
     patch({ stock: { ...state.stock, [variantKey(value1, value2)]: Math.min(Math.max(0, stock), 100000) } });
@@ -150,6 +184,7 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
     values2: state.hasVariants && state.hasAxis2 && values2.length === 0,
     sizeChart: state.sizeChartOn && !state.sizeChart && !item?.size_chart_path,
     fields: state.fields.some(fieldInvalid),
+    variantPrices: values1.some(variantPriceInvalid),
   };
   const show = (key: keyof typeof errors) => submitted && errors[key];
 
@@ -327,7 +362,7 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
                   </Field>
                   <Field className="gap-1.5" data-invalid={show('values1')}>
                     <FieldLabel htmlFor="shop-item-values1">{t('shop.form.axisValues')}</FieldLabel>
-                    <Input id="shop-item-values1" aria-invalid={show('values1')} value={state.values1} onChange={(e) => patch({ values1: e.target.value })} />
+                    <Input id="shop-item-values1" aria-invalid={show('values1')} value={state.values1} onChange={(e) => setValues1(e.target.value)} />
                   </Field>
                 </div>
                 {(show('axis1') || show('values1')) && <FieldHint error>{t('shop.form.axisRequired')}</FieldHint>}
@@ -353,67 +388,99 @@ export const ShopItemDialog = ({ payload: { item, groups, round }, open, onClose
                   </div>
                   {(show('axis2') || show('values2')) && <FieldHint error>{t('shop.form.axisRequired')}</FieldHint>}
                 </ToggleRow>
+                <ToggleRow
+                  id="shop-item-variant-prices"
+                  title={t('shop.form.variantPrices', { axis: state.axis1.trim() || t('shop.form.defaultAxis1') })}
+                  description={t('shop.form.variantPricesHint')}
+                  checked={state.variantPricesOn}
+                  onCheckedChange={(variantPricesOn) => patch({ variantPricesOn })}
+                >
+                  {values1.map((value1, i) => (
+                    <Field key={value1} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-2" data-invalid={submitted && variantPriceInvalid(value1)}>
+                      <FieldLabel htmlFor={`shop-item-variant-price-${i}`} className="truncate">{value1}</FieldLabel>
+                      <div className="relative">
+                        <Input
+                          id={`shop-item-variant-price-${i}`}
+                          inputMode="decimal"
+                          placeholder={state.price || '0,00'}
+                          className="pr-8"
+                          aria-invalid={submitted && variantPriceInvalid(value1)}
+                          value={state.variantPrices[value1] ?? ''}
+                          onChange={(e) => patch({ variantPrices: { ...state.variantPrices, [value1]: e.target.value } })}
+                        />
+                        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground">€</span>
+                      </div>
+                    </Field>
+                  ))}
+                  {show('variantPrices') && <FieldHint error>{t('shop.form.priceInvalid')}</FieldHint>}
+                </ToggleRow>
               </ToggleRow>
             </FormSection>
 
-            {isRound && (
-              <FormSection icon={ListChecks} title={t('shop.form.fields')}>
-                <FieldHint>{t('shop.form.fieldsHint')}</FieldHint>
-                {state.fields.map((field, i) => {
-                  const invalid = submitted && fieldInvalid(field);
-                  const id = `shop-field-${i}`;
-                  return (
-                    <div key={field.key} className={cn('flex flex-col gap-3 rounded-lg border bg-background p-3', invalid && 'border-destructive')}>
-                      <div className="flex items-end gap-2">
-                        <Field className="flex-1 gap-1.5" data-invalid={submitted && !field.label.trim()}>
-                          <FieldLabel htmlFor={`${id}-label`}>{t('shop.form.fieldLabel')}</FieldLabel>
-                          <Input id={`${id}-label`} maxLength={40} placeholder={t('shop.form.fieldLabelPlaceholder')} value={field.label} onChange={(e) => patchField(field.key, { label: e.target.value })} />
-                        </Field>
-                        <Button type="button" variant="ghost" size="icon" aria-label={t('shop.form.removeField', { index: i + 1 })} onClick={() => patch({ fields: state.fields.filter((f) => f.key !== field.key) })}>
-                          <Trash2 />
-                        </Button>
-                      </div>
-                      <SegmentedControl
-                        ariaLabel={t('shop.form.fieldKind')}
-                        value={field.kind}
-                        onChange={(kind) => patchField(field.key, { kind })}
-                        options={(['text', 'number', 'choice'] as const).map((kind) => ({ value: kind, label: t(`shop.form.fieldKinds.${kind}`) }))}
-                      />
-                      {field.kind === 'text' && (
-                        <Field className="gap-1.5">
-                          <FieldLabel htmlFor={`${id}-max-length`}>{t('shop.form.fieldMaxLength')}</FieldLabel>
-                          <Input id={`${id}-max-length`} type="number" inputMode="numeric" min={1} max={100} value={field.maxLength} onChange={(e) => patchField(field.key, { maxLength: e.target.value })} />
-                        </Field>
-                      )}
-                      {field.kind === 'number' && (
-                        <div className="grid grid-cols-2 gap-2">
-                          <Field className="gap-1.5">
-                            <FieldLabel htmlFor={`${id}-min`}>{t('shop.form.fieldMin')}</FieldLabel>
-                            <Input id={`${id}-min`} inputMode="numeric" value={field.min} onChange={(e) => patchField(field.key, { min: e.target.value })} />
-                          </Field>
-                          <Field className="gap-1.5">
-                            <FieldLabel htmlFor={`${id}-max`}>{t('shop.form.fieldMax')}</FieldLabel>
-                            <Input id={`${id}-max`} inputMode="numeric" value={field.max} onChange={(e) => patchField(field.key, { max: e.target.value })} />
-                          </Field>
-                        </div>
-                      )}
-                      {field.kind === 'choice' && (
-                        <Field className="gap-1.5" data-invalid={submitted && splitValues(field.options).length === 0}>
-                          <FieldLabel htmlFor={`${id}-options`}>{t('shop.form.fieldOptions')}</FieldLabel>
-                          <Input id={`${id}-options`} placeholder={t('shop.form.fieldOptionsPlaceholder')} value={field.options} onChange={(e) => patchField(field.key, { options: e.target.value })} />
-                        </Field>
-                      )}
-                      <ToggleRow id={`${id}-required`} title={t('shop.form.fieldRequired')} checked={field.required} onCheckedChange={(required) => patchField(field.key, { required })} />
-                      {invalid && <FieldHint error>{t('shop.form.fieldInvalid')}</FieldHint>}
+            <FormSection icon={ListChecks} title={t('shop.form.fields')}>
+              <FieldHint>{isRound ? t('shop.form.fieldsHint') : t('shop.form.fieldsHintStock')}</FieldHint>
+              {state.fields.map((field, i) => {
+                const invalid = submitted && fieldInvalid(field);
+                const id = `shop-field-${i}`;
+                return (
+                  <div key={field.key} className={cn('flex flex-col gap-3 rounded-lg border bg-background p-3', invalid && 'border-destructive')}>
+                    <div className="flex items-end gap-2">
+                      <Field className="flex-1 gap-1.5" data-invalid={submitted && !field.label.trim()}>
+                        <FieldLabel htmlFor={`${id}-label`}>{t('shop.form.fieldLabel')}</FieldLabel>
+                        <Input id={`${id}-label`} maxLength={40} placeholder={t('shop.form.fieldLabelPlaceholder')} value={field.label} onChange={(e) => patchField(field.key, { label: e.target.value })} />
+                      </Field>
+                      <Button type="button" variant="ghost" size="icon" aria-label={t('shop.form.removeField', { index: i + 1 })} onClick={() => patch({ fields: state.fields.filter((f) => f.key !== field.key) })}>
+                        <Trash2 />
+                      </Button>
                     </div>
-                  );
-                })}
-                <Button type="button" variant="outline" className="self-start" onClick={addField}>
-                  <Plus />
-                  {t('shop.form.addField')}
-                </Button>
-              </FormSection>
-            )}
+                    <SegmentedControl
+                      ariaLabel={t('shop.form.fieldKind')}
+                      value={field.kind}
+                      onChange={(kind) => patchField(field.key, kind === 'code' ? { kind, maxLength: '2' } : { kind })}
+                      options={(['text', 'number', 'choice', 'code'] as const).map((kind) => ({ value: kind, label: t(`shop.form.fieldKinds.${kind}`) }))}
+                    />
+                    {(field.kind === 'text' || field.kind === 'code') && (
+                      <Field className="gap-1.5">
+                        <FieldLabel htmlFor={`${id}-max-length`}>{t('shop.form.fieldMaxLength')}</FieldLabel>
+                        <Input id={`${id}-max-length`} type="number" inputMode="numeric" min={1} max={100} value={field.maxLength} onChange={(e) => patchField(field.key, { maxLength: e.target.value })} />
+                      </Field>
+                    )}
+                    {field.kind === 'number' && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Field className="gap-1.5">
+                          <FieldLabel htmlFor={`${id}-min`}>{t('shop.form.fieldMin')}</FieldLabel>
+                          <Input id={`${id}-min`} inputMode="numeric" value={field.min} onChange={(e) => patchField(field.key, { min: e.target.value })} />
+                        </Field>
+                        <Field className="gap-1.5">
+                          <FieldLabel htmlFor={`${id}-max`}>{t('shop.form.fieldMax')}</FieldLabel>
+                          <Input id={`${id}-max`} inputMode="numeric" value={field.max} onChange={(e) => patchField(field.key, { max: e.target.value })} />
+                        </Field>
+                      </div>
+                    )}
+                    {field.kind === 'choice' && (
+                      <Field className="gap-1.5" data-invalid={submitted && splitValues(field.options).length === 0}>
+                        <FieldLabel htmlFor={`${id}-options`}>{t('shop.form.fieldOptions')}</FieldLabel>
+                        <Input id={`${id}-options`} placeholder={t('shop.form.fieldOptionsPlaceholder')} value={field.options} onChange={(e) => patchField(field.key, { options: e.target.value })} />
+                      </Field>
+                    )}
+                    <Field className="gap-1.5" data-invalid={submitted && surchargeInvalid(field.price)}>
+                      <FieldLabel htmlFor={`${id}-price`}>{t('shop.form.fieldPrice')}</FieldLabel>
+                      <div className="relative">
+                        <Input id={`${id}-price`} inputMode="decimal" placeholder="0,00" className="pr-8" value={field.price} onChange={(e) => patchField(field.key, { price: e.target.value })} />
+                        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground">€</span>
+                      </div>
+                      <FieldHint>{t('shop.form.fieldPriceHint')}</FieldHint>
+                    </Field>
+                    <ToggleRow id={`${id}-required`} title={t('shop.form.fieldRequired')} checked={field.required} onCheckedChange={(required) => patchField(field.key, { required })} />
+                    {invalid && <FieldHint error>{t('shop.form.fieldInvalid')}</FieldHint>}
+                  </div>
+                );
+              })}
+              <Button type="button" variant="outline" className="self-start" onClick={addField}>
+                <Plus />
+                {t('shop.form.addField')}
+              </Button>
+            </FormSection>
 
             {!isRound && <FormSection icon={Boxes} title={t('shop.form.stock', { count: total })}>
               {!state.hasVariants ? (

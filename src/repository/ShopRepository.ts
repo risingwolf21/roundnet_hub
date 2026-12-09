@@ -15,21 +15,24 @@ export type ShopRound = {
   created_at: string;
 };
 
-/** A value a round item asks for per piece, e.g. the name on a jersey. */
+/** A value an item asks for per piece, e.g. the name on a jersey; a filled field adds price_cents per piece. */
 export type ShopItemField = {
   id: string;
   item: string;
   label: string;
-  kind: 'text' | 'number' | 'choice';
+  kind: 'text' | 'number' | 'choice' | 'code';
   required: boolean;
   max_length: number | null;
   min_value: number | null;
   max_value: number | null;
   options: string[];
   position: number;
+  /** Surcharge per piece when the field is filled. */
+  price_cents: number;
 };
 
-export type ShopVariant = { id: string; item: string; value1: string; value2: string; position: number; stock: number };
+/** price_cents: the variant's own price; null = the item's price. */
+export type ShopVariant = { id: string; item: string; value1: string; value2: string; position: number; stock: number; price_cents: number | null };
 
 export type ShopItem = {
   id: string;
@@ -87,7 +90,7 @@ export type ShopItemDraft = {
   axis1: string | null;
   axis2: string | null;
   round: string | null;
-  variants: { value1: string; value2: string; stock: number }[];
+  variants: { value1: string; value2: string; stock: number; price_cents: number | null }[];
   fields: ShopFieldDraft[];
 };
 
@@ -156,8 +159,8 @@ export const ShopRepository = {
     return data as string;
   },
 
-  async placeOrder(variant: string, quantity: number): Promise<string> {
-    const { data } = await supabase.rpc('shop_place_order', { p_variant: variant, p_quantity: quantity }).throwOnError();
+  async placeOrder(variant: string, quantity: number, fields: Record<string, string>): Promise<string> {
+    const { data } = await supabase.rpc('shop_place_order', { p_variant: variant, p_quantity: quantity, p_fields: fields }).throwOnError();
     return data as string;
   },
 
@@ -205,7 +208,7 @@ export const ShopRepository = {
     await supabase
       .from('shop_item_variants')
       .upsert(
-        draft.variants.map((v, position) => ({ item: id!, value1: v.value1, value2: v.value2, stock: v.stock, position })),
+        draft.variants.map((v, position) => ({ item: id!, value1: v.value1, value2: v.value2, stock: v.stock, price_cents: v.price_cents, position })),
         { onConflict: 'item,value1,value2' }
       )
       .throwOnError();

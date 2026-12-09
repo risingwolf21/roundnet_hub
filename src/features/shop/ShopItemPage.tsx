@@ -16,7 +16,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { AxisOptions, ItemGallery, useMoney } from './ShopParts';
+import { AxisOptions, FieldInput, ItemGallery, useMoney } from './ShopParts';
+import { defaultValue1, fieldError, unitPrice } from './shopForm';
 
 const LOW_STOCK = 3;
 
@@ -31,20 +32,33 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
   const values1 = unique(item.variants.map((v) => v.value1));
   const values2 = unique(item.variants.map((v) => v.value2));
   // A single option is chosen from the start.
-  const [value1, setValue1] = useState<string | null>(values1.length === 1 ? values1[0] : null);
+  const [value1, setValue1] = useState<string | null>(() => {
+    // Among several values, a sold-out one is not preselected.
+    const v = defaultValue1(item.variants);
+    return values1.length > 1 && !item.variants.some((x) => x.value1 === v && x.stock > 0) ? null : v;
+  });
   const [value2, setValue2] = useState<string | null>(values2.length === 1 ? values2[0] : null);
   const [quantity, setQuantity] = useState(1);
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState(false);
 
   const variant: ShopVariant | undefined = item.variants.find((v) => v.value1 === value1 && v.value2 === value2);
+  // Prices are set per value of the first axis, so the price shows as soon as that is chosen.
+  const priced = variant ?? item.variants.find((v) => v.value1 === value1);
   const stockWhere = (match: (v: ShopVariant) => boolean) => item.variants.filter(match).reduce((sum, v) => sum + v.stock, 0);
   const soldOut = stockWhere(() => true) === 0;
   const stock = variant?.stock ?? 0;
   const canOrder = !!variant && stock >= quantity;
+  const errors = Object.fromEntries(item.fields.map((f) => [f.id, fieldError(f, fields[f.id])]));
+  const fieldsValid = Object.values(errors).every((e) => e === null);
 
   const order = () => {
     if (!variant) return;
+    setSubmitted(true);
+    if (!fieldsValid) return;
+    const values = Object.fromEntries(item.fields.flatMap((f) => (fields[f.id]?.trim() ? [[f.id, fields[f.id].trim()]] : [])));
     placeOrder.mutate(
-      { variant: variant.id, quantity },
+      { variant: variant.id, quantity, fields: values },
       {
         onSuccess: (id) => {
           toast.success(t('shop.item.ordered'));
@@ -64,7 +78,7 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
             <h1 className="text-lg font-semibold leading-tight">{item.name}</h1>
             {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
           </div>
-          <span className="shrink-0 text-lg font-semibold">{money(item.price_cents)}</span>
+          <span className="shrink-0 text-lg font-semibold">{money(unitPrice(item, priced, {}))}</span>
         </div>
 
         {item.size_chart_path && (
@@ -102,6 +116,16 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
             {variant && stock === 0 && <FieldHint error>{t('shop.item.variantSoldOut')}</FieldHint>}
             {variant && stock > 0 && stock <= LOW_STOCK && <FieldHint>{t('shop.item.lowStock', { count: stock })}</FieldHint>}
 
+            {item.fields.map((field) => (
+              <FieldInput
+                key={field.id}
+                field={field}
+                value={fields[field.id] ?? ''}
+                error={submitted ? errors[field.id] : null}
+                onChange={(value) => setFields((prev) => ({ ...prev, [field.id]: value }))}
+              />
+            ))}
+
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-medium">{t('shop.item.quantity')}</p>
               <Stepper label={t('shop.item.quantity')} min={1} value={quantity} onChange={(value) => setQuantity(Math.min(Math.max(1, value), 99))} />
@@ -123,7 +147,7 @@ const ItemDetail = ({ item }: { item: ShopItem }) => {
         >
           <Button size="lg" className="mx-auto flex w-full max-w-2xl" disabled={!canOrder || placeOrder.isPending} onClick={order}>
             {placeOrder.isPending ? <Spinner /> : <ShoppingBag />}
-            {variant ? t('shop.item.order', { total: money(item.price_cents * quantity) }) : t('shop.item.chooseVariant')}
+            {variant ? t('shop.item.order', { total: money(unitPrice(item, priced, fields) * quantity) }) : t('shop.item.chooseVariant')}
           </Button>
         </div>
       )}
