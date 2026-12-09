@@ -18,8 +18,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { RoundItemDialog } from './dialogs/RoundItemDialog';
-import { ItemPhoto, OrderRow, RoundBadge, useDeadline, useMoney } from './ShopParts';
-import { roundState } from './shopForm';
+import { ItemPhoto, OrderRow, RoundBadge, useDeadline, useItemPrice, useMoney } from './ShopParts';
+import { roundState, unitPrice } from './shopForm';
 
 const cartFromOrder = (order: ShopOrder | undefined): ShopCartLine[] =>
   (order && !order.cancelled_at ? order.lines : []).flatMap((line) =>
@@ -29,6 +29,7 @@ const cartFromOrder = (order: ShopOrder | undefined): ShopCartLine[] =>
 const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopItem[]; order?: ShopOrder }) => {
   const { t } = useTranslation();
   const money = useMoney();
+  const itemPrice = useItemPrice();
   const deadline = useDeadline();
   const dialogs = useDialogs();
   const navigate = useNavigate();
@@ -42,7 +43,10 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
   const locked = !!order && (!!order.paid_at || !!order.handed_out_at);
   const canEdit = isOpen && !locked;
   const findItem = (variant: string) => items.find((i) => i.variants.some((v) => v.id === variant));
-  const total = cart.reduce((sum, line) => sum + line.quantity * (findItem(line.variant)?.price_cents ?? 0), 0);
+  const total = cart.reduce((sum, line) => {
+    const item = findItem(line.variant);
+    return sum + line.quantity * (item ? unitPrice(item, item.variants.find((v) => v.id === line.variant), line.fields) : 0);
+  }, 0);
   const changed = JSON.stringify(cart) !== JSON.stringify(initial);
 
   const editLine = async (item: ShopItem, index?: number) => {
@@ -99,7 +103,7 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
                 <ItemMedia><ItemPhoto item={item} className="size-12 rounded-md" /></ItemMedia>
                 <ItemContent>
                   <ItemTitle className="w-full"><span className="truncate">{item.name}</span></ItemTitle>
-                  <ItemDescription>{money(item.price_cents)}</ItemDescription>
+                  <ItemDescription>{itemPrice(item)}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <Button variant="outline" size="icon" aria-label={t('shop.round.addItem', { name: item.name })}>
@@ -129,7 +133,7 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
                     {details && <ItemDescription className="line-clamp-2">{details}</ItemDescription>}
                   </ItemContent>
                   <ItemActions className="gap-1">
-                    <span className="text-sm font-semibold">{money(line.quantity * (item?.price_cents ?? 0))}</span>
+                    <span className="text-sm font-semibold">{money(line.quantity * (item ? unitPrice(item, variant, line.fields) : 0))}</span>
                     {canEdit && (
                       <Button
                         variant="ghost"

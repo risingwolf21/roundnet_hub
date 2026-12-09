@@ -1,9 +1,12 @@
 import { sideBar, SideBarTone } from '@/components/list/ListParts';
 import { Badge } from '@/components/ui/badge';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { useCurrency } from '@/hooks/useCurrency';
 import { cn } from '@/lib/utils';
-import { ShopItem, ShopOrder, ShopOrderLine, ShopRound } from '@/repository/ShopRepository';
+import { FieldHint } from '@/features/events/dialogs/EventFormParts';
+import { ShopItem, ShopItemField, ShopOrder, ShopOrderLine, ShopRound } from '@/repository/ShopRepository';
 import { orderTotalCents } from '@/tanstack/shop';
 import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +16,16 @@ import { roundState } from './shopForm';
 export const useMoney = () => {
   const format = useCurrency();
   return (cents: number) => format(cents / 100);
+};
+
+/** List price of an item: "from" the lowest price when its variants cost different amounts. */
+export const useItemPrice = () => {
+  const { t } = useTranslation();
+  const money = useMoney();
+  return (item: ShopItem) => {
+    const prices = [...new Set(item.variants.map((v) => v.price_cents ?? item.price_cents))];
+    return prices.length > 1 ? t('shop.priceFrom', { price: money(Math.min(...prices)) }) : money(prices[0] ?? item.price_cents);
+  };
 };
 
 export const totalStock = (item: ShopItem) => item.variants.reduce((sum, v) => sum + v.stock, 0);
@@ -141,3 +154,44 @@ export const AxisOptions = ({
     </div>
   </div>
 );
+
+/** Input for one custom field of an item; shows "(optional)" and the surcharge in the label. */
+export const FieldInput = ({ field, value, error, onChange }: { field: ShopItemField; value: string; error: string | null; onChange: (value: string) => void }) => {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const label = [field.label, !field.required && t('shop.round.optional'), field.price_cents > 0 && t('shop.round.surcharge', { price: money(field.price_cents) })]
+    .filter(Boolean)
+    .join(' ');
+  const hint =
+    field.kind === 'number' && (field.min_value !== null || field.max_value !== null)
+      ? t('shop.round.fieldRange', { min: field.min_value ?? '…', max: field.max_value ?? '…' })
+      : field.kind === 'code'
+        ? t('shop.round.codeHint', { count: field.max_length ?? 100 })
+        : null;
+  if (field.kind === 'choice') {
+    return (
+      <div className="flex flex-col gap-1.5">
+        <AxisOptions label={label} options={field.options} value={value || null} onChange={onChange} />
+        {error && <FieldHint error>{t(`shop.round.fieldError.${error}`)}</FieldHint>}
+      </div>
+    );
+  }
+  const id = `shop-field-${field.id}`;
+  return (
+    <Field className="gap-1.5" data-invalid={!!error}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        id={id}
+        inputMode={field.kind === 'number' ? 'numeric' : undefined}
+        autoCapitalize={field.kind === 'code' ? 'characters' : undefined}
+        maxLength={field.kind === 'text' || field.kind === 'code' ? (field.max_length ?? 100) : 10}
+        aria-invalid={!!error}
+        value={value}
+        onChange={(e) => onChange(field.kind === 'code' ? e.target.value.toUpperCase() : e.target.value)}
+      />
+      {error && <FieldHint error>{t(`shop.round.fieldError.${error}`, { max: field.max_length ?? 100 })}</FieldHint>}
+      {hint && <FieldHint>{hint}</FieldHint>}
+    </Field>
+  );
+};
+

@@ -32,7 +32,8 @@ const invalidateAll = () => queryClient.invalidateQueries({ queryKey: shopKeys.a
 
 export const usePlaceShopOrder = () =>
   useMutation({
-    mutationFn: ({ variant, quantity }: { variant: string; quantity: number }) => ShopRepository.placeOrder(variant, quantity),
+    mutationFn: ({ variant, quantity, fields }: { variant: string; quantity: number; fields: Record<string, string> }) =>
+      ShopRepository.placeOrder(variant, quantity, fields),
     onSettled: invalidateAll,
   });
 

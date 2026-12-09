@@ -2720,6 +2720,7 @@
     "emptyDescription": "Sobald es Trikots oder Merch gibt, findest du sie hier.",
     "emptyManager": "Lege über das Zahnrad oben den ersten Artikel an.",
     "soldOut": "Ausverkauft",
+    "priceFrom": "ab {{price}}",
     "unknownBuyer": "Unbekannt",
     "status": {
       "paid": "Bezahlt",
@@ -2837,6 +2838,8 @@
       "axisRequired": "Gib eine Eigenschaft und mindestens einen Wert ein.",
       "hasAxis2": "Zweite Eigenschaft",
       "hasAxis2Hint": "z. B. Farbe",
+      "variantPrices": "Eigener Preis je {{axis}}",
+      "variantPricesHint": "Leer lassen = Grundpreis des Artikels.",
       "defaultAxis1": "Größe",
       "defaultAxis2": "Farbe",
       "defaultAxis2Values": "Schwarz",
@@ -2858,6 +2861,7 @@
       "restored": "Artikel wiederhergestellt",
       "fields": "Eigene Felder",
       "fieldsHint": "Was Mitglieder pro Stück angeben, z. B. Name und Nummer auf dem Trikot. Die Werte stehen in der Liste für den Lieferanten.",
+      "fieldsHintStock": "Was Mitglieder pro Stück angeben, z. B. Initialen auf den Adiletten. Die Angaben stehen in der Bestellung.",
       "fieldLabel": "Bezeichnung",
       "fieldLabelPlaceholder": "z. B. Name auf dem Trikot",
       "removeField": "Feld {{index}} entfernen",
@@ -2865,15 +2869,18 @@
       "fieldKinds": {
         "text": "Text",
         "number": "Zahl",
-        "choice": "Auswahl"
+        "choice": "Auswahl",
+        "code": "Kürzel"
       },
       "fieldMaxLength": "Höchstens Zeichen",
       "fieldMin": "Kleinste Zahl",
       "fieldMax": "Größte Zahl",
       "fieldOptions": "Optionen",
       "fieldOptionsPlaceholder": "z. B. kurz, lang",
+      "fieldPrice": "Aufpreis pro Stück (optional)",
+      "fieldPriceHint": "Wird nur berechnet, wenn das Feld ausgefüllt ist.",
       "fieldRequired": "Pflichtfeld",
-      "fieldInvalid": "Bitte Bezeichnung angeben; eine Auswahl braucht Optionen, die kleinste Zahl darf nicht größer als die größte sein.",
+      "fieldInvalid": "Bitte Bezeichnung angeben; eine Auswahl braucht Optionen, die kleinste Zahl darf nicht größer als die größte sein, und der Aufpreis muss ein Betrag bis 1.000 € sein.",
       "addField": "Feld hinzufügen"
     },
     "round": {
@@ -2912,12 +2919,16 @@
       "submit": "Bestellung abschicken · {{total}}",
       "optional": "(optional)",
       "fieldRange": "Erlaubt: {{min}} bis {{max}}",
+      "surcharge": "+{{price}}",
+      "codeHint_one": "Großbuchstaben und Ziffern, höchstens {{count}} Zeichen",
+      "codeHint_other": "Großbuchstaben und Ziffern, höchstens {{count}} Zeichen",
       "fieldError": {
         "required": "Bitte ausfüllen.",
         "tooLong": "Höchstens {{max}} Zeichen.",
         "number": "Bitte eine ganze Zahl eingeben.",
         "range": "Diese Zahl ist nicht erlaubt.",
-        "choice": "Bitte eine Option wählen."
+        "choice": "Bitte eine Option wählen.",
+        "code": "Nur Buchstaben A–Z und Ziffern."
       },
       "chooseVariant": "Bitte eine Variante wählen.",
       "fieldsPerPiece": "Die Angaben gelten für jedes Stück dieser Position. Für unterschiedliche Angaben füge den Artikel mehrmals hinzu.",
