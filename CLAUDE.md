@@ -197,6 +197,10 @@ Known e2e pitfalls:
   on them.
 - Feature shortcuts in the web manifest may only point to pages no player can be
   locked out of (no feature- or permission-gated routes).
+- Push notifications: an automatic push is fine when it carries news people
+  need (e.g. a training moved to another hall). Keep the volume low so nobody
+  turns notifications off: only the people affected, one push per action, no
+  duplicate from another trigger, and a topic they can mute in the profile.
 
 ## 11. Plans, Mockups and Screenshots for Review
 
