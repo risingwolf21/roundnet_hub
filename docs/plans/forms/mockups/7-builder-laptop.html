@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Formular erstellen auf dem Laptop</title>
+</head>
+<body>
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#0a7a5f}a:hover{color:#065c47}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ib{width:40px;height:40px;border-radius:10px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#1a1a1a}
+.ib .i{width:20px;height:20px}
+.card{border:1px solid #e7e7e5;border-radius:12px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ct{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.chip{width:28px;height:28px;border-radius:8px;background:#e3f1ec;color:#0a6b53;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chip .i{width:15px;height:15px}
+.lb{font-size:12px;font-weight:600;color:#444;margin-bottom:4px;display:block}
+.in{height:40px;border:1px solid #d9d9d6;border-radius:10px;padding:0 12px;font-family:inherit;font-size:14px;width:100%;color:#1a1a1a;background:#fff;display:flex;align-items:center}
+.tg{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500}
+.sw{width:40px;height:24px;border-radius:12px;background:#cfcfcc;position:relative;flex-shrink:0;margin-left:auto}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.on{background:#0a7a5f}.sw.on::after{left:19px}
+.h{font-size:12px;color:#5f5f5f;line-height:1.4}
+.mini{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e7e7e5;border-radius:10px;background:#fff;font-size:13px}
+.n{width:22px;height:22px;border-radius:6px;background:#f2f2f1;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#555}
+.types{display:grid;grid-template-columns:repeat(8, minmax(0, 1fr));gap:6px}
+.types button{height:50px;border-radius:9px;border:1px solid #e0e0de;background:#fff;font-family:inherit;font-size:11px;font-weight:600;color:#444;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.types button.on{border-color:#0a7a5f;background:#eef7f3;color:#0a6b53}
+</style>
+<div style="width:1440px;height:900px;font-family:Inter,system-ui,sans-serif;color:#1a1a1a;background:#8a8a87;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:12px;border:1px solid #ddd">
+  <div role="dialog" aria-label="Neues Formular" style="width:1040px;height:820px;background:#f6f6f5;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)">
+    <header style="height:60px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #eee;background:#fff;flex-shrink:0">
+      <button class="ib" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <span style="font-size:17px;font-weight:700">Neues Formular</span>
+    </header>
+    <div style="flex:1;overflow:hidden;padding:16px;display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr);gap:12px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <section class="card">
+          <div class="ct"><span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>Grundlagen</div>
+          <div><label class="lb" for="t">Titel</label><div class="in" id="t">Mitfahrt zum Turnier in Stuttgart</div></div>
+          <div><label class="lb" for="ds">Beschreibung</label><div class="in" id="ds" style="height:64px;align-items:flex-start;padding-top:10px;color:#444">Damit wir Fahrgemeinschaften planen können.</div></div>
+          <div><span class="lb">Gruppe</span><button class="in" style="justify-content:space-between;font-weight:500"><span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#3d6fb6"></span>Turnierteam · 14 Mitglieder</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        </section>
+        <section class="card">
+          <div class="ct"><span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>Einstellungen</div>
+          <label class="tg">Anonyme Antworten<span class="sw"></span></label>
+          <div class="h" style="margin-top:-6px">Aus: du siehst, wer was geantwortet hat, und wer noch fehlt.</div>
+          <label class="tg">Frist<span class="sw on"></span></label>
+          <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px;margin-top:-4px"><div class="in">So., 30. Nov.</div><div class="in">20:00</div></div>
+          <div class="h" style="margin-top:-4px">Bis dahin kann jede Person ihre Antwort ändern.</div>
+        </section>
+      </div>
+      <section class="card">
+        <div class="ct"><span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg></span>Fragen<span style="margin-left:auto;font-size:12px;font-weight:500;color:#5f5f5f">4 Fragen · 2 Pflicht</span></div>
+        <div class="mini"><span class="n">1</span><span style="flex:1">Fährst du selbst?</span><span class="h">Eine Auswahl · Pflicht</span></div>
+        <div class="mini"><span class="n">2</span><span style="flex:1">Wann kannst du losfahren?</span><span class="h">Datum · Pflicht</span></div>
+        <div style="border:1px solid #0a7a5f;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#fbfdfc">
+          <div style="display:flex;align-items:center;gap:8px"><span class="n">3</span><div class="in" style="flex:1">Wie viele freie Plätze hast du?</div></div>
+          <div class="types" role="radiogroup" aria-label="Fragetyp">
+            <button role="radio" aria-checked="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h10"/></svg>Kurz</button>
+            <button role="radio" aria-checked="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Lang</button>
+            <button role="radio" aria-checked="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Eine</button>
+            <button role="radio" aria-checked="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Mehrere</button>
+            <button role="radio" aria-checked="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h3V12H4zM10.5 18h3V8h-3zM17 18h3V4h-3z"/></svg>Skala</button>
+            <button class="on" role="radio" aria-checked="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></svg>Zahl</button>
+            <button role="radio" aria-checked="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Datum</button>
+            <button role="radio" aria-checked="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Ort</button>
+          </div>
+          <label class="tg" style="font-size:13px">Grenzen festlegen<span class="sw on"></span></label>
+          <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px"><div><span class="lb">Von</span><div class="in">0</div></div><div><span class="lb">Bis</span><div class="in">8</div></div></div>
+          <label class="tg" style="font-size:13px">Pflichtfrage<span class="sw"></span></label>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button class="ib" aria-label="Nach oben"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+            <button class="ib" aria-label="Nach unten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="ib" aria-label="Frage löschen" style="color:#b3261e"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          </div>
+        </div>
+        <div class="mini"><span class="n">4</span><span style="flex:1">Wo kann man zusteigen?</span><span class="h">Ort</span></div>
+        <button style="height:42px;border-radius:10px;border:1px dashed #b9b9b5;background:transparent;font-family:inherit;font-size:14px;font-weight:600;color:#0a6b53">+ Frage hinzufügen</button>
+      </section>
+    </div>
+    <footer style="padding:12px 16px;border-top:1px solid #eee;background:#fff;display:flex;justify-content:flex-end;gap:10px;flex-shrink:0">
+      <button style="height:44px;padding:0 18px;border-radius:10px;border:1px solid #d9d9d6;background:#fff;font-family:inherit;font-size:14px;font-weight:600">Abbrechen</button>
+      <button style="height:44px;padding:0 22px;border-radius:10px;border:0;background:#0a7a5f;color:#fff;font-family:inherit;font-size:14px;font-weight:600">Formular veröffentlichen</button>
+    </footer>
+  </div>
+</div>
+</body>
+</html>
