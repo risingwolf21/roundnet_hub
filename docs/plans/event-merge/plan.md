@@ -70,14 +70,16 @@ get a link to each other. Each affected person gets one push.
 - The calendar feed shows the new place by itself, because the place column
   changes.
 - Undo is simple and exact: the old place of each event is stored and put back.
-- Weaker for one thing: chat and constellations stay per event. The combined
-  attendance list on the event page covers the "who is there" question.
+- Constellations use everyone who comes (see "Constellations" below), so the
+  evening has one set of rounds even though the events stay separate.
+- Weaker for one thing: the chat stays per event. The combined attendance list
+  on the event page covers the "who is there" question.
 
 **Recommendation: B.** It solves what Karl described ("everyone gets a
 notification that the location changed and they all get to the new hall")
 without touching attendance rules, and it is easy to undo when more people
-answer later. A can still come later on top of B's link table if one chat or one
-constellation for the evening turns out to matter.
+answer later. A can still come later on top of B's link table if one chat for the evening
+turns out to matter.
 
 The rest of this plan describes B.
 
@@ -125,6 +127,31 @@ or not at all. To keep it from feeling like spam:
 Side finding: today's place-change push skips trainers and the waiting list.
 That looks like an oversight; fixing it is a one-line change but outside this
 feature, so it is only listed as an open question.
+
+## Constellations (Karl, 2026-12-10)
+
+The constellation dialog of a merged event works with everyone who comes:
+
+- **Players:** `Attending` of all linked events (today the dialog takes only
+  its own event's `Attending`; trainers stay out as today). The subtitle shows
+  where they come from: "14 Spieler · Gruppe 1: 11, Gruppe 3: 3".
+- **One set of rounds per evening:** the saved matches go onto the host event,
+  whichever linked event the dialog was opened from. So the rounds and the
+  sit-out rotation (rebuilt from the saved matches) are the same for everyone,
+  and two trainers in different events don't build parallel rounds.
+- **Matches tab:** the linked events show the host's matches too, so a Gruppe 3
+  player finds tonight's games on their own event page.
+- **Who may open it:** unchanged, `event.create.constellations` and member of
+  the event the dialog is opened from, with constellations switched on for the
+  host event.
+- **No RLS change for the players list:** parent-group members can already read
+  the attendance of subgroup events (`attendance_select` uses
+  `is_parent_member_of_event`). Saving matches with the host's event id also
+  works as is: `add_match_with_sets` checks the right, not the event's group.
+- **After undo:** matches already saved stay on the host event.
+
+Mockup screen 3 gets a "Konstellationen erstellen · 8 Spieler aus 2 Gruppen"
+button below the combined list.
 
 ## Data model
 
@@ -189,7 +216,9 @@ One PR after the plan is agreed:
    already merged), place set and restored, push recipients (states, actor,
    host without note), no double push from the place trigger.
 2. Repository + TanStack hooks, merge dialog, banner, combined attendance,
-   list hint, undo, de/en texts.
+   list hint, undo, combined constellations (players from all linked events,
+   matches saved on the host, shown in every linked event's Matches tab),
+   de/en texts.
    Vitest: candidate filter and default host.
 3. Playwright `event-merge.spec.ts` (`flow('events.merge')`, new
    `coverage-manifest.json` entry): admin merges two events, a player of the
@@ -203,7 +232,7 @@ One PR after the plan is agreed:
   switched-off "event transformation" feature (`event_transformations`,
   trigger `attending_lt`) that aimed at this. Not needed for the
   manual case; can come later.
-- One shared chat or one constellation for merged events (that is approach A).
+- One shared chat for merged events (that is approach A).
 - Merging events of different times or days ("move to Wednesday").
 
 ## Open questions for Karl
