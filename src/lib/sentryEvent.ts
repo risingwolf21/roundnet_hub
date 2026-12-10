@@ -27,10 +27,13 @@ export function describePlainError(event: ErrorEvent, hint: EventHint): ErrorEve
 /** Requests that never reached the server (offline, flaky mobile network): nothing to fix in the app. */
 export const NETWORK_FAILURES = [/Load failed/, /Failed to fetch/, /NetworkError when attempting to fetch resource/];
 
+/** Requests the browser aborted (page left or frozen before the response came back): nothing to fix in the app. */
+export const ABORTED_REQUESTS = [/signal is aborted without reason/, /The operation was aborted/];
+
 // `ignoreErrors` runs before `beforeSend`, so it only sees "Object captured as exception" for a plain Supabase error.
-// Describe the event first, then drop network failures by their real message.
+// Describe the event first, then drop network failures and aborted requests by their real message.
 export function prepareEvent(event: ErrorEvent, hint: EventHint): ErrorEvent | null {
   describePlainError(event, hint);
   const value = event.exception?.values?.[0]?.value ?? '';
-  return NETWORK_FAILURES.some((failure) => failure.test(value)) ? null : event;
+  return [...NETWORK_FAILURES, ...ABORTED_REQUESTS].some((failure) => failure.test(value)) ? null : event;
 }

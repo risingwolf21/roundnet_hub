@@ -1,4 +1,4 @@
-import { NETWORK_FAILURES, prepareEvent } from '@/lib/sentryEvent';
+import { ABORTED_REQUESTS, NETWORK_FAILURES, prepareEvent } from '@/lib/sentryEvent';
 import { supabase } from '@/lib/supabase';
 import * as Sentry from '@sentry/react';
 import { EventHint } from '@sentry/react';
@@ -51,8 +51,7 @@ Sentry.init({
         /Script .*service-worker\.js load failed/,
         /Invalid login credentials/,
         /Maximum points per (week|day) already reached/,
-        'signal is aborted without reason',
-        'The operation was aborted',
+        ...ABORTED_REQUESTS,
       ],
     }),
   ],
