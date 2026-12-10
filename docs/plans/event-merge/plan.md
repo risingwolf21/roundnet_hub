@@ -97,10 +97,11 @@ The rest of this plan describes B.
 
 ## Push notifications
 
-Karl doesn't want more **automatic** pushes (memory `notification-volume`).
-This one is different: an admin triggers it by hand, once per evening, and it
-replaces the message that today goes out through WhatsApp or not at all.
-People need it to find the right hall. Still, to keep the volume down:
+Push rule (Karl, 2026-12-10): automatic pushes are fine when they carry news
+people need, as long as the volume never feels like too much, so nobody turns
+notifications off. A merge is exactly such news: people need it to find the
+right hall, and it replaces the message that today goes out through WhatsApp
+or not at all. To keep it from feeling like spam:
 
 - **Who gets it:** people with `Attending`, `AttendingAsTrainer`,
   `AttendingAsTrial` and the waiting list (`Waiting`, `WaitingAsTrial`) of the
@@ -200,8 +201,8 @@ One PR after the plan is agreed:
 
 - Merging automatically below a number of attendees. There is an old,
   switched-off "event transformation" feature (`event_transformations`,
-  trigger `attending_lt`) that aimed at this. Automatic merges would also mean
-  automatic pushes, which Karl doesn't want now.
+  trigger `attending_lt`) that aimed at this. Not needed for the
+  manual case; can come later.
 - One shared chat or one constellation for merged events (that is approach A).
 - Merging events of different times or days ("move to Wednesday").
 
