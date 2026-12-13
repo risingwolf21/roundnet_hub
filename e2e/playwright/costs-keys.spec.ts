@@ -123,7 +123,8 @@ test.describe('Turnierkosten & Schlüssel', () => {
 
       await admin.from('app_config').upsert({ key: 'items_info_text', value: '' }).throwOnError();
       await page.reload();
-      await expect(page.getByText(KEY, { exact: true })).toBeVisible();
+      // An earlier test renamed the key to "<KEY> neu", so match it loosely.
+      await expect(page.getByText(KEY).first()).toBeVisible();
       await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
     } finally {
       if (before) await admin.from('app_config').upsert({ key: 'items_info_text', value: before.value });
