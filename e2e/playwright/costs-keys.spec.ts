@@ -112,6 +112,25 @@ test.describe('Turnierkosten & Schlüssel', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
+  test('the info text above the list comes from app_config and hides when empty', { annotation: flow('keys.info') }, async ({ page }) => {
+    const INFO = `E2E Hinweis ${stamp}`;
+    const { data: before } = await admin.from('app_config').select('value').eq('key', 'items_info_text').maybeSingle();
+    try {
+      await admin.from('app_config').upsert({ key: 'items_info_text', value: INFO }).throwOnError();
+      await signIn(page, HOLDER.email);
+      await page.goto('/keys');
+      await expect(page.getByText(INFO, { exact: true })).toBeVisible();
+
+      await admin.from('app_config').upsert({ key: 'items_info_text', value: '' }).throwOnError();
+      await page.reload();
+      await expect(page.getByText(KEY, { exact: true })).toBeVisible();
+      await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
+    } finally {
+      if (before) await admin.from('app_config').upsert({ key: 'items_info_text', value: before.value });
+      else await admin.from('app_config').delete().eq('key', 'items_info_text');
+    }
+  });
+
   test.afterAll(async () => {
     try {
       await admin.from('tournament_costs').delete().eq('user_id', ids.PLAYER);
