@@ -17,6 +17,8 @@ describe('summarizeRequiredItems', () => {
   test('nothing needed or only unknown items: no row', () => {
     expect(summarizeRequiredItems([], items, [], 'me')).toBeNull();
     expect(summarizeRequiredItems([99], items, [], 'me')).toBeNull();
+    // Events cached by an older app version have no required_items at all.
+    expect(summarizeRequiredItems(undefined, items, [], 'me')).toBeNull();
   });
 
   test('status per item and the first holder who comes (also as trainer)', () => {
