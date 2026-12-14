@@ -518,6 +518,12 @@ yarn sentry:sourcemaps
    npx supabase db reset
    ```
 
+   **Demo data with every feature:** `yarn db:reset:dev` resets the local stack and loads
+   `supabase/seeds/dev_seed.sql` on top (groups, grants, events with attendance, games, items,
+   shop, announcements, challenges, drinks, Bundesliga, notifications). Log in with
+   `admin@seed.local` / `password123` (all rights); the other logins are listed at the top of the
+   file. CI does not load it, so pgTAP and Playwright are unaffected.
+
 5. **Export current schema**
    ```bash
    npx supabase db dump --local -f supabase/schema_$(date +%Y_%m_%d).sql
