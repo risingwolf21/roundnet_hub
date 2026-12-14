@@ -20,7 +20,7 @@ drop view public.events_user_view;
 drop function public.create_next_occurrences_candidates(timestamptz, interval);
 
 CREATE OR REPLACE FUNCTION public.create_next_occurrences_candidates(p_run_at timestamp with time zone, p_horizon interval)
- RETURNS TABLE(key text, group_id uuid, title text, description text, recurrence public."EventRecurrence", "startingDateTime" timestamp with time zone, "endDateTime" timestamp with time zone, place text, "answerDeadline" timestamp with time zone, "maxAttendees" numeric, "recurrenceEnd" timestamp with time zone, items_enabled boolean, constellations_enabled boolean, required_itemss bigint[])
+ RETURNS TABLE(key text, group_id uuid, title text, description text, recurrence public."EventRecurrence", "startingDateTime" timestamp with time zone, "endDateTime" timestamp with time zone, place text, "answerDeadline" timestamp with time zone, "maxAttendees" numeric, "recurrenceEnd" timestamp with time zone, items_enabled boolean, constellations_enabled boolean, required_items bigint[])
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'extensions', 'pg_temp'
@@ -577,6 +577,9 @@ BEGIN
   inserted_item_ids := v_ids;
   RETURN NEXT;
 END;$function$;
+
+-- CREATE OR REPLACE drops the function's settings: keep 20261203120000's search_path.
+alter function public.insert_event_with_bring_items(jsonb, jsonb) set search_path = public;
 
 alter table public.events drop column required_item;
 alter table public.event_series drop column required_item;
