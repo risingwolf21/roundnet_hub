@@ -2,13 +2,17 @@ import { useInsertItemMutation, useUpdateItemMutation } from '@/tanstack/items';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { SwipeSheet } from '@/components/SwipeSheet';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { DialogProps } from '@/contexts/DialogsProvider';
 import { toast } from 'sonner';
 import { userErrorMessage } from '@/lib/userError';
+import { cn } from '@/lib/utils';
+
+/** Colours to pick from: distinct at a glance on the list and in event chips. */
+const ITEM_COLORS = ['#16a34a', '#eab308', '#dc2626', '#2563eb', '#7c3aed', '#111111', '#6b7280'];
 
 type EditOrAddItemDialogProps = {
   itemToEdit: ItemUpdate | null;
@@ -68,43 +72,42 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
     }
   };
 
-  return <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
-    <DialogContent variant={"fullscreen"}>
-      <DialogHeader variant={"appbar"}>
-        <DialogClose />
-        <DialogTitle className="flex-1">
-          {(currentItem.id ?? 0) > 0 ? t('keys.dialog.edit') : t('keys.dialog.create')}
-        </DialogTitle>
-        <Button className="ml-1" onClick={handleSubmit}>
-          {t('common.save')}
-        </Button>
-      </DialogHeader>
-      <DialogBody className='gap-4'>
-        <Field>
-          <FieldLabel htmlFor="item-name">
-            {t('keys.dialog.name')}
-          </FieldLabel>
-          <Input
-            id="item-name"
-            value={currentItem?.name ?? ''}
-            onChange={(e) => setCurrentItem({ ...currentItem, name: e.target.value })}
-          />
-        </Field>
+  const color = currentItem.color || ITEM_COLORS[0];
+  // A colour set earlier with the old colour field stays selectable.
+  const colors = ITEM_COLORS.includes(color) ? ITEM_COLORS : [color, ...ITEM_COLORS];
 
-        <Field>
-          <FieldLabel htmlFor="item-name">
-            {t('common.color')}
-          </FieldLabel>
-          <Input
-            id="item-name"
-            value={currentItem?.color ?? ''}
-            type='color'
-            onChange={(e) => setCurrentItem({ ...currentItem, color: e.target.value })}
+  return <SwipeSheet
+    open={open}
+    onClose={() => onClose(null)}
+    title={(currentItem.id ?? 0) > 0 ? t('keys.dialog.edit') : t('keys.dialog.create')}
+  >
+    <Field>
+      <FieldLabel htmlFor="item-name">{t('keys.dialog.name')}</FieldLabel>
+      <Input
+        id="item-name"
+        value={currentItem?.name ?? ''}
+        onChange={(e) => setCurrentItem({ ...currentItem, name: e.target.value })}
+      />
+    </Field>
+    <Field>
+      <FieldLabel>{t('common.color')}</FieldLabel>
+      <div role="radiogroup" aria-label={t('common.color')} className="flex flex-wrap gap-3 py-1">
+        {colors.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="radio"
+            aria-checked={c === color}
+            aria-label={c}
+            onClick={() => setCurrentItem({ ...currentItem, color: c })}
+            className={cn('size-9 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50', c === color && 'ring-2 ring-primary ring-offset-2 ring-offset-background')}
+            style={{ backgroundColor: c }}
           />
-        </Field>
-      </DialogBody>
-    </DialogContent>
-  </Dialog>
+        ))}
+      </div>
+    </Field>
+    <Button className="w-full" onClick={handleSubmit}>{t('common.save')}</Button>
+  </SwipeSheet>
 
   // return (
   //   <Dialog fullScreen open={open} onClose={onClose}>

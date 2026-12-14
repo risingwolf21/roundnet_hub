@@ -273,7 +273,12 @@
       "needsTrainerHint": "Aus: erscheint nicht unter Trainereinsätze, z. B. bei einer Weihnachtsfeier.",
       "requiredItems": "Benötigte Gegenstände",
       "requiredItemsHint": "Einer davon muss dabei sein, z. B. ein Hallenschlüssel.",
-      "requiredItemsEmpty": "Es sind noch keine Gegenstände angelegt."
+      "requiredItemsEmpty": "Es sind noch keine Gegenstände angelegt.",
+      "requiredItemsChosen_one": "Einer davon reicht. {{count}} gewählt",
+      "requiredItemsChosen_other": "Einer davon reicht. {{count}} gewählt",
+      "requiredItemsDone": "Fertig",
+      "requiredItemsNone": "Nichts benötigt",
+      "requiredItemsChange": "Benötigte Gegenstände ändern"
     },
     "information": {
       "answerDeadlineExceededTitle": "Anmeldezeitraum vorbei",
@@ -350,10 +355,26 @@
       "durationMinutes": "{{m}} Min.",
       "durationHoursMinutes": "{{h}} Std. {{m}} Min.",
       "openEnd": "Ende offen",
-      "requiredItem": {
-        "yours": "Du hast {{item}} – bitte mitbringen",
-        "coming": "{{name}} hat {{item}} und kommt",
-        "missing": "Noch hat niemand damit zugesagt"
+      "requiredItems": {
+        "sheetTitle": "Benötigte Gegenstände",
+        "sheetHint": "Einer davon muss dabei sein.",
+        "allItems": "Alle Gegenstände ansehen",
+        "count_one": "{{count}} Gegenstand benötigt",
+        "count_other": "{{count}} Gegenstände benötigt",
+        "youBring": "Du bringst {{item}} mit",
+        "coming": "{{name}} kommt ✓",
+        "youHave": "Du hast {{item}}",
+        "missingTitle": "Gegenstand fehlt noch",
+        "waiting": "Noch nicht zugesagt: {{names}}",
+        "nobody": "Niemand hat einen der Gegenstände gerade.",
+        "attendAndBring": "Ich komme und bringe ihn mit",
+        "details": "Details",
+        "status": {
+          "coming": "kommt",
+          "declined": "abgesagt",
+          "open": "offen",
+          "unassigned": "nicht vergeben"
+        }
       }
     },
     "bringItems": {

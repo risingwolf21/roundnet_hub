@@ -19,17 +19,22 @@ describe('summarizeRequiredItems', () => {
     expect(summarizeRequiredItems([99], items, [], 'me')).toBeNull();
   });
 
-  test('the user holds a needed item', () => {
-    expect(summarizeRequiredItems([1, 2], items, [], anna.id)).toEqual({ names: ['Grüner Schlüssel', 'Gelber Schlüssel'], state: 'yours', item: 'Grüner Schlüssel' });
+  test('status per item and the first holder who comes (also as trainer)', () => {
+    const s = summarizeRequiredItems([1, 2, 3], items, [attends(anna, 'Declined'), attends(ben, 'AttendingAsTrainer')], 'me')!;
+    expect(s.items.map((x) => [x.item.name, x.status])).toEqual([
+      ['Grüner Schlüssel', 'declined'],
+      ['Gelber Schlüssel', 'coming'],
+      ['Netz', 'unassigned'],
+    ]);
+    expect(s.coming?.name).toBe('Gelber Schlüssel');
+    expect(s.mine).toBeUndefined();
+    expect(s.waitingHolders).toEqual([]);
   });
 
-  test('a holder attends (also as trainer)', () => {
-    expect(summarizeRequiredItems([1, 2], items, [attends(ben, 'AttendingAsTrainer')], 'me')).toEqual({
-      names: ['Grüner Schlüssel', 'Gelber Schlüssel'], state: 'coming', item: 'Gelber Schlüssel', holder: 'Ben',
-    });
-  });
-
-  test('holders declined or have not answered: missing', () => {
-    expect(summarizeRequiredItems([1, 3], items, [attends(anna, 'Declined')], 'me')).toEqual({ names: ['Grüner Schlüssel', 'Netz'], state: 'missing' });
+  test('nobody with an item comes: holders without an answer are listed, the own item is marked', () => {
+    const s = summarizeRequiredItems([1, 2], items, [], anna.id)!;
+    expect(s.coming).toBeUndefined();
+    expect(s.mine?.name).toBe('Grüner Schlüssel');
+    expect(s.waitingHolders).toEqual(['Anna', 'Ben']);
   });
 });

@@ -1,5 +1,4 @@
 import { useGrants } from '@/features/auth/GrantsContext';
-import { useAllItems } from '@/tanstack/items';
 import { useCreateSeriesMutation, useInsertEventMutation, useUpdateRecurrenceMutation, useUpdateSeriesMutation, useUpdateSingleMutation } from '@/tanstack/events';
 import { formatDateFromDatabase, formatDateToDatabase } from '@/utils';
 import { buildRRule, intervalSecondsLiteral, type EventRecurrence } from '@/utils/rrule';
@@ -7,7 +6,6 @@ import React from 'react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -33,6 +31,7 @@ import { GroupWithUserRole } from '@/types/supabaseTypes';
 import { Json, Tables, TablesInsert, TablesUpdate } from '../../../types/supabase-generated.types';
 import { CreateEventOption, PlaceType } from '../types';
 import { FieldHint, FormSection, Stepper, ToggleRow } from './EventFormParts';
+import { RequiredItemsField, RequiredItemsPickerSheet } from './RequiredItemsPicker';
 import { errorReason } from '@/lib/userError';
 const SearchPlacesDialog = React.lazy(() => import('./SearchPlacesDialog'));
 
@@ -117,7 +116,6 @@ export const CreateOrUpdateEventDialog = ({
   onClose,
 }: DialogProps<CreateEventProps>) => {
   const { t } = useTranslation();
-  const { data: allItems = [] } = useAllItems();
   const { user } = useGrants();
   const dialogs = useDialogs();
   const [editedEvent, setEditedEvent] = useState<EventTable>(() => event ?? createEmptyEvent());
@@ -310,7 +308,6 @@ export const CreateOrUpdateEventDialog = ({
   const descriptionError = submitted && !editedEvent.description;
   const groupError = submitted && !editedEvent.group;
   const requiredItems = editedEvent.required_items ?? [];
-  const [requiredItemsOn, setRequiredItemsOn] = useState(requiredItems.length > 0);
 
   const pickPlace = async () => {
     const result = await dialogs.open(SearchPlacesDialog);
@@ -723,46 +720,13 @@ export const CreateOrUpdateEventDialog = ({
           <Has feat={["items", "games"]} any>
             <FormSection icon={Package} title={t('events.creation.sectionExtras')}>
               <Has feat={"items"}>
-                <ToggleRow
-                  id="event-required-item-enabled"
-                  title={t('events.creation.requiredItems')}
-                  description={t('events.creation.requiredItemsHint')}
-                  checked={requiredItemsOn}
-                  onCheckedChange={(checked) => {
-                    setRequiredItemsOn(checked);
-                    if (!checked) patch({ required_items: [] });
+                <RequiredItemsField
+                  value={requiredItems}
+                  onOpen={async () => {
+                    const ids = await dialogs.open(RequiredItemsPickerSheet, { selected: requiredItems });
+                    if (ids) patch({ required_items: ids });
                   }}
-                >
-                  {allItems.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">{t('events.creation.requiredItemsEmpty')}</p>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      {allItems.map((item) => {
-                        const checked = requiredItems.includes(item.id);
-                        return (
-                          <label
-                            key={item.id}
-                            className={cn('flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2', checked && 'border-primary bg-primary/5')}
-                          >
-                            <Checkbox
-                              checked={checked}
-                              onCheckedChange={(on) =>
-                                patch({ required_items: on ? [...requiredItems, item.id] : requiredItems.filter((id) => id !== item.id) })
-                              }
-                            />
-                            <span className="size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm">{item.name}</span>
-                              <span className="block truncate text-xs text-muted-foreground">
-                                {item.full_current_holder?.name ?? t('keys.screen.noHolder')}
-                              </span>
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  )}
-                </ToggleRow>
+                />
               </Has>
 
               <Has feat={"games"}>

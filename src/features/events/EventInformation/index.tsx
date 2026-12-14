@@ -42,7 +42,6 @@ import {
   EllipsisVertical,
   Hourglass,
   InfoIcon,
-  KeyRound,
   MapPin,
   Megaphone,
   Pencil,
@@ -67,6 +66,7 @@ import { AttendanceSummary } from "./AttendanceSummary";
 import { eventDateTimeLabels } from "./eventDateTime";
 import { InfoRow } from "./InfoRow";
 import { summarizeRequiredItems } from "../requiredItems";
+import { RequiredItems } from "./RequiredItems";
 import AttendanceTab from "./tabs/AttendanceTab";
 import BringItemsTab from "./tabs/BringItemsTab";
 import CommentsTab from "./tabs/CommentsTab";
@@ -500,17 +500,7 @@ export const EventInformation = ({ event, selectedEventPlace, keyHolders }: Even
                     </a>
                   )}
 
-                  {requiredItems && (
-                    <InfoRow
-                      icon={KeyRound}
-                      title={requiredItems.names.join(', ')}
-                      subtitle={
-                        <span className={cn(requiredItems.state === 'coming' && 'text-success', requiredItems.state === 'missing' && 'font-medium text-warning')}>
-                          {t(`events.information.requiredItem.${requiredItems.state}`, { item: requiredItems.item, name: requiredItems.holder })}
-                        </span>
-                      }
-                    />
-                  )}
+                  {requiredItems && <RequiredItems event={event} summary={requiredItems} />}
 
                   {selectedEventPlace && (
                     <EventWeatherData place={selectedEventPlace} date={formatSafeDateFromDatabase(event?.startingDateTime)} />

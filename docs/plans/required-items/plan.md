@@ -30,13 +30,14 @@ Gegenstände (`/keys`) sind nicht mehr nur Karlsruher Hallenschlüssel. München
 | Migration der Daten | Jeder Hallen-Typ wird auf alle Gegenstände dieses Typs abgebildet, zum Beispiel `mtvStorage` auf alle 4 Kellerschlüssel („jeder davon geht“). Das gilt für Serien und Events. |
 | Hallen-Typ | `items.type`, `events.required_item`, `event_series.required_item`, das Enum `ItemType` und die Übersetzungen `itemType.*` entfallen. |
 | Gruppe am Gegenstand | Entfällt ebenfalls („wird nicht genutzt“). Alle angemeldeten Nutzer (keine Gäste) sehen alle Gegenstände, Übergaben erfordern nur `items.update.holder`, und Empfänger kann jeder sein. In Karlsruhe lagen alle 8 Schlüssel in „Roundnet Karlsruhe“, das dieses Recht hat. |
-| Auswahl im Event-Dialog | Schalter „Benötigte Gegenstände“ mit Checkboxen (Farbe, Name, Halter). Ohne Feature `items` ist er ausgeblendet. |
-| Event-Seite | `InfoRow` mit Schlüssel-Symbol und den Namen der Gegenstände. Die Unterzeile lautet „Du hast X – bitte mitbringen“, „Anna hat X und kommt“ (grün) oder „Noch hat niemand damit zugesagt“ (gelb). |
+| Auswahl im Event-Dialog | Variante **B**: Eine Zeile zeigt die gewählten Gegenstände als Chips. Ein Tipp öffnet ein wischbares Sheet mit Checkboxen (Farbe, Name, Halter). „Fertig“ und Wischen übernehmen die Auswahl. Ohne Feature `items` ist die Zeile ausgeblendet. |
+| Event-Seite | Varianten **E+F**: Kommt ein Halter, erscheint eine kurze Zeile („Anna kommt ✓“ oder „Du bringst X mit“). Ein Tipp öffnet ein Sheet mit jedem Gegenstand, seinem Halter und dessen Antwort (kommt, abgesagt, offen, nicht vergeben). Kommt niemand, erscheint stattdessen eine gelbe Box mit den Haltern, die noch nicht zugesagt haben. Halter sehen dort „Ich komme und bringe ihn mit“ (sagt zu). Bei vergangenen oder abgesagten Events entfällt die Box. |
 | Event-Liste | Der Hinweis „Gegenstand fehlt“ erscheint, wenn kein Halter zu- oder als Trainer angesagt hat. Ihn sehen nur Trainer (`event.signup.trainer`), Personen mit `event.manage.attendees` und Halter eines benötigten Gegenstands. Grundlage ist die neue Spalte `events_user_view.required_item_holder_attending`. |
+| Gegenstand anlegen | Variante **H**: ein wischbares Sheet mit Name, 7 festen Farbpunkten und einem breiten „Speichern“. Das Sheet aus den Ankündigungen ist dafür nach `src/components/SwipeSheet.tsx` gewandert. |
 | Pushes | Keine neuen Pushes. |
 
 ## Tests
 
 - pgTAP: `071_keys_policies` (Übergabe ohne Gruppe, Sichtbarkeit, `required_item_holder_attending`), `086` und `089` (Übergabe- und RLS-Matrix ohne Gruppe).
 - Unit: `requiredItems.test.ts` (Zustände der Zeile), `keysRepository.test.ts`.
-- Playwright: `bring-items.spec.ts` (Gegenstand im Event wählen, neuer Flow `items.required.page`), `corrections.spec.ts` und `costs-keys.spec.ts` (ohne Typ und Gruppe).
+- Playwright: `bring-items.spec.ts` (Gegenstand im Sheet wählen; Flow `items.required.page`: Halter sagt über die Box zu, Mitglied sieht „kommt ✓“ und das Detail-Sheet), `corrections.spec.ts` und `costs-keys.spec.ts` (ohne Typ und Gruppe).

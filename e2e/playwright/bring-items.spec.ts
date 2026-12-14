@@ -81,11 +81,13 @@ test.describe('Mitbringliste', () => {
     await signIn(page, EDITOR.email);
     await openEditSingle(page);
 
-    // "Benötigte Gegenstände" (feature `items`): which real items (e.g. the hall key) are needed for this training.
-    const requiredSwitch = page.getByRole('dialog').locator('label', { hasText: 'Benötigte Gegenstände' }).getByRole('switch');
-    await requiredSwitch.click();
-    await expect(requiredSwitch).toHaveAttribute('aria-checked', 'true');
-    await page.getByRole('dialog').locator('label', { hasText: KEY }).getByRole('checkbox').click();
+    // "Benötigte Gegenstände" (feature `items`): real items (e.g. the hall key) picked in a sheet over the form.
+    await page.getByRole('button', { name: 'Benötigte Gegenstände ändern' }).click();
+    const picker = page.getByRole('dialog', { name: 'Benötigte Gegenstände' });
+    await picker.locator('label', { hasText: KEY }).getByRole('checkbox').click();
+    await picker.getByRole('button', { name: 'Fertig' }).click();
+    await expect(picker).toHaveCount(0);
+    await expect(page.getByRole('dialog').getByText(KEY, { exact: true })).toBeVisible();
 
     await bringItemsButton(page).click();
     await page.getByRole('button', { name: 'Hinzufügen' }).click();
@@ -101,15 +103,22 @@ test.describe('Mitbringliste', () => {
     expect((ev as { required_items: number[] }).required_items).toEqual([keyId]);
   });
 
-  test('the event page shows who has the needed item and whether they come', { annotation: flow('items.required.page') }, async ({ page }) => {
+  test('the holder of a missing item attends from the warning', { annotation: flow('items.required.page') }, async ({ page }) => {
+    await signIn(page, EDITOR.email);
+    await page.goto(`/training/event/${EVENT}`);
+    await expect(page.getByText(`Du hast ${KEY}`, { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Ich komme und bringe ihn mit' }).click();
+    await expect.poll(async () => (await admin.from('event_attendance_user_mapping').select('state').eq('event', EVENT).eq('user', ids.EDITOR)).data)
+      .toEqual([{ state: 'Attending' }]);
+  });
+
+  test('members see that the holder comes and the details sheet', { annotation: flow('items.required.page') }, async ({ page }) => {
     await signIn(page, MEMBER.email);
     await page.goto(`/training/event/${EVENT}`);
-    await expect(page.getByText(KEY, { exact: true })).toBeVisible();
-    await expect(page.getByText('Noch hat niemand damit zugesagt')).toBeVisible();
-
-    await admin.from('event_attendance_user_mapping').insert({ user: ids.EDITOR, event: EVENT, state: 'Attending' }).throwOnError();
-    await page.reload();
-    await expect(page.getByText(`${EDITOR.name} hat ${KEY} und kommt`)).toBeVisible();
+    await page.getByText(`${EDITOR.name} kommt ✓`).click();
+    const sheet = page.getByRole('dialog', { name: 'Benötigte Gegenstände' });
+    await expect(sheet.getByText(KEY, { exact: true })).toBeVisible();
+    await expect(sheet.getByText('kommt', { exact: true })).toBeVisible();
   });
 
   test('a member pledges, others see the pledge, and it can be withdrawn @mobile',

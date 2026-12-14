@@ -10,7 +10,7 @@ import { getInitials } from '@/utils';
 import { Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AnnouncementSheet } from './AnnouncementSheet';
+import { SwipeSheet } from '@/components/SwipeSheet';
 
 /** The six emojis; returns the tapped one, or 'reactors' for the "who reacted" button. */
 export const ReactionPickerDialog = ({
@@ -20,7 +20,7 @@ export const ReactionPickerDialog = ({
 }: DialogProps<{ current: string | null; total: number }, string>) => {
   const { t } = useTranslation();
   return (
-    <AnnouncementSheet open={open} onClose={() => onClose(null)} title={t('announcements.reactions.pickerTitle')}>
+    <SwipeSheet open={open} onClose={() => onClose(null)} title={t('announcements.reactions.pickerTitle')}>
       <div role="radiogroup" aria-label={t('announcements.reactions.pickerLabel')} className="grid grid-cols-6 gap-1.5">
         {ANNOUNCEMENT_REACTIONS.map((emoji) => (
           <button
@@ -46,7 +46,7 @@ export const ReactionPickerDialog = ({
           {t('announcements.reactions.whoReacted', { count: total })}
         </Button>
       )}
-    </AnnouncementSheet>
+    </SwipeSheet>
   );
 };
 
@@ -62,7 +62,7 @@ export const ReactorsDialog = ({ payload: { id }, open, onClose }: DialogProps<{
   const title = t('announcements.reactions.title', { count: reactions.length });
 
   return (
-    <AnnouncementSheet open={open} onClose={() => onClose(null)} title={title}>
+    <SwipeSheet open={open} onClose={() => onClose(null)} title={title}>
       <SegmentedControl
         ariaLabel={title}
         value={tab}
@@ -92,6 +92,6 @@ export const ReactorsDialog = ({ payload: { id }, open, onClose }: DialogProps<{
           </li>
         ))}
       </ul>
-    </AnnouncementSheet>
+    </SwipeSheet>
   );
 };

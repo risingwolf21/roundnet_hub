@@ -24,7 +24,7 @@ import { EditOrAddItemDialog } from './dialogs/EditOrAddItemDialog';
 import { KeyHandOverDialog } from './dialogs/KeyHandOverDialog';
 import { errorReason } from '@/lib/userError';
 
-const EMPTY_KEY: ItemUpdate = { name: '', color: '#000000', created_at: '', current_holder: null };
+const EMPTY_KEY: ItemUpdate = { name: '', color: '#16a34a', created_at: '', current_holder: null };
 
 const ItemHolderScreen = () => {
   const [searchParams, setSearchParams] = useSearchParams();

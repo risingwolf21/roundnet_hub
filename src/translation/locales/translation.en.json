@@ -273,7 +273,12 @@
       "needsTrainerHint": "Off: not listed under Coaching, e.g. for a Christmas party.",
       "requiredItems": "Needed items",
       "requiredItemsHint": "One of them has to be there, e.g. a hall key.",
-      "requiredItemsEmpty": "No items have been added yet."
+      "requiredItemsEmpty": "No items have been added yet.",
+      "requiredItemsChosen_one": "One of them is enough. {{count}} chosen",
+      "requiredItemsChosen_other": "One of them is enough. {{count}} chosen",
+      "requiredItemsDone": "Done",
+      "requiredItemsNone": "Nothing needed",
+      "requiredItemsChange": "Change needed items"
     },
     "information": {
       "answerDeadlineExceededTitle": "Registration period expired",
@@ -350,10 +355,26 @@
       "durationMinutes": "{{m}} min",
       "durationHoursMinutes": "{{h}} h {{m}} min",
       "openEnd": "Open end",
-      "requiredItem": {
-        "yours": "You have {{item}}, please bring it",
-        "coming": "{{name}} has {{item}} and is coming",
-        "missing": "Nobody holding it has said yes yet"
+      "requiredItems": {
+        "sheetTitle": "Needed items",
+        "sheetHint": "One of them has to be there.",
+        "allItems": "See all items",
+        "count_one": "{{count}} item needed",
+        "count_other": "{{count}} items needed",
+        "youBring": "You bring {{item}}",
+        "coming": "{{name}} is coming ✓",
+        "youHave": "You have {{item}}",
+        "missingTitle": "Item still missing",
+        "waiting": "Not said yes yet: {{names}}",
+        "nobody": "Nobody has one of the items right now.",
+        "attendAndBring": "I'll come and bring it",
+        "details": "Details",
+        "status": {
+          "coming": "coming",
+          "declined": "declined",
+          "open": "open",
+          "unassigned": "unassigned"
+        }
       }
     },
     "bringItems": {

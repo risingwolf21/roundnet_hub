@@ -6,31 +6,42 @@ import { useTranslation } from 'react-i18next';
 
 const ATTENDING: (EventAttendance | null)[] = ['Attending', 'AttendingAsTrainer'];
 
+export type RequiredItemStatus = 'coming' | 'declined' | 'open' | 'unassigned';
+
 export type RequiredItemsSummary = {
-  /** Names of the needed items the user can see, in the event's order. */
-  names: string[];
-  state: 'yours' | 'coming' | 'missing';
-  /** Item and holder for "coming" / "yours". */
-  item?: string;
-  holder?: string;
+  /** The needed items the user can see, in the event's order, with their holder's answer. */
+  items: { item: FullItemHolder; status: RequiredItemStatus }[];
+  /** First needed item whose holder comes, if any. */
+  coming?: FullItemHolder;
+  /** First needed item the user holds, if any. */
+  mine?: FullItemHolder;
+  /** Holders of needed items who haven't said yes (for the "missing" box). */
+  waitingHolders: string[];
 };
 
-/** What the event page says about the items an event needs: you have one, a holder comes, or nobody with one comes. */
+/** Who holds the items an event needs and whether they come. Null when the event needs nothing the user can see. */
 export const summarizeRequiredItems = (
   requiredIds: number[],
-  items: FullItemHolder[],
+  allItems: FullItemHolder[],
   attendance: { user: { id: string } | null; state: EventAttendance | null }[],
   userId: string
 ): RequiredItemsSummary | null => {
-  const needed = requiredIds.map((id) => items.find((x) => x.id === id)).filter((x): x is FullItemHolder => !!x);
+  const needed = requiredIds.map((id) => allItems.find((x) => x.id === id)).filter((x): x is FullItemHolder => !!x);
   if (needed.length === 0) return null;
-  const names = needed.map((x) => x.name);
-  const mine = needed.find((x) => x.current_holder === userId);
-  if (mine) return { names, state: 'yours', item: mine.name };
-  const attendingIds = new Set(attendance.filter((a) => ATTENDING.includes(a.state)).map((a) => a.user?.id));
-  const coming = needed.find((x) => x.full_current_holder && attendingIds.has(x.full_current_holder.id));
-  if (coming) return { names, state: 'coming', item: coming.name, holder: coming.full_current_holder?.name ?? '' };
-  return { names, state: 'missing' };
+  const stateOf = (holderId: string) => attendance.find((a) => a.user?.id === holderId)?.state ?? null;
+  const items = needed.map((item) => {
+    const holder = item.full_current_holder;
+    const state = holder ? stateOf(holder.id) : null;
+    const status: RequiredItemStatus = !holder ? 'unassigned' : ATTENDING.includes(state) ? 'coming' : state === 'Declined' ? 'declined' : 'open';
+    return { item, status };
+  });
+  const waitingHolders = [...new Set(items.filter((x) => x.status === 'open').map((x) => x.item.full_current_holder?.name ?? ''))];
+  return {
+    items,
+    coming: items.find((x) => x.status === 'coming')?.item,
+    mine: needed.find((x) => x.current_holder === userId),
+    waitingHolders,
+  };
 };
 
 /**
