@@ -99,6 +99,7 @@ yarn format                      # Prettier
 yarn test:db                     # pgTAP DB tests (needs `supabase start`)
 yarn test:functions              # Deno edge function tests (needs `supabase start`)
 yarn gen-types:local             # regenerate Supabase types after a migration
+yarn db:reset:dev                # local reset + demo data with every feature (supabase/seeds/dev_seed.sql, login admin@seed.local / password123)
 ```
 
 ### Playwright e2e tests
