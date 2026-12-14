@@ -392,6 +392,10 @@
         {
           "id": "keys.handover",
           "title": "Schlüssel übergeben"
+        },
+        {
+          "id": "keys.info",
+          "title": "Hinweistext über der Liste (app_config, pro Community ausblendbar)"
         }
       ]
     },

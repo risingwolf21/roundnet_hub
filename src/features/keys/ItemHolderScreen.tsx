@@ -1,5 +1,5 @@
 import { Has } from '@/hooks/useGrants';
-import { useAllItems, useHandoverKeyMutation } from '@/tanstack/items';
+import { useAllItems, useHandoverKeyMutation, useItemsInfoText } from '@/tanstack/items';
 import { captureException } from '@sentry/react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -37,6 +37,7 @@ const ItemHolderScreen = () => {
   const handoverKeyMutation = useHandoverKeyMutation();
 
   const { data: keyHolders = [], isLoading, error, refetch } = useAllItems();
+  const { data: infoText } = useItemsInfoText();
 
   useEffect(() => {
     if (!hasPerm('items.update.holder')) return;
@@ -200,10 +201,12 @@ const ItemHolderScreen = () => {
       <main className='flex-1 size-full pb-safe-bottom'>
         <PullToRefresh onRefresh={async () => { await refetch(); }}>
           <div className='mx-auto flex w-full max-w-5xl flex-col gap-2 p-2' style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
-            <Alert variant="info">
-              <Info />
-              <AlertDescription className="text-xs">{t('keys.screen.disclaimer')}</AlertDescription>
-            </Alert>
+            {infoText && (
+              <Alert variant="info">
+                <Info />
+                <AlertDescription className="whitespace-pre-line text-xs">{infoText}</AlertDescription>
+              </Alert>
+            )}
             {!canHandOver && !isLoading && !error && keyHolders.length > 0 && (
               <p className="px-2 text-xs text-muted-foreground">{t('keys.screen.noHandoverPermission')}</p>
             )}
