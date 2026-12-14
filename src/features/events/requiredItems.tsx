@@ -21,12 +21,13 @@ export type RequiredItemsSummary = {
 
 /** Who holds the items an event needs and whether they come. Null when the event needs nothing the user can see. */
 export const summarizeRequiredItems = (
-  requiredIds: number[],
+  // Events cached by an app version from before required_items existed don't have the field.
+  requiredIds: number[] | undefined,
   allItems: FullItemHolder[],
   attendance: { user: { id: string } | null; state: EventAttendance | null }[],
   userId: string
 ): RequiredItemsSummary | null => {
-  const needed = requiredIds.map((id) => allItems.find((x) => x.id === id)).filter((x): x is FullItemHolder => !!x);
+  const needed = (requiredIds ?? []).map((id) => allItems.find((x) => x.id === id)).filter((x): x is FullItemHolder => !!x);
   if (needed.length === 0) return null;
   const stateOf = (holderId: string) => attendance.find((a) => a.user?.id === holderId)?.state ?? null;
   const items = needed.map((item) => {
@@ -53,7 +54,7 @@ export const RequiredItemMissingHint = ({ event }: { event: EventsUserView }) =>
   const { user, hasPerm } = useGrants();
   const { data: items = [] } = useAllItems();
   if (event.required_item_holder_attending !== false || event.isCancelled || eventInThePast(event)) return null;
-  const holdsOne = items.some((x) => event.required_items.includes(x.id) && x.current_holder === user.id);
+  const holdsOne = items.some((x) => (event.required_items ?? []).includes(x.id) && x.current_holder === user.id);
   if (!holdsOne && !hasPerm('event.signup.trainer') && !hasPerm('event.manage.attendees')) return null;
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-warning">
