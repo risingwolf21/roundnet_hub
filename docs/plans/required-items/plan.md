@@ -2,6 +2,10 @@
 
 ![Mockup](mockup.png)
 
+Varianten mit wischbaren Sheets (14.12.2026): [variants.html](variants.html)
+
+![Varianten](variants.png)
+
 ## Ziel
 
 Gegenstände (`/keys`) sind nicht mehr nur Karlsruher Hallenschlüssel. München will auch andere Dinge verwalten, etwa Netze, Balltaschen oder den Erste-Hilfe-Kasten. Dafür entfällt die feste Hallenliste (`ItemType`: `mtvStorage`, `mtvGym`, `mtvGymPalazzo`, `goethe`):
