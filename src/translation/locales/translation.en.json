@@ -193,8 +193,6 @@
       "notMemberOfGroup": "The event will be saved, but it will not appear in your event list afterwards because only members of the group can see its events.",
       "noRecurrenceSelected": "No recurrence selected.",
       "eventNotFound": "Event not found.",
-      "itemMtvGymPalazzo": "MTV Gym and Palazzo",
-      "itemNone": "Nothing selected",
       "createFailed": "Event could not be created: {{message}}",
       "seriesCreated": "Series created",
       "eventCreated": "Event created",
@@ -224,8 +222,6 @@
       "signupDeadline": "Registration deadline",
       "maxAttendees": "Maximum number of participants",
       "maxTrialAttendees": "Maximum trial participants",
-      "requiredItem": "Required item",
-      "selectItem": "Select item",
       "constellationsEnabled": "Constellations enabled",
       "constellationsEnabledHint": "Should trainers be able to create constellations?",
       "bringItems": "Bring items",
@@ -274,7 +270,15 @@
       "trialSeatsLimit": "Limit trial seats",
       "maxTrialAttendeesHint": "Without a limit there are unlimited trial seats.",
       "needsTrainer": "Needs a coach",
-      "needsTrainerHint": "Off: not listed under Coaching, e.g. for a Christmas party."
+      "needsTrainerHint": "Off: not listed under Coaching, e.g. for a Christmas party.",
+      "requiredItems": "Needed items",
+      "requiredItemsHint": "One of them has to be there, e.g. a hall key.",
+      "requiredItemsEmpty": "No items have been added yet.",
+      "requiredItemsChosen_one": "One of them is enough. {{count}} chosen",
+      "requiredItemsChosen_other": "One of them is enough. {{count}} chosen",
+      "requiredItemsDone": "Done",
+      "requiredItemsNone": "Nothing needed",
+      "requiredItemsChange": "Change needed items"
     },
     "information": {
       "answerDeadlineExceededTitle": "Registration period expired",
@@ -350,7 +354,28 @@
       "durationHours": "{{h}} h",
       "durationMinutes": "{{m}} min",
       "durationHoursMinutes": "{{h}} h {{m}} min",
-      "openEnd": "Open end"
+      "openEnd": "Open end",
+      "requiredItems": {
+        "sheetTitle": "Needed items",
+        "sheetHint": "One of them has to be there.",
+        "allItems": "See all items",
+        "count_one": "{{count}} item needed",
+        "count_other": "{{count}} items needed",
+        "youBring": "You bring {{item}}",
+        "coming": "{{name}} is coming ✓",
+        "youHave": "You have {{item}}",
+        "missingTitle": "Item still missing",
+        "waiting": "Not said yes yet: {{names}}",
+        "nobody": "Nobody has one of the items right now.",
+        "attendAndBring": "I'll come and bring it",
+        "details": "Details",
+        "status": {
+          "coming": "coming",
+          "declined": "declined",
+          "open": "open",
+          "unassigned": "unassigned"
+        }
+      }
     },
     "bringItems": {
       "tab": "Bring",
@@ -407,7 +432,8 @@
       "columnEvent": "Event",
       "columnGroup": "Group",
       "columnPlaces": "Places",
-      "columnAnswer": "Answer"
+      "columnAnswer": "Answer",
+      "requiredItemMissing": "Item missing"
     },
     "item": {
       "answerQueuedOffline": "You are offline. Your answer will be sent as soon as you are back online.",
@@ -952,12 +978,6 @@
     }
   },
   "filter": "Filter",
-  "itemType": {
-    "goethe": "Goethe",
-    "mtvGym": "MTV Gym",
-    "mtvGymPalazzo": "MTV Palazzo/Gym",
-    "mtvStorage": "MTV Storage"
-  },
   "help": {
     "title": "Help and information",
     "intro": "This is how {{app}} works. Tap a topic to jump straight to it.",
@@ -1325,17 +1345,9 @@
     },
     "dialog": {
       "nameTooShort": "The name is too short!",
-      "typeRequired": "The item needs a type",
-      "noType": "None",
       "edit": "Edit item",
       "create": "Create item",
-      "name": "Name",
-      "type": "Type",
-      "typePlaceholder": "Type",
-      "groupOnly": "Only for one group",
-      "groupOnlyDescription": "Only members of the group see the item and can take or hand it over. Without a group everyone sees it.",
-      "groupLoading": "Loading group…",
-      "groupUnknown": "Unknown group"
+      "name": "Name"
     }
   },
   "user": {

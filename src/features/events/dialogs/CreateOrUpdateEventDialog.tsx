@@ -31,6 +31,7 @@ import { GroupWithUserRole } from '@/types/supabaseTypes';
 import { Json, Tables, TablesInsert, TablesUpdate } from '../../../types/supabase-generated.types';
 import { CreateEventOption, PlaceType } from '../types';
 import { FieldHint, FormSection, Stepper, ToggleRow } from './EventFormParts';
+import { RequiredItemsField, RequiredItemsPickerSheet } from './RequiredItemsPicker';
 import { errorReason } from '@/lib/userError';
 const SearchPlacesDialog = React.lazy(() => import('./SearchPlacesDialog'));
 
@@ -51,7 +52,7 @@ const createEmptyEvent = () => ({
   max_trial_attendees: null,
   trials_open: false,
   needs_trainer: true,
-  required_item: null,
+  required_items: [] as number[],
   answerDeadline: null,
   answerStart: formatDateToDatabase(
     add(set(new Date(), { seconds: 0, milliseconds: 0 }), { days: -DEFAULT_ANSWER_START_DAYS_BEFORE })
@@ -91,7 +92,7 @@ const buildSeriesFromEvent = (
     max_trial_attendees: ev.max_trial_attendees ?? null,
     trials_open: ev.trials_open ?? false,
     needs_trainer: ev.needs_trainer ?? true,
-    required_item: ev.required_item ?? null,
+    required_items: ev.required_items ?? [],
     items_enabled: items.length > 0,
     constellations_enabled: ev.constellations_enabled ?? false,
     reminder_before: ev.reminder_before ?? null,
@@ -109,39 +110,12 @@ type CreateEventProps = {
   items?: BringItems[];
 };
 
-const getItems = (): {
-  value: "mtvStorage" | "mtvGym" | "mtvGymPalazzo" | "goethe" | null
-  label: string
-}[] => [
-    {
-      value: "mtvStorage",
-      label: "MTV Keller"
-    },
-    {
-      value: "mtvGym",
-      label: "MTV Gym"
-    },
-    {
-      value: "mtvGymPalazzo",
-      label: t('events.creation.itemMtvGymPalazzo')
-    },
-    {
-      value: "goethe",
-      label: "Goethe Gymnasium"
-    },
-    {
-      value: null,
-      label: t('events.creation.itemNone')
-    }
-  ]
-
 export const CreateOrUpdateEventDialog = ({
   payload: { event, eventGroup, option, items = [] },
   open,
   onClose,
 }: DialogProps<CreateEventProps>) => {
   const { t } = useTranslation();
-  const ITEMS = getItems();
   const { user } = useGrants();
   const dialogs = useDialogs();
   const [editedEvent, setEditedEvent] = useState<EventTable>(() => event ?? createEmptyEvent());
@@ -333,7 +307,7 @@ export const CreateOrUpdateEventDialog = ({
   const titleError = submitted && (editedEvent.title ?? '').length < 6;
   const descriptionError = submitted && !editedEvent.description;
   const groupError = submitted && !editedEvent.group;
-  const itemOptions = ITEMS.filter((x) => x.value !== null);
+  const requiredItems = editedEvent.required_items ?? [];
 
   const pickPlace = async () => {
     const result = await dialogs.open(SearchPlacesDialog);
@@ -746,23 +720,13 @@ export const CreateOrUpdateEventDialog = ({
           <Has feat={["items", "games"]} any>
             <FormSection icon={Package} title={t('events.creation.sectionExtras')}>
               <Has feat={"items"}>
-                <ToggleRow
-                  id="event-required-item-enabled"
-                  title={t('events.creation.requiredItem')}
-                  checked={typeof editedEvent.required_item === "string"}
-                  onCheckedChange={(checked) => patch({ required_item: checked ? 'mtvGym' : null })}
-                >
-                  <Select items={itemOptions} value={editedEvent.required_item} onValueChange={(val) => patch({ required_item: val })}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder={t('events.creation.selectItem')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {itemOptions.map((x) => (
-                        <SelectItem key={x.value} value={x.value} >{x.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </ToggleRow>
+                <RequiredItemsField
+                  value={requiredItems}
+                  onOpen={async () => {
+                    const ids = await dialogs.open(RequiredItemsPickerSheet, { selected: requiredItems });
+                    if (ids) patch({ required_items: ids });
+                  }}
+                />
               </Has>
 
               <Has feat={"games"}>

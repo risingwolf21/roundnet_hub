@@ -5,7 +5,7 @@
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 
-SELECT plan(145);
+SELECT plan(134);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (postgres, no JWT)
@@ -78,10 +78,10 @@ SELECT pg_temp.u(x.u), 'perm', x.k FROM (VALUES
   ('sm_drinkadm', 'drinks.history.admin')
 ) x(u, k);
 
-INSERT INTO public.items(id, name, type, current_holder, "group") VALUES
-  (990001, 'SM Key G',    'mtvGym', pg_temp.u('sm_user'), 'a1000000-0000-0000-0000-000000000001'),
-  (990002, 'SM Key none', 'mtvGym', pg_temp.u('sm_user'), NULL),
-  (990003, 'SM Key H',    'mtvGym', pg_temp.u('sm_out'),  'a1000000-0000-0000-0000-000000000002');
+INSERT INTO public.items(id, name, current_holder) VALUES
+  (990001, 'SM Key 1', pg_temp.u('sm_user')),
+  (990002, 'SM Key 2', pg_temp.u('sm_user')),
+  (990003, 'SM Key 3', pg_temp.u('sm_out'));
 INSERT INTO public.item_history(id, key, "current_user", past_user) VALUES
   (990301, 990001, pg_temp.u('sm_user'), NULL),
   (990303, 990003, pg_temp.u('sm_out'),  NULL);
@@ -159,36 +159,23 @@ SELECT is(pg_temp.rows($$ DELETE FROM public.event_group WHERE id = 'a1000000-00
 SELECT is(pg_temp.rows($$ DELETE FROM public.event_group WHERE id = 'a1000000-0000-0000-0000-00000000000b' $$), 1, 'groups delete: group admin deletes own group');
 
 -- ===========================================================================
--- items + item_history (23)
+-- items + item_history (12): no groups, items.manage decides about changes
 -- ===========================================================================
 SELECT tests.authenticate_as('sm_user');
-SELECT is((SELECT array_agg(id ORDER BY id) FROM public.items WHERE id IN (990001, 990002, 990003)), ARRAY[990001, 990002]::bigint[], 'items select: member sees group + group-less items');
-SELECT is((SELECT array_agg(id ORDER BY id) FROM public.item_history WHERE id IN (990301, 990303)), ARRAY[990301]::bigint[], 'item_history select: member sees history of group items');
-SELECT tests.authenticate_as('sm_trial');
-SELECT is((SELECT array_agg(id ORDER BY id) FROM public.items WHERE id IN (990001, 990002, 990003)), ARRAY[990002]::bigint[], 'items select: trial only sees group-less items');
-SELECT is((SELECT count(*)::int FROM public.item_history WHERE id IN (990301, 990303)), 0, 'item_history select: trial sees nothing');
-SELECT tests.authenticate_as('sm_req');
-SELECT is((SELECT array_agg(id ORDER BY id) FROM public.items WHERE id IN (990001, 990002, 990003)), ARRAY[990002]::bigint[], 'items select: joinRequested only sees group-less items');
-SELECT tests.authenticate_as('sm_out');
-SELECT is((SELECT array_agg(id ORDER BY id) FROM public.items WHERE id IN (990001, 990002, 990003)), ARRAY[990002, 990003]::bigint[], 'items select: other group member sees own group items');
-SELECT is((SELECT array_agg(id ORDER BY id) FROM public.item_history WHERE id IN (990301, 990303)), ARRAY[990303]::bigint[], 'item_history select: other group member sees own group history');
+SELECT is((SELECT array_agg(id ORDER BY id) FROM public.items WHERE id IN (990001, 990002, 990003)), ARRAY[990001, 990002, 990003]::bigint[], 'items select: signed-in user sees all items');
+SELECT is((SELECT array_agg(id ORDER BY id) FROM public.item_history WHERE id IN (990301, 990303)), ARRAY[990301, 990303]::bigint[], 'item_history select: signed-in user sees all history');
 
-SELECT throws_like($$ INSERT INTO public.items(name, type, "group") VALUES ('x', 'mtvGym', 'a1000000-0000-0000-0000-000000000001') $$, '%row-level security%', 'items insert: items.manage of another group rejected');
-SELECT lives_ok($$ INSERT INTO public.items(name, type, "group") VALUES ('x', 'mtvGym', 'a1000000-0000-0000-0000-000000000002') $$, 'items insert: items.manage in own group');
-SELECT is(pg_temp.rows($$ UPDATE public.items SET name = 'x' WHERE id = 990001 $$), 0, 'items update: items.manage of another group rejected');
-SELECT throws_like($$ INSERT INTO public.item_history(key, "current_user") VALUES (990001, auth.uid()) $$, '%row-level security%', 'item_history insert: items.manage of another group rejected');
+SELECT tests.authenticate_as('sm_out');
+SELECT lives_ok($$ INSERT INTO public.items(name) VALUES ('x') $$, 'items insert: with items.manage');
+SELECT is(pg_temp.rows($$ UPDATE public.items SET name = 'renamed' WHERE id = 990001 $$), 1, 'items update: with items.manage');
+SELECT lives_ok($$ INSERT INTO public.item_history(key, "current_user") VALUES (990001, auth.uid()) $$, 'item_history insert: with items.manage');
 
 SELECT tests.authenticate_as('sm_user');
-SELECT throws_like($$ INSERT INTO public.items(name, type, "group") VALUES ('x', 'mtvGym', 'a1000000-0000-0000-0000-000000000001') $$, '%row-level security%', 'items insert: member without items.manage rejected');
-SELECT is(pg_temp.rows($$ UPDATE public.items SET name = 'x', current_holder = auth.uid() WHERE id = 990001 $$), 0, 'items update: member without items.manage rejected');
-SELECT throws_like($$ INSERT INTO public.item_history(key, "current_user") VALUES (990001, auth.uid()) $$, '%row-level security%', 'item_history insert: member without items.manage rejected');
+SELECT throws_like($$ INSERT INTO public.items(name) VALUES ('x') $$, '%row-level security%', 'items insert: without items.manage rejected');
+SELECT is(pg_temp.rows($$ UPDATE public.items SET name = 'x', current_holder = auth.uid() WHERE id = 990001 $$), 0, 'items update: without items.manage rejected');
+SELECT throws_like($$ INSERT INTO public.item_history(key, "current_user") VALUES (990001, auth.uid()) $$, '%row-level security%', 'item_history insert: without items.manage rejected');
 
 SELECT tests.authenticate_as('sm_gadmin');
-SELECT lives_ok($$ INSERT INTO public.items(name, type, "group") VALUES ('x', 'mtvGym', 'a1000000-0000-0000-0000-000000000001') $$, 'items insert: items.manage in own group');
-SELECT lives_ok($$ INSERT INTO public.items(name, type, "group") VALUES ('x', 'mtvGym', NULL) $$, 'items insert: items.manage without group');
-SELECT lives_ok($$ INSERT INTO public.item_history(key, "current_user") VALUES (990001, auth.uid()) $$, 'item_history insert: items.manage in own group');
-SELECT is(pg_temp.rows($$ UPDATE public.items SET name = 'renamed' WHERE id = 990001 $$), 1, 'items update: items.manage in own group');
-SELECT throws_like($$ UPDATE public.items SET "group" = 'a1000000-0000-0000-0000-000000000002' WHERE id = 990001 $$, '%row-level security%', 'items update: cannot move item to a foreign group');
 SELECT is(pg_temp.rows($$ DELETE FROM public.items WHERE id = 990001 $$), 0, 'items delete: no delete policy');
 SELECT throws_ok($$ UPDATE public.item_history SET past_user = NULL WHERE id = 990301 $$, '42501', NULL, 'item_history update: no privilege');
 SELECT throws_ok($$ DELETE FROM public.item_history WHERE id = 990301 $$, '42501', NULL, 'item_history delete: no privilege');

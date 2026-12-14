@@ -1,5 +1,4 @@
 import { Has } from '@/hooks/useGrants';
-import { fetchGroupMemberIds } from '@/tanstack/groups';
 import { useAllItems, useHandoverKeyMutation, useItemsInfoText } from '@/tanstack/items';
 import { captureException } from '@sentry/react';
 import { useEffect, useRef } from 'react';
@@ -25,7 +24,7 @@ import { EditOrAddItemDialog } from './dialogs/EditOrAddItemDialog';
 import { KeyHandOverDialog } from './dialogs/KeyHandOverDialog';
 import { errorReason } from '@/lib/userError';
 
-const EMPTY_KEY: ItemUpdate = { name: '', color: '#000000', created_at: '', current_holder: null };
+const EMPTY_KEY: ItemUpdate = { name: '', color: '#16a34a', created_at: '', current_holder: null };
 
 const ItemHolderScreen = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -67,10 +66,7 @@ const ItemHolderScreen = () => {
       let targetUser = null;
 
       if (type === 'handover') {
-        targetUser = await dialogs.selectSingleUser(
-          [user.id, keyHolder.current_holder ?? ""],
-          keyHolder.group ? await fetchGroupMemberIds(keyHolder.group) : undefined
-        );
+        targetUser = await dialogs.selectSingleUser([user.id, keyHolder.current_holder ?? ""]);
         if (!targetUser) return;
       } else if (type === 'take') {
         targetUser = user;
@@ -157,7 +153,6 @@ const ItemHolderScreen = () => {
               </span>
             )}
           </ItemDescription>
-          {canManage && x.type && <span className="text-xs text-muted-foreground">{t(`itemType.${x.type}`)}</span>}
         </ItemContent>
         {canHandOver && (
           <ItemActions>
@@ -167,8 +162,7 @@ const ItemHolderScreen = () => {
               onClick={async (e) => {
                 e.stopPropagation();
                 if (isMine) {
-                  // A group's key can only go to a full member of that group.
-                  const target = await dialogs.selectSingleUser([user.id], x.group ? await fetchGroupMemberIds(x.group) : undefined);
+                  const target = await dialogs.selectSingleUser([user.id]);
                   if (target) await handOver(x, target, target);
                 } else {
                   await handOver(x, x.full_current_holder, user);

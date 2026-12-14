@@ -78,11 +78,9 @@ test.describe('Korrekturen', () => {
     await page.locator('button:has(svg.lucide-plus)').first().click();
     const dialog = page.getByRole('dialog');
     await dialog.locator('#item-name').first().fill(NEW_KEY);
-    await dialog.getByRole('combobox').click();
-    await page.getByRole('option', { name: 'MTV Keller' }).click();
     await dialog.getByRole('button', { name: 'Speichern' }).click();
 
-    await expect.poll(async () => (await admin.from('items').select('type').eq('name', NEW_KEY)).data).toEqual([{ type: 'mtvStorage' }]);
+    await expect.poll(async () => (await admin.from('items').select('name').eq('name', NEW_KEY)).data).toEqual([{ name: NEW_KEY }]);
     await expect(page.getByText(NEW_KEY, { exact: true })).toBeVisible();
   });
 

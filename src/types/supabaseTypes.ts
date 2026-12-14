@@ -126,7 +126,8 @@ export type EventsUserView = {
   place: string | null;
   recurrence: Database['public']['Enums']['EventRecurrence'];
   recurrenceEnd: string | null;
-  required_item: Database['public']['Enums']['ItemType'] | null;
+  required_items: number[];
+  required_item_holder_attending: boolean | null;
   startingDateTime: string;
   title: string;
   group: Group | null;
