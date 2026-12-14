@@ -193,8 +193,6 @@
       "notMemberOfGroup": "Das Event wird gespeichert, erscheint danach aber nicht in deiner Eventliste, da nur Mitglieder der Gruppe die Events sehen können.",
       "noRecurrenceSelected": "Keine Wiederholung ausgewählt.",
       "eventNotFound": "Event nicht gefunden.",
-      "itemMtvGymPalazzo": "MTV Gym und Palazzo",
-      "itemNone": "Nichts gewählt",
       "createFailed": "Event konnte nicht erstellt werden: {{message}}",
       "seriesCreated": "Serie wurde erstellt",
       "eventCreated": "Event wurde erstellt",
@@ -224,8 +222,6 @@
       "signupDeadline": "Anmeldedeadline",
       "maxAttendees": "Maximale Teilnehmeranzahl",
       "maxTrialAttendees": "Maximale Probeteilnehmer",
-      "requiredItem": "Benötigter Gegenstand",
-      "selectItem": "Gegenstand auswählen",
       "constellationsEnabled": "Konstellationen aktiviert",
       "constellationsEnabledHint": "Soll es möglich sein für Trainer, Konstellationen zu erstellen?",
       "bringItems": "Gegenstände mitbringen",
@@ -274,7 +270,10 @@
       "trialSeatsLimit": "Probeplätze begrenzen",
       "maxTrialAttendeesHint": "Ohne Begrenzung gibt es beliebig viele Probeplätze.",
       "needsTrainer": "Trainer benötigt",
-      "needsTrainerHint": "Aus: erscheint nicht unter Trainereinsätze, z. B. bei einer Weihnachtsfeier."
+      "needsTrainerHint": "Aus: erscheint nicht unter Trainereinsätze, z. B. bei einer Weihnachtsfeier.",
+      "requiredItems": "Benötigte Gegenstände",
+      "requiredItemsHint": "Einer davon muss dabei sein, z. B. ein Hallenschlüssel.",
+      "requiredItemsEmpty": "Es sind noch keine Gegenstände angelegt."
     },
     "information": {
       "answerDeadlineExceededTitle": "Anmeldezeitraum vorbei",
@@ -350,7 +349,12 @@
       "durationHours": "{{h}} Std.",
       "durationMinutes": "{{m}} Min.",
       "durationHoursMinutes": "{{h}} Std. {{m}} Min.",
-      "openEnd": "Ende offen"
+      "openEnd": "Ende offen",
+      "requiredItem": {
+        "yours": "Du hast {{item}} – bitte mitbringen",
+        "coming": "{{name}} hat {{item}} und kommt",
+        "missing": "Noch hat niemand damit zugesagt"
+      }
     },
     "bringItems": {
       "tab": "Mitbringen",
@@ -407,7 +411,8 @@
       "columnEvent": "Termin",
       "columnGroup": "Gruppe",
       "columnPlaces": "Plätze",
-      "columnAnswer": "Antwort"
+      "columnAnswer": "Antwort",
+      "requiredItemMissing": "Gegenstand fehlt"
     },
     "item": {
       "answerQueuedOffline": "Du bist offline. Deine Antwort wird gesendet, sobald du wieder online bist.",
@@ -952,12 +957,6 @@
     }
   },
   "filter": "Filtern",
-  "itemType": {
-    "goethe": "Goethe",
-    "mtvGym": "MTV Gym",
-    "mtvGymPalazzo": "MTV Palazzo/Gym",
-    "mtvStorage": "MTV Keller"
-  },
   "help": {
     "title": "Hilfe und Information",
     "intro": "So funktioniert {{app}}. Tippe auf ein Thema, um direkt dorthin zu springen.",
@@ -1326,17 +1325,9 @@
     },
     "dialog": {
       "nameTooShort": "Der Schlüsselname ist zu kurz!",
-      "typeRequired": "Der Schlüssel braucht einen Typ",
-      "noType": "Nichts",
       "edit": "Schlüssel bearbeiten",
       "create": "Schlüssel erstellen",
-      "name": "Schlüsselname",
-      "type": "Schlüsseltyp",
-      "typePlaceholder": "Typ",
-      "groupOnly": "Nur für eine Gruppe",
-      "groupOnlyDescription": "Nur Mitglieder der Gruppe sehen den Schlüssel und können ihn übernehmen oder abgeben. Ohne Gruppe sehen ihn alle.",
-      "groupLoading": "Gruppe wird geladen…",
-      "groupUnknown": "Unbekannte Gruppe"
+      "name": "Schlüsselname"
     }
   },
   "user": {

@@ -42,6 +42,7 @@ import {
   EllipsisVertical,
   Hourglass,
   InfoIcon,
+  KeyRound,
   MapPin,
   Megaphone,
   Pencil,
@@ -65,6 +66,7 @@ import { PlaceType } from '../types';
 import { AttendanceSummary } from "./AttendanceSummary";
 import { eventDateTimeLabels } from "./eventDateTime";
 import { InfoRow } from "./InfoRow";
+import { summarizeRequiredItems } from "../requiredItems";
 import AttendanceTab from "./tabs/AttendanceTab";
 import BringItemsTab from "./tabs/BringItemsTab";
 import CommentsTab from "./tabs/CommentsTab";
@@ -302,7 +304,7 @@ const CoachAttendanceState = ({ event }: Pick<EventInformationProps, 'event'>) =
   );
 };
 
-export const EventInformation = ({ event, selectedEventPlace }: EventInformationProps) => {
+export const EventInformation = ({ event, selectedEventPlace, keyHolders }: EventInformationProps) => {
   const { t, i18n } = useTranslation();
   // On wide screens the event list stays visible next to the event, so there is nothing to go back to.
   const isWide = useIsWide();
@@ -314,6 +316,7 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
   const dialogs = useDialogs();
   const { data: comments = [], refetch: refetchComments } = useComments(event.id);
   const { data: attendance = [], refetch: refetchAttendance } = useAttendance(event.id);
+  const requiredItems = summarizeRequiredItems(event.required_items, keyHolders, attendance, user.id);
   const { data: matches = [] } = useEventMatches(event.id);
   const { data: allItems = [] } = useBringItems(event?.id);
 
@@ -495,6 +498,18 @@ export const EventInformation = ({ event, selectedEventPlace }: EventInformation
                         action={<ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
                       />
                     </a>
+                  )}
+
+                  {requiredItems && (
+                    <InfoRow
+                      icon={KeyRound}
+                      title={requiredItems.names.join(', ')}
+                      subtitle={
+                        <span className={cn(requiredItems.state === 'coming' && 'text-success', requiredItems.state === 'missing' && 'font-medium text-warning')}>
+                          {t(`events.information.requiredItem.${requiredItems.state}`, { item: requiredItems.item, name: requiredItems.holder })}
+                        </span>
+                      }
+                    />
                   )}
 
                   {selectedEventPlace && (

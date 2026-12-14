@@ -10,6 +10,7 @@ import { format, isBefore, isSameDay } from 'date-fns';
 import { Ban, Check, Clock, Hourglass, MapPin, Megaphone, UserCheck, Users, UserX, X } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RequiredItemMissingHint } from '../requiredItems';
 import { PlaceType } from '../types';
 
 type EventItemProps = {
@@ -285,6 +286,7 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
           </span>
         )}
         {extra}
+        {!readOnly && <RequiredItemMissingHint event={event} />}
         {hint && (
           <span className={cn('text-xs', hint.warn ? 'font-medium text-warning' : 'text-muted-foreground')}>{hint.text}</span>
         )}
@@ -327,6 +329,7 @@ export const EventRow = ({ event, onClick, attendEvent, declineEvent, attendance
             {event.title}
           </button>
           {locationName && <div className="truncate text-xs text-muted-foreground">{locationName}</div>}
+          {!readOnly && <RequiredItemMissingHint event={event} />}
         </div>
       </TableCell>
       <TableCell className="hidden @2xl:table-cell">

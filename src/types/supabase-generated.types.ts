@@ -2363,7 +2363,7 @@ export type Database = {
           place: string | null
           recurrence: Database["public"]["Enums"]["EventRecurrence"]
           reminder_before: string | null
-          required_item: Database["public"]["Enums"]["ItemType"] | null
+          required_items: number[]
           rrule: string
           timezone: string
           title: string
@@ -2392,7 +2392,7 @@ export type Database = {
           place?: string | null
           recurrence?: Database["public"]["Enums"]["EventRecurrence"]
           reminder_before?: string | null
-          required_item?: Database["public"]["Enums"]["ItemType"] | null
+          required_items?: number[]
           rrule: string
           timezone?: string
           title?: string
@@ -2421,7 +2421,7 @@ export type Database = {
           place?: string | null
           recurrence?: Database["public"]["Enums"]["EventRecurrence"]
           reminder_before?: string | null
-          required_item?: Database["public"]["Enums"]["ItemType"] | null
+          required_items?: number[]
           rrule?: string
           timezone?: string
           title?: string
@@ -2577,7 +2577,7 @@ export type Database = {
           recurrenceEnd: string | null
           reminder_before: string | null
           reminder_sent_at: string | null
-          required_item: Database["public"]["Enums"]["ItemType"] | null
+          required_items: number[]
           series_id: string | null
           startingDateTime: string
           title: string
@@ -2606,7 +2606,7 @@ export type Database = {
           recurrenceEnd?: string | null
           reminder_before?: string | null
           reminder_sent_at?: string | null
-          required_item?: Database["public"]["Enums"]["ItemType"] | null
+          required_items?: number[]
           series_id?: string | null
           startingDateTime: string
           title?: string
@@ -2635,7 +2635,7 @@ export type Database = {
           recurrenceEnd?: string | null
           reminder_before?: string | null
           reminder_sent_at?: string | null
-          required_item?: Database["public"]["Enums"]["ItemType"] | null
+          required_items?: number[]
           series_id?: string | null
           startingDateTime?: string
           title?: string
@@ -2921,34 +2921,28 @@ export type Database = {
           color: string
           created_at: string
           current_holder: string | null
-          group: string | null
           id: number
           id_uuid: string
           lastUpdate: string
           name: string
-          type: Database["public"]["Enums"]["ItemType"]
         }
         Insert: {
           color?: string
           created_at?: string
           current_holder?: string | null
-          group?: string | null
           id?: number
           id_uuid?: string
           lastUpdate?: string
           name: string
-          type: Database["public"]["Enums"]["ItemType"]
         }
         Update: {
           color?: string
           created_at?: string
           current_holder?: string | null
-          group?: string | null
           id?: number
           id_uuid?: string
           lastUpdate?: string
           name?: string
-          type?: Database["public"]["Enums"]["ItemType"]
         }
         Relationships: [
           {
@@ -2956,20 +2950,6 @@ export type Database = {
             columns: ["current_holder"]
             isOneToOne: false
             referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "items_group_fkey"
-            columns: ["group"]
-            isOneToOne: false
-            referencedRelation: "event_group"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "items_group_fkey"
-            columns: ["group"]
-            isOneToOne: false
-            referencedRelation: "event_groups_view"
             referencedColumns: ["id"]
           },
         ]
@@ -3853,7 +3833,8 @@ export type Database = {
           place: string | null
           recurrence: Database["public"]["Enums"]["EventRecurrence"] | null
           recurrenceEnd: string | null
-          required_item: Database["public"]["Enums"]["ItemType"] | null
+          required_item_holder_attending: boolean | null
+          required_items: number[] | null
           series_id: string | null
           startingDateTime: string | null
           title: string | null
@@ -4183,7 +4164,7 @@ export type Database = {
           recurrenceEnd: string | null
           reminder_before: string | null
           reminder_sent_at: string | null
-          required_item: Database["public"]["Enums"]["ItemType"] | null
+          required_items: number[] | null
           series_id: string | null
           startingDateTime: string
           title: string
@@ -4196,7 +4177,7 @@ export type Database = {
           p_run_at: string
         }
         Returns: {
-          required_item: Database["public"]["Enums"]["ItemType"]
+          required_items: number[]
           constellations_enabled: boolean
           items_enabled: boolean
           recurrenceEnd: string
@@ -4260,23 +4241,18 @@ export type Database = {
       }
       edit_item: {
         Args: {
-          p_group?: string
-          p_set_group?: boolean
           p_id: number
           p_name?: string
           p_color?: string
-          p_type?: Database["public"]["Enums"]["ItemType"]
         }
         Returns: {
           color: string
           created_at: string
           current_holder: string | null
-          group: string | null
           id: number
           id_uuid: string
           lastUpdate: string
           name: string
-          type: Database["public"]["Enums"]["ItemType"]
         }
       }
       end_trial: {
@@ -4614,7 +4590,6 @@ export type Database = {
         | "events.constellations"
       grant_kind: "perm" | "feat"
       GroupRole: "user" | "admin" | "joinRequested" | "trial"
-      ItemType: "mtvStorage" | "mtvGym" | "mtvGymPalazzo" | "goethe"
       PaymentState: "Open" | "Fulfilled"
       ProductType: "Drink" | "Special" | "None"
       UserRole: "user" | "admin" | "procure" | "finance" | "trainer"
@@ -4879,7 +4854,6 @@ export const Constants = {
       ],
       grant_kind: ["perm", "feat"],
       GroupRole: ["user", "admin", "joinRequested", "trial"],
-      ItemType: ["mtvStorage", "mtvGym", "mtvGymPalazzo", "goethe"],
       PaymentState: ["Open", "Fulfilled"],
       ProductType: ["Drink", "Special", "None"],
       UserRole: ["user", "admin", "procure", "finance", "trainer"],

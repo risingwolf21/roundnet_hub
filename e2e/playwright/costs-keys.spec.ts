@@ -1,11 +1,9 @@
-import { randomUUID } from 'node:crypto';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { test, expect, flow } from './fixtures';
 import { adminClient, ensureUser, grantUser, logPageOnFailure, signIn } from './helpers';
 
 // Tournament costs (personal cost tracker) and the key holder list (who has which key).
 const stamp = Date.now();
-const GROUP = randomUUID();
 const TOURNAMENT = `E2E Cup ${stamp}`;
 const KEY = `E2E Hallenschlüssel ${stamp}`;
 const PLAYER = { email: `e2e_ck_player_${stamp}@test.com`, name: `E2E Reisende ${stamp}` };
@@ -35,12 +33,8 @@ test.describe('Turnierkosten & Schlüssel', () => {
     await grantUser(admin, ids.PLAYER, { feats: ['costs'] });
     for (const k of ['HOLDER', 'NEXT']) await grantUser(admin, ids[k], { perms: ['items.update.holder'] });
     await grantUser(admin, ids.MANAGER, { perms: ['items.manage'] });
-    // Keys belong to a group; only its members see and hand them over (key_handover RPC).
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Schlüssel Gruppe ${stamp}`, visible: false }).throwOnError();
-    await admin.from('group_user_mapping').upsert(
-      ['HOLDER', 'NEXT', 'MANAGER'].map((k) => ({ user: ids[k], group: GROUP, role: 'user' })),
-    ).throwOnError();
-    const { data } = await admin.from('items').insert({ name: KEY, type: 'mtvGym', current_holder: ids.HOLDER, group: GROUP }).select('id').single().throwOnError();
+    // Items have no group: everyone signed in sees them, items.update.holder records handovers (key_handover RPC).
+    const { data } = await admin.from('items').insert({ name: KEY, current_holder: ids.HOLDER }).select('id').single().throwOnError();
     keyId = (data as { id: number }).id;
   });
 
@@ -117,8 +111,6 @@ test.describe('Turnierkosten & Schlüssel', () => {
       await admin.from('tournament_costs').delete().eq('user_id', ids.PLAYER);
       await admin.from('item_history').delete().eq('item', keyId);
       await admin.from('items').delete().eq('id', keyId);
-      await admin.from('group_user_mapping').delete().eq('group', GROUP);
-      await admin.from('event_group').delete().eq('id', GROUP);
       for (const id of Object.values(ids)) {
         await admin.from('user_direct_grants').delete().eq('user', id);
         await admin.auth.admin.deleteUser(id);

@@ -17,28 +17,22 @@ Gegenstände (`/keys`) sind nicht mehr nur Karlsruher Hallenschlüssel. München
 - Daten Karlsruhe: 8 Gegenstände (4× `mtvStorage`, 2× `goethe`, 1× `mtvGym`, 1× `mtvGymPalazzo`). 9 Serien haben einen Typ gesetzt (8× `mtvStorage`, 1× `goethe`). 290 vergangene Events haben einen Typ, kein zukünftiges Event.
 - Daten München: keine Gegenstände, kein Event mit Typ.
 
-## Entscheidungen (Vorschlag)
+## Entscheidungen (Karl, 14.12.2026)
 
-| Thema | Vorschlag |
+| Thema | Entscheidung |
 | --- | --- |
-| Datenmodell | `events.required_items bigint[]` und `event_series.required_items bigint[]` (IDs aus `items`). Ein Array lässt sich in den Serien-Funktionen genauso kopieren wie heute die Spalte und braucht keine Join-Tabelle. |
-| Gelöschter Gegenstand | Ein Trigger auf `items` entfernt die ID aus allen Arrays. Die UI ignoriert zusätzlich IDs, die sie nicht kennt. |
-| Migration der Daten | `mtvStorage` → alle 4 Kellerschlüssel, `goethe` → beide Goethe-Schlüssel, `mtvGym` und `mtvGymPalazzo` → den jeweiligen Schlüssel. Das gilt für Serien und Events (auch vergangene, damit der Verlauf stimmt). |
-| Aufräumen | `items.type`, `events.required_item` und `event_series.required_item` werden gelöscht, ebenso das Enum `ItemType` und die Übersetzungen `itemType.*`. `edit_item` verliert `p_type`. |
-| Auswahl im Event-Dialog | Schalter „Benötigte Gegenstände“ (`ToggleRow`) mit einer Liste von Checkboxen: Farbe, Name, „bei X“. Es erscheinen nur Gegenstände, die die Gruppe des Events sehen darf (ohne Gruppe oder mit derselben Gruppe). Beim Einschalten ist nichts vorausgewählt; Speichern ohne Auswahl schaltet den Schalter wieder aus. Ohne Feature `items` wird der Schalter ausgeblendet. |
-| Event-Seite | Eine `InfoRow` mit Schlüssel-Symbol im oberen Block. Ihre Unterzeile hat drei Zustände: „Anna hat ihn und kommt ✓“ (grün), „⚠ Anna und Ben haben noch nicht zugesagt“ (gelb) und „Du hast ihn – bitte mitbringen“. Bei mehreren Gegenständen wird ein Halter genannt, der kommt, sonst die Anzahl. |
-| Pushes | Keine neuen Pushes (siehe Push-Volumen). |
+| Datenmodell | `events.required_items bigint[]` und `event_series.required_items bigint[]` (IDs aus `items`, leer = nichts benötigt). Die Serien-Funktionen kopieren das Array genauso wie vorher die Spalte. |
+| Gelöschter Gegenstand | Die App kann Gegenstände nicht löschen. Unbekannte IDs werden von der UI ignoriert, deshalb gibt es keinen Trigger. |
+| Migration der Daten | Jeder Hallen-Typ wird auf alle Gegenstände dieses Typs abgebildet, zum Beispiel `mtvStorage` auf alle 4 Kellerschlüssel („jeder davon geht“). Das gilt für Serien und Events. |
+| Hallen-Typ | `items.type`, `events.required_item`, `event_series.required_item`, das Enum `ItemType` und die Übersetzungen `itemType.*` entfallen. |
+| Gruppe am Gegenstand | Entfällt ebenfalls („wird nicht genutzt“). Alle angemeldeten Nutzer (keine Gäste) sehen alle Gegenstände, Übergaben erfordern nur `items.update.holder`, und Empfänger kann jeder sein. In Karlsruhe lagen alle 8 Schlüssel in „Roundnet Karlsruhe“, das dieses Recht hat. |
+| Auswahl im Event-Dialog | Schalter „Benötigte Gegenstände“ mit Checkboxen (Farbe, Name, Halter). Ohne Feature `items` ist er ausgeblendet. |
+| Event-Seite | `InfoRow` mit Schlüssel-Symbol und den Namen der Gegenstände. Die Unterzeile lautet „Du hast X – bitte mitbringen“, „Anna hat X und kommt“ (grün) oder „Noch hat niemand damit zugesagt“ (gelb). |
+| Event-Liste | Der Hinweis „Gegenstand fehlt“ erscheint, wenn kein Halter zu- oder als Trainer angesagt hat. Ihn sehen nur Trainer (`event.signup.trainer`), Personen mit `event.manage.attendees` und Halter eines benötigten Gegenstands. Grundlage ist die neue Spalte `events_user_view.required_item_holder_attending`. |
+| Pushes | Keine neuen Pushes. |
 
-## Offene Fragen an Karl
+## Tests
 
-1. **Event-Liste:** Soll die Liste einen „🔑 fehlt“-Hinweis zeigen, wenn niemand mit dem Gegenstand zugesagt hat? Falls ja: für alle oder nur für Trainer und Admins? Mein Vorschlag ist „nur für Personen mit `event.manage`“, damit Spieler nicht unnötig beunruhigt werden.
-2. **Mapping:** Passt es, dass `mtvStorage` alle 4 Kellerschlüssel (grün, blau/violett, gelb, schwarz) bekommt? Oder öffnen nicht alle davon den Keller?
-3. **Sichtbarkeit:** Sollen auch Gegenstände anderer Gruppen auswählbar sein, wenn man sie selbst sehen darf? Mein Vorschlag ist nein, weil die Teilnehmer sie sonst nicht sehen.
-
-## Schritte
-
-1. Migration: neue Spalten, Daten-Mapping, Trigger, Funktionen anpassen (`insert_event_with_bring_items`, `apply_series_occurrences`, Serien-Insert und -Sync, `events_user_view`, `edit_item`), alte Spalten und Enum löschen. Danach Typen neu generieren.
-2. pgTAP: Mapping, Trigger beim Löschen eines Gegenstands, `edit_item` ohne Typ, Serie kopiert `required_items`.
-3. UI: Gegenstand-Dialog ohne Typ, Event-Dialog mit Mehrfachauswahl, `InfoRow` auf der Event-Seite (de/en), eventuell Hinweis in der Liste (Frage 1).
-4. Tests: Unit-Test für die Zustandslogik der Zeile. Playwright: `corrections.spec.ts` (wählt heute „MTV Keller“ und muss angepasst werden), ein neuer Flow `keys.requiredForEvent` (Event wählt Gegenstand, Seite zeigt den Halter) und `coverage-manifest.json`.
-5. Playwright-Workflow auf dem Branch ausführen, PR auf „ready“ setzen.
+- pgTAP: `071_keys_policies` (Übergabe ohne Gruppe, Sichtbarkeit, `required_item_holder_attending`), `086` und `089` (Übergabe- und RLS-Matrix ohne Gruppe).
+- Unit: `requiredItems.test.ts` (Zustände der Zeile), `keysRepository.test.ts`.
+- Playwright: `bring-items.spec.ts` (Gegenstand im Event wählen, neuer Flow `items.required.page`), `corrections.spec.ts` und `costs-keys.spec.ts` (ohne Typ und Gruppe).

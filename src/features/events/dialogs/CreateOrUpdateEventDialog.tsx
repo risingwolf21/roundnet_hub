@@ -1,4 +1,5 @@
 import { useGrants } from '@/features/auth/GrantsContext';
+import { useAllItems } from '@/tanstack/items';
 import { useCreateSeriesMutation, useInsertEventMutation, useUpdateRecurrenceMutation, useUpdateSeriesMutation, useUpdateSingleMutation } from '@/tanstack/events';
 import { formatDateFromDatabase, formatDateToDatabase } from '@/utils';
 import { buildRRule, intervalSecondsLiteral, type EventRecurrence } from '@/utils/rrule';
@@ -6,6 +7,7 @@ import React from 'react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -51,7 +53,7 @@ const createEmptyEvent = () => ({
   max_trial_attendees: null,
   trials_open: false,
   needs_trainer: true,
-  required_item: null,
+  required_items: [] as number[],
   answerDeadline: null,
   answerStart: formatDateToDatabase(
     add(set(new Date(), { seconds: 0, milliseconds: 0 }), { days: -DEFAULT_ANSWER_START_DAYS_BEFORE })
@@ -91,7 +93,7 @@ const buildSeriesFromEvent = (
     max_trial_attendees: ev.max_trial_attendees ?? null,
     trials_open: ev.trials_open ?? false,
     needs_trainer: ev.needs_trainer ?? true,
-    required_item: ev.required_item ?? null,
+    required_items: ev.required_items ?? [],
     items_enabled: items.length > 0,
     constellations_enabled: ev.constellations_enabled ?? false,
     reminder_before: ev.reminder_before ?? null,
@@ -109,39 +111,13 @@ type CreateEventProps = {
   items?: BringItems[];
 };
 
-const getItems = (): {
-  value: "mtvStorage" | "mtvGym" | "mtvGymPalazzo" | "goethe" | null
-  label: string
-}[] => [
-    {
-      value: "mtvStorage",
-      label: "MTV Keller"
-    },
-    {
-      value: "mtvGym",
-      label: "MTV Gym"
-    },
-    {
-      value: "mtvGymPalazzo",
-      label: t('events.creation.itemMtvGymPalazzo')
-    },
-    {
-      value: "goethe",
-      label: "Goethe Gymnasium"
-    },
-    {
-      value: null,
-      label: t('events.creation.itemNone')
-    }
-  ]
-
 export const CreateOrUpdateEventDialog = ({
   payload: { event, eventGroup, option, items = [] },
   open,
   onClose,
 }: DialogProps<CreateEventProps>) => {
   const { t } = useTranslation();
-  const ITEMS = getItems();
+  const { data: allItems = [] } = useAllItems();
   const { user } = useGrants();
   const dialogs = useDialogs();
   const [editedEvent, setEditedEvent] = useState<EventTable>(() => event ?? createEmptyEvent());
@@ -333,7 +309,8 @@ export const CreateOrUpdateEventDialog = ({
   const titleError = submitted && (editedEvent.title ?? '').length < 6;
   const descriptionError = submitted && !editedEvent.description;
   const groupError = submitted && !editedEvent.group;
-  const itemOptions = ITEMS.filter((x) => x.value !== null);
+  const requiredItems = editedEvent.required_items ?? [];
+  const [requiredItemsOn, setRequiredItemsOn] = useState(requiredItems.length > 0);
 
   const pickPlace = async () => {
     const result = await dialogs.open(SearchPlacesDialog);
@@ -748,20 +725,43 @@ export const CreateOrUpdateEventDialog = ({
               <Has feat={"items"}>
                 <ToggleRow
                   id="event-required-item-enabled"
-                  title={t('events.creation.requiredItem')}
-                  checked={typeof editedEvent.required_item === "string"}
-                  onCheckedChange={(checked) => patch({ required_item: checked ? 'mtvGym' : null })}
+                  title={t('events.creation.requiredItems')}
+                  description={t('events.creation.requiredItemsHint')}
+                  checked={requiredItemsOn}
+                  onCheckedChange={(checked) => {
+                    setRequiredItemsOn(checked);
+                    if (!checked) patch({ required_items: [] });
+                  }}
                 >
-                  <Select items={itemOptions} value={editedEvent.required_item} onValueChange={(val) => patch({ required_item: val })}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder={t('events.creation.selectItem')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {itemOptions.map((x) => (
-                        <SelectItem key={x.value} value={x.value} >{x.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {allItems.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">{t('events.creation.requiredItemsEmpty')}</p>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      {allItems.map((item) => {
+                        const checked = requiredItems.includes(item.id);
+                        return (
+                          <label
+                            key={item.id}
+                            className={cn('flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2', checked && 'border-primary bg-primary/5')}
+                          >
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={(on) =>
+                                patch({ required_items: on ? [...requiredItems, item.id] : requiredItems.filter((id) => id !== item.id) })
+                              }
+                            />
+                            <span className="size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm">{item.name}</span>
+                              <span className="block truncate text-xs text-muted-foreground">
+                                {item.full_current_holder?.name ?? t('keys.screen.noHolder')}
+                              </span>
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
                 </ToggleRow>
               </Has>
 

@@ -11,11 +11,13 @@ const GROUP = randomUUID();
 const EVENT = randomUUID();
 const TITLE = `E2E Mitbringen ${stamp}`;
 const ITEM = `Bälle ${stamp}`;
+const KEY = `E2E Hallenschlüssel Mitbringen ${stamp}`;
 const EDITOR = { email: `e2e_bi_editor_${stamp}@test.com`, name: `E2E Mitbring Editor ${stamp}` };
 const MEMBER = { email: `e2e_bi_member_${stamp}@test.com`, name: `E2E Mitbringer ${stamp}` };
 
 let admin: SupabaseClient;
 const ids: Record<string, string> = {};
+let keyId = 0;
 
 const items = async () => {
   const { data } = await admin.from('event_bring_items').select('id, name, required_qty').eq('event', EVENT);
@@ -68,6 +70,9 @@ test.describe('Mitbringliste', () => {
       startingDateTime: new Date(now + 5 * 864e5).toISOString(),
       endDateTime: new Date(now + 5 * 864e5 + 2 * 36e5).toISOString(),
     }).throwOnError();
+    // A needed item (e.g. the hall key), held by the editor.
+    const { data } = await admin.from('items').insert({ name: KEY, current_holder: ids.EDITOR }).select('id').single().throwOnError();
+    keyId = (data as { id: number }).id;
   });
 
   test.afterEach(async ({ page }, testInfo) => logPageOnFailure(page, testInfo));
@@ -76,10 +81,11 @@ test.describe('Mitbringliste', () => {
     await signIn(page, EDITOR.email);
     await openEditSingle(page);
 
-    // "Benötigter Gegenstand" (feature `items`): which key/room is needed for this training.
-    const requiredSwitch = page.getByRole('dialog').locator('label', { hasText: 'Benötigter Gegenstand' }).getByRole('switch');
+    // "Benötigte Gegenstände" (feature `items`): which real items (e.g. the hall key) are needed for this training.
+    const requiredSwitch = page.getByRole('dialog').locator('label', { hasText: 'Benötigte Gegenstände' }).getByRole('switch');
     await requiredSwitch.click();
     await expect(requiredSwitch).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('dialog').locator('label', { hasText: KEY }).getByRole('checkbox').click();
 
     await bringItemsButton(page).click();
     await page.getByRole('button', { name: 'Hinzufügen' }).click();
@@ -91,8 +97,19 @@ test.describe('Mitbringliste', () => {
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByText('Event wurde gespeichert')).toBeVisible();
     await expect.poll(async () => (await items()).map((i) => [i.name, Number(i.required_qty)])).toEqual([[ITEM, 3]]);
-    const { data: ev } = await admin.from('events').select('required_item').eq('id', EVENT).single();
-    expect((ev as { required_item: string | null }).required_item).toBe('mtvGym');
+    const { data: ev } = await admin.from('events').select('required_items').eq('id', EVENT).single();
+    expect((ev as { required_items: number[] }).required_items).toEqual([keyId]);
+  });
+
+  test('the event page shows who has the needed item and whether they come', { annotation: flow('items.required.page') }, async ({ page }) => {
+    await signIn(page, MEMBER.email);
+    await page.goto(`/training/event/${EVENT}`);
+    await expect(page.getByText(KEY, { exact: true })).toBeVisible();
+    await expect(page.getByText('Noch hat niemand damit zugesagt')).toBeVisible();
+
+    await admin.from('event_attendance_user_mapping').insert({ user: ids.EDITOR, event: EVENT, state: 'Attending' }).throwOnError();
+    await page.reload();
+    await expect(page.getByText(`${EDITOR.name} hat ${KEY} und kommt`)).toBeVisible();
   });
 
   test('a member pledges, others see the pledge, and it can be withdrawn @mobile',
@@ -140,7 +157,9 @@ test.describe('Mitbringliste', () => {
     try {
       await admin.from('event_bring_pledges').delete().eq('event', EVENT);
       await admin.from('event_bring_items').delete().eq('event', EVENT);
+      await admin.from('event_attendance_user_mapping').delete().eq('event', EVENT);
       await admin.from('events').delete().eq('id', EVENT);
+      await admin.from('items').delete().eq('id', keyId);
       await admin.from('group_user_mapping').delete().eq('group', GROUP);
       await admin.from('group_features').delete().eq('group', GROUP);
       await admin.from('group_permissions').delete().eq('group', GROUP);

@@ -193,8 +193,6 @@
       "notMemberOfGroup": "The event will be saved, but it will not appear in your event list afterwards because only members of the group can see its events.",
       "noRecurrenceSelected": "No recurrence selected.",
       "eventNotFound": "Event not found.",
-      "itemMtvGymPalazzo": "MTV Gym and Palazzo",
-      "itemNone": "Nothing selected",
       "createFailed": "Event could not be created: {{message}}",
       "seriesCreated": "Series created",
       "eventCreated": "Event created",
@@ -224,8 +222,6 @@
       "signupDeadline": "Registration deadline",
       "maxAttendees": "Maximum number of participants",
       "maxTrialAttendees": "Maximum trial participants",
-      "requiredItem": "Required item",
-      "selectItem": "Select item",
       "constellationsEnabled": "Constellations enabled",
       "constellationsEnabledHint": "Should trainers be able to create constellations?",
       "bringItems": "Bring items",
@@ -274,7 +270,10 @@
       "trialSeatsLimit": "Limit trial seats",
       "maxTrialAttendeesHint": "Without a limit there are unlimited trial seats.",
       "needsTrainer": "Needs a coach",
-      "needsTrainerHint": "Off: not listed under Coaching, e.g. for a Christmas party."
+      "needsTrainerHint": "Off: not listed under Coaching, e.g. for a Christmas party.",
+      "requiredItems": "Needed items",
+      "requiredItemsHint": "One of them has to be there, e.g. a hall key.",
+      "requiredItemsEmpty": "No items have been added yet."
     },
     "information": {
       "answerDeadlineExceededTitle": "Registration period expired",
@@ -350,7 +349,12 @@
       "durationHours": "{{h}} h",
       "durationMinutes": "{{m}} min",
       "durationHoursMinutes": "{{h}} h {{m}} min",
-      "openEnd": "Open end"
+      "openEnd": "Open end",
+      "requiredItem": {
+        "yours": "You have {{item}}, please bring it",
+        "coming": "{{name}} has {{item}} and is coming",
+        "missing": "Nobody holding it has said yes yet"
+      }
     },
     "bringItems": {
       "tab": "Bring",
@@ -407,7 +411,8 @@
       "columnEvent": "Event",
       "columnGroup": "Group",
       "columnPlaces": "Places",
-      "columnAnswer": "Answer"
+      "columnAnswer": "Answer",
+      "requiredItemMissing": "Item missing"
     },
     "item": {
       "answerQueuedOffline": "You are offline. Your answer will be sent as soon as you are back online.",
@@ -952,12 +957,6 @@
     }
   },
   "filter": "Filter",
-  "itemType": {
-    "goethe": "Goethe",
-    "mtvGym": "MTV Gym",
-    "mtvGymPalazzo": "MTV Palazzo/Gym",
-    "mtvStorage": "MTV Storage"
-  },
   "help": {
     "title": "Help and information",
     "intro": "This is how {{app}} works. Tap a topic to jump straight to it.",
@@ -1326,17 +1325,9 @@
     },
     "dialog": {
       "nameTooShort": "The key name is too short!",
-      "typeRequired": "The key needs a type",
-      "noType": "None",
       "edit": "Edit key",
       "create": "Create key",
-      "name": "Key name",
-      "type": "Key type",
-      "typePlaceholder": "Type",
-      "groupOnly": "Only for one group",
-      "groupOnlyDescription": "Only members of the group see the key and can take or hand it over. Without a group everyone sees it.",
-      "groupLoading": "Loading group…",
-      "groupUnknown": "Unknown group"
+      "name": "Key name"
     }
   },
   "user": {

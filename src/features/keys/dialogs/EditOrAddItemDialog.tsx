@@ -1,6 +1,4 @@
 import { useInsertItemMutation, useUpdateItemMutation } from '@/tanstack/items';
-import { useGroup } from '@/tanstack/groups';
-import { ChevronRight, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -8,9 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DialogProps, useDialogs } from '@/contexts/DialogsProvider';
-import { ToggleRow } from '@/features/events/dialogs/EventFormParts';
+import { DialogProps } from '@/contexts/DialogsProvider';
 import { toast } from 'sonner';
 import { userErrorMessage } from '@/lib/userError';
 
@@ -25,23 +21,7 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
     name: itemToEdit?.name,
     color: itemToEdit?.color,
     current_holder: itemToEdit?.current_holder,
-    type: itemToEdit?.type,
-    group: itemToEdit?.group ?? null,
   });
-
-  const dialogs = useDialogs();
-  // Name of the key's current group; a newly picked group is kept in pickedGroup.
-  const { data: savedGroup, isLoading: savedGroupLoading } = useGroup(itemToEdit?.group ?? undefined);
-  const [pickedGroup, setPickedGroup] = useState<Group | null>(null);
-  const groupName = pickedGroup?.id === currentItem.group ? pickedGroup?.name : savedGroup?.name;
-
-  const pickGroup = async () => {
-    const group = await dialogs.selectGroup([], currentItem.group);
-    if (group) {
-      setPickedGroup(group);
-      setCurrentItem((item) => ({ ...item, group: group.id }));
-    }
-  };
 
   const updateItemMutation = useUpdateItemMutation();
   const insertItemMutation = useInsertItemMutation();
@@ -52,8 +32,6 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
       name: itemToEdit?.name,
       color: itemToEdit?.color,
       current_holder: itemToEdit?.current_holder,
-      type: itemToEdit?.type,
-      group: itemToEdit?.group ?? null,
     });
   }
 
@@ -62,20 +40,11 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
       toast.warning(t('keys.dialog.nameTooShort'));
       return;
     }
-    if (!currentItem.type) {
-      toast.warning(t('keys.dialog.typeRequired'));
-      return;
-    }
     console.log(currentItem)
     if (currentItem.id) {
       updateItemMutation.mutate(
         {
-          item: {
-            ...currentItem,
-            id: currentItem.id,
-            // Only send the group when it changed: setting it requires membership in that group.
-            group: currentItem.group === (itemToEdit?.group ?? null) ? undefined : currentItem.group,
-          },
+          item: { ...currentItem, id: currentItem.id },
         },
         {
           onError: (e) => toast.error(userErrorMessage(e, 'errors.mutation')),
@@ -88,9 +57,7 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
           item: {
             name: currentItem.name,
             color: currentItem.color,
-            type: currentItem.type,
             current_holder: currentItem.current_holder,
-            group: currentItem.group,
           },
         },
         {
@@ -100,13 +67,6 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
       );
     }
   };
-
-  const KEY_TYPES: { label: string, value: "mtvStorage" | "mtvGym" | "mtvGymPalazzo" | "goethe" | 'none' }[] = [
-    { label: t('itemType.mtvStorage'), value: "mtvStorage" },
-    { label: t('itemType.mtvGym'), value: "mtvGym" },
-    { label: "MTV Palazzo", value: "mtvGymPalazzo" },
-    { label: t('keys.dialog.noType'), value: 'none' }
-  ]
 
   return <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
     <DialogContent variant={"fullscreen"}>
@@ -142,53 +102,6 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
             onChange={(e) => setCurrentItem({ ...currentItem, color: e.target.value })}
           />
         </Field>
-
-        <Field className="w-full">
-          <FieldLabel>{t('keys.dialog.type')}</FieldLabel>
-          <Select
-            items={KEY_TYPES}
-            value={currentItem.type ?? 'none'}
-            onValueChange={(val) => setCurrentItem({
-              ...currentItem,
-              type: val === 'none' ? undefined : (val as ItemType)
-            })}>
-            <SelectTrigger className={"w-full"}>
-              <SelectValue placeholder={t('keys.dialog.typePlaceholder')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {
-                  KEY_TYPES.map(x => (
-                    <SelectItem key={x.value} value={x.value}>
-                      {x.label}
-                    </SelectItem>
-                  ))
-                }
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <ToggleRow
-          id="item-group"
-          title={t('keys.dialog.groupOnly')}
-          description={t('keys.dialog.groupOnlyDescription')}
-          checked={!!currentItem.group}
-          onCheckedChange={async (on) => {
-            if (on) await pickGroup();
-            else setCurrentItem((item) => ({ ...item, group: null }));
-          }}
-        >
-          <button
-            type="button"
-            className="flex items-center gap-3 rounded-lg border bg-background px-3 py-2.5 text-left"
-            onClick={pickGroup}
-          >
-            <Users className="size-4 text-muted-foreground" />
-            <span className="flex-1 truncate text-sm">{groupName ?? t(savedGroupLoading ? 'keys.dialog.groupLoading' : 'keys.dialog.groupUnknown')}</span>
-            <ChevronRight className="size-4 text-muted-foreground" />
-          </button>
-        </ToggleRow>
       </DialogBody>
     </DialogContent>
   </Dialog>
