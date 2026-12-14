@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Benötigte Gegenstände – Mockup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#e9eaee;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18181b}
+.row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.phone{width:360px;background:#f6f6f8;border-radius:20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.cap{font-weight:600;margin:0 0 8px 4px;color:#52525b}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid #e4e4e7;font-weight:600}
+.bar .x{width:28px;text-align:center;color:#71717a}.bar .t{flex:1}.btn{background:#1e40af;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px}
+.body{padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.ch{display:flex;align-items:center;gap:8px;font-weight:600}.ic{width:28px;height:28px;border-radius:8px;background:#eef2ff;display:grid;place-items:center;font-size:14px}
+label{font-size:12px;font-weight:600;color:#3f3f46}.in{border:1px solid #d4d4d8;border-radius:8px;padding:8px 10px;background:#fff}
+.toggle{display:flex;gap:10px;align-items:flex-start}.toggle .tx{flex:1}.toggle .d{font-size:12px;color:#71717a}
+.sw{width:36px;height:20px;border-radius:10px;background:#d4d4d8;position:relative;flex:none;margin-top:2px}.sw:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:#1e40af}.sw.on:after{left:18px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #e4e4e7;border-radius:8px}
+.opt.sel{border-color:#1e40af;background:#eff3ff}.cb{width:18px;height:18px;border-radius:4px;border:1.5px solid #a1a1aa;display:grid;place-items:center;font-size:12px;color:#fff}
+.sel .cb{background:#1e40af;border-color:#1e40af}.dot{width:10px;height:10px;border-radius:3px}
+.mut{font-size:12px;color:#71717a}.hero{background:#fff;padding:14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #e4e4e7}
+.info{display:flex;gap:12px;align-items:center}.chip{width:40px;height:40px;border-radius:8px;background:#f4f4f5;display:grid;place-items:center;font-size:18px}
+.info .tt{font-weight:600}.ok{color:#15803d}.warn{color:#b45309}
+.title{font-size:20px;font-weight:700}.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#92400e;font-weight:600}
+.item{background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center}
+</style></head><body>
+<div class="row">
+
+<div><p class="cap">1 · Gegenstand anlegen (kein Hallen-Typ mehr)</p>
+<div class="phone"><div class="bar"><span class="x">✕</span><span class="t">Gegenstand erstellen</span><span class="btn">Speichern</span></div>
+<div class="body"><div class="card">
+<div><label>Name</label><div class="in">Netz-Tasche groß</div></div>
+<div><label>Farbe</label><div class="in"><span class="dot" style="display:inline-block;background:#16a34a"></span> #16a34a</div></div>
+<div class="toggle"><div class="tx"><b>Nur für eine Gruppe</b><div class="d">Nur Mitglieder der Gruppe sehen den Gegenstand …</div></div><div class="sw"></div></div>
+</div><p class="mut" style="margin:0 4px">Das Feld „Typ“ (MTV Keller, MTV Gym, …) entfällt in beiden Communities.</p></div></div></div>
+
+<div><p class="cap">2 · Event bearbeiten: echte Gegenstände wählen</p>
+<div class="phone"><div class="bar"><span class="x">✕</span><span class="t">Training bearbeiten</span><span class="btn">Speichern</span></div>
+<div class="body"><div class="card">
+<div class="ch"><span class="ic">🔑</span>Optionen</div>
+<div class="toggle"><div class="tx"><b>Benötigte Gegenstände</b><div class="d">Einer davon muss beim Training dabei sein.</div></div><div class="sw on"></div></div>
+<div class="opt sel"><span class="cb">✓</span><span class="dot" style="background:#16a34a"></span><span style="flex:1">Grüner Kellerschlüssel<div class="mut">bei Anna</div></span></div>
+<div class="opt sel"><span class="cb">✓</span><span class="dot" style="background:#eab308"></span><span style="flex:1">Gelber Schlüssel<div class="mut">bei Ben</div></span></div>
+<div class="opt"><span class="cb"></span><span class="dot" style="background:#6b7280"></span><span style="flex:1">Halle Goethe<div class="mut">bei Carla</div></span></div>
+<div class="opt"><span class="cb"></span><span class="dot" style="background:#111"></span><span style="flex:1">Schwarzer Schlüssel<div class="mut">Nicht vergeben</div></span></div>
+<p class="mut" style="margin:0">Nur Gegenstände, die die Gruppe des Events sehen darf. Schalter aus = nichts benötigt.</p>
+</div></div></div></div>
+
+<div><p class="cap">3 · Event-Seite: wer hat es, kommt die Person?</p>
+<div class="phone"><div class="hero">
+<div class="title">Training Mittwoch</div>
+<div class="info"><div class="chip">📅</div><div><div class="tt">17. Dez. 2026</div><div class="mut">Mittwoch</div></div></div>
+<div class="info"><div class="chip">🔑</div><div style="flex:1;min-width:0"><div class="tt">Grüner Kellerschlüssel</div><div class="mut ok">Anna hat ihn und kommt ✓</div></div></div>
+</div>
+<div class="hero" style="border-top:8px solid #f6f6f8">
+<div class="mut" style="font-weight:600">Fall: niemand mit Schlüssel angemeldet</div>
+<div class="info"><div class="chip" style="background:#fef3c7">🔑</div><div style="flex:1;min-width:0"><div class="tt">Kellerschlüssel (2)</div><div class="mut warn">⚠ Anna und Ben haben noch nicht zugesagt</div></div></div>
+<div class="mut" style="font-weight:600">Fall: du hast den Schlüssel</div>
+<div class="info"><div class="chip">🔑</div><div style="flex:1;min-width:0"><div class="tt">Grüner Kellerschlüssel</div><div class="mut">Du hast ihn – bitte mitbringen</div></div></div>
+</div>
+<div class="body"><p class="mut" style="margin:0">Event-Liste (optional, siehe offene Fragen):</p>
+<div class="item"><div style="flex:1"><b>Training Mittwoch</b><div class="mut">Mi 17.12. · 19:00</div></div><span class="pill">🔑 fehlt</span></div></div>
+</div></div>
+
+</div></body></html>
