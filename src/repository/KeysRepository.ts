@@ -50,6 +50,7 @@ export const KeysRepository = {
     const result = await supabase
       .rpc('edit_item', {
         p_color: item.color,
+        p_icon: item.icon ?? undefined,
         p_id: item.id,
         p_name: item.name,
       })

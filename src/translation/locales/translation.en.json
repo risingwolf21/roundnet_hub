@@ -1347,7 +1347,22 @@
       "nameTooShort": "The name is too short!",
       "edit": "Edit item",
       "create": "Create item",
-      "name": "Name"
+      "name": "Name",
+      "icon": "Icon"
+    },
+    "icons": {
+      "package": "Package",
+      "key": "Key",
+      "ball": "Ball",
+      "first_aid": "First aid",
+      "cone": "Cone",
+      "speaker": "Speaker",
+      "shirt": "Jersey",
+      "backpack": "Backpack",
+      "flashlight": "Flashlight",
+      "tent": "Tent",
+      "trophy": "Trophy",
+      "tool": "Tool"
     }
   },
   "user": {

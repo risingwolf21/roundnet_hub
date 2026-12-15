@@ -10,6 +10,7 @@ import { DialogProps } from '@/contexts/DialogsProvider';
 import { toast } from 'sonner';
 import { userErrorMessage } from '@/lib/userError';
 import { cn } from '@/lib/utils';
+import { DEFAULT_ITEM_ICON, ITEM_ICONS } from '../itemIcons';
 
 /** Colours to pick from: distinct at a glance on the list and in event chips. */
 const ITEM_COLORS = ['#16a34a', '#eab308', '#dc2626', '#2563eb', '#7c3aed', '#111111', '#6b7280'];
@@ -24,6 +25,7 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
     id: itemToEdit?.id,
     name: itemToEdit?.name,
     color: itemToEdit?.color,
+    icon: itemToEdit?.icon,
     current_holder: itemToEdit?.current_holder,
   });
 
@@ -35,6 +37,7 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
       id: itemToEdit?.id,
       name: itemToEdit?.name,
       color: itemToEdit?.color,
+      icon: itemToEdit?.icon,
       current_holder: itemToEdit?.current_holder,
     });
   }
@@ -48,7 +51,7 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
     if (currentItem.id) {
       updateItemMutation.mutate(
         {
-          item: { ...currentItem, id: currentItem.id },
+          item: { ...currentItem, icon, id: currentItem.id },
         },
         {
           onError: (e) => toast.error(userErrorMessage(e, 'errors.mutation')),
@@ -61,6 +64,7 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
           item: {
             name: currentItem.name,
             color: currentItem.color,
+            icon,
             current_holder: currentItem.current_holder,
           },
         },
@@ -73,6 +77,7 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
   };
 
   const color = currentItem.color || ITEM_COLORS[0];
+  const icon = currentItem.icon && currentItem.icon in ITEM_ICONS ? currentItem.icon : DEFAULT_ITEM_ICON;
   // A colour set earlier with the old colour field stays selectable.
   const colors = ITEM_COLORS.includes(color) ? ITEM_COLORS : [color, ...ITEM_COLORS];
 
@@ -88,6 +93,28 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
         value={currentItem?.name ?? ''}
         onChange={(e) => setCurrentItem({ ...currentItem, name: e.target.value })}
       />
+    </Field>
+    <Field>
+      <FieldLabel>{t('keys.dialog.icon')}</FieldLabel>
+      <div role="radiogroup" aria-label={t('keys.dialog.icon')} className="grid grid-cols-6 gap-2 py-1">
+        {Object.entries(ITEM_ICONS).map(([name, Icon]) => (
+          <button
+            key={name}
+            type="button"
+            role="radio"
+            aria-checked={name === icon}
+            aria-label={t(`keys.icons.${name}`)}
+            onClick={() => setCurrentItem({ ...currentItem, icon: name })}
+            className={cn(
+              'grid h-11 place-items-center rounded-lg border text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+              name === icon && 'border-2 border-[color:var(--item-color)] bg-[color:var(--item-color)]/10 text-[color:var(--item-color)]'
+            )}
+            style={{ '--item-color': color } as React.CSSProperties}
+          >
+            <Icon className="size-5" />
+          </button>
+        ))}
+      </div>
     </Field>
     <Field>
       <FieldLabel>{t('common.color')}</FieldLabel>

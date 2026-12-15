@@ -1,7 +1,7 @@
 import { useGrants } from '@/features/auth/GrantsContext';
 import { useAllItems } from '@/tanstack/items';
 import { eventInThePast, EventsUserView } from '@/types/supabaseTypes';
-import { KeyRound } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const ATTENDING: (EventAttendance | null)[] = ['Attending', 'AttendingAsTrainer'];
@@ -58,7 +58,7 @@ export const RequiredItemMissingHint = ({ event }: { event: EventsUserView }) =>
   if (!holdsOne && !hasPerm('event.signup.trainer') && !hasPerm('event.manage.attendees')) return null;
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-warning">
-      <KeyRound className="size-3.5 shrink-0" />
+      <Package className="size-3.5 shrink-0" />
       <span className="truncate">{t('events.list.requiredItemMissing')}</span>
     </span>
   );

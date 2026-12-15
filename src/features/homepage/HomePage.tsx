@@ -30,7 +30,6 @@ import {
   Euro,
   Hourglass,
   Image,
-  Key,
   MapPin,
   Megaphone,
   Plus,
@@ -43,6 +42,7 @@ import {
   Volleyball,
   X,
 } from 'lucide-react';
+import { ItemIcon } from '@/features/keys/itemIcons';
 import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -305,7 +305,7 @@ const KeysSection = () => {
           return (
             <Item key={item.id} variant="outline">
               <ItemMedia variant="icon">
-                <Key style={{ color: item.color }} />
+                <ItemIcon icon={item.icon} style={{ color: item.color }} />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>{item.name}</ItemTitle>

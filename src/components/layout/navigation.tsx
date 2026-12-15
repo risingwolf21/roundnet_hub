@@ -5,7 +5,7 @@ import { queryClient } from '@/lib/queryClient';
 import { useGroups, useRequestedUsersPerGroup } from '@/tanstack/groups';
 import { useNewAnnouncements } from '@/tanstack/announcements';
 import { useAllNotifications } from '@/tanstack/notifications';
-import { Bell, ClipboardCheck, ClipboardList, Euro, HelpCircle, History, Home, KeyRound, LayoutDashboard, Megaphone, Package, Receipt, RefreshCcw, Shuffle, ShoppingBag, Swords, Trophy, User, Users, Volleyball, Wine } from "lucide-react";
+import { Bell, ClipboardCheck, ClipboardList, Euro, HelpCircle, History, Home, LayoutDashboard, Megaphone, Package, Receipt, RefreshCcw, Shuffle, ShoppingBag, Swords, Trophy, User, Users, Volleyball, Wine } from "lucide-react";
 import React, { useState } from 'react';
 import { useTranslation } from "react-i18next";
 import { Spinner } from '../ui/spinner';
@@ -245,7 +245,7 @@ export function useNavCategories(): NavCategory[] {
         },
         {
           title: t('browse.keys'),
-          icon: <KeyRound />,
+          icon: <Package />,
           path: 'keys',
           permission: {
             feat: 'items'
