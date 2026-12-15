@@ -21,7 +21,6 @@ import { Has } from '@/hooks/useGrants';
 import { cn } from '@/lib/utils';
 import { add, addDays, addMilliseconds, differenceInCalendarDays, differenceInMinutes, Duration, format, isAfter, isBefore, isSameDay, set } from 'date-fns';
 import { t } from 'i18next';
-import { differenceWith, fromPairs, isEqual, toPairs } from 'lodash';
 import { CalendarClock, CalendarX2, ChevronRight, Info, Map, MapPin, Package, Pencil, Repeat, ShoppingBag, Trash2, TriangleAlert, Type, UserCheck, Users } from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -163,8 +162,11 @@ export const CreateOrUpdateEventDialog = ({
         items_enabled: bring_items.length > 0,
       } as TablesInsert<'events'>;
 
-      const changes = differenceWith(toPairs(finalEvent), event ? toPairs(event) : [], isEqual);
-      const eventChanges = fromPairs(changes) as TablesUpdate<'events'>;
+      const eventChanges = Object.fromEntries(
+        Object.entries(finalEvent).filter(
+          ([key, value]) => JSON.stringify(value) !== JSON.stringify(event?.[key as keyof typeof event]),
+        ),
+      ) as TablesUpdate<'events'>;
 
       if (!finalEvent.startingDateTime) throw new Error(t('events.creation.startDateCannotBeNull'));
 

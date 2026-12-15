@@ -1,6 +1,5 @@
 import { supabase } from '@/lib/supabase';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
-import _ from 'lodash';
 import { fetchFullHistory } from './DrinkRepository';
 
 
@@ -34,9 +33,10 @@ export const AdminDrinksRepository = {
   },
 
   async addDrink(drink: Drink): Promise<PostgrestSingleResponse<null>> {
+    const { id: _id, ...fields } = drink;
     return supabase
       .from('drink')
-      .insert(_.omit(drink, ['id']))
+      .insert(fields)
       .throwOnError();
   },
 };

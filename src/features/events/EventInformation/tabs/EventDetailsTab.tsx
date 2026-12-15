@@ -4,7 +4,6 @@ import { EventsUserView } from '@/types/supabaseTypes';
 import { nameOfRecurrence } from '@/utils';
 import { cn } from '@/lib/utils';
 import { add, closestTo, differenceInCalendarDays, differenceInMinutes, isAfter, isSameDay } from 'date-fns';
-import { toNumber } from 'lodash';
 import {
   Cloud,
   CloudFog,
@@ -78,8 +77,8 @@ export const EventWeatherData = ({ place, date }: { place: PlaceType; date: Date
         if (result) {
           setWeatherData({
             icon: result.weather[0].icon,
-            temperature: toNumber(result.main.temp).toFixed(0),
-            wind_speed: toNumber(result.wind.speed).toFixed(0),
+            temperature: Number(result.main.temp).toFixed(0),
+            wind_speed: Number(result.wind.speed).toFixed(0),
             description: result.weather[0].description,
           });
         }

@@ -1,7 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { GamesTable } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
-import _ from 'lodash';
 import { fetchSimpleUser } from './UserRepository';
 
 export const fetchMatch = () =>
@@ -42,12 +41,9 @@ export const GamesRepository = {
     // Older accounts happen to have player = user id, but players created by trg_user_to_player
     // get a random player id — keyed by `player`, such users showed up twice in the picker: once as
     // "Unknown" (their real player) and once as a bare user without player data.
-    const merged: PlayerWithSimpleUser[] = _(linkedPlayers)
-      .keyBy('linked_user_id')
-      .merge(_.keyBy(simpleUsers, 'id'))
-      .values()
-      .value()
-      .map((x) => ({ ...x }) as PlayerWithSimpleUser);
+    const byUserId = new Map<string, object>(linkedPlayers?.map((p) => [p.linked_user_id!, p]));
+    simpleUsers?.forEach((u) => byUserId.set(u.id, { ...byUserId.get(u.id), ...u }));
+    const merged = [...byUserId.values()] as PlayerWithSimpleUser[];
 
     const guests: Player[] = guestPlayers ?? [];
 
