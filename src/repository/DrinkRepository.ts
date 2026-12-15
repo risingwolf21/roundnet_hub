@@ -1,7 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { DrinkCounter, PaymentHistory } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
-import _ from 'lodash';
 
 export type HistoryWithPayment = FullHistory & { payments?: { paymentState: string } | null };
 
@@ -64,11 +63,13 @@ export const DrinkRepository = {
   },
 
   async insertDrink(drink: Drink) {
-    return supabase.from('drink').insert(_.omit(drink, ['id'])).throwOnError();
+    const { id: _id, ...fields } = drink;
+    return supabase.from('drink').insert(fields).throwOnError();
   },
 
   async updateDrink(drink: Drink) {
-    return supabase.from('drink').update(_.omit(drink, ['id'])).eq('id', drink.id).throwOnError();
+    const { id, ...fields } = drink;
+    return supabase.from('drink').update(fields).eq('id', id).throwOnError();
   },
 
   async updateHistoryEntry(entryId: number, count: number, amount: number) {
