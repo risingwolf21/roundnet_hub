@@ -219,7 +219,11 @@
         },
         {
           "id": "items.required",
-          "title": "Benötigten Gegenstand (Schlüssel/Halle) festlegen"
+          "title": "Benötigte Gegenstände (z. B. Hallenschlüssel) für ein Event wählen"
+        },
+        {
+          "id": "items.required.page",
+          "title": "Event-Seite zeigt, wer den benötigten Gegenstand hat und ob er kommt"
         },
         {
           "id": "items.remove",
@@ -388,6 +392,10 @@
         {
           "id": "keys.handover",
           "title": "Schlüssel übergeben"
+        },
+        {
+          "id": "keys.info",
+          "title": "Hinweistext über der Liste (app_config, pro Community ausblendbar)"
         }
       ]
     },

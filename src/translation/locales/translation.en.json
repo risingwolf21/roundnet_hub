@@ -125,7 +125,7 @@
     "completeHistory": "Complete history",
     "executeEdgeFunctions": "Execute edge functions",
     "history": "History",
-    "keys": "Key finder",
+    "keys": "Items",
     "manageDrinkStocks": "Manage drinks stock",
     "manageDrinks": "Manage drinks",
     "manageGroups": "Manage groups",
@@ -150,9 +150,9 @@
   },
   "cancel": "Cancel",
   "confirm": "Confirm",
-  "confirmKeyHandover": "Are you sure you want to hand over the key \"{{ keyName }}\" to \"{{ userName }}\"?",
-  "confirmKeyTakenFromNull": "Are you sure that you want to take the key \"{{ keyName }}\" ?",
-  "confirmKeyTaken": "Hereby you confirm that you have received the key \"{{ keyName }}\" from \"{{ userName }}\"!",
+  "confirmKeyHandover": "Are you sure you want to hand over \"{{ keyName }}\" to \"{{ userName }}\"?",
+  "confirmKeyTakenFromNull": "Are you sure you want to take \"{{ keyName }}\"?",
+  "confirmKeyTaken": "Hereby you confirm that you have received \"{{ keyName }}\" from \"{{ userName }}\"!",
   "challenges": {
     "edit": "Edit challenge"
   },
@@ -193,8 +193,6 @@
       "notMemberOfGroup": "The event will be saved, but it will not appear in your event list afterwards because only members of the group can see its events.",
       "noRecurrenceSelected": "No recurrence selected.",
       "eventNotFound": "Event not found.",
-      "itemMtvGymPalazzo": "MTV Gym and Palazzo",
-      "itemNone": "Nothing selected",
       "createFailed": "Event could not be created: {{message}}",
       "seriesCreated": "Series created",
       "eventCreated": "Event created",
@@ -224,8 +222,6 @@
       "signupDeadline": "Registration deadline",
       "maxAttendees": "Maximum number of participants",
       "maxTrialAttendees": "Maximum trial participants",
-      "requiredItem": "Required item",
-      "selectItem": "Select item",
       "constellationsEnabled": "Constellations enabled",
       "constellationsEnabledHint": "Should trainers be able to create constellations?",
       "bringItems": "Bring items",
@@ -274,7 +270,15 @@
       "trialSeatsLimit": "Limit trial seats",
       "maxTrialAttendeesHint": "Without a limit there are unlimited trial seats.",
       "needsTrainer": "Needs a coach",
-      "needsTrainerHint": "Off: not listed under Coaching, e.g. for a Christmas party."
+      "needsTrainerHint": "Off: not listed under Coaching, e.g. for a Christmas party.",
+      "requiredItems": "Needed items",
+      "requiredItemsHint": "One of them has to be there, e.g. a hall key.",
+      "requiredItemsEmpty": "No items have been added yet.",
+      "requiredItemsChosen_one": "One of them is enough. {{count}} chosen",
+      "requiredItemsChosen_other": "One of them is enough. {{count}} chosen",
+      "requiredItemsDone": "Done",
+      "requiredItemsNone": "Nothing needed",
+      "requiredItemsChange": "Change needed items"
     },
     "information": {
       "answerDeadlineExceededTitle": "Registration period expired",
@@ -350,7 +354,28 @@
       "durationHours": "{{h}} h",
       "durationMinutes": "{{m}} min",
       "durationHoursMinutes": "{{h}} h {{m}} min",
-      "openEnd": "Open end"
+      "openEnd": "Open end",
+      "requiredItems": {
+        "sheetTitle": "Needed items",
+        "sheetHint": "One of them has to be there.",
+        "allItems": "See all items",
+        "count_one": "{{count}} item needed",
+        "count_other": "{{count}} items needed",
+        "youBring": "You bring {{item}}",
+        "coming": "{{name}} is coming ✓",
+        "youHave": "You have {{item}}",
+        "missingTitle": "Item still missing",
+        "waiting": "Not said yes yet: {{names}}",
+        "nobody": "Nobody has one of the items right now.",
+        "attendAndBring": "I'll come and bring it",
+        "details": "Details",
+        "status": {
+          "coming": "coming",
+          "declined": "declined",
+          "open": "open",
+          "unassigned": "unassigned"
+        }
+      }
     },
     "bringItems": {
       "tab": "Bring",
@@ -407,7 +432,8 @@
       "columnEvent": "Event",
       "columnGroup": "Group",
       "columnPlaces": "Places",
-      "columnAnswer": "Answer"
+      "columnAnswer": "Answer",
+      "requiredItemMissing": "Item missing"
     },
     "item": {
       "answerQueuedOffline": "You are offline. Your answer will be sent as soon as you are back online.",
@@ -610,8 +636,8 @@
   },
   "feature_not_available": "This feature is not ready yet. Try again later!",
   "handover_key": "Hand over",
-  "keyHandOver": "Keyhandover",
-  "keyHandOverError": "Could not hand over key {{error}}",
+  "keyHandOver": "Handover",
+  "keyHandOverError": "Could not hand over {{error}}",
   "navigation": {
     "admin": "Admin",
     "browse": "Browse",
@@ -952,12 +978,6 @@
     }
   },
   "filter": "Filter",
-  "itemType": {
-    "goethe": "Goethe",
-    "mtvGym": "MTV Gym",
-    "mtvGymPalazzo": "MTV Palazzo/Gym",
-    "mtvStorage": "MTV Storage"
-  },
   "help": {
     "title": "Help and information",
     "intro": "This is how {{app}} works. Tap a topic to jump straight to it.",
@@ -1108,7 +1128,7 @@
       "leaderboard": "The ranking from all entered matches.",
       "challenges": "Competitions within your groups.",
       "drinks": "Log drinks and see your balance.",
-      "keys": "Who has which key right now.",
+      "keys": "Who has which item right now.",
       "costs": "Track your costs for tournaments.",
       "bundesliga": "Your team, the match days and planning the line-up."
     },
@@ -1309,34 +1329,25 @@
   },
   "keys": {
     "screen": {
-      "disclaimer": "Please keep your key safe and record all handovers! Anyone who loses a key through no fault of their own (e.g. theft) will be supported by the department. Anyone who loses the key through their own fault (e.g. misplacing it) must cover the cost of a replacement key themselves. The registered person is always responsible for the key!",
       "loadError": "Failed to load",
-      "loadErrorDescription": "Could not load keys. Please try again later.",
-      "empty": "No keys found",
-      "emptyDescription": "No keys are currently registered in the system.",
+      "loadErrorDescription": "Could not load items. Please try again later.",
+      "empty": "No items found",
+      "emptyDescription": "No items are currently registered in the system.",
       "noHolder": "Unassigned",
       "mine": "With you",
       "unassigned": "No holder",
       "others": "With others",
       "you": "You",
       "retry": "Try again",
-      "emptyAdminHint": "Add the first key with +.",
-      "noHandoverPermission": "You can see who holds which key. Only people with key rights can record handovers.",
+      "emptyAdminHint": "Add the first item with +.",
+      "noHandoverPermission": "You can see who holds which item. Only people with the right permission can record handovers.",
       "handoverSuccess": "Handover recorded"
     },
     "dialog": {
-      "nameTooShort": "The key name is too short!",
-      "typeRequired": "The key needs a type",
-      "noType": "None",
-      "edit": "Edit key",
-      "create": "Create key",
-      "name": "Key name",
-      "type": "Key type",
-      "typePlaceholder": "Type",
-      "groupOnly": "Only for one group",
-      "groupOnlyDescription": "Only members of the group see the key and can take or hand it over. Without a group everyone sees it.",
-      "groupLoading": "Loading group…",
-      "groupUnknown": "Unknown group"
+      "nameTooShort": "The name is too short!",
+      "edit": "Edit item",
+      "create": "Create item",
+      "name": "Name"
     }
   },
   "user": {
@@ -1467,7 +1478,7 @@
         "game_added": "New match with you",
         "group_request_received": "New join request",
         "group_request_confirmed": "Join request accepted",
-        "item_handover": "Key handover",
+        "item_handover": "Item handover",
         "drink_payment_fulfilled": "Payment confirmed",
         "announcement_created": "New announcement",
         "announcement_comment_created": "New comment on an announcement",
@@ -2120,15 +2131,15 @@
     "drinkBooked": "Drink booked successfully!",
     "drinkBookError": "Drink could not be booked. {{error}}",
     "order": "Order",
-    "keys": "Keys",
-    "keysLoadError": "Error loading keys",
-    "noKeys": "No keys registered",
+    "keys": "Items",
+    "keysLoadError": "Error loading items",
+    "noKeys": "No items registered",
     "nextEvent": "Next event",
     "decline": "Can't make it",
     "attend": "I'm in",
     "drinks": "Quick order",
     "seeAll": "See all",
-    "youHoldKey": "You have this key",
+    "youHoldKey": "You have this item",
     "greetingMorning": "Good morning",
     "greetingDay": "Hello",
     "greetingEvening": "Good evening",

@@ -11,23 +11,8 @@ describe('KeysRepository.updateItem', () => {
     rpc.mockReturnValue({ throwOnError: () => Promise.resolve({ data: null }) });
   });
 
-  const groupArgs = () => {
-    const { p_group, p_set_group } = rpc.mock.calls[0][1];
-    return { p_group, p_set_group };
-  };
-
-  test('leaves the group alone when it is not part of the update', async () => {
-    await KeysRepository.updateItem({ id: 1, name: 'Keller' });
-    expect(groupArgs()).toEqual({ p_group: undefined, p_set_group: false });
-  });
-
-  test('null makes the key visible to everyone', async () => {
-    await KeysRepository.updateItem({ id: 1, group: null });
-    expect(groupArgs()).toEqual({ p_group: undefined, p_set_group: true });
-  });
-
-  test('a group id restricts the key to that group', async () => {
-    await KeysRepository.updateItem({ id: 1, group: 'g-42' });
-    expect(groupArgs()).toEqual({ p_group: 'g-42', p_set_group: true });
+  test('sends only name and color: items have no hall type or group anymore', async () => {
+    await KeysRepository.updateItem({ id: 1, name: 'Keller', color: '#112233' });
+    expect(rpc).toHaveBeenCalledWith('edit_item', { p_id: 1, p_name: 'Keller', p_color: '#112233' });
   });
 });

@@ -5,7 +5,7 @@
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 
-SELECT plan(92);
+SELECT plan(85);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (postgres, no JWT)
@@ -84,9 +84,9 @@ INSERT INTO public.events(id, "key", title, description, recurrence, "startingDa
   ('e1000000-0000-0000-0000-000000000001', 'sm-e1', 'SM E1', '', 'None', now() + interval '1 day', now() + interval '1 day 2 hours', 'a1000000-0000-0000-0000-000000000001'),
   ('e1000000-0000-0000-0000-000000000004', 'sm-e4', 'SM E4', '', 'None', now() + interval '1 day', now() + interval '1 day 2 hours', 'a1000000-0000-0000-0000-000000000002');
 
-INSERT INTO public.items(id, name, type, current_holder, "group") VALUES
-  (990001, 'SM Key G',    'mtvGym', pg_temp.u('sm_user'), 'a1000000-0000-0000-0000-000000000001'),
-  (990002, 'SM Key none', 'mtvGym', pg_temp.u('sm_user'), NULL);
+INSERT INTO public.items(id, name, current_holder) VALUES
+  (990001, 'SM Key 1', pg_temp.u('sm_user')),
+  (990002, 'SM Key 2', pg_temp.u('sm_user'));
 
 INSERT INTO public.challenge(id, name, "group", max_points_per_day, max_points_per_week, automated) VALUES
   ('c1000000-0000-0000-0000-000000000001', 'SM C1', 'a1000000-0000-0000-0000-000000000001', 2, 3, false),
@@ -349,16 +349,15 @@ SELECT throws_ok(
   '42501', NULL, 'notify_emit: not executable by authenticated');
 
 -- ===========================================================================
--- G. key_handover (15)
+-- G. key_handover (8): items have no group, items.update.holder is the only gate
 -- ===========================================================================
 SELECT tests.authenticate_as('sm_user');
 SELECT throws_ok($$ SELECT * FROM public.key_handover(-1, auth.uid()) $$,
   '23503', 'item -1 not found', 'key_handover: unknown item');
-SELECT throws_ok($$ SELECT * FROM public.key_handover(990002, auth.uid()) $$,
-  '42501', 'missing permission items.update.holder for item 990002',
-  'key_handover: item without group needs items.update.holder');
+SELECT throws_ok($$ SELECT * FROM public.key_handover(990001, auth.uid()) $$,
+  '42501', 'missing permission items.update.holder for item 990001',
+  'key_handover: needs items.update.holder');
 
--- A key without a group belongs to no group: with items.update.holder anyone may hand it to anyone.
 RESET ROLE;
 INSERT INTO public.permissions(name) VALUES ('items.update.holder') ON CONFLICT DO NOTHING;
 INSERT INTO public.user_direct_grants("user", kind, key) VALUES (pg_temp.u('sm_trial_h'), 'perm', 'items.update.holder');
@@ -366,39 +365,16 @@ SELECT tests.authenticate_as('sm_trial_h');
 SELECT results_eq(
   format($$ SELECT * FROM public.key_handover(990002, %L) $$, pg_temp.u('sm_req')),
   format($$ VALUES (990002::bigint, %L::uuid) $$, pg_temp.u('sm_req')),
-  'key_handover: item without group can be handed to anyone with items.update.holder');
-
-SELECT tests.authenticate_as('sm_trial');
-SELECT throws_ok($$ SELECT * FROM public.key_handover(990001, auth.uid()) $$,
-  '42501', 'not in group for item 990001', 'key_handover: trial member is rejected');
-SELECT tests.authenticate_as('sm_req');
-SELECT throws_ok($$ SELECT * FROM public.key_handover(990001, auth.uid()) $$,
-  '42501', 'not in group for item 990001', 'key_handover: joinRequested is rejected');
-SELECT tests.authenticate_as('sm_out');
-SELECT throws_ok($$ SELECT * FROM public.key_handover(990001, auth.uid()) $$,
-  '42501', 'not in group for item 990001', 'key_handover: non-member (even with items.manage) is rejected');
-SELECT tests.authenticate_as('sm_padmin');
-SELECT throws_ok($$ SELECT * FROM public.key_handover(990001, auth.uid()) $$,
-  '42501', 'not in group for item 990001', 'key_handover: platform admin without membership is rejected');
-
-SELECT tests.authenticate_as('sm_user');
+  'key_handover: with items.update.holder an item can be handed to anyone');
 SELECT throws_ok($$ SELECT * FROM public.key_handover(990001, '00000000-0000-0000-0000-00000000dead') $$,
   '23503', 'new holder 00000000-0000-0000-0000-00000000dead not found', 'key_handover: unknown new holder');
-SELECT throws_ok(format($$ SELECT * FROM public.key_handover(990001, %L) $$, pg_temp.u('sm_trial')),
-  '23503', format('new holder %s not in group', pg_temp.u('sm_trial')), 'key_handover: new holder must not be trial');
-SELECT throws_ok(format($$ SELECT * FROM public.key_handover(990001, %L) $$, pg_temp.u('sm_req')),
-  '23503', format('new holder %s not in group', pg_temp.u('sm_req')), 'key_handover: new holder must not be joinRequested');
-SELECT throws_ok(format($$ SELECT * FROM public.key_handover(990001, %L) $$, pg_temp.u('sm_out')),
-  '23503', format('new holder %s not in group', pg_temp.u('sm_out')), 'key_handover: new holder must be in the item group');
-
 SELECT results_eq(
   format($$ SELECT * FROM public.key_handover(990001, %L) $$, pg_temp.u('sm_gadmin')),
   format($$ VALUES (990001::bigint, %L::uuid) $$, pg_temp.u('sm_gadmin')),
-  'key_handover: full member can hand over to another full member');
+  'key_handover: hand over to someone else');
 SELECT is((SELECT current_holder FROM public.items WHERE id = 990001), pg_temp.u('sm_gadmin'),
   'key_handover: holder was updated');
 
-SELECT tests.authenticate_as('sm_gadmin');
 INSERT INTO _snap SELECT 'ih', count(*) FROM public.item_history WHERE key = 990001;
 SELECT results_eq(
   format($$ SELECT * FROM public.key_handover(990001, %L) $$, pg_temp.u('sm_gadmin')),

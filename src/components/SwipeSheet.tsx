@@ -2,8 +2,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { useSwipeToClose } from '@/hooks/useSwipeToClose';
 import { ReactNode } from 'react';
 
-/** Bottom sheet for the announcement pop-ups: handle, compact title, dragged down to close like the Mehr panel. */
-export const AnnouncementSheet = ({
+/** Bottom sheet with a handle and a compact title, dragged down to close like the Mehr panel. */
+export const SwipeSheet = ({
   open,
   onClose,
   title,

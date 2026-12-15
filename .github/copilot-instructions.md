@@ -2,6 +2,8 @@
 
 Purpose: Give Copilot sessions the essential commands, architecture overview, and repo-specific conventions needed to make accurate changes or suggestions.
 
+The full and binding rules (tests in every PR incl. Playwright, branch flow, database rules, plans for review) are in `CLAUDE.md` at the repo root. Read and follow it.
+
 ---
 
 ## Build, test, and lint (commands)
@@ -19,13 +21,12 @@ Purpose: Give Copilot sessions the essential commands, architecture overview, an
 
 - Database tests (pgTAP): `yarn test:db` (`supabase test db`). Security guards and policy matrices live in `supabase/tests/085`–`089`.
 - Edge function tests (Deno): `yarn test:functions` (unit + integration against the local edge runtime).
-- Full test plan and coverage matrix: `docs/TEST_PLAN.md`.
+- Coverage matrix: `e2e/coverage-manifest.json` (rendered into the README test-status table by CI).
 - Manual test personas (local only): `yarn seed:personas` / `yarn seed:personas --remove`.
 
-- E2E tests (Jest + selenium):
-  - Run all e2e: `npx jest --config jest.config.js`
-  - Run single e2e file: `npx jest e2e/pages/login.test.ts --config jest.config.js`
-  - The e2e driver uses `e2e/config/driver.ts`; CI runs in headless mode when `process.env.CI` is set.
+- E2E tests (Playwright, `e2e/playwright/*.spec.ts`, against a local Supabase stack):
+  - Run a single spec: `npx playwright test e2e/playwright/<file>.spec.ts` (starts `yarn start` itself; local stack setup in `CLAUDE.md`).
+  - Without Docker: dispatch the "Playwright tests" workflow on the branch (`gh workflow run playwright.yml --ref <branch>`). PR checks do not run Playwright.
 
 - Linting: ESLint is configured via `eslint.config.js` but no npm script. Run manually:
   - `npx eslint "src/**/*.{ts,tsx}" --ext .ts,.tsx --config eslint.config.js`
@@ -58,7 +59,7 @@ Purpose: Give Copilot sessions the essential commands, architecture overview, an
 - Env & modes: Vite modes are used to select tenants (`--mode karlsruhe`, `--mode munich`, `--mode staging`). Use `environments/*.env*` files to mirror production/staging credentials (do not commit `.local` files).
 - Tests:
   - Unit tests in `src/tests/` use Testing Library + Vitest.
-  - E2E tests in `e2e/` use Jest + selenium-webdriver; the helper `e2e/config/driver.ts` centralizes browser setup.
+  - E2E tests in `e2e/playwright/` use Playwright; specs import `test`, `expect` and `flow` from `./fixtures` and use `helpers.ts`. Every change updates the affected e2e tests in the same PR (see `CLAUDE.md`).
 - UI design: before building or changing any screen, dialog or form, read and follow `docs/DESIGN_PHILOSOPHY.md` (reference implementations are listed at its end).
 - CI/Deployment: GitHub Actions build both tenants and deploy to Firebase. Source maps uploaded to Sentry on deploy.
 
@@ -70,7 +71,7 @@ Purpose: Give Copilot sessions the essential commands, architecture overview, an
 - TanStack queries & hooks: `src/tanstack/*`, `src/hooks/*`
 - Supabase edge functions: `supabase/functions/`
 - Env templates: `environments/` (contains `.env.*` files used in scripts)
-- Tests: `src/tests/` (unit), `e2e/` (integration/e2e)
+- Tests: `src/tests/` (unit), `e2e/playwright/` (e2e), `supabase/tests/` (pgTAP), `supabase/functions/tests/` (Deno)
 - Typegen script: `scripts/generate-types.ts` and package.json `gen-types:*` scripts
 
 ---

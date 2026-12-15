@@ -13,6 +13,7 @@ vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id
 vi.mock('@/components/ui/appbar', () => ({ AppBar: () => <header /> }));
 vi.mock('@/components/PullToRefresh', () => ({ PullToRefresh: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock('@/hooks/use-mobile', () => ({ useIsWide: () => false }));
+vi.mock('@/tanstack/items', () => ({ useAllItems: () => ({ data: [] }) }));
 vi.mock('@/tanstack/events', () => ({
   useCoachingEvents: () => ({ data: state.events, isLoading: false, error: null, refetch: vi.fn() }),
   useTrainers: () => ({ data: state.trainers, refetch: vi.fn() }),

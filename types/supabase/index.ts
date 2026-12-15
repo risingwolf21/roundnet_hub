@@ -77,7 +77,6 @@ declare global {
   type EventAttendance = Enums<'EventAttendance'>;
   type EventRecurrence = Enums<'EventRecurrence'>;
   type PaymentState = Enums<'PaymentState'>;
-  type ItemType = Enums<'ItemType'>;
   type UserRole = Enums<'UserRole'>;
   type GroupRole = Enums<'GroupRole'>;
 

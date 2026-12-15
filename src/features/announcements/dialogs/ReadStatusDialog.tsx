@@ -6,7 +6,7 @@ import { getInitials } from '@/utils';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AnnouncementSheet } from './AnnouncementSheet';
+import { SwipeSheet } from '@/components/SwipeSheet';
 
 /** Who of the audience has opened the announcement. Only the author and its groups' admins get here. */
 export const ReadStatusDialog = ({ payload: { id }, open, onClose }: DialogProps<{ id: string }>) => {
@@ -19,7 +19,7 @@ export const ReadStatusDialog = ({ payload: { id }, open, onClose }: DialogProps
   const shown = tab === 'read' ? read : unread;
 
   return (
-    <AnnouncementSheet
+    <SwipeSheet
       open={open}
       onClose={() => onClose(null)}
       title={t('announcements.readStatus.title', { read: read.length, total: readers.length })}
@@ -53,6 +53,6 @@ export const ReadStatusDialog = ({ payload: { id }, open, onClose }: DialogProps
           </li>
         ))}
       </ul>
-    </AnnouncementSheet>
+    </SwipeSheet>
   );
 };

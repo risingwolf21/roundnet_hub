@@ -24,6 +24,12 @@ export const KeysRepository = {
     return result.data ?? [];
   },
 
+  /** Info text above the item list, set per tenant in app_config; absent or empty hides it. */
+  async getItemsInfoText(): Promise<string> {
+    const result = await supabase.from('app_config').select('value').eq('key', 'items_info_text').maybeSingle().throwOnError();
+    return result.data?.value.trim() ?? '';
+  },
+
   async getItems(): Promise<FullItemHolder[]> {
     const result = await fetchItems().throwOnError();
     return result.data ?? [];
@@ -46,10 +52,6 @@ export const KeysRepository = {
         p_color: item.color,
         p_id: item.id,
         p_name: item.name,
-        p_type: item.type,
-        // group: undefined = leave as is, null = visible to everyone, id = only for that group.
-        p_group: item.group ?? undefined,
-        p_set_group: item.group !== undefined,
       })
       .throwOnError();
     return result.data;
