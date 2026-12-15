@@ -70,14 +70,14 @@ ON CONFLICT DO NOTHING;
 SELECT tests.authenticate_as('user_1a');
 
 SELECT ok(
-  (SELECT (public.edit_item(1000, 'Neuer Name', '#112233')).id IS NOT NULL),
+  (SELECT (public.edit_item(1000, 'Neuer Name', '#112233', 'ball')).id IS NOT NULL),
   'Mit items.manage ist Edit erlaubt (edit_item)'
 );
 
 SELECT results_eq(
-  $$ SELECT name, color FROM public.items WHERE id = 1000 $$,
-  $$ VALUES ('Neuer Name','#112233') $$,
-  'Name/Color erfolgreich geändert'
+  $$ SELECT name, color, icon FROM public.items WHERE id = 1000 $$,
+  $$ VALUES ('Neuer Name','#112233','ball') $$,
+  'Name/Color/Icon erfolgreich geändert'
 );
 
 -- 8) Event braucht den Gegenstand: Sicht sagt, ob ein Halter zugesagt hat

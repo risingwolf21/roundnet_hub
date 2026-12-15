@@ -18,10 +18,11 @@ import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { cn } from '@/lib/utils';
 import { getInitials } from '@/utils';
-import { Info, Key, Plus, TriangleAlert, UserCheck, Users } from 'lucide-react';
+import { Info, Package, Plus, TriangleAlert, UserCheck, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { EditOrAddItemDialog } from './dialogs/EditOrAddItemDialog';
 import { KeyHandOverDialog } from './dialogs/KeyHandOverDialog';
+import { ItemIcon } from './itemIcons';
 import { errorReason } from '@/lib/userError';
 
 const EMPTY_KEY: ItemUpdate = { name: '', color: '#16a34a', created_at: '', current_holder: null };
@@ -132,7 +133,7 @@ const ItemHolderScreen = () => {
             className="grid size-10 place-items-center rounded-lg bg-[color:var(--item-color)]/15 text-[color:var(--item-color)]"
             style={{ '--item-color': x.color || 'var(--primary)' } as React.CSSProperties}
           >
-            <Key className="size-5" />
+            <ItemIcon icon={x.icon} className="size-5" />
           </span>
         </ItemMedia>
         <ItemContent>
@@ -223,7 +224,7 @@ const ItemHolderScreen = () => {
             ) : keyHolders.length === 0 ? (
               <Empty className="mt-12">
                 <EmptyHeader>
-                  <EmptyMedia variant="icon"><Key /></EmptyMedia>
+                  <EmptyMedia variant="icon"><Package /></EmptyMedia>
                   <EmptyTitle>{t('keys.screen.empty')}</EmptyTitle>
                   <EmptyDescription>{t('keys.screen.emptyDescription')}</EmptyDescription>
                   <Has perm="items.manage">

@@ -97,6 +97,21 @@ test.describe('Turnierkosten & Schlüssel', () => {
     await expect.poll(async () => (await admin.from('items').select('name').eq('id', keyId).single()).data?.name).toBe(renamed);
   });
 
+  test('a key manager picks an icon for an item and the list shows it', { annotation: flow('keys.icon') }, async ({ page }) => {
+    await signIn(page, MANAGER.email);
+    await page.goto('/keys');
+    // An earlier test renamed the key to "<KEY> neu", so match it loosely.
+    await page.getByText(KEY).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('radio', { name: 'Ball' }).click();
+    await expect(dialog.getByRole('radio', { name: 'Ball' })).toHaveAttribute('aria-checked', 'true');
+    await dialog.getByRole('button', { name: 'Speichern' }).click();
+    await expect.poll(async () => (await admin.from('items').select('icon').eq('id', keyId).single()).data?.icon).toBe('ball');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    const row = page.locator('[data-slot="item"]', { hasText: KEY }).first();
+    await expect(row.locator('svg.lucide-volleyball')).toBeVisible();
+  });
+
   test('without items.manage there is no key administration', { annotation: flow('keys.add') }, async ({ page }) => {
     await signIn(page, HOLDER.email);
     await page.goto('/keys');

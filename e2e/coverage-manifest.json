@@ -394,6 +394,10 @@
           "title": "Schlüssel übergeben"
         },
         {
+          "id": "keys.icon",
+          "title": "Icon pro Gegenstand wählen"
+        },
+        {
           "id": "keys.info",
           "title": "Hinweistext über der Liste (app_config, pro Community ausblendbar)"
         }

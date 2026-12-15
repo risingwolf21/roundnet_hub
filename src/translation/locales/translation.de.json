@@ -1347,7 +1347,22 @@
       "nameTooShort": "Der Name ist zu kurz!",
       "edit": "Gegenstand bearbeiten",
       "create": "Gegenstand erstellen",
-      "name": "Name"
+      "name": "Name",
+      "icon": "Icon"
+    },
+    "icons": {
+      "package": "Paket",
+      "key": "Schlüssel",
+      "ball": "Ball",
+      "first_aid": "Erste Hilfe",
+      "cone": "Pylone",
+      "speaker": "Lautsprecher",
+      "shirt": "Trikot",
+      "backpack": "Rucksack",
+      "flashlight": "Taschenlampe",
+      "tent": "Zelt",
+      "trophy": "Pokal",
+      "tool": "Werkzeug"
     }
   },
   "user": {

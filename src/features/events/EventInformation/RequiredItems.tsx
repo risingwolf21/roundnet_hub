@@ -7,12 +7,13 @@ import { useGrants } from '@/features/auth/GrantsContext';
 import { userErrorMessage } from '@/lib/userError';
 import { useUpdateAttendanceMutation } from '@/tanstack/events';
 import { answerDeadlineExpired, answerNotOpenYet, eventHasStarted, eventInThePast, EventsUserView } from '@/types/supabaseTypes';
-import { ChevronRight, KeyRound, TriangleAlert } from 'lucide-react';
+import { ChevronRight, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { RequiredItemsSummary, RequiredItemStatus } from '../requiredItems';
+import { itemIcon } from '@/features/keys/itemIcons';
 import { InfoRow } from './InfoRow';
 
 const STATUS_VARIANT: Record<RequiredItemStatus, 'success' | 'error' | 'secondary' | 'warning'> = {
@@ -72,7 +73,7 @@ export const RequiredItems = ({ event, summary }: { event: EventsUserView; summa
           className="rounded-lg text-left outline-none transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/50 active:opacity-70"
         >
           <InfoRow
-            icon={KeyRound}
+            icon={itemIcon(summary.coming.icon)}
             title={title}
             subtitle={
               <span className="text-success">
