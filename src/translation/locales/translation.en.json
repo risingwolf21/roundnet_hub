@@ -1348,7 +1348,8 @@
       "edit": "Edit item",
       "create": "Create item",
       "name": "Name",
-      "icon": "Icon"
+      "icon": "Icon",
+      "holder": "Holder"
     },
     "icons": {
       "package": "Package",

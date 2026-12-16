@@ -9,6 +9,7 @@ const KEY = `E2E Hallenschlüssel ${stamp}`;
 const PLAYER = { email: `e2e_ck_player_${stamp}@test.com`, name: `E2E Reisende ${stamp}` };
 const HOLDER = { email: `e2e_ck_holder_${stamp}@test.com`, name: `E2E Schlüsselträger ${stamp}` };
 const NEXT = { email: `e2e_ck_next_${stamp}@test.com`, name: `E2E Nachfolgerin ${stamp}` };
+const NEW_ITEM = `E2E Ballsack ${stamp}`;
 const MANAGER = { email: `e2e_ck_mgr_${stamp}@test.com`, name: `E2E Schlüsselwart ${stamp}` };
 
 let admin: SupabaseClient;
@@ -86,6 +87,27 @@ test.describe('Turnierkosten & Schlüssel', () => {
     await expect(row).toContainText(NEXT.name);
   });
 
+  test('a key manager creates an item that someone else holds right away', { annotation: flow('keys.add') }, async ({ page }) => {
+    await signIn(page, MANAGER.email);
+    await page.goto('/keys');
+    await page.getByRole('button', { name: 'Gegenstand erstellen' }).click();
+    const sheet = page.getByRole('dialog');
+    await sheet.locator('#item-name').fill(NEW_ITEM);
+    // The holder starts as the creator; pick someone else instead.
+    await expect(sheet.locator('#item-holder')).toContainText('Du');
+    await sheet.locator('#item-holder').click();
+    const picker = page.getByRole('dialog', { name: 'Spieler auswählen' });
+    await picker.getByPlaceholder('Name suchen').fill(NEXT.name);
+    await picker.getByText(NEXT.name, { exact: true }).click();
+    await expect(sheet.locator('#item-holder')).toContainText(NEXT.name);
+    await sheet.getByRole('button', { name: 'Speichern' }).click();
+    await expect.poll(async () => (await admin.from('items').select('current_holder').eq('name', NEW_ITEM).maybeSingle()).data?.current_holder).toBe(ids.NEXT);
+    // Creating with a holder counts as the first handover in the history.
+    const { data: item } = await admin.from('items').select('id').eq('name', NEW_ITEM).single();
+    const { data: history } = await admin.from('item_history').select('past_user, current_user').eq('key', (item as { id: number }).id);
+    expect(history).toEqual([{ past_user: null, current_user: ids.NEXT }]);
+  });
+
   test('a key manager renames a key', { annotation: flow('keys.add') }, async ({ page }) => {
     await signIn(page, MANAGER.email);
     await page.goto('/keys');
@@ -146,6 +168,11 @@ test.describe('Turnierkosten & Schlüssel', () => {
       await admin.from('tournament_costs').delete().eq('user_id', ids.PLAYER);
       await admin.from('item_history').delete().eq('item', keyId);
       await admin.from('items').delete().eq('id', keyId);
+      const { data: created } = await admin.from('items').select('id').eq('name', NEW_ITEM).maybeSingle();
+      if (created) {
+        await admin.from('item_history').delete().eq('key', created.id);
+        await admin.from('items').delete().eq('id', created.id);
+      }
       for (const id of Object.values(ids)) {
         await admin.from('user_direct_grants').delete().eq('user', id);
         await admin.auth.admin.deleteUser(id);
