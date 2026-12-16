@@ -206,3 +206,36 @@ describe('GamesRepository.deleteConstellationRound', () => {
     expect(supabaseMock.queries.some((q) => opNames(q).includes('delete'))).toBe(false);
   });
 });
+
+describe('GamesRepository.fetchAvailablePlayers', () => {
+  test('merges linked players with their user, keeps users without a player and guests, sorted by name', async () => {
+    supabaseMock.respond = (q) => {
+      if (q.table === 'user')
+        return {
+          data: [
+            { id: 'u1', name: 'Bea', avatarUrl: null },
+            { id: 'u2', name: 'Anna', avatarUrl: 'a.png' },
+          ],
+          error: null,
+        };
+      if (op(q, 'not')) return { data: [{ player: 'p1', linked_user_id: 'u1', rating: 5 }], error: null };
+      return { data: [{ player: 'g1', linked_user_id: null, display_name: 'Carl' }], error: null };
+    };
+
+    const result = await GamesRepository.fetchAvailablePlayers();
+
+    expect(result).toEqual([
+      { id: 'u2', name: 'Anna', avatarUrl: 'a.png' },
+      { player: 'p1', linked_user_id: 'u1', rating: 5, id: 'u1', name: 'Bea', avatarUrl: null },
+      { player: 'g1', linked_user_id: null, display_name: 'Carl' },
+    ]);
+  });
+});
+
+describe('AdminDrinksRepository.addDrink', () => {
+  test('inserts the drink without its id', async () => {
+    await AdminDrinksRepository.addDrink({ id: 'd1', name: 'Mate', price: 2 } as never);
+
+    expect(op(supabaseMock.queries[0], 'insert')).toEqual([{ name: 'Mate', price: 2 }]);
+  });
+});

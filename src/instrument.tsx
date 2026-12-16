@@ -16,6 +16,15 @@ export const sendMetricsToSentry = (name: string, value: number) => {
   Sentry.metrics.count(name, value);
 };
 
+// Only what the Supabase integration uses: passing the whole Sentry namespace bundles Replay and Feedback (~90 KB gzip).
+const supabaseSentry = {
+  startInactiveSpan: Sentry.startInactiveSpan,
+  captureException: Sentry.captureException,
+  addBreadcrumb: Sentry.addBreadcrumb,
+  SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN: Sentry.SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN,
+  SEMANTIC_ATTRIBUTE_SENTRY_OP: Sentry.SEMANTIC_ATTRIBUTE_SENTRY_OP,
+};
+
 Sentry.init({
   dsn: 'https://a06f63fae5ab4ce4ac291d0d6fb4e989@o4505379650666496.ingest.us.sentry.io/4505379651649536',
   sendDefaultPii: true,
@@ -37,7 +46,7 @@ Sentry.init({
       createRoutesFromChildren,
       matchRoutes,
     }),
-    supabaseIntegration(supabase, Sentry, {
+    supabaseIntegration(supabase, supabaseSentry, {
       tracing: true,
       breadcrumbs: true,
       errors: true,

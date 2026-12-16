@@ -4,7 +4,6 @@ import { TablesUpdate } from '@/types/supabase-generated.types';
 import { FullUserMapping, GroupWithUserMappings } from '@/types/supabaseTypes';
 import { captureException } from '@sentry/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Omit } from 'lodash';
 import { authKeys } from './auth';
 import { eventKeys } from './events';
 

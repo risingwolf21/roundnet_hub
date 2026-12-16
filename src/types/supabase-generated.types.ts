@@ -2921,6 +2921,7 @@ export type Database = {
           color: string
           created_at: string
           current_holder: string | null
+          icon: string | null
           id: number
           id_uuid: string
           lastUpdate: string
@@ -2930,6 +2931,7 @@ export type Database = {
           color?: string
           created_at?: string
           current_holder?: string | null
+          icon?: string | null
           id?: number
           id_uuid?: string
           lastUpdate?: string
@@ -2939,6 +2941,7 @@ export type Database = {
           color?: string
           created_at?: string
           current_holder?: string | null
+          icon?: string | null
           id?: number
           id_uuid?: string
           lastUpdate?: string
@@ -4244,11 +4247,13 @@ export type Database = {
           p_id: number
           p_name?: string
           p_color?: string
+          p_icon?: string
         }
         Returns: {
           color: string
           created_at: string
           current_holder: string | null
+          icon: string | null
           id: number
           id_uuid: string
           lastUpdate: string

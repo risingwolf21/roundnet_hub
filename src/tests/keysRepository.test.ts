@@ -11,8 +11,8 @@ describe('KeysRepository.updateItem', () => {
     rpc.mockReturnValue({ throwOnError: () => Promise.resolve({ data: null }) });
   });
 
-  test('sends only name and color: items have no hall type or group anymore', async () => {
-    await KeysRepository.updateItem({ id: 1, name: 'Keller', color: '#112233' });
-    expect(rpc).toHaveBeenCalledWith('edit_item', { p_id: 1, p_name: 'Keller', p_color: '#112233' });
+  test('sends only name, color and icon: items have no hall type or group anymore', async () => {
+    await KeysRepository.updateItem({ id: 1, name: 'Keller', color: '#112233', icon: 'ball' });
+    expect(rpc).toHaveBeenCalledWith('edit_item', { p_id: 1, p_name: 'Keller', p_color: '#112233', p_icon: 'ball' });
   });
 });
