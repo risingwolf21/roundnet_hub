@@ -6,7 +6,11 @@ import { SwipeSheet } from '@/components/SwipeSheet';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { DialogProps } from '@/contexts/DialogsProvider';
+import { DialogProps, useDialogs } from '@/contexts/DialogsProvider';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ChevronRight } from 'lucide-react';
+import { getInitials } from '@/utils';
+import { useGrants } from '@/features/auth/GrantsContext';
 import { toast } from 'sonner';
 import { userErrorMessage } from '@/lib/userError';
 import { cn } from '@/lib/utils';
@@ -28,6 +32,11 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
     icon: itemToEdit?.icon,
     current_holder: itemToEdit?.current_holder,
   });
+
+  const { user } = useGrants();
+  const dialogs = useDialogs();
+  // New items start with the creator as holder; the creator can pick anyone else instead.
+  const [holder, setHolder] = useState<User>(user);
 
   const updateItemMutation = useUpdateItemMutation();
   const insertItemMutation = useInsertItemMutation();
@@ -65,8 +74,8 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
             name: currentItem.name,
             color: currentItem.color,
             icon,
-            current_holder: currentItem.current_holder,
           },
+          holder,
         },
         {
           onError: (e) => toast.error(userErrorMessage(e, 'errors.mutation')),
@@ -133,6 +142,27 @@ export const EditOrAddItemDialog = ({ open, onClose, payload: { itemToEdit } }: 
         ))}
       </div>
     </Field>
+    {!currentItem.id && (
+      <Field>
+        <FieldLabel htmlFor="item-holder">{t('keys.dialog.holder')}</FieldLabel>
+        <button
+          id="item-holder"
+          type="button"
+          onClick={async () => {
+            const picked = await dialogs.selectSingleUser([holder.id]);
+            if (picked) setHolder(picked);
+          }}
+          className="flex h-11 items-center gap-2 rounded-lg border px-3 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <Avatar size="sm" className="size-6">
+            <AvatarImage src={holder.avatarUrl || undefined} alt="" />
+            <AvatarFallback className="text-[10px]">{getInitials(holder.name ?? '')}</AvatarFallback>
+          </Avatar>
+          <span className="min-w-0 flex-1 truncate">{holder.id === user.id ? t('keys.screen.you') : holder.name}</span>
+          <ChevronRight className="size-4 text-muted-foreground" />
+        </button>
+      </Field>
+    )}
     <Button className="w-full" onClick={handleSubmit}>{t('common.save')}</Button>
   </SwipeSheet>
 

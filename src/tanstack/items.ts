@@ -145,10 +145,10 @@ export const useUpdateItemMutation = () =>
 
 export const useInsertItemMutation = () =>
   useMutation({
-    mutationFn: async ({ item }: { item: TablesInsert<'items'> }) => {
-      return KeysRepository.insertItem(item);
+    mutationFn: async ({ item, holder }: { item: TablesInsert<'items'>; holder: User }) => {
+      return KeysRepository.insertItem({ ...item, current_holder: holder.id });
     },
-    onMutate: async ({ item }) => {
+    onMutate: async ({ item, holder }) => {
       await queryClient.cancelQueries({ queryKey: itemKeys.list() });
 
       const previousItemHolders = queryClient.getQueryData<FullItemHolder[]>(itemKeys.list());
@@ -158,6 +158,8 @@ export const useInsertItemMutation = () =>
           ...previousItemHolders,
           {
             ...item,
+            current_holder: holder.id,
+            full_current_holder: holder,
           },
         ] as FullItemHolder[];
         queryClient.setQueryData<FullItemHolder[]>(itemKeys.list(), newItemHolders);
