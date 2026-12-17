@@ -1565,6 +1565,7 @@
       "ranking": "Ranking",
       "winRate": "Gewinnrate",
       "pzLogoAlt": "Playerzone-Logo",
+      "openAvatar": "Profilbild von {{name}} groß anzeigen",
       "rgId": "RG ID",
       "rgIdCopied": "RG ID in die Zwischenablage kopiert",
       "rgIndex": "RG Index",

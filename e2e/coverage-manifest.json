@@ -511,6 +511,10 @@
           "title": "Profilbild hochladen und zuschneiden"
         },
         {
+          "id": "profile.avatarView",
+          "title": "Profilbild einer Person groß ansehen"
+        },
+        {
           "id": "profile.language",
           "title": "Sprache wechseln (Deutsch/Englisch)"
         },

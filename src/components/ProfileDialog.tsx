@@ -1,6 +1,6 @@
 import pzLogo from '../images/pz_logo.svg';
 
-import { DialogProps } from '@/contexts/DialogsProvider';
+import { DialogProps, useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { useIsOffline } from '@/hooks/useIsOffline';
 import { cn } from '@/lib/utils';
@@ -14,6 +14,7 @@ import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ListSectionHeader } from './list/ListParts';
+import { ImageViewerDialog } from './ImageViewerDialog';
 import { Alert, AlertDescription } from './ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Badge } from './ui/badge';
@@ -94,6 +95,7 @@ const EloSparkline = ({ history, positive }: { history: EloPoint[]; positive: bo
 export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<ProfilePayload, null>) => {
   const { t } = useTranslation();
   const isOffline = useIsOffline();
+  const dialogs = useDialogs();
   const { user: currentUser, hasPerm } = useGrants();
   const { data: currentUserProfile } = useProfile(currentUser.id);
   const currentPlayerId = currentUserProfile?.player?.player ?? '';
@@ -172,10 +174,23 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
               </>
             ) : (
               <>
-                <Avatar className="size-24">
-                  <AvatarImage src={profile?.avatarUrl ?? undefined} alt="" />
-                  <AvatarFallback className="text-2xl">{getInitials(displayName).slice(0, 2) || 'U'}</AvatarFallback>
-                </Avatar>
+                {profile?.avatarUrl ? (
+                  <button
+                    type="button"
+                    className="rounded-full"
+                    aria-label={t('profile.dialog.openAvatar', { name: displayName })}
+                    onClick={() => dialogs.open(ImageViewerDialog, { images: [{ id: 'avatar', url: profile.avatarUrl! }], index: 0, title: displayName })}
+                  >
+                    <Avatar className="size-24">
+                      <AvatarImage src={profile.avatarUrl} alt="" />
+                      <AvatarFallback className="text-2xl">{getInitials(displayName).slice(0, 2) || 'U'}</AvatarFallback>
+                    </Avatar>
+                  </button>
+                ) : (
+                  <Avatar className="size-24">
+                    <AvatarFallback className="text-2xl">{getInitials(displayName).slice(0, 2) || 'U'}</AvatarFallback>
+                  </Avatar>
+                )}
                 <h2 className="mt-3 max-w-full truncate text-2xl font-semibold">{displayName}</h2>
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
                   {isSelf && <Badge variant="secondary">{t('groups.you')}</Badge>}
