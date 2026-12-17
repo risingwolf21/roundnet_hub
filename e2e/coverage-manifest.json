@@ -523,6 +523,10 @@
           "id": "profile.playerzone",
           "title": "Playerzone verknüpfen",
           "boundary": true
+        },
+        {
+          "id": "profile.playerzoneError",
+          "title": "Nicht gefundene RG-ID im Profil sehen und korrigieren"
         }
       ]
     },

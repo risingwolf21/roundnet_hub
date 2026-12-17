@@ -78,13 +78,24 @@ const json = (body: unknown, status = 200) =>
 
 // Why one player could not be refreshed; the admin screen translates these.
 type FailReason = 'invalid_rg_id' | 'not_found' | 'fetch_failed' | 'unreadable' | 'internal';
+type FetchFailReason = Exclude<FailReason, 'internal'>;
 
 type RefreshResult =
   | { ok: true; rgIndex: number | null }
-  | { ok: false; status: number; reason: string; code: FailReason };
+  | { ok: false; status: number; reason: string; code: FetchFailReason };
 
-/** Loads one player's playerzone profile and stores RG-Index, avatar and Pro status. */
+/** Loads one player's playerzone profile and stores RG-Index, avatar and Pro status, or why that failed. */
 async function refreshPlayer(player: string, rgId: string): Promise<RefreshResult> {
+  const result = await fetchAndStore(player, rgId);
+  if (!result.ok) {
+    // Shown on the user's profile page so they can correct their RG ID.
+    const { error } = await supabase.schema('games').from('players').update({ rg_fetch_error: result.code }).eq('player', player);
+    if (error) throw error;
+  }
+  return result;
+}
+
+async function fetchAndStore(player: string, rgId: string): Promise<RefreshResult> {
   // RG ID → numeric player id. The URL is always built here, never taken from the input.
   const playerId = playerIdFromRgId(rgId);
   if (!playerId) {
@@ -118,6 +129,7 @@ async function refreshPlayer(player: string, rgId: string): Promise<RefreshResul
       rg_index: profile.rgIndex,
       rg_avatar_url: profile.avatarUrl,
       pro_status: profile.pro,
+      rg_fetch_error: null,
     })
     .eq('player', player);
   if (error) throw error;

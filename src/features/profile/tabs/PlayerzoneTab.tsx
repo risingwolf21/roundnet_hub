@@ -22,6 +22,10 @@ type PlayerPublic = NonNullable<ReturnType<typeof usePlayer>['data']>;
 /** RG ID = three letters of the first name + playerzone player number, e.g. SAR221. */
 const RG_ID = /^[A-Z]{3}[0-9]+$/;
 
+/** A wrong RG ID (not found) or a profile that could not be read (Playerzone down or changed). */
+const rgFetchErrorKey = (code: string) =>
+  code === 'invalid_rg_id' || code === 'not_found' ? 'profile.playerzone.rgIdNotFound' : 'profile.playerzone.rgDataUnreadable';
+
 export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; player_data: PlayerPublic | null }) => {
   const { t } = useTranslation();
   const { data: elo_history } = useEloHistory(user);
@@ -41,6 +45,8 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
   }, [elo_history]);
 
   const normalizedRgId = rgId.trim().toUpperCase();
+  // Why Playerzone could not be read for the stored RG ID; hidden while the user types a different one.
+  const fetchError = normalizedRgId === (player_data?.rg_id ?? '') ? player_data?.rg_fetch_error : null;
 
   const onSaveRgIdClick = async () => {
     if (normalizedRgId !== '' && !RG_ID.test(normalizedRgId)) {
@@ -120,9 +126,15 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                     placeholder={t('profile.playerzone.rgIdPlaceholder')}
                     value={rgId}
                     onChange={(e) => setRgId(e.target.value)}
-                    aria-describedby='rgId-hint'
+                    aria-invalid={!!fetchError}
+                    aria-describedby={fetchError ? 'rgId-error rgId-hint' : 'rgId-hint'}
                   />
                 </div>
+                {fetchError && (
+                  <p id='rgId-error' className='text-xs text-destructive'>
+                    {t(rgFetchErrorKey(fetchError), { rgId: player_data?.rg_id })}
+                  </p>
+                )}
                 <p id='rgId-hint' className='text-xs text-muted-foreground'>{t('profile.playerzone.rgIdHint')}</p>
               </div>
               <div className='w-full space-y-1'>
@@ -152,7 +164,7 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
             <Button
               type='submit'
               className='max-sm:w-full'
-              disabled={loading || (normalizedRgId === (player_data?.rg_id ?? '') && gender === player_data?.gender)}
+              disabled={loading || (normalizedRgId === (player_data?.rg_id ?? '') && gender === player_data?.gender && !fetchError)}
               onClick={onSaveRgIdClick}
             >
               {loading && <Spinner />}

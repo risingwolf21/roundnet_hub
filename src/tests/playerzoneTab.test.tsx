@@ -75,4 +75,26 @@ describe('PlayerzoneTab', () => {
     const [vars] = updatePlayer.mutate.mock.calls[0];
     expect(vars.updates.rg_id).toBeNull();
   });
+
+  test.each([
+    ['not_found', 'profile.playerzone.rgIdNotFound'],
+    ['invalid_rg_id', 'profile.playerzone.rgIdNotFound'],
+    ['fetch_failed', 'profile.playerzone.rgDataUnreadable'],
+    ['unreadable', 'profile.playerzone.rgDataUnreadable'],
+  ])('a failed lookup (%s) is shown at the RG ID field and Save stays enabled to retry', (code, text) => {
+    render(<PlayerzoneTab user={user} player_data={{ ...playerData!, rg_fetch_error: code }} />);
+
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.getByLabelText('profile.playerzone.rgIdLabel')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('button', { name: 'profile.playerzone.saveChanges' })).toBeEnabled();
+  });
+
+  test('the lookup error hides while a different RG ID is typed', () => {
+    render(<PlayerzoneTab user={user} player_data={{ ...playerData!, rg_fetch_error: 'not_found' }} />);
+
+    typeRgId('SAR221');
+
+    expect(screen.queryByText('profile.playerzone.rgIdNotFound')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('profile.playerzone.rgIdLabel')).toHaveAttribute('aria-invalid', 'false');
+  });
 });
