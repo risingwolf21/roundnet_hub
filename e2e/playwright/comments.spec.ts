@@ -82,6 +82,21 @@ test.describe('Kommentare', () => {
     await expect(page.getByRole('tab', { name: /^Chat\s*2$/ })).toBeVisible();
   });
 
+  test('a member opens the writer profile picture large', { annotation: flow('profile.avatarView') }, async ({ page }) => {
+    // 1×1 PNG as data URL, so the test needs no storage upload.
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    await admin.from('user').update({ avatarUrl: png }).eq('id', ids.WRITER).throwOnError();
+    await signIn(page, REPLIER.email);
+    await openComments(page);
+    await page.getByRole('button', { name: WRITER.name, exact: true }).first().click();
+    await page.getByRole('button', { name: `Profilbild von ${WRITER.name} groß anzeigen` }).click();
+
+    const viewer = page.getByRole('dialog', { name: WRITER.name });
+    await expect(viewer.getByAltText('Bild 1')).toHaveAttribute('src', png);
+    await viewer.getByRole('button', { name: 'Schließen' }).click();
+    await expect(viewer).toBeHidden();
+  });
+
   test('without event.comment the member neither sees nor sends comments', { annotation: flow('comments.noperm') }, async ({ page }) => {
     await signIn(page, SILENT.email);
     await openComments(page);

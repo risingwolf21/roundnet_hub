@@ -1585,6 +1585,7 @@
       "matchesPlayed": "Matches played",
       "winRate": "Win rate",
       "pzLogoAlt": "Playerzone logo",
+      "openAvatar": "Show {{name}}'s profile picture large",
       "rgId": "RG ID",
       "rgIdCopied": "RG ID copied to clipboard",
       "rgIndex": "RG Index",
