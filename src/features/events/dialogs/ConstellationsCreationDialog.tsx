@@ -6,9 +6,10 @@ import { toast } from 'sonner';
 import { ListError, ListSkeleton } from '@/components/list/ListParts';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DialogProps } from '@/contexts/DialogsProvider';
+import { GamesRepository } from '@/repository/GamesRepository';
 import { useEventMatches } from '@/tanstack/events';
 import { EventsUserView } from '@/types/supabaseTypes';
-import { ConstellationsBoard, fetchRoster, RosterPlayer, saveRoundMatches } from './ConstellationsBoard';
+import { ConstellationsBoard, fetchRoster, guestToRoster, RosterPlayer, saveRoundMatches } from './ConstellationsBoard';
 import { Match, roundsFromGames } from './constellationGenerator';
 
 type ConstellationCreationDialogProps = {
@@ -35,7 +36,10 @@ export const ConstellationCreationDialog = ({
   const loadRoster = async () => {
     setLoadError(false);
     try {
-      setRoster(await fetchRoster(payload.users));
+      const [attendees, eventGames] = await Promise.all([fetchRoster(payload.users), GamesRepository.fetchGamesForEvent(payload.event.id)]);
+      const guests = guestsOfGames(eventGames, attendees);
+      const strengths = await GamesRepository.fetchPlayerStrengths(guests.map((g) => g.player));
+      setRoster([...attendees, ...guests.map((g) => guestToRoster(g, strengths))]);
     } catch (error) {
       captureException(error);
       setLoadError(true);
@@ -121,4 +125,15 @@ function gamesToRounds(games: FullMatch[]): { created_at: string; teams: Match }
       [g.b_player_1?.player ?? '', g.b_player_2?.player ?? ''],
     ],
   }));
+}
+
+/** Guests who already played in this training, so they come back into the list; they never join the attendance. */
+function guestsOfGames(games: FullMatch[], roster: RosterPlayer[]) {
+  const guests = new Map<string, NonNullable<FullMatch['a_player_1']>>();
+  for (const g of games) {
+    for (const p of [g.a_player_1, g.a_player_2, g.b_player_1, g.b_player_2]) {
+      if (p && !p.linked_user_id && p.display_name && !roster.some((r) => r.id === p.player)) guests.set(p.player, p);
+    }
+  }
+  return [...guests.values()];
 }

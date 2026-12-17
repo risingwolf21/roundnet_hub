@@ -27,7 +27,8 @@ const playerData = {
   rg_id: 'TES1',
   gender: 'm',
   hide_rating: false,
-  effective_rating_cached: 1000,
+  ranking_category: 'open',
+  start_level: null,
 } as unknown as Parameters<typeof PlayerzoneTab>[0]['player_data'];
 
 beforeEach(() => {
@@ -95,5 +96,15 @@ describe('PlayerzoneTab', () => {
 
     expect(screen.queryByText('profile.playerzone.rgIdNotFound')).not.toBeInTheDocument();
     expect(screen.getByLabelText('profile.playerzone.rgIdLabel')).toHaveAttribute('aria-invalid', 'false');
+  });
+
+  test('the start level is only offered without an RG index', () => {
+    const { unmount } = render(<PlayerzoneTab user={user} player_data={playerData} />);
+    expect(screen.getByText('profile.playerzone.rankingCategory')).toBeInTheDocument();
+    expect(screen.queryByText('profile.playerzone.startLevel')).not.toBeInTheDocument();
+    unmount();
+
+    render(<PlayerzoneTab user={user} player_data={{ ...playerData!, rg_index: null }} />);
+    expect(screen.getByText('profile.playerzone.startLevel')).toBeInTheDocument();
   });
 });

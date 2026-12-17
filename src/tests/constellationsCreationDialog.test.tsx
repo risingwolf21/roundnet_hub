@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { op, supabaseMock } from './helpers/supabaseMock';
 
-const repo = vi.hoisted(() => ({ reportScores: vi.fn(), fetchGamesForEvent: vi.fn() }));
+const repo = vi.hoisted(() => ({ reportScores: vi.fn(), fetchGamesForEvent: vi.fn(), fetchPlayerStrengths: vi.fn(), fetchStartLevels: vi.fn() }));
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
@@ -12,7 +12,7 @@ vi.mock('@/repository/GamesRepository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/repository/GamesRepository')>();
   return { ...actual, GamesRepository: { ...actual.GamesRepository, ...repo } };
 });
-vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn() }) }));
+vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), open: vi.fn() }) }));
 
 import { toast } from 'sonner';
 import { ConstellationCreationDialog } from '@/features/events/dialogs/ConstellationsCreationDialog';
@@ -24,14 +24,16 @@ const makePlayer = (overrides: Partial<GamesTable<'players'>>): GamesTable<'play
     player: 'player-id',
     linked_user_id: null,
     gender: 'm',
-    ka_index: 0,
     rg_index: 100,
+    rg_open_index: null,
+    start_level: null,
+    ranking_category: null,
+    rg_fetch_error: null,
     pro_status: false,
     created_at: '',
     rg_avatar_url: null,
     rg_id: null,
     rg_link: null,
-    effective_rating_cached: 1000,
     hide_rating: false,
     display_name: null,
     matches_played: 0,
@@ -46,12 +48,20 @@ const USERS = [
   { id: 'u-5', name: 'Eve E' },
 ];
 const PLAYERS = [
-  makePlayer({ player: 'u-1', linked_user_id: null, effective_rating_cached: 1111 }),
-  makePlayer({ player: 'p-2', linked_user_id: 'u-2', effective_rating_cached: 1222 }),
-  makePlayer({ player: 'p-3', linked_user_id: 'u-3', effective_rating_cached: 1000 }),
-  makePlayer({ player: 'p-4', linked_user_id: 'u-4', effective_rating_cached: 1050 }),
-  makePlayer({ player: 'p-5', linked_user_id: 'u-5', effective_rating_cached: 990 }),
+  makePlayer({ player: 'u-1', linked_user_id: null }),
+  makePlayer({ player: 'p-2', linked_user_id: 'u-2' }),
+  makePlayer({ player: 'p-3', linked_user_id: 'u-3' }),
+  makePlayer({ player: 'p-4', linked_user_id: 'u-4' }),
+  makePlayer({ player: 'p-5', linked_user_id: 'u-5' }),
 ];
+// Hub indexes come from games.player_strengths (hidden from players, readable for constellations).
+const STRENGTHS = new Map([['u-1', 1111], ['p-2', 1222], ['p-3', 1000], ['p-4', 1050], ['p-5', 990], ['g-1', 1333]]);
+const LEVELS = {
+  basic: { open: 1000, women: 750 },
+  intermediate: { open: 1100, women: 850 },
+  advanced: { open: 1250, women: 1000 },
+  contender: { open: 1400, women: 1150 },
+};
 
 const renderDialog = (users = USERS) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -67,6 +77,8 @@ beforeEach(() => {
   supabaseMock.respond = (q) => (q.table === 'players' ? { data: PLAYERS, error: null } : { data: [], error: null });
   repo.reportScores.mockReset().mockResolvedValue({ data: 'match-id', error: null });
   repo.fetchGamesForEvent.mockReset().mockResolvedValue([]);
+  repo.fetchPlayerStrengths.mockReset().mockImplementation(async (ids: string[]) => new Map(ids.filter((id) => STRENGTHS.has(id)).map((id) => [id, STRENGTHS.get(id)!])));
+  repo.fetchStartLevels.mockReset().mockResolvedValue(LEVELS);
   vi.mocked(toast.success).mockReset();
 });
 
@@ -129,5 +141,29 @@ describe('ConstellationCreationDialog', () => {
     expect(screen.getByRole('button', { name: 'Runde 2 speichern' })).toBeInTheDocument();
     const matches = screen.getByRole('list', { name: 'Spiele' });
     expect(within(matches).getByText('Eve')).toBeInTheDocument();
+  });
+
+  test('guests who already played in this training come back into the list, attendees are not doubled', async () => {
+    const p = (id: string, linked_user_id: string | null, display_name: string | null) =>
+      makePlayer({ player: id, linked_user_id, display_name, gender: 'w' });
+    repo.fetchGamesForEvent.mockResolvedValue([
+      { created_at: '2026-12-01T18:00:00Z', a_player_1: p('u-1', null, null), a_player_2: p('g-1', null, 'Gina Gast'), b_player_1: p('p-3', 'u-3', 'Carla C'), b_player_2: p('p-4', 'u-4', 'Dan D') },
+    ]);
+    renderDialog();
+
+    const players = within((await screen.findByText('Spieler · 6/6')).closest('section') as HTMLElement);
+    expect(players.getByText('Gina Gast')).toBeInTheDocument();
+    expect(players.getByText('1333')).toBeInTheDocument();
+    expect(players.getAllByText('Alice Legacy')).toHaveLength(1);
+    expect(players.getByRole('button', { name: 'Gast hinzufügen' })).toBeInTheDocument();
+  });
+
+  test('a player without an index starts at the middle level and can get another one', async () => {
+    supabaseMock.respond = (q) => (q.table === 'players' ? { data: PLAYERS.slice(1), error: null } : { data: [], error: null });
+    renderDialog(USERS.slice(0, 2));
+
+    expect(await screen.findByText('1 Spieler hat noch keinen Index. Wähle die Spielstärke, sonst rechnen wir mit Intermediate.')).toBeInTheDocument();
+    const level = await screen.findByRole('combobox', { name: 'Spielstärke von Alice Legacy' });
+    await waitFor(() => expect(level).toHaveTextContent('Intermediate'));
   });
 });

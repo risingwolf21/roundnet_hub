@@ -47,7 +47,9 @@ insert into games.elo_config (id) values (1) on conflict (id) do nothing;
 -- Only admins change the formula (it was writable by every member before).
 revoke insert, update, delete on games.elo_config from authenticated;
 grant update (women_gap) on games.elo_config to authenticated;
-create policy elo_config_update_admin on games.elo_config as restrictive for update to authenticated
+-- The table only had the restrictive guests_blocked policy, so nobody could read or change it through the API.
+create policy elo_config_read on games.elo_config for select to authenticated using (true);
+create policy elo_config_update_admin on games.elo_config for update to authenticated
   using ((select public.authorize('games.admin'))) with check ((select public.authorize('games.admin')));
 
 -- ---------------------------------------------------------------------------------------------
@@ -346,7 +348,7 @@ on conflict (player) do nothing;
 -- ---------------------------------------------------------------------------------------------
 -- 7. Match creation: new guests get a start level, never a number
 -- ---------------------------------------------------------------------------------------------
-drop function if exists games.add_match_with_sets(uuid, numeric, uuid, numeric, uuid, numeric, uuid, numeric, json, uuid, uuid, boolean, json, boolean, json);
+drop function if exists games.add_match_with_sets(uuid, numeric, uuid, numeric, uuid, numeric, uuid, numeric, json, uuid, uuid, boolean, json, boolean, json, json);
 
 create or replace function games.add_match_with_sets(
   player_1a uuid, player_1a_level text,
@@ -359,7 +361,8 @@ create or replace function games.add_match_with_sets(
   rated boolean default true,
   player_names json default '{}'::json,
   is_public boolean default true,
-  spezi_set json default null
+  spezi_set json default null,
+  player_genders json default '{}'::json
 )
 returns uuid
 language plpgsql
@@ -389,8 +392,9 @@ begin
                           (player_1b, player_1b_level), (player_2b, player_2b_level)) v(id, level)
   loop
     if v_guest.id is not null and not exists (select 1 from games.players where player = v_guest.id) then
-      insert into games.players (player, display_name, start_level, matches_played)
+      insert into games.players (player, display_name, gender, start_level, matches_played)
       values (v_guest.id, nullif(player_names ->> v_guest.id::text, ''),
+              coalesce(nullif(player_genders ->> v_guest.id::text, ''), 'm'),
               case when v_guest.level in ('basic', 'intermediate', 'advanced', 'contender') then v_guest.level end, 0);
     end if;
   end loop;
@@ -414,8 +418,26 @@ begin
   return v_match_id;
 end;
 $$;
-revoke execute on function games.add_match_with_sets(uuid, text, uuid, text, uuid, text, uuid, text, json, uuid, uuid, boolean, json, boolean, json) from public, anon;
-grant execute on function games.add_match_with_sets(uuid, text, uuid, text, uuid, text, uuid, text, json, uuid, uuid, boolean, json, boolean, json) to authenticated, service_role;
+revoke execute on function games.add_match_with_sets(uuid, text, uuid, text, uuid, text, uuid, text, json, uuid, uuid, boolean, json, boolean, json, json) from public, anon;
+grant execute on function games.add_match_with_sets(uuid, text, uuid, text, uuid, text, uuid, text, json, uuid, uuid, boolean, json, boolean, json, json) to authenticated, service_role;
+
+-- Constellations: start index per RG division for guests and attendees without player data,
+-- replacing the RG-index percentiles of 20261217140000 (one set of levels everywhere).
+drop function if exists games.start_level_indexes();
+create or replace function games.start_levels()
+returns table (level text, open_index integer, women_index integer)
+language sql
+stable
+set search_path = ''
+as $$
+  select l.level,
+         round(games.start_index('m', null, null, l.level))::integer,
+         round(games.start_index('w', null, null, l.level))::integer
+    from unnest(array['basic', 'intermediate', 'advanced', 'contender']) with ordinality as l(level, ord)
+   order by l.ord;
+$$;
+revoke execute on function games.start_levels() from public, anon;
+grant execute on function games.start_levels() to authenticated, service_role;
 
 -- Guest merge created the target row with the old rating columns.
 create or replace function games.merge_guest_player(target_user_id uuid, guest_player_id uuid)

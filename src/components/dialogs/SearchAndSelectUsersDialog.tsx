@@ -21,13 +21,17 @@ type BasePayload = {
   /** When set, only these users can be picked (e.g. the members of a group). */
   onlyUsers?: string[];
   option: 'single' | 'multiple';
+  /** Players without an app account (e.g. guests in constellations), listed in their own section; picked ones come back as `{ id, name }`. */
+  guests?: { id: string; name: string }[];
 };
 
 type SearchAndSelectUserDialogProps = DialogProps<BasePayload, User[] | User | null>;
 
+const NO_GUESTS: { id: string; name: string }[] = [];
+
 const userName = (u: Pick<User, 'displayName' | 'name'>) => u.displayName || u.name || '?';
 
-const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, onlyUsers, option } }: SearchAndSelectUserDialogProps) => {
+const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, onlyUsers, option, guests = NO_GUESTS } }: SearchAndSelectUserDialogProps) => {
   const { t, i18n } = useTranslation();
   const { hasPerm } = useGrants();
   const multiple = option === 'multiple';
@@ -63,8 +67,10 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
       const letter = /\p{L}/u.test(first) ? first : '#';
       byLetter.set(letter, [...(byLetter.get(letter) ?? []), u]);
     }
-    return { letters: [...byLetter.entries()], total: sorted.length };
-  }, [users, search, i18n.resolvedLanguage]);
+    const lang = i18n.resolvedLanguage;
+    const matchingGuests = guests.filter((g) => !q || g.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name, lang));
+    return { letters: [...byLetter.entries()], guests: matchingGuests, total: sorted.length + matchingGuests.length };
+  }, [users, guests, search, i18n.resolvedLanguage]);
 
   const toggle = (id: string) =>
     setSelectedIds((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
@@ -106,7 +112,7 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
             />
           )}
 
-          {!isLoading && !isError && users.length === 0 && (
+          {!isLoading && !isError && users.length === 0 && guests.length === 0 && (
             <Empty className="mt-12">
               <EmptyHeader>
                 <EmptyMedia variant="icon"><Users /></EmptyMedia>
@@ -116,7 +122,7 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
             </Empty>
           )}
 
-          {!isLoading && !isError && users.length > 0 && sections.total === 0 && (
+          {!isLoading && !isError && users.length + guests.length > 0 && sections.total === 0 && (
             <Empty className="mt-8">
               <EmptyHeader>
                 <EmptyMedia variant="icon"><SearchX /></EmptyMedia>
@@ -171,6 +177,48 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
               })}
             </section>
           ))}
+
+          {!isLoading && !isError && sections.guests.length > 0 && (
+            <section className="flex flex-col gap-2">
+              <ListSectionHeader title={t('search.picker.guests')} count={sections.guests.length} />
+              {sections.guests.map((guest) => {
+                const selected = selectedIds.includes(guest.id);
+                const pickGuest = () => (multiple ? toggle(guest.id) : onClose(guest as User));
+                return (
+                  <Item
+                    key={guest.id}
+                    variant="outline"
+                    role={multiple ? 'checkbox' : 'button'}
+                    aria-checked={multiple ? selected : undefined}
+                    tabIndex={0}
+                    className={cn('cursor-pointer', selected && 'border-primary bg-primary/5')}
+                    onClick={pickGuest}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        pickGuest();
+                      }
+                    }}
+                  >
+                    <ItemMedia>
+                      <Avatar className="size-11">
+                        <AvatarFallback>{getInitials(guest.name).slice(0, 2)}</AvatarFallback>
+                      </Avatar>
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle className="min-w-0"><span className="truncate">{guest.name}</span></ItemTitle>
+                      <ItemDescription>{t('search.picker.guest')}</ItemDescription>
+                    </ItemContent>
+                    {multiple && (
+                      <ItemActions>
+                        <Checkbox checked={selected} tabIndex={-1} aria-hidden className="pointer-events-none size-5" />
+                      </ItemActions>
+                    )}
+                  </Item>
+                );
+              })}
+            </section>
+          )}
         </DialogBody>
 
         {multiple && (
@@ -178,7 +226,7 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
             <Button
               className="w-full"
               disabled={selectedIds.length === 0}
-              onClick={() => onClose(users.filter((u) => selectedIds.includes(u.id)))}
+              onClick={() => onClose([...users, ...(guests as User[])].filter((u) => selectedIds.includes(u.id)))}
             >
               {selectedIds.length === 0
                 ? t('search.picker.selectSome')

@@ -651,6 +651,7 @@ export type Database = {
           player_2a_level: string | null
           player_2b: string
           player_2b_level: string | null
+          player_genders?: Json
           player_names?: Json
           rated?: boolean
           spezi_set?: Json
@@ -685,6 +686,10 @@ export type Database = {
           p_player_id: string
         }
         Returns: string
+      }
+      guest_players: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["games"]["Tables"]["players"]["Row"][]
       }
       is_match_participant: {
         Args: {
@@ -760,6 +765,14 @@ export type Database = {
           p_rg_open_index: number | null
         }
         Returns: string
+      }
+      start_levels: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          level: string
+          open_index: number
+          women_index: number
+        }[]
       }
       team_category: {
         Args: {

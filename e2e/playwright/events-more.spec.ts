@@ -88,6 +88,30 @@ test.describe('Events – Prüfungen & Serien', () => {
     expect(data ?? []).toEqual([]);
   });
 
+  test('start time is picked in 5-minute steps and the end time follows', { annotation: flow('events.time') }, async ({ page }) => {
+    const title = `E2E Uhrzeit ${stamp}`;
+    await signIn(page, EMAIL);
+    await openCreate(page);
+    await page.locator('#event-title').fill(title);
+    await page.locator('#event-description').fill('Uhrzeit aus dem E2E-Test');
+    await page.getByText('Keine Gruppe gewählt').click();
+    await page.getByText(GROUP_NAME, { exact: true }).click();
+
+    const start = page.locator('[data-slot="time-picker"]').filter({ has: page.locator('#event-starttime') });
+    const minutes = start.getByLabel('Minuten');
+    await expect(minutes.locator('option')).toHaveText(['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']);
+    await page.locator('#event-starttime').selectOption('19');
+    await minutes.selectOption('45');
+    await page.getByRole('button', { name: 'Event erstellen' }).click();
+    await expect(page.getByText('Event wurde erstellt')).toBeVisible();
+
+    await expect.poll(async () => (await occurrences(title)).length).toBe(1);
+    const { data } = await admin.from('events').select('startingDateTime, endDateTime').eq('group', GROUP).eq('title', title).single();
+    const startAt = new Date(data!.startingDateTime);
+    expect([startAt.getHours(), startAt.getMinutes()]).toEqual([19, 45]);
+    expect(+new Date(data!.endDateTime)).toBeGreaterThan(+startAt);
+  });
+
   test('a fortnightly series has occurrences 14 days apart', { annotation: flow('events.create.recurring') }, async ({ page }) => {
     await signIn(page, EMAIL);
     await createSeries(page, BI, 'Alle 2 Wochen');

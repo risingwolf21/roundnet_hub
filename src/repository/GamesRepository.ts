@@ -1,3 +1,4 @@
+import type { StartLevel, StartLevelIndexes } from '@/features/games/startLevels';
 import { supabase } from '@/lib/supabase';
 import { GamesTable } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
@@ -30,6 +31,20 @@ export const GamesRepository = {
     return result.data ?? [];
   },
 
+  /** Guest players (no app account) with a name who played at least one match, e.g. to take them over in constellations. */
+  async fetchGuestPlayers() {
+    const result = await supabase.schema('games').rpc('guest_players').throwOnError();
+    return result.data ?? [];
+  },
+
+  /** Start index per RG division (open and women) for players without an RG index. */
+  async fetchStartLevels(): Promise<StartLevelIndexes> {
+    const result = await supabase.schema('games').rpc('start_levels').throwOnError();
+    return Object.fromEntries(
+      (result.data ?? []).map((x) => [x.level as StartLevel, { open: x.open_index, women: x.women_index }])
+    ) as StartLevelIndexes;
+  },
+
   async fetchAvailablePlayers(): Promise<(PlayerWithSimpleUser | Player)[]> {
     const [{ data: simpleUsers }, { data: linkedPlayers }, { data: guestPlayers }] = await Promise.all([
       fetchSimpleUser(),
@@ -56,7 +71,7 @@ export const GamesRepository = {
 
   async reportScores(
     {
-      sets, team_a, team_b, event, created_by, rated, is_public, player_names
+      sets, team_a, team_b, event, created_by, rated, is_public, player_names, player_genders
     }: {
       sets: { team_a_score: number; team_b_score: number }[],
       team_a: {
@@ -77,7 +92,9 @@ export const GamesRepository = {
       created_by?: string,
       rated?: boolean,
       is_public?: boolean,
-      player_names?: { [key: string]: string }
+      player_names?: { [key: string]: string },
+      /** Gender ('m' / 'w') of players the match creates, e.g. guests from constellations. */
+      player_genders?: { [key: string]: string }
     }
   ): Promise<PostgrestSingleResponse<string>> {
     return supabase
@@ -96,7 +113,8 @@ export const GamesRepository = {
         created_by,
         rated,
         is_public,
-        player_names
+        player_names,
+        player_genders
       })
       .throwOnError();
   },

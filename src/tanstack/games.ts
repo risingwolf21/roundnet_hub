@@ -15,6 +15,13 @@ export const gamesKeys = {
   strengths: (playerIds: string[]) => [...gamesKeys.all, 'strengths', ...[...playerIds].sort()] as const,
 };
 
+export const useStartLevels = () =>
+  useQuery({
+    queryKey: [...gamesKeys.all, 'startLevels'],
+    queryFn: () => GamesRepository.fetchStartLevels(),
+    staleTime: 60 * 60 * 1000,
+  });
+
 export const useRanking = () =>
   useQuery({
     queryKey: gamesKeys.ranking(),

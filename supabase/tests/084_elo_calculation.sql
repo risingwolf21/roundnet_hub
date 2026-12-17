@@ -1,7 +1,7 @@
 -- 20261217150000_hidden_hub_index: one hidden Hub index per player (docs/plans/index-rework).
 -- Driven only through the games API: players, matches and sets in, Hub index / history / ranking out.
 BEGIN;
-SELECT plan(37);
+SELECT plan(41);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
@@ -176,6 +176,20 @@ SELECT ok((SELECT ranked AND "position" IS NOT NULL AND tier IS NULL FROM games.
   'ranked with 5 rated matches; no tier while the category has fewer than 10 ranked players');
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
+
+-- Formula settings: everyone reads them (start levels), only games.admin changes the women gap.
+SELECT tests.create_supabase_user('hub_admin', 'hub_admin@hub.local');
+INSERT INTO public.user_direct_grants("user", kind, key) VALUES (tests.get_supabase_uid('hub_admin'), 'perm', 'games.admin');
+SELECT tests.authenticate_as('hub_viewer');
+SELECT is((SELECT women_gap FROM games.elo_config WHERE id = 1), 250::numeric, 'members read the women gap');
+UPDATE games.elo_config SET women_gap = 1 WHERE id = 1;
+SELECT throws_ok($$ UPDATE games.elo_config SET k_new = 1 WHERE id = 1 $$, '42501', NULL, 'members cannot change the K factors');
+SELECT tests.authenticate_as('hub_admin');
+UPDATE games.elo_config SET women_gap = 300 WHERE id = 1;
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+SELECT is((SELECT women_gap FROM games.elo_config WHERE id = 1), 300::numeric, 'games.admin changes the women gap, members do not');
+SELECT is((SELECT women_index FROM games.start_levels() WHERE level = 'basic'), 700, 'start levels follow the women gap');
 
 SELECT * FROM finish();
 ROLLBACK;
