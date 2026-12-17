@@ -85,6 +85,46 @@ K(player)    = 40 if rated_matches(player) < 10 else 20
 6. **Tests.** pgTAP at the games DB API seam. Playwright for the start level, category, leaderboard tabs and guest picker. Update the existing games and profile specs.
 7. **Release.** Run the replay once per tenant, **only with Karl's go**.
 
+## Built (2026-12-17)
+
+| Ranking, Open | Ranking, Women | Game history |
+|---|---|---|
+| ![ranking open](./01-ranking-open.png) | ![ranking women](./02-ranking-women.png) | ![game history](./03-game-history.png) |
+
+| Match page | Profile: category and skill level |
+|---|---|
+| ![match page](./04-match-page.png) | ![profile settings](./05-profile-ranking-settings.png) |
+
+Screenshots use the local demo seed plus a few extra matches (360 px).
+
+### Where the build differs from or adds to the plan
+
+- **The Hub index lives in its own table** (`games.player_strength`), without grants. Players reach it
+  only through `games.ranking()` (rank, tier, form) and `games.player_strengths()` (constellation
+  rights or `games.admin`). The history keeps its point values, but players can only read the
+  direction column.
+- **One set of start levels.** Today's constellation guests (PR 206) used three levels from RG-index
+  percentiles. They now use the four RG divisions too (`games.start_levels()` replaces
+  `start_level_indexes()`), with the women gap for women. Level labels are the RG division names.
+- **Match page:** the "Index" card is now "Wertung" with one arrow per player. The admin cards
+  ("ELO anwenden" and the point breakdown) are gone: every result is applied by the trigger, and
+  the numbers are hidden.
+- **Admins:** `games.admin` changes a player's start level in the user editor and the women gap
+  on the Playerzone admin page. A new women gap replays every match.
+- **`elo_config`** had only the restrictive guest policy, so nobody could read or change it through
+  the API. It now has a read policy and an update policy for `games.admin`.
+- **Score entry:** the guest dialog asks for a skill level instead of an index, for everyone (the
+  number field needed `games.create.guest-player.with_index`, which is now unused).
+
+## Release checklist
+
+1. Merge, release to production (migration runs on both tenants).
+2. Until the replay runs, every Hub index equals its start index and the old history stays as it is.
+3. Reload all Playerzone data (admin → Playerzone) so women get their open index. A woman's first
+   open index replays the history by itself.
+4. **With Karl's go, per tenant:** `select games.recompute_all_elo_from_scratch();` (a few seconds
+   with today's data).
+
 ## Open questions
 
 None. The interview is complete.
