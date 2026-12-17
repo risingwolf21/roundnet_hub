@@ -283,6 +283,35 @@ test.describe('Spiele', () => {
     await expect(page.getByRole('switch', { name: `${GUEST} spielt mit` })).toBeVisible();
   });
 
+  test('a new guest gets the skill level picked while entering a match', { annotation: flow('games.report.guest') }, async ({ page }) => {
+    await grantUser(admin, ids.ME, { perms: ['games.create.guest-player'] });
+    const guest = `Gustav${stamp}`;
+    await signIn(page, P.ME.email);
+    await page.goto('/matches/list');
+    await page.getByRole('button', { name: 'Spiel eintragen' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Spiel erstellen' });
+    await dialog.locator('[data-slot="item"]').nth(1).click();
+    await page.getByRole('dialog').last().getByRole('button', { name: 'Erstellen', exact: true }).click();
+    const create = page.getByRole('dialog', { name: 'Gastspieler erstellen' });
+    await create.locator('#name').fill(guest);
+    await create.getByRole('combobox', { name: 'Spielstärke' }).click();
+    await page.getByRole('option', { name: 'Advanced' }).click();
+    await create.getByRole('button', { name: 'Speichern' }).click();
+    await expect(dialog.getByText(guest, { exact: true })).toBeVisible();
+    await pickPlayer(page, 2, P.MATE.name);
+    await pickPlayer(page, 3, P.OPP2.name);
+
+    const scores = dialog.locator('input[type="number"]');
+    if ((await scores.count()) < 2) await dialog.getByRole('button', { name: /Satz/ }).first().click();
+    await scores.nth(0).fill('21');
+    await scores.nth(1).fill('12');
+    await dialog.getByRole('button', { name: 'Speichern' }).click();
+
+    // The guest player is created with the picked level, which sets their start index.
+    await expect.poll(async () => (await admin.schema('games').from('players').select('start_level')
+      .eq('display_name', guest).is('linked_user_id', null)).data).toEqual([{ start_level: 'advanced' }]);
+  });
+
   test.afterAll(async () => {
     try {
       if (matchId) {

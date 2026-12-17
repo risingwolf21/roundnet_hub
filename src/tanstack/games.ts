@@ -1,5 +1,6 @@
 import { queryClient } from '@/lib/queryClient';
-import { GamesRepository } from '@/repository/GamesRepository';
+import { StartLevel } from '@/features/games/startLevels';
+import { GamesRepository, MatchTeam } from '@/repository/GamesRepository';
 import { GamesTable, UserWithGroups } from '@/types/supabaseTypes';
 import { formatDateToDatabase } from '@/utils';
 import { captureException } from '@sentry/react';
@@ -12,7 +13,6 @@ export const gamesKeys = {
   players: () => [...gamesKeys.all, 'players'] as const,
   playerMatches: (player_id: string) => [...gamesKeys.players(), player_id, 'matches'] as const,
   ranking: () => [...gamesKeys.all, 'ranking'] as const,
-  strengths: (playerIds: string[]) => [...gamesKeys.all, 'strengths', ...[...playerIds].sort()] as const,
 };
 
 export const useStartLevels = () =>
@@ -26,14 +26,6 @@ export const useRanking = () =>
   useQuery({
     queryKey: gamesKeys.ranking(),
     queryFn: () => GamesRepository.fetchRanking(),
-  });
-
-/** Hub index per player id; only for people allowed to build constellations. */
-export const usePlayerStrengths = (playerIds: string[], enabled = true) =>
-  useQuery({
-    queryKey: gamesKeys.strengths(playerIds),
-    queryFn: () => GamesRepository.fetchPlayerStrengths(playerIds),
-    enabled: enabled && playerIds.length > 0,
   });
 
 export const useWomenGap = () =>
@@ -52,7 +44,7 @@ export const useUpdateWomenGap = () =>
 export const useAdminSetStartLevel = () =>
   useMutation({
     meta: { suppressErrorToast: true },
-    mutationFn: ({ playerId, level }: { playerId: string; level: string | null }) =>
+    mutationFn: ({ playerId, level }: { playerId: string; level: StartLevel | null }) =>
       GamesRepository.adminSetStartLevel(playerId, level),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['player_data'] }),
   });
@@ -113,20 +105,8 @@ export const useCreateMatch = () =>
       spezi_set,
     }: {
       sets: { team_a_score: number; team_b_score: number }[];
-      team_a: {
-        player_1: string;
-        player_1_level?: string | null;
-        player_2: string;
-        player_2_level?: string | null;
-        name: string;
-      };
-      team_b: {
-        player_1: string;
-        player_1_level?: string | null;
-        player_2: string;
-        player_2_level?: string | null;
-        name: string;
-      };
+      team_a: MatchTeam;
+      team_b: MatchTeam;
       event?: string;
       rating_enabled: boolean;
       is_public: boolean;

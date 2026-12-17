@@ -16,7 +16,7 @@ The single hidden number the app uses for a player's strength, on the open RG sc
 _Avoid_: KA index, internal index, effective rating, Elo
 
 **Start index**:
-The Hub index a player has before their first rated match: their open RG index; for a woman without one, her women RG index minus the women gap; without any RG index, the value of their start level.
+The Hub index a player has before their first rated match: the RG index on their Playerzone profile (for a woman her women RG index, minus the women gap; her open RG index is never used); without an RG index, the value of their start level.
 _Avoid_: seed, initial rating
 
 **Start level**:

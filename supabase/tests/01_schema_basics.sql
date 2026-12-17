@@ -27,8 +27,8 @@ SELECT
 SELECT
   has_table (
     'games',
-    'player_strength',
-    'games.player_strength exists'
+    'hub_index',
+    'games.hub_index exists'
   );
 
 -- Wichtige Views vorhanden?

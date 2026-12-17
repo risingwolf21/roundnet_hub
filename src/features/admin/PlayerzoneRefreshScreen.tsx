@@ -10,6 +10,7 @@ import { usePlayerzoneStats, useRefreshPlayerzoneBatch } from '@/tanstack/player
 import { captureException } from '@sentry/react';
 import { CircleCheck, RefreshCw, TriangleAlert, Venus } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { FieldHint } from '@/features/events/dialogs/EventFormParts';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
@@ -33,24 +34,27 @@ type Run = {
   error: boolean;
 };
 
-/** The women gap of the Hub index: women without an open RG index start with their women index minus this. */
+/** The women gap of the Hub index: women start with their women index (or start level) minus this. */
 const WomenGapCard = () => {
   const { t } = useTranslation();
   const dialogs = useDialogs();
   const gap = useWomenGap();
   const update = useUpdateWomenGap();
   const [value, setValue] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const current = value ?? (gap.data != null ? String(gap.data) : '');
   const parsed = Number.parseInt(current, 10);
   const valid = Number.isInteger(parsed) && parsed >= 0 && parsed <= 1000;
   const changed = gap.data != null && parsed !== gap.data;
 
   const save = async () => {
+    setSubmitted(true);
     if (!valid || !changed) return;
     if (!(await dialogs.confirm(t('admin.playerzone.womenGapConfirm', { gap: parsed })))) return;
     update.mutateAsync(parsed).then(
       () => {
         setValue(null);
+        setSubmitted(false);
         toast.success(t('admin.playerzone.womenGapSaved'));
       },
       (error) => toast.error(t('admin.playerzone.womenGapError', { error: errorReason(error) }))
@@ -75,6 +79,7 @@ const WomenGapCard = () => {
         />
       ) : (
         <form
+          noValidate
           className="flex items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
@@ -92,10 +97,16 @@ const WomenGapCard = () => {
               value={current}
               disabled={gap.isLoading || update.isPending}
               onChange={(e) => setValue(e.target.value)}
-              aria-invalid={!valid && current !== ''}
+              aria-invalid={submitted && !valid}
+              aria-describedby="women-gap-hint"
             />
+            {submitted && !valid && (
+              <FieldHint error>
+                <span id="women-gap-hint">{t('admin.playerzone.womenGapInvalid')}</span>
+              </FieldHint>
+            )}
           </div>
-          <Button type="submit" variant="outline" disabled={!valid || !changed || update.isPending}>
+          <Button type="submit" variant="outline" disabled={!changed || update.isPending}>
             {t('common.save')}
           </Button>
         </form>

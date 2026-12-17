@@ -27,6 +27,7 @@ export type RosterPlayer = {
   /** Player id; for users without a player yet their user id, for typed-in guests a new id (the match RPC then creates the player). */
   id: string;
   name: string;
+  /** The Hub index (named like the generator's input; also kept in sessions stored on the device). */
   rating: number;
   gender: string;
   /** No player data yet: the trainer picks a start level, which sets `rating`. */
@@ -152,8 +153,8 @@ export const ConstellationsBoard = ({
   /** Guests who already played and are not in the roster yet. */
   const fetchGuests = async () => {
     const guests = (await GamesRepository.fetchGuestPlayers()).filter((g) => !roster.some((r) => r.id === g.player));
-    const strengths = await GamesRepository.fetchPlayerStrengths(guests.map((g) => g.player));
-    return guests.map((g) => guestToRoster(g, strengths));
+    const hubIndexes = await GamesRepository.fetchHubIndexes(guests.map((g) => g.player));
+    return guests.map((g) => guestToRoster(g, hubIndexes));
   };
 
   const addPlayers = async () => {
@@ -628,11 +629,11 @@ export async function saveRoundMatches(
 /** A guest player (no app account) who already played, with their Hub index. */
 export const guestToRoster = (
   g: { player: string; display_name: string | null; gender: string | null },
-  strengths: Map<string, number>
+  hubIndexes: Map<string, number>
 ): RosterPlayer => ({
   id: g.player,
   name: g.display_name ?? '',
-  rating: strengths.get(g.player) ?? 1000,
+  rating: hubIndexes.get(g.player) ?? 1000,
   gender: g.gender ?? 'm',
   missing: false,
   guest: true,
@@ -643,14 +644,14 @@ export const guestToRoster = (
 /** Players of the given users, rated by their Hub index; users without player data get a start level. */
 export async function fetchRoster(users: { id: string; name: string }[]): Promise<RosterPlayer[]> {
   const players = await GamesRepository.fetchPlayersOfUsers(users.map((u) => u.id));
-  const strengths = await GamesRepository.fetchPlayerStrengths(players.map((p) => p.player));
+  const hubIndexes = await GamesRepository.fetchHubIndexes(players.map((p) => p.player));
   return users
     .map((u) => {
       const p = players.find((x) => userIdOfPlayer(x) === u.id);
       return {
         id: p?.player ?? u.id,
         name: u.name,
-        rating: (p && strengths.get(p.player)) ?? 1000,
+        rating: (p && hubIndexes.get(p.player)) ?? 1000,
         gender: p?.gender ?? 'm',
         missing: !p,
         active: true,

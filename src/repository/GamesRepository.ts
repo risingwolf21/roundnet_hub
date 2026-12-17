@@ -4,6 +4,15 @@ import { GamesTable } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
 import { fetchSimpleUser } from './UserRepository';
 
+/** One side of a new match; the levels are only used when the match creates a guest. */
+export type MatchTeam = {
+  player_1: string;
+  player_1_level?: StartLevel | null;
+  player_2: string;
+  player_2_level?: StartLevel | null;
+  name: string;
+};
+
 export const fetchMatch = () =>
   supabase.schema('games').from('match').select(`
       *,
@@ -74,20 +83,8 @@ export const GamesRepository = {
       sets, team_a, team_b, event, created_by, rated, is_public, player_names, player_genders
     }: {
       sets: { team_a_score: number; team_b_score: number }[],
-      team_a: {
-        player_1: string;
-        player_1_level?: string | null;
-        player_2: string;
-        player_2_level?: string | null;
-        name: string;
-      },
-      team_b: {
-        player_1: string;
-        player_1_level?: string | null;
-        player_2: string;
-        player_2_level?: string | null;
-        name: string;
-      },
+      team_a: MatchTeam,
+      team_b: MatchTeam,
       event?: string,
       created_by?: string,
       rated?: boolean,
@@ -126,13 +123,13 @@ export const GamesRepository = {
   },
 
   /** The hidden Hub index, only for people who build constellations (checked in the database). */
-  async fetchPlayerStrengths(playerIds: string[]) {
+  async fetchHubIndexes(playerIds: string[]) {
     if (playerIds.length === 0) return new Map<string, number>();
-    const result = await supabase.schema('games').rpc('player_strengths', { p_players: playerIds }).throwOnError();
+    const result = await supabase.schema('games').rpc('hub_indexes', { p_players: playerIds }).throwOnError();
     return new Map((result.data ?? []).map((x) => [x.player, Number(x.hub_index)]));
   },
 
-  async adminSetStartLevel(playerId: string, level: string | null) {
+  async adminSetStartLevel(playerId: string, level: StartLevel | null) {
     await supabase.schema('games').rpc('admin_set_start_level', { p_player: playerId, p_level: level }).throwOnError();
   },
 
@@ -221,20 +218,8 @@ export const GamesRepository = {
 
   async createMatchWithSets(params: {
     sets: { team_a_score: number; team_b_score: number }[];
-    team_a: {
-      player_1: string;
-      player_1_level?: string | null;
-      player_2: string;
-      player_2_level?: string | null;
-      name: string;
-    };
-    team_b: {
-      player_1: string;
-      player_1_level?: string | null;
-      player_2: string;
-      player_2_level?: string | null;
-      name: string;
-    };
+    team_a: MatchTeam;
+    team_b: MatchTeam;
     event?: string;
     rated: boolean;
     is_public: boolean;

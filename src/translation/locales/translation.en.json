@@ -1603,7 +1603,12 @@
       "noData": "{{name}} has no stats yet.",
       "rankingOpen": "Rank Open",
       "rankingWomen": "Rank Women",
-      "tier": "Tier"
+      "tier": "Tier",
+      "rankOf": "#{{position}} of {{count}}",
+      "provisional": "Provisional",
+      "provisionalMatches_one": "{{count}} more match to a rank",
+      "provisionalMatches_other": "{{count}} more matches to a rank",
+      "provisionalRecent": "Needs a match in the last 180 days"
     },
     "avatarErrors": {
       "uploadFailed": "Error uploading the image",
@@ -1682,7 +1687,8 @@
       },
       "womenGap": "Women index gap",
       "womenGapLabel": "Gap in points",
-      "womenGapDescription": "Women without an open index start the Hub rating at their women index minus this gap, women without an RG index at their skill level minus this gap. Measured on 17 Dec 2026: 246 (7 players with both indexes).",
+      "womenGapInvalid": "Enter a whole number from 0 to 1000.",
+      "womenGapDescription": "Women start the Hub rating at their women index minus this gap, women without an RG index at their skill level minus this gap. Measured on 17 Dec 2026: 246 (7 players with both indexes).",
       "womenGapConfirm": "Set the gap to {{gap}}? All matches are rated again afterwards.",
       "womenGapSaved": "Gap saved, all matches are rated again.",
       "womenGapError": "Could not save the gap: {{error}}",

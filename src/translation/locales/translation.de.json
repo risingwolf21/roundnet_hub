@@ -1603,7 +1603,12 @@
       "noData": "{{name}} hat noch keine Statistiken.",
       "rankingOpen": "Rang Open",
       "rankingWomen": "Rang Frauen",
-      "tier": "Stufe"
+      "tier": "Stufe",
+      "rankOf": "#{{position}} von {{count}}",
+      "provisional": "Vorläufig",
+      "provisionalMatches_one": "Noch {{count}} Spiel bis zum Rang",
+      "provisionalMatches_other": "Noch {{count}} Spiele bis zum Rang",
+      "provisionalRecent": "Ein Spiel in den letzten 180 Tagen fehlt"
     },
     "avatarErrors": {
       "uploadFailed": "Fehler beim Hochladen des Bildes",
@@ -1682,7 +1687,8 @@
       },
       "womenGap": "Abstand Frauen-Index",
       "womenGapLabel": "Abstand in Punkten",
-      "womenGapDescription": "Frauen ohne Open-Index starten in der Hub-Wertung mit ihrem Frauen-Index minus diesem Abstand, Frauen ohne RG-Index mit ihrer Spielstärke minus diesem Abstand. Gemessen am 17.12.2026: 246 (7 Spielerinnen mit beiden Indizes).",
+      "womenGapInvalid": "Bitte eine ganze Zahl von 0 bis 1000 eingeben.",
+      "womenGapDescription": "Frauen starten in der Hub-Wertung mit ihrem Frauen-Index minus diesem Abstand, Frauen ohne RG-Index mit ihrer Spielstärke minus diesem Abstand. Gemessen am 17.12.2026: 246 (7 Spielerinnen mit beiden Indizes).",
       "womenGapConfirm": "Abstand auf {{gap}} setzen? Alle Spiele werden danach neu gewertet.",
       "womenGapSaved": "Abstand gespeichert, alle Spiele sind neu gewertet.",
       "womenGapError": "Abstand konnte nicht gespeichert werden: {{error}}",

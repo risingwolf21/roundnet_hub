@@ -58,20 +58,18 @@ create policy elo_config_update_admin on games.elo_config for update to authenti
 alter table games.players
   drop column ka_index,
   drop column effective_rating_cached,
-  -- Women's open RG index (the profile badge, rg_index, is their women index). Null for men.
-  add column rg_open_index numeric,
   add column start_level text check (start_level in ('basic', 'intermediate', 'advanced', 'contender')),
   -- null = preselected from gender (see games.ranking_category_of)
   add column ranking_category text check (ranking_category in ('open', 'women'));
 
 -- Not readable by players (no grants, RLS on without policies): only security definer functions.
-create table games.player_strength (
+create table games.hub_index (
   player uuid primary key references games.players (player) on update cascade on delete cascade,
   hub_index numeric not null
 );
-alter table games.player_strength enable row level security;
-revoke all on games.player_strength from anon, authenticated;
-create policy guests_blocked on games.player_strength as restrictive to authenticated
+alter table games.hub_index enable row level security;
+revoke all on games.hub_index from anon, authenticated;
+create policy guests_blocked on games.hub_index as restrictive to authenticated
   using (not (select public.is_guest())) with check (not (select public.is_guest()));
 
 -- History: the point values stay internal, players only get the direction.
@@ -103,16 +101,16 @@ as $$
   end::numeric;
 $$;
 
--- Open RG index; a woman without one: women RG index - women gap; without RG: division value
--- (minus the women gap for women).
-create or replace function games.start_index(p_gender text, p_rg_index numeric, p_rg_open_index numeric, p_start_level text)
+-- The RG index of the profile badge (for women their women index) or, without one, the division
+-- value; for women minus the women gap. A woman's open index is not used, so playing open
+-- tournaments never lowers her start.
+create or replace function games.start_index(p_gender text, p_rg_index numeric, p_start_level text)
 returns numeric
 language sql
 stable
 set search_path = ''
 as $$
   select case
-    when p_rg_open_index > 0 then p_rg_open_index
     when p_rg_index > 0 then p_rg_index - case when p_gender = 'w' then c.women_gap else 0 end
     else games.division_value(p_start_level) - case when p_gender = 'w' then c.women_gap else 0 end
   end
@@ -121,13 +119,13 @@ $$;
 
 -- Where the start index comes from; a new source means a full replay, a changed value of the same
 -- RG source means an RG shift.
-create or replace function games.start_source(p_rg_index numeric, p_rg_open_index numeric)
+create or replace function games.start_source(p_rg_index numeric)
 returns text
 language sql
 immutable
 set search_path = ''
 as $$
-  select case when p_rg_open_index > 0 then 'open' when p_rg_index > 0 then 'rg' else 'level' end;
+  select case when p_rg_index > 0 then 'rg' else 'level' end;
 $$;
 
 create or replace function games.ranking_category_of(p_category text, p_gender text)
@@ -173,9 +171,19 @@ begin
 
   select * into m from games.match where id = p_match;
 
+  -- Sets of an older match changed (edit or delete): later matches were rated on the old result,
+  -- so replay everything. The usual case, a correction of the latest match, stays a quick undo.
+  if m.id is not null and exists (
+    select 1 from games.elo_history h join games.match lm on lm.id = h.match
+     where h.kind = 'match' and (lm.created_at, lm.id) > (m.created_at, m.id)
+  ) then
+    perform games.recompute_all_elo_from_scratch();
+    return;
+  end if;
+
   -- Undo an earlier calculation of this match (sets edited or deleted, match deleted).
   for hist in select * from games.elo_history where match = p_match loop
-    update games.player_strength set hub_index = hub_index - hist.delta where player = hist."user";
+    update games.hub_index set hub_index = hub_index - hist.delta where player = hist."user";
     update games.players set matches_played = greatest(coalesce(matches_played, 0) - 1, 0) where player = hist."user";
   end loop;
   delete from games.elo_history where match = p_match;
@@ -197,8 +205,8 @@ begin
   -- Set share: 2:0 = 1, 2:1 = 0.67, 1:1 = 0.5. Points inside sets don't count.
   v_share_a := v_sets_a::numeric / v_total;
 
-  select avg(s.hub_index) into v_team_a from games.player_strength s where s.player in (m.a_player_1, m.a_player_2);
-  select avg(s.hub_index) into v_team_b from games.player_strength s where s.player in (m.b_player_1, m.b_player_2);
+  select avg(s.hub_index) into v_team_a from games.hub_index s where s.player in (m.a_player_1, m.a_player_2);
+  select avg(s.hub_index) into v_team_b from games.hub_index s where s.player in (m.b_player_1, m.b_player_2);
   v_expected_a := 1.0 / (1.0 + power(10.0, (v_team_b - v_team_a) / 400.0));
 
   for pl in
@@ -209,7 +217,7 @@ begin
                 then v_share_a - v_expected_a
                 else (1 - v_share_a) - (1 - v_expected_a) end as surprise
       from games.players p
-      join games.player_strength s on s.player = p.player
+      join games.hub_index s on s.player = p.player
      where p.player in (m.a_player_1, m.a_player_2, m.b_player_1, m.b_player_2)
   loop
     -- Each player moves with their own K: newcomers fast, established partners unaffected by that.
@@ -220,7 +228,7 @@ begin
       (case when pl.played < cfg.new_player_matches then cfg.k_new else cfg.k_established end) * pl.surprise,
       'match'
     );
-    update games.player_strength
+    update games.hub_index
        set hub_index = hub_index + (case when pl.played < cfg.new_player_matches then cfg.k_new else cfg.k_established end) * pl.surprise
      where player = pl.player;
     update games.players set matches_played = pl.played + 1 where player = pl.player;
@@ -240,8 +248,8 @@ declare
 begin
   perform games.lock_ratings();
 
-  insert into games.player_strength (player, hub_index)
-  select p.player, games.start_index(p.gender, p.rg_index, p.rg_open_index, p.start_level)
+  insert into games.hub_index (player, hub_index)
+  select p.player, games.start_index(p.gender, p.rg_index, p.start_level)
     from games.players p
   on conflict (player) do update set hub_index = excluded.hub_index;
   update games.players set matches_played = 0 where coalesce(matches_played, 0) <> 0;
@@ -257,52 +265,53 @@ revoke execute on function games.recompute_all_elo_from_scratch() from public, a
 -- ---------------------------------------------------------------------------------------------
 -- 6. Keeping the Hub index in step with RG data and start levels
 -- ---------------------------------------------------------------------------------------------
-create or replace function games.trg_player_strength_insert()
+create or replace function games.trg_hub_index_insert()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
-  insert into games.player_strength (player, hub_index)
-  values (new.player, games.start_index(new.gender, new.rg_index, new.rg_open_index, new.start_level))
+  insert into games.hub_index (player, hub_index)
+  values (new.player, games.start_index(new.gender, new.rg_index, new.start_level))
   on conflict (player) do nothing;
   return null;
 end;
 $$;
 
-create trigger trg_player_strength_insert
+create trigger trg_hub_index_insert
   after insert on games.players
-  for each row execute function games.trg_player_strength_insert();
+  for each row execute function games.trg_hub_index_insert();
 
-create or replace function games.trg_player_strength_start_change()
+create or replace function games.trg_hub_index_start_change()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  v_old numeric := games.start_index(old.gender, old.rg_index, old.rg_open_index, old.start_level);
-  v_new numeric := games.start_index(new.gender, new.rg_index, new.rg_open_index, new.start_level);
+  v_old numeric := games.start_index(old.gender, old.rg_index, old.start_level);
+  v_new numeric := games.start_index(new.gender, new.rg_index, new.start_level);
 begin
-  if v_old = v_new then
+  if v_old = v_new
+     and games.start_source(old.rg_index) = games.start_source(new.rg_index) then
     return null;
   end if;
 
   perform games.lock_ratings();
 
   if coalesce(new.matches_played, 0) = 0 then
-    update games.player_strength set hub_index = v_new where player = new.player;
-  elsif games.start_source(old.rg_index, old.rg_open_index) = games.start_source(new.rg_index, new.rg_open_index)
-        and games.start_source(new.rg_index, new.rg_open_index) <> 'level'
+    update games.hub_index set hub_index = v_new where player = new.player;
+  elsif games.start_source(old.rg_index) = games.start_source(new.rg_index)
+        and games.start_source(new.rg_index) <> 'level'
         and old.gender is not distinct from new.gender then
     -- RG shift: official results count, app results are kept.
-    update games.player_strength set hub_index = hub_index + (v_new - v_old) where player = new.player;
+    update games.hub_index set hub_index = hub_index + (v_new - v_old) where player = new.player;
     insert into games.elo_history (match, "user", old_rating, new_rating, delta, kind)
     select null, new.player, s.hub_index - (v_new - v_old), s.hub_index, v_new - v_old, 'rg_update'
-      from games.player_strength s where s.player = new.player;
+      from games.hub_index s where s.player = new.player;
   else
-    -- New start source (first RG link, first open index, start level or gender change):
+    -- New start source (first RG link, RG ID removed, start level or gender change):
     -- replay everything, because this player's old results also moved their opponents.
     perform games.recompute_all_elo_from_scratch();
   end if;
@@ -310,38 +319,15 @@ begin
 end;
 $$;
 
-create trigger trg_player_strength_start_change
-  after update of rg_index, rg_open_index, start_level, gender on games.players
-  for each row execute function games.trg_player_strength_start_change();
+create trigger trg_hub_index_start_change
+  after update of rg_index, start_level, gender on games.players
+  for each row execute function games.trg_hub_index_start_change();
 
 -- Players may also pick their start level and ranking category (besides gender, rg_id, hide_rating).
 grant update (start_level, ranking_category) on games.players to authenticated;
 
--- A new RG ID also clears the open RG index until Playerzone is read again.
-create or replace function games.trg_players_reset_rg_data()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-begin
-  if current_user in ('authenticated', 'anon') then
-    new.rg_id := nullif(upper(btrim(new.rg_id)), '');
-    if new.rg_id is distinct from old.rg_id then
-      if new.rg_id is not null and new.rg_id !~ '^[A-Z]{3}[0-9]+$' then
-        raise exception 'Invalid RG ID: %', new.rg_id using errcode = '22023';
-      end if;
-      new.rg_index := null;
-      new.rg_open_index := null;
-      new.rg_avatar_url := null;
-      new.rg_fetch_error := null;
-    end if;
-  end if;
-  return new;
-end;
-$$;
-
-insert into games.player_strength (player, hub_index)
-select p.player, games.start_index(p.gender, p.rg_index, p.rg_open_index, p.start_level)
+insert into games.hub_index (player, hub_index)
+select p.player, games.start_index(p.gender, p.rg_index, p.start_level)
   from games.players p
 on conflict (player) do nothing;
 
@@ -431,8 +417,8 @@ stable
 set search_path = ''
 as $$
   select l.level,
-         round(games.start_index('m', null, null, l.level))::integer,
-         round(games.start_index('w', null, null, l.level))::integer
+         round(games.start_index('m', null, l.level))::integer,
+         round(games.start_index('w', null, l.level))::integer
     from unnest(array['basic', 'intermediate', 'advanced', 'contender']) with ordinality as l(level, ord)
    order by l.ord;
 $$;
@@ -503,7 +489,8 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- Ranking per category: rank and (from 10 ranked players on) tier, form arrow over 30 days.
 -- Ranked = at least 5 rated matches, one of them in the last 180 days. Players who hide their
--- rating are left out for everyone but themselves.
+-- rating are left out for everyone but themselves (positions and counts too: a hidden player sees
+-- their place among the listed players). Players without a rated match are not listed.
 create or replace function games.ranking()
 returns table (
   player_id uuid,
@@ -537,9 +524,9 @@ as $$
               where h."user" = p.player and h.kind = 'match' and m.created_at >= now() - interval '180 days'
            ) as ranked,
            (select sign(sum(h.delta))::smallint from games.elo_history h
-             where h."user" = p.player and h.created_at >= now() - interval '30 days') as form
+             where h."user" = p.player and h.kind = 'match' and h.created_at >= now() - interval '30 days') as form
       from games.players p
-      join games.player_strength s on s.player = p.player
+      join games.hub_index s on s.player = p.player
       left join public."user" u on u.id = p.linked_user_id
      where coalesce(p.matches_played, 0) > 0
   ),
@@ -550,6 +537,7 @@ as $$
            ntile(5) over (partition by b.category order by b.hub_index) as tile
       from base b
      where b.ranked
+       and (not b.hide_rating or (select auth.uid()) = coalesce(b.linked_user_id, b.player))
     window w as (partition by b.category order by b.hub_index desc)
   )
   select b.player, b.linked_user_id, b.name, b.avatar_url, b.category, b.matches_played, b.ranked,
@@ -566,7 +554,7 @@ revoke execute on function games.ranking() from public, anon;
 grant execute on function games.ranking() to authenticated;
 
 -- The hidden number, only for people who build constellations.
-create or replace function games.player_strengths(p_players uuid[])
+create or replace function games.hub_indexes(p_players uuid[])
 returns table (player uuid, hub_index numeric)
 language plpgsql
 stable
@@ -579,11 +567,11 @@ begin
           or coalesce(public.authorize('games.admin'), false)) then
     raise exception 'Keine Berechtigung' using errcode = '42501';
   end if;
-  return query select s.player, round(s.hub_index) from games.player_strength s where s.player = any (p_players);
+  return query select s.player, round(s.hub_index) from games.hub_index s where s.player = any (p_players);
 end;
 $$;
-revoke execute on function games.player_strengths(uuid[]) from public, anon;
-grant execute on function games.player_strengths(uuid[]) to authenticated;
+revoke execute on function games.hub_indexes(uuid[]) from public, anon;
+grant execute on function games.hub_indexes(uuid[]) to authenticated;
 
 -- Admins correct a player's start level.
 create or replace function games.admin_set_start_level(p_player uuid, p_level text)
@@ -614,7 +602,8 @@ select player,
        hide_rating,
        rg_fetch_error,
        linked_user_id,
-       start_level,
+       case when auth.uid() = coalesce(linked_user_id, player) or (select public.authorize('games.admin'))
+            then start_level end as start_level,
        games.ranking_category_of(ranking_category, gender) as ranking_category
   from games.players p;
 grant select on games.players_public to authenticated;
@@ -675,8 +664,8 @@ select m.id as match_id,
 grant select on games.user_matches to authenticated;
 
 -- Trigger functions are not callable through the API.
-revoke execute on function games.trg_player_strength_insert() from public, anon, authenticated;
-revoke execute on function games.trg_player_strength_start_change() from public, anon, authenticated;
+revoke execute on function games.trg_hub_index_insert() from public, anon, authenticated;
+revoke execute on function games.trg_hub_index_start_change() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- Sign-up: the optional start level arrives as auth metadata, like the RG ID (20261208090000).
@@ -718,7 +707,7 @@ begin
   return new;
 end;$function$;
 
--- A new women gap moves the start index of every woman without an open index: replay everything.
+-- A new women gap moves the start index of every woman: replay everything.
 create or replace function games.trg_elo_config_replay()
 returns trigger
 language plpgsql

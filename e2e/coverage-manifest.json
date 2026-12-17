@@ -19,6 +19,10 @@
           "boundary": true
         },
         {
+          "id": "auth.signup.level",
+          "title": "Registrierung ohne RG-ID: Spielstärke wählen"
+        },
+        {
           "id": "auth.forgot",
           "title": "Passwort vergessen anfordern",
           "boundary": true
@@ -428,6 +432,10 @@
           "title": "Ergebnis melden"
         },
         {
+          "id": "games.report.guest",
+          "title": "Neuer Gastspieler mit Spielstärke beim Eintragen"
+        },
+        {
           "id": "games.sets",
           "title": "Sätze eines Spiels nachträglich korrigieren"
         },
@@ -660,6 +668,14 @@
         {
           "id": "admin.users",
           "title": "Benutzer verwalten"
+        },
+        {
+          "id": "admin.startLevel",
+          "title": "Spielstärke eines Mitglieds korrigieren (games.admin)"
+        },
+        {
+          "id": "admin.womenGap",
+          "title": "Abstand Frauen-Index ändern (games.admin)"
         },
         {
           "id": "admin.nav",

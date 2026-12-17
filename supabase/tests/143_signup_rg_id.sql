@@ -41,7 +41,7 @@ SELECT is(
   (SELECT start_level FROM games.players WHERE linked_user_id = '00000000-0000-0000-0000-0000000000b4'),
   'advanced', 'sign-up with a start level saves it on the player');
 SELECT is(
-  (SELECT round(s.hub_index)::int FROM games.players p JOIN games.player_strength s ON s.player = p.player
+  (SELECT round(s.hub_index)::int FROM games.players p JOIN games.hub_index s ON s.player = p.player
     WHERE p.linked_user_id = '00000000-0000-0000-0000-0000000000b4'),
   1250, 'and the Hub index starts at that RG division');
 SELECT is(

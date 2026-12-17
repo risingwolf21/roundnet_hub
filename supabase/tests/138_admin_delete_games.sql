@@ -22,7 +22,7 @@ SELECT games.add_match_with_sets(
   '[{"team_a_score": 21, "team_b_score": 15}]'::json, is_public => false) AS id;
 GRANT SELECT ON _p, _m TO PUBLIC;
 
-SELECT ok((SELECT hub_index FROM games.player_strength WHERE player = (SELECT id FROM _p WHERE k = 'a1')) > 1200,
+SELECT ok((SELECT hub_index FROM games.hub_index WHERE player = (SELECT id FROM _p WHERE k = 'a1')) > 1200,
   'the played game raised the winner''s index');
 
 -- Someone who did not play in it cannot delete it.
@@ -49,7 +49,7 @@ SELECT set_config('request.jwt.claims', NULL, true);
 
 SELECT ok(NOT EXISTS (SELECT 1 FROM games.match WHERE id = (SELECT id FROM _m)),
   'games.admin deletes a game they did not play in');
-SELECT is((SELECT array_agg(DISTINCT hub_index) FROM games.player_strength WHERE player IN (SELECT id FROM _p)),
+SELECT is((SELECT array_agg(DISTINCT hub_index) FROM games.hub_index WHERE player IN (SELECT id FROM _p)),
   ARRAY[1200]::numeric[], 'deleting the game takes back the index changes');
 SELECT is((SELECT sum(matches_played) FROM games.players WHERE player IN (SELECT id FROM _p)),
   0::bigint, 'deleting the game takes back the match counts');

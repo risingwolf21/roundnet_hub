@@ -8,7 +8,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Item, ItemActions, ItemContent, ItemHeader, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
@@ -22,7 +21,8 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
 import { userErrorMessage } from '@/lib/userError';
-import { START_LEVELS } from './startLevels';
+import { StartLevel } from './startLevels';
+import { StartLevelSelect } from './StartLevelSelect';
 
 type Props = {
   options: (Player | PlayerWithSimpleUser)[];
@@ -167,7 +167,7 @@ const ReportScore = ({ open, onClose, payload }: DialogProps<{ eventId?: string 
         id: p.player,
         name: p.display_name || 'Unbekannt',
         // Only used when the guest is new (the start level of their Hub index).
-        level: p.start_level,
+        level: p.start_level as StartLevel | null,
       };
     };
 
@@ -572,11 +572,7 @@ const CreatePlayerDialog = ({ open, onClose }: DialogProps<null, Player | null>)
   const { t } = useTranslation();
   const [name, setName] = useState('');
 
-  const [level, setLevel] = useState('none');
-  const levels = [
-    { label: t('games.startLevel.none'), value: 'none' },
-    ...START_LEVELS.map((x) => ({ label: t(`games.startLevel.${x}`), value: x })),
-  ];
+  const [level, setLevel] = useState<StartLevel | null>(null);
 
 
   const submit = () => {
@@ -595,8 +591,7 @@ const CreatePlayerDialog = ({ open, onClose }: DialogProps<null, Player | null>)
       display_name: name,
       linked_user_id: null,
       rg_fetch_error: null,
-      rg_open_index: null,
-      start_level: level === 'none' ? null : level,
+      start_level: level,
       ranking_category: null,
     })
   }
@@ -624,20 +619,7 @@ const CreatePlayerDialog = ({ open, onClose }: DialogProps<null, Player | null>)
 
             <Field>
               <FieldLabel htmlFor="guest-level">{t('games.startLevel.label')}</FieldLabel>
-              <Select items={levels} value={level} onValueChange={(value) => value && setLevel(value)}>
-                <SelectTrigger id="guest-level" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {levels.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              <StartLevelSelect id="guest-level" value={level} onChange={setLevel} />
               <FieldDescription>{t('games.startLevel.description')}</FieldDescription>
             </Field>
           </div>

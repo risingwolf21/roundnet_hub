@@ -237,6 +237,26 @@ test('signing up creates an account and opens the app', { annotation: flow('auth
   await admin2.auth.admin.deleteUser((data as { id: string }).id).catch(() => undefined);
 });
 
+test('signing up without an RG ID asks for the skill level', { annotation: flow('auth.signup.level') }, async ({ page }) => {
+  const admin2 = adminClient();
+  const email = `e2e_signup_level_${Date.now()}@test.com`;
+  await page.goto('/auth/signup');
+  await page.locator('#email').fill(email);
+  await page.locator('#name').fill('Neuer');
+  await page.locator('#surname').fill('Anfänger');
+  await page.getByRole('combobox', { name: 'Spielstärke (optional)' }).click();
+  await page.getByRole('option', { name: 'Intermediate' }).click();
+  await page.locator('#password').fill(PASSWORD);
+  await page.locator('#repeat-password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Registrieren' }).click();
+
+  await expect(page).toHaveURL(/\/help|\/auth\/login/);
+  const { data } = await admin2.from('user').select('id').eq('email', email).maybeSingle();
+  await expect.poll(async () => (await admin2.schema('games').from('players').select('start_level')
+    .eq('linked_user_id', (data as { id: string }).id).maybeSingle()).data).toMatchObject({ start_level: 'intermediate' });
+  await admin2.auth.admin.deleteUser((data as { id: string }).id).catch(() => undefined);
+});
+
 test('protected pages redirect to the login when signed out', { annotation: flow('auth.redirect') }, async ({ page }) => {
   await page.goto('/training/list');
   await expect(page).toHaveURL(/auth\/login/);

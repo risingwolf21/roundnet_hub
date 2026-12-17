@@ -203,7 +203,7 @@ SELECT set_eq(
     'games.is_match_public_or_match_member',
     'games.match_has_sets',
     'games.ranking',
-    'games.player_strengths',
+    'games.hub_indexes',
     'games.admin_set_start_level',
     'public.grant_group_grants',
     'public.revoke_group_grants',

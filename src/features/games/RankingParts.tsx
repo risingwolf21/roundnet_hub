@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 /** Up, down or flat: the only thing players see of the hidden Hub index moving. */
-export const DirectionArrow = ({ value, label, className }: { value: number | null | undefined; label: string; className?: string }) => {
+const DirectionArrow = ({ value, label, className }: { value: number | null | undefined; label: string; className?: string }) => {
   const direction = Math.sign(value ?? 0);
   const Icon = direction > 0 ? ArrowUp : direction < 0 ? ArrowDown : Minus;
   return (

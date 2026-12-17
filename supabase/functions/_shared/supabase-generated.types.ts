@@ -329,7 +329,7 @@ export type Database = {
           },
         ]
       }
-      player_strength: {
+      hub_index: {
         Row: {
           hub_index: number
           player: string
@@ -344,21 +344,21 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "player_strength_player_fkey"
+            foreignKeyName: "hub_index_player_fkey"
             columns: ["player"]
             isOneToOne: true
             referencedRelation: "players"
             referencedColumns: ["player"]
           },
           {
-            foreignKeyName: "player_strength_player_fkey"
+            foreignKeyName: "hub_index_player_fkey"
             columns: ["player"]
             isOneToOne: true
             referencedRelation: "players_public"
             referencedColumns: ["player"]
           },
           {
-            foreignKeyName: "player_strength_player_fkey"
+            foreignKeyName: "hub_index_player_fkey"
             columns: ["player"]
             isOneToOne: true
             referencedRelation: "unified_player_profiles"
@@ -382,7 +382,6 @@ export type Database = {
           rg_id: string | null
           rg_index: number | null
           rg_link: string | null
-          rg_open_index: number | null
           start_level: string | null
         }
         Insert: {
@@ -400,7 +399,6 @@ export type Database = {
           rg_id?: string | null
           rg_index?: number | null
           rg_link?: string | null
-          rg_open_index?: number | null
           start_level?: string | null
         }
         Update: {
@@ -418,7 +416,6 @@ export type Database = {
           rg_id?: string | null
           rg_index?: number | null
           rg_link?: string | null
-          rg_open_index?: number | null
           start_level?: string | null
         }
         Relationships: []
@@ -714,7 +711,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      player_strengths: {
+      hub_indexes: {
         Args: {
           p_players: string[]
         }
@@ -754,7 +751,6 @@ export type Database = {
         Args: {
           p_gender: string | null
           p_rg_index: number | null
-          p_rg_open_index: number | null
           p_start_level: string | null
         }
         Returns: number
@@ -762,7 +758,6 @@ export type Database = {
       start_source: {
         Args: {
           p_rg_index: number | null
-          p_rg_open_index: number | null
         }
         Returns: string
       }

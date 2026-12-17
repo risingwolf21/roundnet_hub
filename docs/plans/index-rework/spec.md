@@ -8,7 +8,7 @@ Players and trainers can't trust the index. A player's strength is spread over t
 
 ## Solution
 
-Every player has one hidden **Hub index** on the open RG scale. It is used to balance teams and to order the rankings, and players never see the number. It starts from the open RG index. For a woman without an open RG index, it starts from her women RG index minus the **women gap**. For a player without any RG index, it starts from a **start level** (RG's divisions). Every rated match, mixed ones included, moves it with plain Elo on the **set share**, with no gender handicap. New players move faster for their first 10 matches, and changes in the RG index carry over as an **RG shift**. Players pick a **ranking category** (Open or Women). Within it they see their rank and, once the category has 10 **ranked players**, their **tier** (Bronze to Diamond). They also see a **form arrow** instead of points. Both communities share one formula, and all rated matches are replayed once at release.
+Every player has one hidden **Hub index** on the open RG scale. It is used to balance teams and to order the rankings, and players never see the number. It starts from the RG index on the player's Playerzone profile. For a woman that is her women RG index, minus the **women gap**; her open index is never used, so playing open tournaments never lowers her start. For a player without an RG index, it starts from a **start level** (RG's divisions). Every rated match, mixed ones included, moves it with plain Elo on the **set share**, with no gender handicap. New players move faster for their first 10 matches, and changes in the RG index carry over as an **RG shift**. Players pick a **ranking category** (Open or Women). Within it they see their rank and, once the category has 10 **ranked players**, their **tier** (Bronze to Diamond). They also see a **form arrow** instead of points. Both communities share one formula, and all rated matches are replayed once at release.
 
 ## User Stories
 
@@ -29,9 +29,9 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
 15. As a player who hides, I still want to count for team balancing, so that constellations stay fair.
 16. As a trainer, I want constellations to balance teams by the Hub index, so that matches are even.
 17. As a trainer, I want to see the Hub index of players in constellations, so that I can judge and adjust the balance.
-18. As a player with an open RG index, I want my Hub index to start there, so that my app strength matches my official one.
-19. As a woman with only a women RG index, I want my start adjusted by the women gap, so that I start on the same scale as everyone I'll play against.
-20. As a woman who plays her first open tournament, I want my Hub index recalculated from my new open RG index, so that it reflects real open-play strength.
+18. As a player with an RG index, I want my Hub index to start there, so that my app strength matches my official one.
+19. As a woman, I want my start to be my women RG index minus the women gap, so that I start on the same scale as everyone I'll play against.
+20. As a woman who plays open tournaments, I want my start to stay based on my women RG index, so that playing open never makes me regret it.
 21. As a player without an RG index, I want to pick my RG division (Basic, Intermediate, Advanced, Contender) at sign-up or in my profile, so that I start at a sensible level.
 22. As a player who never picks a division, I want to start at RG's "no division" value, so that I start in the middle.
 23. As an admin, I want to change a player's start level, so that I can correct a wrong self-assessment.
@@ -46,7 +46,7 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
 32. As a player reporting a match with a new guest, I want to pick the guest's division instead of typing a number, so that nobody can invent a rating.
 33. As a trainer adding a guest to constellations, I want the same division picker, so that guests are placed sensibly.
 34. As a player, I want unrated matches to keep not counting, so that practice stays practice.
-35. As an admin, I want deleting a rated match to undo its effect, so that mistakes leave no trace.
+35. As an admin, I want deleting or correcting a rated match to undo its effect, also on the matches played after it, so that mistakes leave no trace.
 36. As an admin, I want to adjust the women gap, so that the community can correct it if it proves wrong.
 37. As Karl, I want the one-time replay at release to run only with my go for each community, so that no production data changes without permission.
 38. As a German or English user, I want all new texts in my language, so that the app stays fully translated.
@@ -54,24 +54,25 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
 
 ## Implementation Decisions
 
-- **RG data:** the player profile fetch also reads the open RG index for women, via Playerzone's rating history with the open ranking. The player record keeps the women RG index and the open RG index separately. The daily refresh does the same.
+- **RG data:** unchanged. The player profile fetch reads the RG index of the Playerzone profile badge, which is the women RG index for women. The open index of women is not fetched (Karl, 2026-12-17: women must not lose start index by playing open).
 - **Player record:**
   - one Hub index replaces the internal index and the cached effective rating
   - new fields: start level (Basic, Intermediate, Advanced, Contender; nullable) and ranking category (Open or Women; defaults from gender)
   - the rated match count stays
 - **Config:** shared by both communities. K for new players is 40, K for established players is 20, and the new-player match count is 10. The women gap is adjustable by an admin. The blend weights, RG offset and scale, gender offsets and upset bonus are removed.
-- **Start index module:** open RG index. For a woman without one, women RG index minus the women gap. Without either, the start level's RG start value (1000, 1100, 1250 or 1400, and 1200 for none), minus the women gap for women.
-- **Match rating module:** team index is the average of both players. Expected score is Elo with 400. Result is the set share. Each player's change is their own K times (result − expected). One lock for all rating writes. The match prediction uses the same module.
-- **Replay module:** a full chronological replay from start indexes, used at release and whenever a player's start source changes (first RG link, a woman's first open index, start level change). 46 s for 50k matches is acceptable.
+- **Start index module:** the profile RG index; for women minus the women gap. Without one, the start level's RG start value (1000, 1100, 1250 or 1400, and 1200 for none), minus the women gap for women.
+- **Match rating module:** team index is the average of both players. Expected score is Elo with 400. Result is the set share. Each player's change is their own K times (result − expected). One lock for all rating writes. (The old match prediction function was never used by the app and is dropped.)
+- **Replay module:** a full chronological replay from start indexes, used at release and whenever a player's start source changes (first RG link, RG index removed, start level or gender change), when a guest is merged into a member, when the women gap changes, and when the sets of a match are corrected or deleted while later rated matches exist (correcting the latest match just undoes and recalculates it). 46 s for 50k matches is acceptable.
 - **RG shift:** when the RG index a player's start comes from changes value, the Hub index moves by the same delta. The history records it but doesn't show it to players.
 - **Ranking view:**
   - per ranking category: ranked players (at least 5 rated matches, one in the last 180 days) get a rank, and a tier (5 equal slices) once the category has at least 10 ranked players
-  - everyone else is provisional
-  - form arrow from the Hub index change over 30 days
-  - players with the hide switch are left out of other players' results but still see their own row
+  - everyone else with at least one rated match is provisional; players without a rated match are not listed
+  - form arrow from the Hub index change of rated matches over 30 days (RG shifts don't count)
+  - players with the hide switch are left out of other players' results, including positions and counts, so others see no gaps; a hidden player sees their own place among the listed players
   - the Hub index is never exposed to players
   - computed live
 - **Hub index visibility:** readable only through constellations, for holders of the constellations permission and admins. Removed from profile, leaderboard and history payloads.
+- **Start level visibility:** only the player themselves and `games.admin` holders can read a start level.
 - **Match creation API:** new guests take a start level, not a number. This closes the security-audit follow-up about arbitrary start ratings.
 - **Women gap:** measured once, read-only, from members with both RG indexes. It is seeded into the config by the migration or as a separate write, with Karl's go.
 - **UI:**
@@ -80,7 +81,7 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
   - admin can edit a player's start level
   - game history shows results with a small arrow
   - guest and constellation prompts use the division picker
-  - profile shows rank and category instead of the index; the RG index stays as today
+  - profile shows "#3 of 12" in the category plus tier, or "provisional" with what is missing (matches left to 5, or a match in the last 180 days), instead of the index; the RG index stays as today
   - de and en texts, 360 px first, following the design philosophy
 - **Release:** the migration changes schema and functions only. The one-time replay runs per tenant only with Karl's go.
 
@@ -89,17 +90,17 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
 - A good test drives only the public games database API: create or delete matches with sets, set or change RG indexes, set a start level or ranking category, toggle hide. It then asserts on observable outputs: the ranking view (rank, tier, provisional, arrow), the constellation-visible Hub index and the match count. No internal helpers, no intermediate values.
 - **Main seam: the games database API, tested with pgTAP.** It covers:
   - set share and 1:1, per-player K, no gender effect
-  - each start index path (open RG, women RG minus gap, division, division minus gap, none)
-  - RG shift, and replay on a new start source
-  - delete-undo, unrated matches
+  - each start index path (RG, women RG minus gap, division, division minus gap, none)
+  - RG shift, and replay on a new start source (also when the value stays the same)
+  - delete-undo, replay after deleting an older match, unrated matches
+  - form arrow ignores RG shifts, players without rated matches are not listed, start level visibility
   - ranked/provisional with both the 5-match and the 180-day rule
   - tiers off below 10 and on at 10
   - hide switch visibility
   - the Hub index not readable by a normal player
 
   Prior art: the existing ELO calculation, admin delete games and constellations page match tests in the DB suite.
-- **Edge function seam (Deno tests):** parsing the open index from Playerzone's history response, next to the existing profile parser tests.
-- **UI seam: Playwright.** Choosing a ranking category and a start level in the profile, the leaderboard tabs with a provisional section, and reporting a match with a guest via the division picker. Update the games and profile specs for renamed or removed texts (index numbers, trend values), and add coverage-manifest entries. Dispatch the Playwright workflow on the branch before asking for a merge.
+- **UI seam: Playwright.** Choosing a ranking category and a start level in the profile and at sign-up, the leaderboard tabs with a provisional section, reporting a match with a new guest and their division, an admin correcting a start level, and the women gap input. Update the games and profile specs for renamed or removed texts (index numbers, trend values), and add coverage-manifest entries. Dispatch the Playwright workflow on the branch before asking for a merge.
 - **Unit tests (Vitest)** only for components with their own logic, such as the picker defaults and tier/rank formatting.
 
 ## Out of Scope
@@ -109,7 +110,7 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
 - Weekly snapshots of ranks.
 - Score margin inside sets.
 - Inactivity decay of the Hub index itself (inactivity only affects ranked status).
-- Changing Roundnet Germany data or how often it's fetched (apart from also reading the open index).
+- Changing Roundnet Germany data or how often it's fetched.
 - The other security-audit follow-ups.
 
 ## Further Notes

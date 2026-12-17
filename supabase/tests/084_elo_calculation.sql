@@ -1,7 +1,7 @@
 -- 20261217150000_hidden_hub_index: one hidden Hub index per player (docs/plans/index-rework).
 -- Driven only through the games API: players, matches and sets in, Hub index / history / ranking out.
 BEGIN;
-SELECT plan(41);
+SELECT plan(53);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
@@ -11,12 +11,12 @@ UPDATE games.elo_config SET k_new = 40, k_established = 20, new_player_matches =
 CREATE TEMP TABLE _p (k text PRIMARY KEY, id uuid DEFAULT gen_random_uuid()) ON COMMIT DROP;
 GRANT SELECT ON _p TO PUBLIC;
 INSERT INTO _p (k) SELECT unnest(ARRAY[
-  'man_rg', 'woman_rg', 'woman_open', 'man_level', 'woman_level', 'nobody',
-  'a1', 'a2', 'b1', 'b2', 'vet', 'strong1', 'strong2', 'weak1', 'weak2'
+  'man_rg', 'woman_rg', 'woman_both', 'man_level', 'woman_level', 'nobody',
+  'a1', 'a2', 'b1', 'b2', 'vet', 'strong1', 'strong2', 'weak1', 'weak2', 'old1', 'old2', 'rg_only', 'flip'
 ]);
 CREATE FUNCTION pg_temp.p(text) RETURNS uuid LANGUAGE sql AS $$ SELECT id FROM _p WHERE k = $1 $$;
 CREATE FUNCTION pg_temp.hub(text) RETURNS numeric LANGUAGE sql AS $$
-  SELECT round(hub_index, 2) FROM games.player_strength WHERE player = (SELECT id FROM _p WHERE k = $1) $$;
+  SELECT round(hub_index, 2) FROM games.hub_index WHERE player = (SELECT id FROM _p WHERE k = $1) $$;
 CREATE FUNCTION pg_temp.delta(uuid, text) RETURNS numeric LANGUAGE sql AS $$
   SELECT round(delta, 2) FROM games.elo_history WHERE match = $1 AND "user" = (SELECT id FROM _p WHERE k = $2) $$;
 -- A match with its sets; returns the match id.
@@ -24,8 +24,9 @@ CREATE FUNCTION pg_temp.play(a1 text, a2 text, b1 text, b2 text, sets int[], rat
 RETURNS uuid LANGUAGE plpgsql AS $$
 DECLARE m uuid; i int;
 BEGIN
-  INSERT INTO games.match (a_player_1, a_player_2, b_player_1, b_player_2, rated)
-  VALUES (pg_temp.p(a1), pg_temp.p(a2), pg_temp.p(b1), pg_temp.p(b2), rated) RETURNING id INTO m;
+  -- clock_timestamp: every match is later than the one before (now() is fixed inside the test transaction).
+  INSERT INTO games.match (a_player_1, a_player_2, b_player_1, b_player_2, rated, created_at)
+  VALUES (pg_temp.p(a1), pg_temp.p(a2), pg_temp.p(b1), pg_temp.p(b2), rated, clock_timestamp()) RETURNING id INTO m;
   FOR i IN 1 .. array_length(sets, 1) LOOP
     INSERT INTO games.sets (match, set_number, team_a_score, team_b_score) VALUES (m, i, sets[i][1], sets[i][2]);
   END LOOP;
@@ -35,17 +36,17 @@ END $$;
 -------------------------------------------------------------------------------
 -- Start index
 -------------------------------------------------------------------------------
-INSERT INTO games.players (player, gender, rg_index, rg_open_index, start_level) VALUES
-  (pg_temp.p('man_rg'), 'm', 1500, NULL, NULL),
-  (pg_temp.p('woman_rg'), 'w', 1400, NULL, NULL),
-  (pg_temp.p('woman_open'), 'w', 1700, 1300, NULL),
-  (pg_temp.p('man_level'), 'm', NULL, NULL, 'advanced'),
-  (pg_temp.p('woman_level'), 'w', NULL, NULL, 'contender'),
-  (pg_temp.p('nobody'), 'm', NULL, NULL, NULL);
+INSERT INTO games.players (player, gender, rg_index, start_level) VALUES
+  (pg_temp.p('man_rg'), 'm', 1500, NULL),
+  (pg_temp.p('woman_rg'), 'w', 1400, NULL),
+  (pg_temp.p('woman_both'), 'w', 1700, NULL),
+  (pg_temp.p('man_level'), 'm', NULL, 'advanced'),
+  (pg_temp.p('woman_level'), 'w', NULL, 'contender'),
+  (pg_temp.p('nobody'), 'm', NULL, NULL);
 
 SELECT is(pg_temp.hub('man_rg'), 1500.00, 'start: a man starts at his RG index');
-SELECT is(pg_temp.hub('woman_rg'), 1150.00, 'start: a woman without open index starts at women RG index - women gap');
-SELECT is(pg_temp.hub('woman_open'), 1300.00, 'start: a woman with an open RG index starts there');
+SELECT is(pg_temp.hub('woman_rg'), 1150.00, 'start: a woman starts at her women RG index - women gap');
+SELECT is(pg_temp.hub('woman_both'), 1450.00, 'start: a strong woman starts at women index - gap, never lower because she played open');
 SELECT is(pg_temp.hub('man_level'), 1250.00, 'start: without RG the start level''s RG division value counts');
 SELECT is(pg_temp.hub('woman_level'), 1150.00, 'start: a woman''s start level is lowered by the women gap');
 SELECT is(pg_temp.hub('nobody'), 1200.00, 'start: no RG index and no start level = 1200');
@@ -60,7 +61,7 @@ INSERT INTO games.players (player, gender, start_level) VALUES
   (pg_temp.p('strong1'), 'm', NULL), (pg_temp.p('strong2'), 'm', NULL),
   (pg_temp.p('weak1'), 'm', NULL), (pg_temp.p('weak2'), 'm', NULL);
 -- a2 is a woman at 1400 - 250 = 1150; make everybody in the first match 1200 except her partner to even it out.
-UPDATE games.player_strength SET hub_index = 1250 WHERE player = pg_temp.p('a1');
+UPDATE games.hub_index SET hub_index = 1250 WHERE player = pg_temp.p('a1');
 
 -- Team A (1250 + 1150) / 2 = 1200 vs team B 1200: even; 2:1 is a set share of 2/3.
 CREATE TEMP TABLE _m (k text PRIMARY KEY, id uuid) ON COMMIT DROP;
@@ -73,20 +74,20 @@ SELECT is((SELECT count(*)::int FROM games.elo_history WHERE match = (SELECT id 
 SELECT is((SELECT matches_played FROM games.players WHERE player = pg_temp.p('a1')), 1, 'the match is counted');
 
 -- 1:1 between even teams is a draw, however the points went.
-UPDATE games.player_strength SET hub_index = 1200 WHERE player IN (pg_temp.p('a1'), pg_temp.p('a2'), pg_temp.p('b1'), pg_temp.p('b2'));
+UPDATE games.hub_index SET hub_index = 1200 WHERE player IN (pg_temp.p('a1'), pg_temp.p('a2'), pg_temp.p('b1'), pg_temp.p('b2'));
 INSERT INTO _m VALUES ('draw', pg_temp.play('a1', 'a2', 'b1', 'b2', ARRAY[[21,19],[2,21]]));
 SELECT is(pg_temp.delta((SELECT id FROM _m WHERE k = 'draw'), 'a1'), 0.00, 'a 1:1 is a draw; points inside sets are ignored');
 
 -- An established player (10+ rated matches) moves with K 20, the newcomer partner with K 40.
 UPDATE games.players SET matches_played = 10 WHERE player = pg_temp.p('vet');
-UPDATE games.player_strength SET hub_index = 1200 WHERE player IN (pg_temp.p('vet'), pg_temp.p('a1'), pg_temp.p('b1'), pg_temp.p('b2'));
+UPDATE games.hub_index SET hub_index = 1200 WHERE player IN (pg_temp.p('vet'), pg_temp.p('a1'), pg_temp.p('b1'), pg_temp.p('b2'));
 INSERT INTO _m VALUES ('k', pg_temp.play('vet', 'a1', 'b1', 'b2', ARRAY[[21,15]]));
 SELECT is(pg_temp.delta((SELECT id FROM _m WHERE k = 'k'), 'vet'), 10.00, 'per-player K: an established player moves with K 20');
 SELECT is(pg_temp.delta((SELECT id FROM _m WHERE k = 'k'), 'a1'), 20.00, 'per-player K: a newcomer moves with K 40');
 
 -- A heavy favourite that drops a set loses a little despite winning.
-UPDATE games.player_strength SET hub_index = 1800 WHERE player IN (pg_temp.p('strong1'), pg_temp.p('strong2'));
-UPDATE games.player_strength SET hub_index = 1200 WHERE player IN (pg_temp.p('weak1'), pg_temp.p('weak2'));
+UPDATE games.hub_index SET hub_index = 1800 WHERE player IN (pg_temp.p('strong1'), pg_temp.p('strong2'));
+UPDATE games.hub_index SET hub_index = 1200 WHERE player IN (pg_temp.p('weak1'), pg_temp.p('weak2'));
 INSERT INTO _m VALUES ('fav', pg_temp.play('strong1', 'strong2', 'weak1', 'weak2', ARRAY[[21,10],[18,21],[21,12]]));
 SELECT ok(pg_temp.delta((SELECT id FROM _m WHERE k = 'fav'), 'strong1') < 0, 'a heavy favourite loses index after a 2:1 win');
 SELECT ok(pg_temp.delta((SELECT id FROM _m WHERE k = 'fav'), 'weak1') > 0, 'the underdog gains after taking a set');
@@ -106,21 +107,40 @@ SELECT is(pg_temp.hub('strong1'), :'s_before'::numeric, 'deleting a match restor
 SELECT is((SELECT matches_played FROM games.players WHERE player = pg_temp.p('strong1')), :'s_played'::int,
   'deleting a match restores the match count');
 
+-- Deleting an older match replays everything: later matches were rated on its result.
+INSERT INTO games.players (player, gender) VALUES (pg_temp.p('old1'), 'm'), (pg_temp.p('old2'), 'm');
+INSERT INTO _m VALUES ('older', pg_temp.play('old1', 'old2', 'weak1', 'weak2', ARRAY[[21,3],[21,4]]));
+INSERT INTO _m VALUES ('later', pg_temp.play('weak1', 'weak2', 'b1', 'b2', ARRAY[[21,15]]));
+DELETE FROM games.match WHERE id = (SELECT id FROM _m WHERE k = 'older');
+SELECT array_agg(pg_temp.hub(k) ORDER BY k) AS after_delete FROM _p \gset
+SELECT games.recompute_all_elo_from_scratch();
+SELECT is((SELECT array_agg(pg_temp.hub(k) ORDER BY k) FROM _p)::text, :'after_delete',
+  'deleting an older match gives the same Hub indexes as a full replay without it');
+SELECT is((SELECT count(*)::int FROM games.elo_history WHERE "user" = pg_temp.p('old1')), 0,
+  'the deleted older match leaves no history behind');
+
 -------------------------------------------------------------------------------
 -- RG changes and start level changes
 -------------------------------------------------------------------------------
 -- RG shift: man_rg plays once, then his RG index rises by 100.
-INSERT INTO _m VALUES ('rg', pg_temp.play('man_rg', 'nobody', 'woman_open', 'man_level', ARRAY[[21,15]]));
+INSERT INTO _m VALUES ('rg', pg_temp.play('man_rg', 'nobody', 'woman_both', 'man_level', ARRAY[[21,15]]));
 SELECT pg_temp.hub('man_rg') AS rg_before \gset
 UPDATE games.players SET rg_index = 1600 WHERE player = pg_temp.p('man_rg');
 SELECT is(pg_temp.hub('man_rg'), :'rg_before'::numeric + 100, 'RG shift: the Hub index moves by the RG change');
 SELECT is((SELECT round(delta)::int FROM games.elo_history WHERE "user" = pg_temp.p('man_rg') AND kind = 'rg_update'), 100,
   'RG shift: recorded as an rg_update history row');
 
--- A woman's women RG index changing does not move her when her start comes from the open index.
-SELECT pg_temp.hub('woman_open') AS wo_before \gset
-UPDATE games.players SET rg_index = 1900 WHERE player = pg_temp.p('woman_open');
-SELECT is(pg_temp.hub('woman_open'), :'wo_before'::numeric, 'the women RG index does not matter once there is an open one');
+-- A woman's women RG index rising moves her by the same amount.
+SELECT pg_temp.hub('woman_both') AS wo_before \gset
+UPDATE games.players SET rg_index = 1900 WHERE player = pg_temp.p('woman_both');
+SELECT is(pg_temp.hub('woman_both'), :'wo_before'::numeric + 200, 'RG shift: a woman moves with her women RG index');
+
+-- A new start source with the same value (start level 1250 -> RG index 1250) still replays.
+INSERT INTO games.players (player, gender, start_level) VALUES (pg_temp.p('flip'), 'm', 'advanced');
+INSERT INTO _m VALUES ('flip', pg_temp.play('flip', 'nobody', 'b1', 'b2', ARRAY[[21,15]]));
+UPDATE games.hub_index SET hub_index = 9999 WHERE player = pg_temp.p('flip');
+UPDATE games.players SET rg_index = 1250 WHERE player = pg_temp.p('flip');
+SELECT ok(pg_temp.hub('flip') < 2000, 'a new start source replays even when the start value is unchanged');
 
 -- New start source (start level change after playing): full replay from the new start.
 UPDATE games.players SET start_level = 'contender' WHERE player = pg_temp.p('man_level');
@@ -141,6 +161,10 @@ SELECT is((SELECT array_agg(pg_temp.hub(k) ORDER BY k) FROM _p)::text, :'before_
 -------------------------------------------------------------------------------
 -- What players see
 -------------------------------------------------------------------------------
+-- rg_only: listed (one counted match) with an RG shift as the only history.
+INSERT INTO games.players (player, gender, rg_index, matches_played) VALUES (pg_temp.p('rg_only'), 'm', 1500, 1);
+UPDATE games.players SET rg_index = 1600 WHERE player = pg_temp.p('rg_only');
+
 SELECT tests.create_supabase_user('hub_viewer', 'hub_viewer@hub.local');
 SELECT tests.create_supabase_user('hub_hider', 'hub_hider@hub.local');
 UPDATE games.players SET hide_rating = true, matches_played = matches_played
@@ -148,10 +172,10 @@ UPDATE games.players SET hide_rating = true, matches_played = matches_played
 UPDATE games.players SET linked_user_id = tests.get_supabase_uid('hub_hider') WHERE player = pg_temp.p('weak1');
 
 SELECT tests.authenticate_as('hub_viewer');
-SELECT throws_ok($$ SELECT * FROM games.player_strength $$, '42501', NULL, 'players cannot read the Hub index table');
+SELECT throws_ok($$ SELECT * FROM games.hub_index $$, '42501', NULL, 'players cannot read the Hub index table');
 SELECT throws_ok($$ SELECT old_rating FROM games.elo_history LIMIT 1 $$, '42501', NULL, 'players cannot read history point values');
 SELECT lives_ok($$ SELECT direction FROM games.elo_history LIMIT 1 $$, 'players can read the direction of history rows');
-SELECT throws_ok(format($$ SELECT * FROM games.player_strengths(ARRAY[%L]::uuid[]) $$, pg_temp.p('a1')), '42501', NULL,
+SELECT throws_ok(format($$ SELECT * FROM games.hub_indexes(ARRAY[%L]::uuid[]) $$, pg_temp.p('a1')), '42501', NULL,
   'players without constellation rights cannot read Hub indexes');
 SELECT is((SELECT category FROM games.ranking() WHERE player_id = pg_temp.p('a2')), 'women', 'ranking category defaults to Women for women');
 SELECT is((SELECT category FROM games.ranking() WHERE player_id = pg_temp.p('a1')), 'open', 'ranking category defaults to Open otherwise');
@@ -162,6 +186,12 @@ SELECT is((SELECT count(*)::int FROM games.ranking() WHERE player_id = pg_temp.p
   'players who hide their rating are not listed for others');
 SELECT is((SELECT form FROM games.ranking() WHERE player_id = pg_temp.p('a1')), 1::smallint,
   'the form arrow points up after winning');
+SELECT is((SELECT form FROM games.ranking() WHERE player_id = pg_temp.p('rg_only')), 0::smallint,
+  'an RG shift does not count as form');
+SELECT is((SELECT count(*)::int FROM games.ranking() WHERE player_id = pg_temp.p('woman_level')), 0,
+  'players without a rated match are not listed');
+SELECT is((SELECT start_level FROM games.players_public WHERE player = pg_temp.p('man_level')), NULL,
+  'players cannot see the start level of others');
 
 SELECT tests.authenticate_as('hub_hider');
 SELECT is((SELECT count(*)::int FROM games.ranking() WHERE player_id = pg_temp.p('weak1')), 1,
@@ -174,6 +204,42 @@ UPDATE games.players SET matches_played = 5 WHERE player IN (pg_temp.p('a1'), pg
 SELECT tests.authenticate_as('hub_viewer');
 SELECT ok((SELECT ranked AND "position" IS NOT NULL AND tier IS NULL FROM games.ranking() WHERE player_id = pg_temp.p('a1')),
   'ranked with 5 rated matches; no tier while the category has fewer than 10 ranked players');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+
+-- The hidden weak1 is ranked too, but others see positions 1..n without a gap and only count listed players.
+UPDATE games.players SET matches_played = 5 WHERE player = pg_temp.p('weak1');
+UPDATE games.hub_index SET hub_index = 5000 WHERE player = pg_temp.p('weak1');
+SELECT tests.authenticate_as('hub_viewer');
+SELECT ok((SELECT min("position") = 1 AND max("position") <= count(*) FROM games.ranking() WHERE category = 'open' AND ranked),
+  'a hidden player above everyone leaves no gap in the positions others see');
+SELECT is((SELECT DISTINCT ranked_count FROM games.ranking() WHERE category = 'open' AND ranked),
+  (SELECT count(*)::int FROM games.ranking() WHERE category = 'open' AND ranked), 'the ranked count only counts listed players');
+SELECT tests.authenticate_as('hub_hider');
+SELECT ok((SELECT "position" IS NOT NULL AND ranked_count = (SELECT count(*)::int FROM games.ranking() WHERE category = 'open' AND ranked)
+              FROM games.ranking() WHERE player_id = pg_temp.p('weak1')),
+  'a hidden player sees their place among the listed players and themselves');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+
+-- 180-day rule: 5 rated matches, but the last one is older than 180 days.
+UPDATE games.players SET matches_played = 5 WHERE player = pg_temp.p('vet');
+UPDATE games.match SET created_at = now() - interval '200 days' WHERE id = (SELECT id FROM _m WHERE k = 'k');
+SELECT tests.authenticate_as('hub_viewer');
+SELECT is((SELECT ranked FROM games.ranking() WHERE player_id = pg_temp.p('vet')), false,
+  'no rated match in the last 180 days: provisional');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+
+-- Tiers switch on at 10 ranked players in a category.
+INSERT INTO games.players (player, gender, matches_played)
+SELECT id, 'w', 5 FROM (SELECT gen_random_uuid() AS id FROM generate_series(1, 10)) x;
+INSERT INTO games.elo_history (match, "user", old_rating, new_rating, delta, kind)
+SELECT (SELECT id FROM _m WHERE k = 'even21'), p.player, 1000, 1001, 1, 'match'
+  FROM games.players p WHERE p.gender = 'w' AND p.matches_played = 5;
+SELECT tests.authenticate_as('hub_viewer');
+SELECT ok((SELECT bool_and(tier BETWEEN 1 AND 5) FROM games.ranking() WHERE category = 'women' AND ranked),
+  'with 10 ranked players in a category every ranked player has a tier');
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
 
@@ -190,6 +256,10 @@ RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
 SELECT is((SELECT women_gap FROM games.elo_config WHERE id = 1), 300::numeric, 'games.admin changes the women gap, members do not');
 SELECT is((SELECT women_index FROM games.start_levels() WHERE level = 'basic'), 700, 'start levels follow the women gap');
+SELECT tests.authenticate_as('hub_admin');
+SELECT is((SELECT start_level FROM games.players_public WHERE player = pg_temp.p('man_level')), 'contender',
+  'games.admin sees start levels');
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;

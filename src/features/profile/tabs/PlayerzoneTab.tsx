@@ -15,7 +15,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { errorReason } from '@/lib/userError';
-import { START_LEVELS } from "@/features/games/startLevels";
+import { StartLevel } from "@/features/games/startLevels";
+import { StartLevelSelect } from "@/features/games/StartLevelSelect";
 
 type PlayerPublic = NonNullable<ReturnType<typeof usePlayer>['data']>;
 
@@ -93,10 +94,6 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
   const categories = [
     { label: t('games.ranking.open'), value: 'open' },
     { label: t('games.ranking.women'), value: 'women' },
-  ];
-  const startLevels = [
-    { label: t('games.startLevel.none'), value: 'none' },
-    ...START_LEVELS.map((level) => ({ label: t(`games.startLevel.${level}`), value: level })),
   ];
   const hasRgIndex = (player_data?.rg_index ?? 0) > 0;
 
@@ -229,27 +226,12 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                     <FieldLabel htmlFor="start-level">{t('profile.playerzone.startLevel')}</FieldLabel>
                     <FieldDescription>{t('profile.playerzone.startLevelDescription')}</FieldDescription>
                   </FieldContent>
-                  <Select
-                    items={startLevels}
-                    value={player_data.start_level ?? 'none'}
-                    onValueChange={(value) => {
-                      const level = !value || value === 'none' ? null : value;
-                      if (level !== player_data.start_level) saveRankingSetting({ start_level: level });
-                    }}
-                  >
-                    <SelectTrigger id="start-level" className="w-36 shrink-0">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {startLevels.map((item) => (
-                          <SelectItem key={item.value} value={item.value}>
-                            {item.label}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
+                  <StartLevelSelect
+                    id="start-level"
+                    className="w-36 shrink-0"
+                    value={player_data.start_level as StartLevel | null}
+                    onChange={(level) => saveRankingSetting({ start_level: level })}
+                  />
                 </Field>
               )}
               <Field orientation="horizontal">

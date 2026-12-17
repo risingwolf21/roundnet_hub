@@ -134,7 +134,7 @@ const GameList = ({ selectedId }: { selectedId?: string }) => {
                     const bSets = sets.length - aSets;
                     const winner = aSets > bSets ? 'a' : bSets > aSets ? 'b' : null;
                     const direction = side === 'a' ? match.direction_a : side === 'b' ? match.direction_b : null;
-                    const showElo = side !== null && match.rated && sets.length > 0 && direction != null;
+                    const showDirection = side !== null && match.rated && sets.length > 0 && direction != null;
 
                     return (
                       <Item
@@ -175,14 +175,14 @@ const GameList = ({ selectedId }: { selectedId?: string }) => {
                             )}
                           </div>
 
-                          {(missingScores || !match.rated || !match.is_public || showElo) && (
+                          {(missingScores || !match.rated || !match.is_public || showDirection) && (
                             <div className="flex flex-wrap items-center gap-1.5">
                               {missingScores && (
                                 <Badge variant="warning"><TriangleAlert />{t('games.list.enterScores')}</Badge>
                               )}
                               {!match.rated && <Badge variant="outline">{t('games.list.unrated')}</Badge>}
                               {!match.is_public && <Badge variant="outline"><Lock />{t('games.list.private')}</Badge>}
-                              {showElo && <GameArrow value={direction} />}
+                              {showDirection && <GameArrow value={direction} />}
                             </div>
                           )}
                         </div>

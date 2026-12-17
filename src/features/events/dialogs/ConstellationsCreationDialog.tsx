@@ -38,8 +38,8 @@ export const ConstellationCreationDialog = ({
     try {
       const [attendees, eventGames] = await Promise.all([fetchRoster(payload.users), GamesRepository.fetchGamesForEvent(payload.event.id)]);
       const guests = guestsOfGames(eventGames, attendees);
-      const strengths = await GamesRepository.fetchPlayerStrengths(guests.map((g) => g.player));
-      setRoster([...attendees, ...guests.map((g) => guestToRoster(g, strengths))]);
+      const hubIndexes = await GamesRepository.fetchHubIndexes(guests.map((g) => g.player));
+      setRoster([...attendees, ...guests.map((g) => guestToRoster(g, hubIndexes))]);
     } catch (error) {
       captureException(error);
       setLoadError(true);

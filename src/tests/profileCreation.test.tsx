@@ -34,7 +34,7 @@ describe.skipIf(!hasLocalSupabase)('sign up (integration)', () => {
     const { error } = await client
       .schema('games')
       .from('players')
-      .update({ matches_played: 9999, rg_open_index: 9999 })
+      .update({ matches_played: 9999 })
       .or(`linked_user_id.eq.${user.id},player.eq.${user.id}`);
 
     expect(error?.code).toBe('42501');

@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { op, supabaseMock } from './helpers/supabaseMock';
 
-const repo = vi.hoisted(() => ({ reportScores: vi.fn(), fetchGamesForEvent: vi.fn(), fetchPlayerStrengths: vi.fn(), fetchStartLevels: vi.fn() }));
+const repo = vi.hoisted(() => ({ reportScores: vi.fn(), fetchGamesForEvent: vi.fn(), fetchHubIndexes: vi.fn(), fetchStartLevels: vi.fn() }));
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
@@ -25,7 +25,6 @@ const makePlayer = (overrides: Partial<GamesTable<'players'>>): GamesTable<'play
     linked_user_id: null,
     gender: 'm',
     rg_index: 100,
-    rg_open_index: null,
     start_level: null,
     ranking_category: null,
     rg_fetch_error: null,
@@ -54,8 +53,8 @@ const PLAYERS = [
   makePlayer({ player: 'p-4', linked_user_id: 'u-4' }),
   makePlayer({ player: 'p-5', linked_user_id: 'u-5' }),
 ];
-// Hub indexes come from games.player_strengths (hidden from players, readable for constellations).
-const STRENGTHS = new Map([['u-1', 1111], ['p-2', 1222], ['p-3', 1000], ['p-4', 1050], ['p-5', 990], ['g-1', 1333]]);
+// Hub indexes come from games.hub_indexes (hidden from players, readable for constellations).
+const HUB_INDEXES = new Map([['u-1', 1111], ['p-2', 1222], ['p-3', 1000], ['p-4', 1050], ['p-5', 990], ['g-1', 1333]]);
 const LEVELS = {
   basic: { open: 1000, women: 750 },
   intermediate: { open: 1100, women: 850 },
@@ -77,7 +76,7 @@ beforeEach(() => {
   supabaseMock.respond = (q) => (q.table === 'players' ? { data: PLAYERS, error: null } : { data: [], error: null });
   repo.reportScores.mockReset().mockResolvedValue({ data: 'match-id', error: null });
   repo.fetchGamesForEvent.mockReset().mockResolvedValue([]);
-  repo.fetchPlayerStrengths.mockReset().mockImplementation(async (ids: string[]) => new Map(ids.filter((id) => STRENGTHS.has(id)).map((id) => [id, STRENGTHS.get(id)!])));
+  repo.fetchHubIndexes.mockReset().mockImplementation(async (ids: string[]) => new Map(ids.filter((id) => HUB_INDEXES.has(id)).map((id) => [id, HUB_INDEXES.get(id)!])));
   repo.fetchStartLevels.mockReset().mockResolvedValue(LEVELS);
   vi.mocked(toast.success).mockReset();
 });

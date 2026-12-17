@@ -92,7 +92,7 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
     3: { color: 'text-amber-700', label: t('profile.dialog.place3') },
   };
 
-  const hasStats = !!rankingEntry?.ranked || !!player?.matches_played || (isSelf && !!record);
+  const hasStats = !!rankingEntry || !!player?.matches_played || (isSelf && !!record);
 
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && onClose(null)}>
@@ -164,8 +164,18 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
               {rankingEntry?.ranked && (
                 <StatTile
                   label={t(rankingEntry.category === 'women' ? 'profile.dialog.rankingWomen' : 'profile.dialog.rankingOpen')}
-                  value={`#${rankingEntry.position}`}
+                  value={t('profile.dialog.rankOf', { position: rankingEntry.position, count: rankingEntry.ranked_count })}
                   extra={<FormArrow value={rankingEntry.form} />}
+                />
+              )}
+              {rankingEntry && !rankingEntry.ranked && (
+                <StatTile
+                  label={
+                    rankingEntry.matches_played < 5
+                      ? t('profile.dialog.provisionalMatches', { count: 5 - rankingEntry.matches_played })
+                      : t('profile.dialog.provisionalRecent')
+                  }
+                  value={t('profile.dialog.provisional')}
                 />
               )}
               {rankingEntry?.ranked && !!rankingEntry.tier && (

@@ -15,8 +15,8 @@ import i18n from 'i18next';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { START_LEVELS } from '@/features/games/startLevels';
+import { StartLevel } from '@/features/games/startLevels';
+import { StartLevelSelect } from '@/features/games/StartLevelSelect';
 import { Has } from '@/hooks/useGrants';
 import { errorReason } from '@/lib/userError';
 import { useAdminSetStartLevel } from '@/tanstack/games';
@@ -61,40 +61,20 @@ const StartLevelField = ({ user }: { user: UserWithGroups }) => {
   const { data: player } = usePlayer(user);
   const setStartLevel = useAdminSetStartLevel();
   if (!player?.player) return null;
-  const levels = [
-    { label: t('games.startLevel.none'), value: 'none' },
-    ...START_LEVELS.map((level) => ({ label: t(`games.startLevel.${level}`), value: level })),
-  ];
-
   return (
     <Field>
       <FieldLabel htmlFor="admin-start-level">{t('admin.users.startLevel')}</FieldLabel>
-      <Select
-        items={levels}
-        value={player.start_level ?? 'none'}
+      <StartLevelSelect
+        id="admin-start-level"
+        value={player.start_level as StartLevel | null}
         disabled={setStartLevel.isPending}
-        onValueChange={(value) => {
-          const level = !value || value === 'none' ? null : value;
-          if (level === player.start_level) return;
+        onChange={(level) =>
           setStartLevel.mutateAsync({ playerId: player.player!, level }).then(
             () => toast.success(t('admin.users.startLevelSaved')),
             (error) => toast.error(t('admin.users.startLevelError', { error: errorReason(error) }))
-          );
-        }}
-      >
-        <SelectTrigger id="admin-start-level" className="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            {levels.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+          )
+        }
+      />
       <p className="text-xs text-muted-foreground">{t('admin.users.startLevelHint')}</p>
     </Field>
   );

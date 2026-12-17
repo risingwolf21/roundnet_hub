@@ -37,14 +37,14 @@ see the number itself. They see their rank (later their tier) within their
 | Formula | Plain Elo. Team index = average of both players. **No gender handicap.** Shared by both tenants. |
 | Result | **Set share**: sets won / sets played (1:1 = 0.5). Points inside sets are ignored. A heavy favourite can lose a little despite winning. |
 | Speed | Per-player K: 40 for the first 10 rated matches, then 20. |
-| Start index | Open RG index. For women without one: women RG index − **women gap** (measured once from members, admin-adjustable). Without RG: **start level** = RG division start value (Basic 1000, Intermediate 1100, Advanced 1250, Contender 1400; none 1200), minus the women gap for women. |
-| RG changes | **RG shift**: the Hub index moves by the same amount as the source RG index. A new source (first RG link, first open index for a woman, a changed start level) triggers a full replay. |
+| Start index | The profile RG index. For women that is the women RG index, minus the **women gap** (measured once from members, admin-adjustable); their open index is not used, so playing open never lowers a woman's start (follow-up 2026-12-17). Without RG: **start level** = RG division start value (Basic 1000, Intermediate 1100, Advanced 1250, Contender 1400; none 1200), minus the women gap for women. |
+| RG changes | **RG shift**: the Hub index moves by the same amount as the source RG index. A new source (first RG link, RG index removed, a changed start level or gender) triggers a full replay. |
 | History | Replay all rated matches once on release (DB write only with Karl's go). Full replays stay: 46 s for 50k matches is fine. |
 | Ranking category | **Open** or **Women**, self-chosen in the profile, preselected from gender. |
-| Ranked | At least 5 rated matches, one in the last 180 days. Everyone else is provisional. |
+| Ranked | At least 5 rated matches, one in the last 180 days. Everyone else with a rated match is provisional; players without one are not listed. |
 | Display | Rank within the category ("#2 of 4"). **Tiers** (Bronze … Diamond, 5 × 20%) switch on automatically at 10 or more ranked players. Computed live. |
-| Progress | **Form arrow** only (30 days, and per match in the game history). No points anywhere. |
-| Hide switch | "Hide my rating" means "don't list me in others' ranking". I still see my own rank and still count for balancing. |
+| Progress | **Form arrow** only (rated matches of the last 30 days, and per match in the game history; RG shifts don't count). No points anywhere. |
+| Hide switch | "Hide my rating" means "don't list me in others' ranking", positions and counts included (no gaps). I still see my place among the listed players and still count for balancing. |
 | Rejected | Visible index; two indexes for women; gender offsets; z-scores; Glicko-2/TrueSkill (for now); seasonal participation points; weekly snapshots. |
 
 ## Formula
@@ -59,11 +59,10 @@ K(player)    = 40 if rated_matches(player) < 10 else 20
 
 ## Steps
 
-1. **Fetch both RG indexes.** `fetch-player-info` also reads the open index for
-   women (Playerzone history endpoint, `ranking_id=1`). Store the women and open
-   RG index separately. Do the same in the daily refresh.
+1. **RG data stays as it is.** (The first build also fetched women's open index; dropped after the
+   review, because women start from their women index.)
 2. **Migration: schema.**
-   - Players get: `hub_index` (replaces `ka_index` and `effective_rating_cached`), `start_level`, `ranking_category`, open/women RG index.
+   - Players get: `hub_index` (replaces `ka_index` and `effective_rating_cached`), `start_level`, `ranking_category`.
    - Config: `k_new`, `k_established`, `new_player_matches`, `women_gap`. The blend weights, offsets and upset bonus are dropped.
 3. **Migration: functions.**
    - start index
@@ -72,7 +71,7 @@ K(player)    = 40 if rated_matches(player) < 10 else 20
    - triggers: RG shift, or replay on a new start source
    - one lock for all rating writes
    - ranking view per category: rank, tier when there are 10+ ranked players, form arrow, provisional flag, hide switch
-   - match prediction uses the same module
+   - deleting or correcting an older match replays everything; correcting the latest one is a quick undo
    - `add_match_with_sets` takes a start level for new guests, not a number
 4. **Measure the women gap** from members with both RG indexes (read-only), and seed the setting.
 5. **UI.**
@@ -99,8 +98,8 @@ Screenshots use the local demo seed plus a few extra matches (360 px).
 
 ### Where the build differs from or adds to the plan
 
-- **The Hub index lives in its own table** (`games.player_strength`), without grants. Players reach it
-  only through `games.ranking()` (rank, tier, form) and `games.player_strengths()` (constellation
+- **The Hub index lives in its own table** (`games.hub_index`), without grants. Players reach it
+  only through `games.ranking()` (rank, tier, form) and `games.hub_indexes()` (constellation
   rights or `games.admin`). The history keeps its point values, but players can only read the
   direction column.
 - **One set of start levels.** Today's constellation guests (PR 206) used three levels from RG-index
@@ -116,13 +115,28 @@ Screenshots use the local demo seed plus a few extra matches (360 px).
 - **Score entry:** the guest dialog asks for a skill level instead of an index, for everyone (the
   number field needed `games.create.guest-player.with_index`, which is now unused).
 
+### Review fixes (2026-12-17, Karl's answers Q1–Q10)
+
+- **Women start from their women index** minus the women gap; the open index fetch and the
+  `rg_open_index` column are gone.
+- **Hidden players** are left out of other players' positions and counts; a hidden player sees
+  their place among the listed players.
+- **Form arrow** counts rated matches only, not RG shifts.
+- **Deleting or correcting an older match** replays everything (later matches were rated on its
+  result). Correcting the latest match stays a quick undo. Deleting a match replays once per set.
+- **Profile:** "#3 of 12" in the category plus tier, or "Provisional" with what is missing.
+- **Start levels** are only readable by the player and `games.admin`.
+- **Names follow the glossary:** `games.hub_index`, `games.hub_indexes()`, `fetchHubIndexes`.
+  The constellation roster keeps its `rating` field: it is the generator's input and is stored in
+  sessions on the device.
+- The unused match prediction function (`calculate_match_physics`) is dropped without
+  replacement: the app never called it.
+
 ## Release checklist
 
 1. Merge, release to production (migration runs on both tenants).
 2. Until the replay runs, every Hub index equals its start index and the old history stays as it is.
-3. Reload all Playerzone data (admin → Playerzone) so women get their open index. A woman's first
-   open index replays the history by itself.
-4. **With Karl's go, per tenant:** `select games.recompute_all_elo_from_scratch();` (a few seconds
+3. **With Karl's go, per tenant:** `select games.recompute_all_elo_from_scratch();` (a few seconds
    with today's data).
 
 ## Open questions

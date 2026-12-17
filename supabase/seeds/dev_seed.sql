@@ -149,8 +149,7 @@ BEGIN
   SELECT player INTO p_lena    FROM games.players WHERE linked_user_id = u_lena;
 
   UPDATE games.players SET rg_id = 'GER90001', rg_index = 1450, gender = 'm' WHERE player = p_admin;
-  -- Women: rg_index is the women index (profile badge), rg_open_index the open one (Hub index start).
-  UPDATE games.players SET rg_id = 'GER90002', rg_index = 1380, rg_open_index = 1150, gender = 'w' WHERE player = p_trainer;
+  UPDATE games.players SET rg_id = 'GER90002', rg_index = 1380, gender = 'w' WHERE player = p_trainer;
   UPDATE games.players SET rg_id = 'GER90003', rg_index = 1300, gender = 'm' WHERE player = p_paul;
   UPDATE games.players SET rg_id = 'GER90004', rg_index = 1250, gender = 'w' WHERE player = p_pia;
   UPDATE games.players SET gender = 'm', start_level = 'intermediate' WHERE player = p_max;
