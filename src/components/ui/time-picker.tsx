@@ -1,7 +1,6 @@
-import { format, isValid, parse, set } from "date-fns"
-import { useState } from "react"
+import { set } from "date-fns"
+import { useTranslation } from "react-i18next"
 
-import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
 
@@ -10,76 +9,75 @@ type Props = {
   name?: string;
   value: Date | undefined;
   onValueChange: (date: Date | undefined) => void;
-  placeholder?: string;
   className?: string;
   disabled?: boolean;
 }
 
+const pad = (n: number) => String(n).padStart(2, "0")
+const HOURS = Array.from({ length: 24 }, (_, i) => i)
+const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5)
+
+// Two native selects instead of <input type="time">: iOS Safari ignores `step`
+// on its time wheel, a native select still opens as a wheel there.
 export const TimePicker = ({
   value,
   onValueChange,
-  placeholder = "12:30",
   id,
   name,
   className,
   disabled
 }: Props) => {
-  // 1. Speichere den Prop-Wert des letzten Renders, um Änderungen zu erkennen
-  const [prevValue, setPrevValue] = useState<Date | undefined>(value);
+  const { t } = useTranslation()
+  const hours = value?.getHours()
+  const minutes = value?.getMinutes()
+  // Keep an existing off-grid minute (e.g. 18:07) selectable.
+  const minuteOptions = minutes === undefined || minutes % 5 === 0
+    ? MINUTES
+    : [...MINUTES, minutes].sort((a, b) => a - b)
 
-  // 2. Lokaler State für flüssiges Tippen
-  const [localTime, setLocalTime] = useState<string>(
-    value ? format(value, "HH:mm") : ""
-  );
+  const change = (part: "hours" | "minutes", next: number) =>
+    onValueChange(set(value ?? new Date(), {
+      hours: hours ?? 0,
+      minutes: minutes ?? 0,
+      [part]: next,
+      seconds: 0,
+      milliseconds: 0,
+    }))
 
-  // 3. State-Sync DIREKT im Render (Kein useEffect, kein Double-Render!)
-  if (value !== prevValue) {
-    setPrevValue(value);
-    setLocalTime(value ? format(value, "HH:mm") : "");
-  }
-
-  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newTimeStr = e.target.value;
-
-    // UI sofort aktualisieren
-    setLocalTime(newTimeStr);
-
-    if (!newTimeStr) return;
-
-    // String zu einem validen Datum parsen
-    const parsedDate = parse(newTimeStr, "HH:mm", new Date());
-
-    if (isValid(parsedDate)) {
-      // Existierendes Datum nehmen (oder das heutige, falls noch keines gewählt wurde)
-      const baseDate = value ? new Date(value) : new Date();
-
-      // Nur die Uhrzeit auf das Datum anwenden
-      const updatedDate = set(baseDate, {
-        hours: parsedDate.getHours(),
-        minutes: parsedDate.getMinutes(),
-        seconds: 0,
-        milliseconds: 0,
-      });
-
-      // Das fertige Date-Objekt an den Parent zurückgeben
-      onValueChange(updatedDate);
-    }
-  };
+  const selectClass = "h-full appearance-none bg-transparent outline-none disabled:cursor-not-allowed"
 
   return (
-    <Input
-      type="time"
-      id={id}
-      name={name}
-      step="60"
-      placeholder={placeholder}
-      disabled={disabled}
-      value={localTime}
-      onChange={handleTimeChange}
+    <div
+      data-slot="time-picker"
       className={cn(
-        "appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none w-[120px]",
+        "flex h-8 w-[120px] items-center gap-0.5 rounded-lg border border-input bg-background px-2.5 text-base tabular-nums transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 md:text-sm dark:bg-input/30",
+        disabled && "pointer-events-none bg-input/50 opacity-50",
         className
       )}
-    />
+    >
+      <select
+        id={id}
+        name={name}
+        aria-label={t("common.hours")}
+        disabled={disabled}
+        value={hours ?? ""}
+        onChange={(e) => change("hours", Number(e.target.value))}
+        className={selectClass}
+      >
+        {hours === undefined && <option value="" disabled>--</option>}
+        {HOURS.map((h) => <option key={h} value={h}>{pad(h)}</option>)}
+      </select>
+      <span aria-hidden>:</span>
+      <select
+        aria-label={t("common.minutes")}
+        disabled={disabled}
+        value={minutes ?? ""}
+        onChange={(e) => change("minutes", Number(e.target.value))}
+        className={cn(selectClass, "min-w-0 flex-1")}
+      >
+        {minutes === undefined && <option value="" disabled>--</option>}
+        {minuteOptions.map((m) => <option key={m} value={m}>{pad(m)}</option>)}
+      </select>
+    </div>
   )
 }

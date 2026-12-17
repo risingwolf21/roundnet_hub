@@ -3,7 +3,7 @@ import { useDialogs } from '@/contexts/DialogsProvider';
 import { cn } from '@/lib/utils';
 import { useAnnouncementImages } from '@/tanstack/announcements';
 import { useTranslation } from 'react-i18next';
-import { ImageViewerDialog } from './dialogs/ImageViewerDialog';
+import { ImageViewerDialog } from '@/components/ImageViewerDialog';
 
 /** The announcement's images under its text: one full width, more in two columns (three: the first spans both rows). */
 export const AnnouncementImageGrid = ({ id }: { id: string }) => {

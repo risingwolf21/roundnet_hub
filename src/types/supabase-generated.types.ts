@@ -890,6 +890,10 @@ export type Database = {
         }
         Returns: string
       }
+      guest_players: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["games"]["Tables"]["players"]["Row"][]
+      }
       is_match_participant: {
         Args: {
           p_match: string
@@ -912,6 +916,14 @@ export type Database = {
       recompute_all_elo_from_scratch: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      start_level_indexes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          advanced: number
+          beginner: number
+          intermediate: number
+        }[]
       }
       team_category: {
         Args: {

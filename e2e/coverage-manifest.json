@@ -87,6 +87,10 @@
           "title": "Nächste Termine generieren"
         },
         {
+          "id": "events.time",
+          "title": "Uhrzeit in 5-Minuten-Schritten wählen"
+        },
+        {
           "id": "events.details",
           "title": "Eventdetails (Zeit, Ort, Beschreibung)"
         },
@@ -505,6 +509,10 @@
         {
           "id": "profile.avatar",
           "title": "Profilbild hochladen und zuschneiden"
+        },
+        {
+          "id": "profile.avatarView",
+          "title": "Profilbild einer Person groß ansehen"
         },
         {
           "id": "profile.language",

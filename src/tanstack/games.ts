@@ -14,6 +14,13 @@ export const gamesKeys = {
   Leaderboard: (minMatches: number) => [...gamesKeys.all, 'leaderboard', minMatches] as const,
 };
 
+export const useStartLevelIndexes = () =>
+  useQuery({
+    queryKey: [...gamesKeys.all, 'startLevelIndexes'],
+    queryFn: () => GamesRepository.fetchStartLevelIndexes(),
+    staleTime: 60 * 60 * 1000,
+  });
+
 export const useLeaderboard = (minMatches = 5) => {
   return useQuery({
     queryKey: gamesKeys.Leaderboard(minMatches),
