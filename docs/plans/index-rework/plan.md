@@ -1,89 +1,90 @@
-# Index rework: one Hub index on the RG scale
+# Index rework: one hidden Hub index, ranked within categories
 
-Terms are defined in [`CONTEXT.md`](../../../CONTEXT.md); the core decision is
-[ADR 0001](../../adr/0001-one-hub-index-seeded-from-rg.md).
+Terms: [`CONTEXT.md`](../../../CONTEXT.md). Decisions:
+[ADR 0002](../../adr/0002-hidden-hub-index-ranked-within-categories.md)
+(supersedes [ADR 0001](../../adr/0001-one-hub-index-seeded-from-rg.md)).
+Spec: [`spec.md`](./spec.md).
 
 ## Goal
 
-Every player has one strength number (the **Hub index**) that is fair for
-balancing teams and for the leaderboard, whether or not they have an RG index.
-When balancing and leaderboard fairness conflict, balancing wins.
+Every player has one strength number (the **Hub index**) that predicts results
+well enough to balance teams, whether or not they have an RG index. Players never
+see the number itself. They see their rank (later their tier) within their
+**ranking category**, so the system is both fair and motivating.
 
 ## Why the current index feels unbalanced (read-only check, 2026-12-17)
 
-1. **Two scales.** RG indexes run ~800–1900 (median ~1200), the internal index
+1. **Two scales.** RG indexes run ~800–1900 (median ~1200). The internal index
    (KA) starts at 1000 and barely moves (13 rated games in Karlsruhe, 31 in
-   Munich). Players without RG rank like weak RG players.
-2. **Playing pulls strong players down.** The shown index blends RG and KA, with
-   the KA share growing 15% → 50% over 20 games. Example: RG 1752 → 1414 after a
-   recompute.
-3. **Stale cache.** `effective_rating_cached` only moves by match deltas; nothing
-   recomputes it when the RG index changes (several RG 1250–1600 players with no
-   games show exactly 1000).
-4. **Two deltas per match.** KA gets the full change, the shown index a
-   confidence-scaled one (minimum ±1); the win chance uses the shown index.
-5. **Tenants differ.** Karlsruhe K=20 with gender offsets, Munich K=32 without.
+   Munich).
+2. **Playing pulls strong players down.** The shown index blends RG and KA, and
+   the KA share grows 15% → 50%.
+3. **Stale cache.** `effective_rating_cached` is never recomputed when the RG
+   index changes.
+4. **Two deltas per match.** One for KA, a confidence-scaled one for the shown
+   index.
+5. **Tenants differ.** K and gender offsets differ between the two tenants.
+6. **Women's RG index is a separate pool.** Playerzone keeps a women index
+   (women and mixed tournaments) and an open index. The profile badge we scrape
+   is the women index. Example from one player: women 2136, open 1441.
 
 ## Decisions (Karl, 2026-12-17)
 
-| # | Topic | Decision |
-|---|---|---|
-| 1 | Purpose | Balancing and leaderboard; balancing wins on conflict. |
-| 2 | Numbers | One **Hub index** on the RG scale. RG index is only the start value. |
-| 3 | RG index changes | **RG shift**: Hub index moves by the same amount as the RG index. |
-| 4 | Start without RG | **Start level** (beginner / intermediate / advanced); fallback = community median. |
-| 5 | Tenants | One shared formula; gender offsets stay a per-tenant setting (Munich off on purpose). |
-| 6 | History | Replay all rated matches once with the new formula on release (DB write only with Karl's go). |
-| 7 | Name | "Hub index" in code/docs, "Index" in the UI; RG index shown beside it on the profile. |
-| 8 | First RG link after playing | Replay that player's matches from the new start index. |
-| 9 | Start level values | 25th / 50th / 75th RG percentile of the tenant, computed live (today Karlsruhe ≈ 1040 / 1205 / 1315, Munich ≈ 1255 / 1380 / 1460). Player picks at sign-up or in the profile; admins can change it. |
-| 10 | Guests / unknown players | Same level picker when reporting a game or in constellations; no free number. |
-| 11 | Speed | Per-player K: 40 for a player's first 10 rated matches, then 20. Confidence scaling and the ±1 minimum go. |
-| 12 | Result | **Set share**: sets won / sets played (2:0 = 1, 2:1 = 0.67, 1:1 = 0.5). Points inside sets are ignored. A heavy favourite can lose a little despite winning. |
-| 13 | Leaderboard | Ranked only with ≥ 5 rated matches; others listed below as provisional. |
-| 14 | Team strength | **Team index** = average of both players + tenant gender offset. |
-| 15 | Start level changed after games | Replay that player's matches from the new start index. |
-| 16 | RG shift visibility | Own "RG update" row in the game history; counts towards the 30-day trend. |
+| Topic | Decision |
+|---|---|
+| Purpose | Balancing and ranking. Balancing wins on conflict. |
+| Number | **One Hub index** per player on the open RG scale, **hidden** from players. Trainers and admins see it in constellations only. |
+| Formula | Plain Elo. Team index = average of both players. **No gender handicap.** Shared by both tenants. |
+| Result | **Set share**: sets won / sets played (1:1 = 0.5). Points inside sets are ignored. A heavy favourite can lose a little despite winning. |
+| Speed | Per-player K: 40 for the first 10 rated matches, then 20. |
+| Start index | Open RG index. For women without one: women RG index − **women gap** (measured once from members, admin-adjustable). Without RG: **start level** = RG division start value (Basic 1000, Intermediate 1100, Advanced 1250, Contender 1400; none 1200), minus the women gap for women. |
+| RG changes | **RG shift**: the Hub index moves by the same amount as the source RG index. A new source (first RG link, first open index for a woman, a changed start level) triggers a full replay. |
+| History | Replay all rated matches once on release (DB write only with Karl's go). Full replays stay: 46 s for 50k matches is fine. |
+| Ranking category | **Open** or **Women**, self-chosen in the profile, preselected from gender. |
+| Ranked | At least 5 rated matches, one in the last 180 days. Everyone else is provisional. |
+| Display | Rank within the category ("#2 of 4"). **Tiers** (Bronze … Diamond, 5 × 20%) switch on automatically at 10 or more ranked players. Computed live. |
+| Progress | **Form arrow** only (30 days, and per match in the game history). No points anywhere. |
+| Hide switch | "Hide my rating" means "don't list me in others' ranking". I still see my own rank and still count for balancing. |
+| Rejected | Visible index; two indexes for women; gender offsets; z-scores; Glicko-2/TrueSkill (for now); seasonal participation points; weekly snapshots. |
 
 ## Formula
 
 ```
-team_index   = (hub_1 + hub_2) / 2 + gender_offset(team category)
+team_index   = (hub_1 + hub_2) / 2
 expected_A   = 1 / (1 + 10^((team_index_B - team_index_A) / 400))
 result_A     = sets_won_A / sets_played            -- 1:1 → 0.5
 delta_player = K(player) * (result_team - expected_team)
 K(player)    = 40 if rated_matches(player) < 10 else 20
 ```
 
-Each player gets their own delta (partners can differ when one is new).
-
 ## Steps
 
-1. **Migration: schema.** `games.players`: add `start_level` (enum, nullable),
-   rename/replace `ka_index` + `effective_rating_cached` with `hub_index`;
-   `elo_history` gets a `kind` (`match` / `rg_update`) and nullable `match`.
-   `elo_config`: keep `k_factor` split into `k_new`/`k_established`, gender
-   offsets; drop `w_rg`, `w_ka`, `rg_offset`, `rg_scale`, `upset_bonus_per_level`.
-2. **Migration: functions.** New `games.start_index(player)` (RG or level
-   percentile or median), rewrite `apply_elo_for_match` with the formula above,
-   `replay_player(player)` / `recompute_all_elo_from_scratch()` replaying from
-   start indexes, trigger on `rg_index` change (first link or level change →
-   replay player; RG change → RG shift + history row). Leaderboard view: rank
-   only `matches_played >= 5`, provisional flag for the rest.
-3. **add_match_with_sets:** new guests take a start level instead of a number
-   (closes the security-audit item about arbitrary start ratings).
-4. **UI.** Profile/sign-up start level picker (only shown without RG index);
-   admin can change it; report-score guest dialog and constellations "missing
-   index" use the level picker; leaderboard provisional section; history shows
-   "RG update" rows. All texts de + en.
-5. **Tests.** pgTAP for the formula (set share, per-player K, RG shift, replay
-   on first link / level change, leaderboard threshold); unit tests for the
-   pickers; Playwright: update `games.spec.ts` / `profile.spec.ts` for renamed
-   texts, add a flow for picking a start level, coverage-manifest entry.
-6. **Release.** After deploy, run `recompute_all_elo_from_scratch()` once per
-   tenant — **only with Karl's explicit go** (DB write).
+1. **Fetch both RG indexes.** `fetch-player-info` also reads the open index for
+   women (Playerzone history endpoint, `ranking_id=1`). Store the women and open
+   RG index separately. Do the same in the daily refresh.
+2. **Migration: schema.**
+   - Players get: `hub_index` (replaces `ka_index` and `effective_rating_cached`), `start_level`, `ranking_category`, open/women RG index.
+   - Config: `k_new`, `k_established`, `new_player_matches`, `women_gap`. The blend weights, offsets and upset bonus are dropped.
+3. **Migration: functions.**
+   - start index
+   - match rating (formula above)
+   - full replay
+   - triggers: RG shift, or replay on a new start source
+   - one lock for all rating writes
+   - ranking view per category: rank, tier when there are 10+ ranked players, form arrow, provisional flag, hide switch
+   - match prediction uses the same module
+   - `add_match_with_sets` takes a start level for new guests, not a number
+4. **Measure the women gap** from members with both RG indexes (read-only), and seed the setting.
+5. **UI.**
+   - start level picker (sign-up and profile, only without an RG index)
+   - ranking category picker in the profile
+   - leaderboard tabs Open / Women with rank, tiers and form arrows, and a provisional section
+   - game history shows results and a small arrow
+   - guest and constellation "missing index" prompts use the level picker
+   - texts in de and en, 360 px first
+6. **Tests.** pgTAP at the games DB API seam. Playwright for the start level, category, leaderboard tabs and guest picker. Update the existing games and profile specs.
+7. **Release.** Run the replay once per tenant, **only with Karl's go**.
 
 ## Open questions
 
-None left from the interview. Implementation details (exact column names,
-enum labels) are settled in the build PR.
+None. The interview is complete.

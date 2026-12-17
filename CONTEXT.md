@@ -20,17 +20,26 @@ The Hub index a player has before their first rated match: their open RG index; 
 _Avoid_: seed, initial rating
 
 **Start level**:
-A coarse strength (beginner, intermediate, advanced) picked by the player or an admin that gives a player or guest without an RG index their start index. Falls back to the community median when nobody picked one.
+One of Roundnet Germany's divisions (Basic, Intermediate, Advanced, Contender), picked by the player or an admin, that gives a player or guest without an RG index their start index (RG's start value for that division, minus the women gap for women). Without a pick: RG's "no division" value.
 _Avoid_: start rating, manual index
 
 **RG shift**:
-When a player's RG index changes, their Hub index moves by the same amount, so official results count and app results are kept.
+When the RG index a player's start index comes from changes, their Hub index moves by the same amount, so official results count and app results are kept.
 
 **Rated match**:
 A match whose result changes the Hub index of its four players. Unrated matches are stored but don't change anyone's index.
 
-**Provisional player**:
-A player with fewer than 5 rated matches in the app. Listed below the ranked leaderboard, not ranked in it.
+**Ranked player**:
+A player with at least 5 rated matches in the app, one of them in the last 180 days. Everyone else is **provisional**: listed below the ranking, not ranked in it.
+_Avoid_: active player
+
+**Tier**:
+One of five equal slices (Bronze, Silver, Gold, Platinum, Diamond) of the ranked players in a ranking category, by Hub index. Only shown once the category has at least 10 ranked players.
+_Avoid_: level, division, league
+
+**Form arrow**:
+Up, flat or down: the direction of a player's Hub index over the last 30 days (or for a single match), shown instead of any number.
+_Avoid_: trend points
 
 **Set share**:
 A match's result for a team: sets won divided by sets played (2:0 = 1, 2:1 = 0.67, 1:1 = 0.5). Points inside a set don't count.
