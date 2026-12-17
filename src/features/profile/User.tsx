@@ -82,7 +82,7 @@ const SECTION_GROUPS: SectionKey[][] = [
 
 const MAX_GROUP_CHIPS = 3;
 
-const SectionRow = ({ to, icon, title, description, badge, active }: { to: string; icon: React.ReactNode; title: string; description?: string; badge?: React.ReactNode; active?: boolean }) => (
+const SectionRow = ({ to, icon, title, description, descriptionError, badge, active }: { to: string; icon: React.ReactNode; title: string; description?: string; descriptionError?: boolean; badge?: React.ReactNode; active?: boolean }) => (
   <Link
     to={to}
     aria-current={active ? 'page' : undefined}
@@ -93,7 +93,7 @@ const SectionRow = ({ to, icon, title, description, badge, active }: { to: strin
     </span>
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="text-sm font-medium">{title}</span>
-      {description && <span className="truncate text-xs text-muted-foreground">{description}</span>}
+      {description && <span className={cn("truncate text-xs", descriptionError ? "text-destructive" : "text-muted-foreground")}>{description}</span>}
     </span>
     {badge}
     <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -154,6 +154,9 @@ const User = () => {
 
   const describe = (key: SectionKey) => {
     if (key === 'playerzone') {
+      if (player_data?.rg_id && player_data.rg_fetch_error) {
+        return t(player_data.rg_fetch_error === 'invalid_rg_id' || player_data.rg_fetch_error === 'not_found' ? 'profile.sections.rgIdNotFound' : 'profile.sections.rgDataUnreadable', { rgId: player_data.rg_id });
+      }
       return player_data?.rg_id ? t('profile.sections.rgId', { rgId: player_data.rg_id }) : t('profile.sections.playerzoneNotLinked');
     }
     const description: string | undefined = (sections[key] as SectionItem).description;
@@ -202,6 +205,7 @@ const User = () => {
                   icon={sections[key].icon}
                   title={t(sections[key].title)}
                   description={describe(key)}
+                  descriptionError={key === 'playerzone' && !!player_data?.rg_id && !!player_data.rg_fetch_error}
                   badge={key === 'notifications' ? <PushBadge /> : undefined}
                   active={isWide && key === openKey}
                 />

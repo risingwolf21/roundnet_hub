@@ -1427,7 +1427,9 @@
       "updateError": "Could not update Playerzone profile: {{error}}",
       "updateSuccess": "Profile updated successfully",
       "avatarSuccess": "Profile picture updated successfully",
-      "avatarError": "Error loading profile picture: {{error}}"
+      "avatarError": "Error loading profile picture: {{error}}",
+      "rgIdNotFound": "The RG ID {{rgId}} was not found on Playerzone. Check it and save again.",
+      "rgDataUnreadable": "Your Playerzone data for RG ID {{rgId}} could not be read. Check the RG ID and save again, or try again later."
     },
     "calendar": {
       "title": "Calendar",
@@ -1524,7 +1526,9 @@
       "rgId": "RG ID {{rgId}}",
       "playerzoneNotLinked": "Not linked yet",
       "pushOn": "On",
-      "pushOff": "Off"
+      "pushOff": "Off",
+      "rgIdNotFound": "RG ID {{rgId}} not found",
+      "rgDataUnreadable": "RG ID {{rgId}}: data not readable"
     },
     "dialog": {
       "error": "Error",

@@ -45,6 +45,8 @@ export const useUpdatePlayer = (user: User) =>
         const newPlayer = {
           ...previousPlayer,
           ...updates,
+          // A new RG ID clears the last lookup error server-side.
+          ...('rg_id' in updates && updates.rg_id !== previousPlayer.rg_id ? { rg_fetch_error: null } : {}),
         };
         queryClient.setQueryData<Player | null>(playerDataKeys.player(user.id), newPlayer);
       }
@@ -67,6 +69,12 @@ export const useUpdatePlayer = (user: User) =>
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: playerDataKeys.player(user.id) });
+    },
+    onSuccess: (_data, { updates }) => {
+      // Playerzone is read in the background after saving an RG ID: load again to show its result or error.
+      if (updates.rg_id) {
+        setTimeout(() => queryClient.invalidateQueries({ queryKey: playerDataKeys.player(user.id) }), 5000);
+      }
     },
   });
 

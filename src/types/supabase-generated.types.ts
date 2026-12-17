@@ -509,6 +509,7 @@ export type Database = {
           player: string
           pro_status: boolean
           rg_avatar_url: string | null
+          rg_fetch_error: string | null
           rg_id: string | null
           rg_index: number | null
           rg_link: string | null
@@ -525,6 +526,7 @@ export type Database = {
           player?: string
           pro_status?: boolean
           rg_avatar_url?: string | null
+          rg_fetch_error?: string | null
           rg_id?: string | null
           rg_index?: number | null
           rg_link?: string | null
@@ -541,6 +543,7 @@ export type Database = {
           player?: string
           pro_status?: boolean
           rg_avatar_url?: string | null
+          rg_fetch_error?: string | null
           rg_id?: string | null
           rg_index?: number | null
           rg_link?: string | null
@@ -618,9 +621,11 @@ export type Database = {
           gender: string | null
           hide_rating: boolean | null
           ka_index: number | null
+          linked_user_id: string | null
           player: string | null
           pro_status: boolean | null
           rg_avatar_url: string | null
+          rg_fetch_error: string | null
           rg_id: string | null
           rg_index: number | null
           rg_link: string | null
@@ -630,9 +635,11 @@ export type Database = {
           gender?: string | null
           hide_rating?: boolean | null
           ka_index?: never
+          linked_user_id?: string | null
           player?: string | null
           pro_status?: boolean | null
           rg_avatar_url?: string | null
+          rg_fetch_error?: string | null
           rg_id?: string | null
           rg_index?: never
           rg_link?: string | null
@@ -642,9 +649,11 @@ export type Database = {
           gender?: string | null
           hide_rating?: boolean | null
           ka_index?: never
+          linked_user_id?: string | null
           player?: string | null
           pro_status?: boolean | null
           rg_avatar_url?: string | null
+          rg_fetch_error?: string | null
           rg_id?: string | null
           rg_index?: never
           rg_link?: string | null

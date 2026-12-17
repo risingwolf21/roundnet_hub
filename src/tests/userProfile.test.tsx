@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const { state } = vi.hoisted(() => ({
-  state: { feats: ['events'] as string[], rgId: null as string | null, pushActive: true },
+  state: { feats: ['events'] as string[], rgId: null as string | null, rgFetchError: null as string | null, pushActive: true },
 }));
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
@@ -18,7 +18,7 @@ vi.mock('@/features/auth/GrantsContext', () => ({
     hasFeat: (f: string) => state.feats.includes(f),
   }),
 }));
-vi.mock('@/tanstack/player_data', () => ({ usePlayer: () => ({ data: state.rgId ? { rg_id: state.rgId } : null }) }));
+vi.mock('@/tanstack/player_data', () => ({ usePlayer: () => ({ data: state.rgId ? { rg_id: state.rgId, rg_fetch_error: state.rgFetchError } : null }) }));
 vi.mock('@/tanstack/events', () => ({ useUserAttendanceInMonth: () => ({ data: [] }) }));
 vi.mock('@/features/profile/tabs/NotificationsTab', () => ({
   NotificationsTab: () => <div>notifications section</div>,
@@ -45,6 +45,7 @@ const renderAt = (path: string) =>
 beforeEach(() => {
   state.feats = ['events'];
   state.rgId = null;
+  state.rgFetchError = null;
   state.pushActive = true;
 });
 
@@ -60,6 +61,14 @@ describe('Profile overview', () => {
     expect(screen.getByText('profile.sections.rgId {"rgId":"KAR123"}')).toBeInTheDocument();
     expect(await screen.findByText('profile.sections.pushOn')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'profile.account.logout' })).toBeInTheDocument();
+  });
+
+  test('a failed Playerzone lookup shows in the Playerzone row', () => {
+    state.rgId = 'KAR999';
+    state.rgFetchError = 'not_found';
+    renderAt('/user');
+
+    expect(screen.getByText('profile.sections.rgIdNotFound {"rgId":"KAR999"}')).toHaveClass('text-destructive');
   });
 
   test('without the events feature there is no calendar row, and its link goes back to the overview', () => {
