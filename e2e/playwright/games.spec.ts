@@ -20,6 +20,18 @@ let matchId = '';
 const GROUP = randomUUID();
 const EVENT = randomUUID();
 const CONST_EVENT = randomUUID();
+const GUEST = `Gina${stamp}`;
+
+/** Adds a new guest through the guest sheet (submitted with Enter, so it works whether or not a guest of that name exists). */
+async function addGuest(page: Page, name: string, options: { level?: string; gender?: string } = {}) {
+  await page.getByRole('button', { name: 'Gast hinzufügen' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Gast hinzufügen' });
+  if (options.level) await sheet.getByRole('radio', { name: options.level }).click();
+  if (options.gender) await sheet.getByRole('radio', { name: options.gender }).click();
+  await sheet.getByLabel('Name eines Gasts').fill(name);
+  await sheet.getByLabel('Name eines Gasts').press('Enter');
+  await expect(sheet).toBeHidden();
+}
 
 async function pickPlayer(page: Page, slot: number, name: string) {
   const dialog = page.getByRole('dialog', { name: 'Spiel erstellen' });
@@ -171,10 +183,7 @@ test.describe('Spiele', () => {
 
     await signIn(page, P.ME.email);
     await page.goto('/constellations');
-    for (const name of ['Anna', 'Ben', 'Cleo', 'Dave']) {
-      await page.getByRole('textbox', { name: 'Name eines Gasts' }).fill(name);
-      await page.getByRole('button', { name: 'Gast hinzufügen' }).click();
-    }
+    for (const name of ['Anna', 'Ben', 'Cleo', 'Dave']) await addGuest(page, name);
     await expect(page.getByText('Netz 1')).toBeVisible();
     await page.getByRole('button', { name: 'Neu mischen', exact: true }).click();
     await page.getByRole('button', { name: 'Runde 1 speichern' }).click();
@@ -200,6 +209,41 @@ test.describe('Spiele', () => {
       .eq('created_by', ids.ME).is('event', null).neq('id', matchId || randomUUID())).data?.length).toBe(0);
   });
 
+  test('guests in a training: added with level and gender, back on reopen, and offered again in the player picker', { annotation: flow('events.constellations.guests') }, async ({ page }) => {
+    await grantUser(admin, ids.ME, { perms: ['event.create.constellations', 'constellations.use'] });
+
+    await signIn(page, P.ME.email);
+    await page.goto(`/training/event/${CONST_EVENT}`);
+    await page.getByRole('button', { name: 'Konstellationen erstellen' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Konstellationen' });
+    await expect(dialog.getByRole('button', { name: 'Runde 2 speichern' })).toBeVisible();
+
+    await addGuest(page, GUEST, { level: 'Fortgeschritten', gender: 'Weiblich' });
+    await dialog.getByRole('button', { name: `${GUEST} spielt sicher` }).click();
+    await dialog.getByRole('button', { name: 'Runde 2 speichern' }).click();
+    await expect(page.getByText('Runde 2 gespeichert')).toBeVisible();
+
+    // The guest player is created with the picked gender and never joins the attendance.
+    await expect.poll(async () => (await admin.schema('games').from('players').select('gender')
+      .eq('display_name', GUEST).is('linked_user_id', null)).data?.map((p) => p.gender)).toEqual(['w']);
+    const { data: attendance } = await admin.from('event_attendance_user_mapping').select('user').eq('event', CONST_EVENT);
+    expect(attendance).toHaveLength(Object.keys(ids).length);
+
+    // Reopening the dialog brings the guest back into the list.
+    await page.reload();
+    await page.getByRole('button', { name: 'Konstellationen erstellen' }).click();
+    await expect(dialog.getByRole('switch', { name: `${GUEST} spielt mit` })).toBeVisible();
+
+    // On the constellations page the guest can be picked again instead of being typed in.
+    await page.goto('/constellations');
+    await page.getByRole('button', { name: 'Spieler hinzufügen' }).click();
+    const picker = page.getByRole('dialog', { name: 'Spieler auswählen' });
+    await picker.getByPlaceholder('Name suchen').fill(GUEST);
+    await picker.getByRole('checkbox', { name: new RegExp(GUEST) }).click();
+    await picker.getByRole('button', { name: '1 Spieler hinzufügen' }).click();
+    await expect(page.getByRole('switch', { name: `${GUEST} spielt mit` })).toBeVisible();
+  });
+
   test.afterAll(async () => {
     try {
       if (matchId) {
@@ -212,6 +256,7 @@ test.describe('Spiele', () => {
         await admin.schema('games').from('sets').delete().eq('match', m.id);
         await admin.schema('games').from('match').delete().eq('id', m.id);
       }
+      await admin.schema('games').from('players').delete().eq('display_name', GUEST).is('linked_user_id', null);
       await admin.from('events').delete().in('id', [EVENT, CONST_EVENT]);
       await admin.from('group_user_mapping').delete().eq('group', GROUP);
       await admin.from('group_features').delete().eq('group', GROUP);

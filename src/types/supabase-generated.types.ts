@@ -811,6 +811,7 @@ export type Database = {
       add_match_with_sets: {
         Args: {
           event?: string
+          player_genders?: Json
           player_names?: Json
           match_sets: Json
           player_1a: string

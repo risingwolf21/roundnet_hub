@@ -30,6 +30,16 @@ export const GamesRepository = {
     return result.data ?? [];
   },
 
+  /** Guest players (no app account) with a name who played at least one match, e.g. to take them over in constellations. */
+  async fetchGuestPlayers() {
+    const [{ data: guests }, { data: matches }] = await Promise.all([
+      supabase.schema('games').from('players').select('*').is('linked_user_id', null).not('display_name', 'is', null).throwOnError(),
+      supabase.schema('games').from('match').select('a_player_1, a_player_2, b_player_1, b_player_2').throwOnError(),
+    ]);
+    const played = new Set((matches ?? []).flatMap((m) => [m.a_player_1, m.a_player_2, m.b_player_1, m.b_player_2]));
+    return (guests ?? []).filter((g) => played.has(g.player) && g.display_name?.trim());
+  },
+
   async fetchAvailablePlayers(): Promise<(PlayerWithSimpleUser | Player)[]> {
     const [{ data: simpleUsers }, { data: linkedPlayers }, { data: guestPlayers }] = await Promise.all([
       fetchSimpleUser(),
@@ -56,7 +66,7 @@ export const GamesRepository = {
 
   async reportScores(
     {
-      sets, team_a, team_b, event, created_by, rated, is_public, player_names
+      sets, team_a, team_b, event, created_by, rated, is_public, player_names, player_genders
     }: {
       sets: { team_a_score: number; team_b_score: number }[],
       team_a: {
@@ -77,7 +87,9 @@ export const GamesRepository = {
       created_by?: string,
       rated?: boolean,
       is_public?: boolean,
-      player_names?: { [key: string]: string }
+      player_names?: { [key: string]: string },
+      /** Gender ('m' / 'w') of players the match creates, e.g. guests from constellations. */
+      player_genders?: { [key: string]: string }
     }
   ): Promise<PostgrestSingleResponse<string>> {
     return supabase
@@ -96,7 +108,8 @@ export const GamesRepository = {
         created_by,
         rated,
         is_public,
-        player_names
+        player_names,
+        player_genders
       })
       .throwOnError();
   },

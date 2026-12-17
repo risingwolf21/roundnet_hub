@@ -12,7 +12,7 @@ vi.mock('@/repository/GamesRepository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/repository/GamesRepository')>();
   return { ...actual, GamesRepository: { ...actual.GamesRepository, ...repo } };
 });
-vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn() }) }));
+vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), open: vi.fn() }) }));
 
 import { toast } from 'sonner';
 import { ConstellationCreationDialog } from '@/features/events/dialogs/ConstellationsCreationDialog';
@@ -129,5 +129,34 @@ describe('ConstellationCreationDialog', () => {
     expect(screen.getByRole('button', { name: 'Runde 2 speichern' })).toBeInTheDocument();
     const matches = screen.getByRole('list', { name: 'Spiele' });
     expect(within(matches).getByText('Eve')).toBeInTheDocument();
+  });
+
+  test('guests who already played in this training come back into the list, attendees are not doubled', async () => {
+    const p = (id: string, linked_user_id: string | null, display_name: string | null) =>
+      makePlayer({ player: id, linked_user_id, display_name, effective_rating_cached: 1333, gender: 'w' });
+    repo.fetchGamesForEvent.mockResolvedValue([
+      { created_at: '2026-12-01T18:00:00Z', a_player_1: p('u-1', null, null), a_player_2: p('g-1', null, 'Gina Gast'), b_player_1: p('p-3', 'u-3', 'Carla C'), b_player_2: p('p-4', 'u-4', 'Dan D') },
+    ]);
+    renderDialog();
+
+    const players = within((await screen.findByText('Spieler · 6/6')).closest('section') as HTMLElement);
+    expect(players.getByText('Gina Gast')).toBeInTheDocument();
+    expect(players.getByText('1333')).toBeInTheDocument();
+    expect(players.getAllByText('Alice Legacy')).toHaveLength(1);
+    expect(players.getByRole('button', { name: 'Gast hinzufügen' })).toBeInTheDocument();
+  });
+
+  test('a player without an index starts at the middle level and can get another one', async () => {
+    supabaseMock.respond = (q) => {
+      if (q.table !== 'players') return { data: [], error: null };
+      // The start levels come from the community's RG indexes (25/50/75 %).
+      if (op(q, 'not')) return { data: [1000, 1100, 1200, 1300, 1400].map((rg_index) => ({ rg_index })), error: null };
+      return { data: PLAYERS.slice(1), error: null };
+    };
+    renderDialog(USERS.slice(0, 2));
+
+    expect(await screen.findByText('1 Spieler hat noch keinen Index. Wähle die Spielstärke, sonst rechnen wir mit Mittel.')).toBeInTheDocument();
+    const level = await screen.findByRole('combobox', { name: 'Spielstärke von Alice Legacy' });
+    await waitFor(() => expect(level).toHaveTextContent('Mittel'));
   });
 });
