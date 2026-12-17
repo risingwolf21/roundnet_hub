@@ -234,7 +234,7 @@ SELECT is(pg_temp.rows($$ UPDATE games.players SET gender = 'f' WHERE linked_use
 SELECT throws_ok($$ UPDATE games.players SET rg_index = 9999 WHERE linked_user_id = auth.uid() $$, '42501', NULL, 'players: cannot set rg_index');
 SELECT throws_ok($$ UPDATE games.players SET rg_avatar_url = 'x' WHERE linked_user_id = auth.uid() $$, '42501', NULL, 'players: cannot set rg_avatar_url');
 SELECT throws_ok($$ UPDATE games.players SET rg_link = 'x' WHERE linked_user_id = auth.uid() $$, '42501', NULL, 'players: cannot set rg_link any more');
-SELECT throws_ok($$ UPDATE games.players SET effective_rating_cached = 3000 WHERE linked_user_id = auth.uid() $$, '42501', NULL, 'players: cannot set effective_rating_cached');
+SELECT throws_ok($$ UPDATE games.players SET matches_played = 3000 WHERE linked_user_id = auth.uid() $$, '42501', NULL, 'players: cannot set matches_played');
 SELECT throws_ok($$ UPDATE games.players SET pro_status = true WHERE linked_user_id = auth.uid() $$, '42501', NULL, 'players: cannot set pro_status');
 SELECT throws_ok($$ UPDATE games.players SET matches_played = 999 WHERE linked_user_id = auth.uid() $$, '42501', NULL, 'players: cannot set matches_played');
 SELECT throws_ok($$ UPDATE games.players SET display_name = 'x' WHERE linked_user_id = auth.uid() $$, '42501', NULL, 'players: cannot set display_name');
@@ -282,8 +282,8 @@ SELECT set_eq(
   $$ SELECT attname::text FROM pg_attribute
       WHERE attrelid = 'games.players'::regclass AND attnum > 0 AND NOT attisdropped
         AND has_column_privilege('authenticated', 'games.players', attname, 'UPDATE') $$,
-  ARRAY['hide_rating', 'rg_id', 'gender'],
-  'players: authenticated may only update hide_rating, rg_id, gender');
+  ARRAY['hide_rating', 'rg_id', 'gender', 'start_level', 'ranking_category'],
+  'players: authenticated may only update hide_rating, rg_id, gender, start_level, ranking_category');
 SELECT is(
   (SELECT count(*)::int FROM pg_attribute
     WHERE attrelid = 'games.players'::regclass AND attnum > 0 AND NOT attisdropped

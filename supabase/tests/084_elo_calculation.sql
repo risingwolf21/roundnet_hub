@@ -1,148 +1,181 @@
+-- 20261217150000_hidden_hub_index: one hidden Hub index per player (docs/plans/index-rework).
+-- Driven only through the games API: players, matches and sets in, Hub index / history / ranking out.
 BEGIN;
+SELECT plan(37);
 
--- 5 tests covering games.add_match_with_sets and games.apply_elo_for_match
-SELECT plan(5);
-
--------------------------------------------------------------------------------
--- 1. SETUP: ELO CONFIG, USERS, AND PLAYERS
--------------------------------------------------------------------------------
-
-INSERT INTO games.elo_config(id) VALUES (1) ON CONFLICT DO NOTHING;
-
-SELECT tests.create_supabase_user('elo_player_a1');
-SELECT tests.create_supabase_user('elo_player_a2');
-SELECT tests.create_supabase_user('elo_player_b1');
-SELECT tests.create_supabase_user('elo_player_b2');
-
-INSERT INTO public.user ("id") VALUES
-  (tests.get_supabase_uid('elo_player_a1')),
-  (tests.get_supabase_uid('elo_player_a2')),
-  (tests.get_supabase_uid('elo_player_b1')),
-  (tests.get_supabase_uid('elo_player_b2'))
-ON CONFLICT DO NOTHING;
-
--- Insert players with known ratings; use ON CONFLICT DO NOTHING so that
--- any rows created by triggers (trg_user_to_player) don't block the insert.
-INSERT INTO games.players (player, gender, effective_rating_cached, ka_index)
-VALUES
-  (tests.get_supabase_uid('elo_player_a1'), 'm', 1000, 1000),
-  (tests.get_supabase_uid('elo_player_a2'), 'm', 1000, 1000),
-  (tests.get_supabase_uid('elo_player_b1'), 'm', 1000, 1000),
-  (tests.get_supabase_uid('elo_player_b2'), 'm', 1000, 1000)
-ON CONFLICT (player) DO UPDATE
-  SET effective_rating_cached = 1000,
-      ka_index = 1000,
-      matches_played = 0;
-
--------------------------------------------------------------------------------
--- 2. MOCKING: bypass authorization check
---    add_match_with_sets checks public.authorize('event.create.constellations').
---    We mock it to return TRUE so the caller is always authorized in tests.
--------------------------------------------------------------------------------
-
-CREATE OR REPLACE FUNCTION public.authorize(requested_permission text) RETURNS BOOLEAN AS $$
-BEGIN
-  RETURN TRUE;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-
-SELECT tests.authenticate_as('elo_player_a1');
-
--------------------------------------------------------------------------------
--- 3. CALL add_match_with_sets AND CAPTURE THE MATCH ID
---    Current signature (post-20260419134700):
---      (player_1a uuid, player_1a_rating numeric,
---       player_2a uuid, player_2a_rating numeric,
---       player_1b uuid, player_1b_rating numeric,
---       player_2b uuid, player_2b_rating numeric,
---       match_sets json,
---       event uuid DEFAULT NULL, created_by uuid DEFAULT NULL,
---       rated boolean DEFAULT true, player_names json DEFAULT '{}',
---       is_public boolean DEFAULT true)
---    RETURNS uuid
--------------------------------------------------------------------------------
-
-DO $$
-DECLARE
-  v_match_id uuid;
-BEGIN
-  -- Team A wins 2:0 (set scores 15-8, 15-10)
-  v_match_id := games.add_match_with_sets(
-    tests.get_supabase_uid('elo_player_a1'),         -- player_1a
-    1000,                                            -- player_1a_rating
-    tests.get_supabase_uid('elo_player_a2'),         -- player_2a
-    1000,                                            -- player_2a_rating
-    tests.get_supabase_uid('elo_player_b1'),         -- player_1b
-    1000,                                            -- player_1b_rating
-    tests.get_supabase_uid('elo_player_b2'),         -- player_2b
-    1000,                                            -- player_2b_rating
-    '[{"team_a_score":15,"team_b_score":8},{"team_a_score":15,"team_b_score":10}]'::json,
-    NULL::uuid,                                      -- event
-    tests.get_supabase_uid('elo_player_a1'),         -- created_by
-    true                                             -- rated
-  );
-  PERFORM set_config('test.match_id', v_match_id::text, true);
-END;
-$$;
-
-SELECT tests.clear_authentication();
 RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+INSERT INTO games.elo_config(id) VALUES (1) ON CONFLICT DO NOTHING;
+UPDATE games.elo_config SET k_new = 40, k_established = 20, new_player_matches = 10, women_gap = 250 WHERE id = 1;
+
+CREATE TEMP TABLE _p (k text PRIMARY KEY, id uuid DEFAULT gen_random_uuid()) ON COMMIT DROP;
+GRANT SELECT ON _p TO PUBLIC;
+INSERT INTO _p (k) SELECT unnest(ARRAY[
+  'man_rg', 'woman_rg', 'woman_open', 'man_level', 'woman_level', 'nobody',
+  'a1', 'a2', 'b1', 'b2', 'vet', 'strong1', 'strong2', 'weak1', 'weak2'
+]);
+CREATE FUNCTION pg_temp.p(text) RETURNS uuid LANGUAGE sql AS $$ SELECT id FROM _p WHERE k = $1 $$;
+CREATE FUNCTION pg_temp.hub(text) RETURNS numeric LANGUAGE sql AS $$
+  SELECT round(hub_index, 2) FROM games.player_strength WHERE player = (SELECT id FROM _p WHERE k = $1) $$;
+CREATE FUNCTION pg_temp.delta(uuid, text) RETURNS numeric LANGUAGE sql AS $$
+  SELECT round(delta, 2) FROM games.elo_history WHERE match = $1 AND "user" = (SELECT id FROM _p WHERE k = $2) $$;
+-- A match with its sets; returns the match id.
+CREATE FUNCTION pg_temp.play(a1 text, a2 text, b1 text, b2 text, sets int[], rated boolean DEFAULT true)
+RETURNS uuid LANGUAGE plpgsql AS $$
+DECLARE m uuid; i int;
+BEGIN
+  INSERT INTO games.match (a_player_1, a_player_2, b_player_1, b_player_2, rated)
+  VALUES (pg_temp.p(a1), pg_temp.p(a2), pg_temp.p(b1), pg_temp.p(b2), rated) RETURNING id INTO m;
+  FOR i IN 1 .. array_length(sets, 1) LOOP
+    INSERT INTO games.sets (match, set_number, team_a_score, team_b_score) VALUES (m, i, sets[i][1], sets[i][2]);
+  END LOOP;
+  RETURN m;
+END $$;
 
 -------------------------------------------------------------------------------
--- 4. TESTS
---    Match rows use direct player columns a_player_1/2, b_player_1/2
---    (games.teams was removed in migration 20260419134700)
+-- Start index
 -------------------------------------------------------------------------------
+INSERT INTO games.players (player, gender, rg_index, rg_open_index, start_level) VALUES
+  (pg_temp.p('man_rg'), 'm', 1500, NULL, NULL),
+  (pg_temp.p('woman_rg'), 'w', 1400, NULL, NULL),
+  (pg_temp.p('woman_open'), 'w', 1700, 1300, NULL),
+  (pg_temp.p('man_level'), 'm', NULL, NULL, 'advanced'),
+  (pg_temp.p('woman_level'), 'w', NULL, NULL, 'contender'),
+  (pg_temp.p('nobody'), 'm', NULL, NULL, NULL);
 
--- TEST 1: add_match_with_sets ran without error (match row was created)
-SELECT ok(
-  (SELECT count(*) = 1
-     FROM games.match m
-    WHERE m.a_player_1 = tests.get_supabase_uid('elo_player_a1')),
-  'add_match_with_sets: match row was created without error'
-);
-
--- TEST 2: elo_history has 4 rows for the match (one per player)
-SELECT ok(
-  (SELECT count(*) >= 2
-     FROM games.elo_history eh
-     JOIN games.match m ON m.id = eh.match
-    WHERE m.a_player_1 = tests.get_supabase_uid('elo_player_a1')),
-  'elo_history has entries for players after the match'
-);
-
--- TEST 3: Winner (team A, player_a1) has a positive ELO delta
-SELECT ok(
-  (SELECT delta > 0
-     FROM games.elo_history eh
-     JOIN games.match m ON m.id = eh.match
-    WHERE m.a_player_1 = tests.get_supabase_uid('elo_player_a1')
-      AND eh."user" = tests.get_supabase_uid('elo_player_a1')
-    LIMIT 1),
-  'winner (team A player 1) has positive ELO delta'
-);
-
--- TEST 4: Loser (team B, player_b1) has a negative ELO delta
-SELECT ok(
-  (SELECT delta < 0
-     FROM games.elo_history eh
-     JOIN games.match m ON m.id = eh.match
-    WHERE m.a_player_1 = tests.get_supabase_uid('elo_player_a1')
-      AND eh."user" = tests.get_supabase_uid('elo_player_b1')
-    LIMIT 1),
-  'loser (team B player 1) has negative ELO delta'
-);
-
--- TEST 5: Player ka_index changed from the initial 1000 after the match
-SELECT ok(
-  (SELECT ka_index <> 1000
-     FROM games.players
-    WHERE player = tests.get_supabase_uid('elo_player_a1')),
-  'player ka_index in games.players was updated after the match'
-);
+SELECT is(pg_temp.hub('man_rg'), 1500.00, 'start: a man starts at his RG index');
+SELECT is(pg_temp.hub('woman_rg'), 1150.00, 'start: a woman without open index starts at women RG index - women gap');
+SELECT is(pg_temp.hub('woman_open'), 1300.00, 'start: a woman with an open RG index starts there');
+SELECT is(pg_temp.hub('man_level'), 1250.00, 'start: without RG the start level''s RG division value counts');
+SELECT is(pg_temp.hub('woman_level'), 1150.00, 'start: a woman''s start level is lowered by the women gap');
+SELECT is(pg_temp.hub('nobody'), 1200.00, 'start: no RG index and no start level = 1200');
 
 -------------------------------------------------------------------------------
--- 5. FINISH
+-- Match rating
 -------------------------------------------------------------------------------
+INSERT INTO games.players (player, gender, start_level) VALUES
+  (pg_temp.p('a1'), 'm', NULL), (pg_temp.p('a2'), 'w', 'contender'),
+  (pg_temp.p('b1'), 'm', NULL), (pg_temp.p('b2'), 'm', NULL),
+  (pg_temp.p('vet'), 'm', NULL),
+  (pg_temp.p('strong1'), 'm', NULL), (pg_temp.p('strong2'), 'm', NULL),
+  (pg_temp.p('weak1'), 'm', NULL), (pg_temp.p('weak2'), 'm', NULL);
+-- a2 is a woman at 1400 - 250 = 1150; make everybody in the first match 1200 except her partner to even it out.
+UPDATE games.player_strength SET hub_index = 1250 WHERE player = pg_temp.p('a1');
+
+-- Team A (1250 + 1150) / 2 = 1200 vs team B 1200: even; 2:1 is a set share of 2/3.
+CREATE TEMP TABLE _m (k text PRIMARY KEY, id uuid) ON COMMIT DROP;
+INSERT INTO _m VALUES ('even21', pg_temp.play('a1', 'a2', 'b1', 'b2', ARRAY[[21,10],[15,21],[21,19]]));
+SELECT is(pg_temp.delta((SELECT id FROM _m WHERE k = 'even21'), 'a1'), 6.67,
+  'set share: an even 2:1 gives the winners K * (2/3 - 1/2), no gender handicap for the mixed team');
+SELECT is(pg_temp.delta((SELECT id FROM _m WHERE k = 'even21'), 'b2'), -6.67, 'set share: the losers lose the same');
+SELECT is((SELECT count(*)::int FROM games.elo_history WHERE match = (SELECT id FROM _m WHERE k = 'even21')), 4,
+  'every player of the match gets a history row');
+SELECT is((SELECT matches_played FROM games.players WHERE player = pg_temp.p('a1')), 1, 'the match is counted');
+
+-- 1:1 between even teams is a draw, however the points went.
+UPDATE games.player_strength SET hub_index = 1200 WHERE player IN (pg_temp.p('a1'), pg_temp.p('a2'), pg_temp.p('b1'), pg_temp.p('b2'));
+INSERT INTO _m VALUES ('draw', pg_temp.play('a1', 'a2', 'b1', 'b2', ARRAY[[21,19],[2,21]]));
+SELECT is(pg_temp.delta((SELECT id FROM _m WHERE k = 'draw'), 'a1'), 0.00, 'a 1:1 is a draw; points inside sets are ignored');
+
+-- An established player (10+ rated matches) moves with K 20, the newcomer partner with K 40.
+UPDATE games.players SET matches_played = 10 WHERE player = pg_temp.p('vet');
+UPDATE games.player_strength SET hub_index = 1200 WHERE player IN (pg_temp.p('vet'), pg_temp.p('a1'), pg_temp.p('b1'), pg_temp.p('b2'));
+INSERT INTO _m VALUES ('k', pg_temp.play('vet', 'a1', 'b1', 'b2', ARRAY[[21,15]]));
+SELECT is(pg_temp.delta((SELECT id FROM _m WHERE k = 'k'), 'vet'), 10.00, 'per-player K: an established player moves with K 20');
+SELECT is(pg_temp.delta((SELECT id FROM _m WHERE k = 'k'), 'a1'), 20.00, 'per-player K: a newcomer moves with K 40');
+
+-- A heavy favourite that drops a set loses a little despite winning.
+UPDATE games.player_strength SET hub_index = 1800 WHERE player IN (pg_temp.p('strong1'), pg_temp.p('strong2'));
+UPDATE games.player_strength SET hub_index = 1200 WHERE player IN (pg_temp.p('weak1'), pg_temp.p('weak2'));
+INSERT INTO _m VALUES ('fav', pg_temp.play('strong1', 'strong2', 'weak1', 'weak2', ARRAY[[21,10],[18,21],[21,12]]));
+SELECT ok(pg_temp.delta((SELECT id FROM _m WHERE k = 'fav'), 'strong1') < 0, 'a heavy favourite loses index after a 2:1 win');
+SELECT ok(pg_temp.delta((SELECT id FROM _m WHERE k = 'fav'), 'weak1') > 0, 'the underdog gains after taking a set');
+
+-- Unrated matches change nobody.
+SELECT pg_temp.hub('weak2') AS before \gset
+INSERT INTO _m VALUES ('unrated', pg_temp.play('weak1', 'weak2', 'b1', 'b2', ARRAY[[21,1]], false));
+SELECT is(pg_temp.hub('weak2'), :'before'::numeric, 'an unrated match does not change the Hub index');
+SELECT is((SELECT count(*)::int FROM games.elo_history WHERE match = (SELECT id FROM _m WHERE k = 'unrated')), 0,
+  'an unrated match has no history');
+
+-- Deleting a rated match takes back its effect.
+SELECT pg_temp.hub('strong1') + 0 AS s_before, (SELECT matches_played FROM games.players WHERE player = pg_temp.p('strong1')) AS s_played \gset
+INSERT INTO _m VALUES ('del', pg_temp.play('strong1', 'strong2', 'weak1', 'weak2', ARRAY[[21,10]]));
+DELETE FROM games.match WHERE id = (SELECT id FROM _m WHERE k = 'del');
+SELECT is(pg_temp.hub('strong1'), :'s_before'::numeric, 'deleting a match restores the Hub index');
+SELECT is((SELECT matches_played FROM games.players WHERE player = pg_temp.p('strong1')), :'s_played'::int,
+  'deleting a match restores the match count');
+
+-------------------------------------------------------------------------------
+-- RG changes and start level changes
+-------------------------------------------------------------------------------
+-- RG shift: man_rg plays once, then his RG index rises by 100.
+INSERT INTO _m VALUES ('rg', pg_temp.play('man_rg', 'nobody', 'woman_open', 'man_level', ARRAY[[21,15]]));
+SELECT pg_temp.hub('man_rg') AS rg_before \gset
+UPDATE games.players SET rg_index = 1600 WHERE player = pg_temp.p('man_rg');
+SELECT is(pg_temp.hub('man_rg'), :'rg_before'::numeric + 100, 'RG shift: the Hub index moves by the RG change');
+SELECT is((SELECT round(delta)::int FROM games.elo_history WHERE "user" = pg_temp.p('man_rg') AND kind = 'rg_update'), 100,
+  'RG shift: recorded as an rg_update history row');
+
+-- A woman's women RG index changing does not move her when her start comes from the open index.
+SELECT pg_temp.hub('woman_open') AS wo_before \gset
+UPDATE games.players SET rg_index = 1900 WHERE player = pg_temp.p('woman_open');
+SELECT is(pg_temp.hub('woman_open'), :'wo_before'::numeric, 'the women RG index does not matter once there is an open one');
+
+-- New start source (start level change after playing): full replay from the new start.
+UPDATE games.players SET start_level = 'contender' WHERE player = pg_temp.p('man_level');
+SELECT is(pg_temp.hub('man_level'),
+  round(1400 + (SELECT sum(delta) FROM games.elo_history WHERE "user" = pg_temp.p('man_level') AND kind = 'match'), 2),
+  'start level change after playing: replayed from the new start');
+
+-- A player who never played just gets the new start.
+UPDATE games.players SET start_level = 'basic' WHERE player = pg_temp.p('woman_level');
+SELECT is(pg_temp.hub('woman_level'), 750.00, 'start level change without matches: new start index (1000 - 250)');
+
+-- The full replay reproduces the incremental result.
+SELECT array_agg(pg_temp.hub(k) ORDER BY k) AS before_replay FROM _p \gset
+SELECT games.recompute_all_elo_from_scratch();
+SELECT is((SELECT array_agg(pg_temp.hub(k) ORDER BY k) FROM _p)::text, :'before_replay',
+  'a full replay gives the same Hub indexes');
+
+-------------------------------------------------------------------------------
+-- What players see
+-------------------------------------------------------------------------------
+SELECT tests.create_supabase_user('hub_viewer', 'hub_viewer@hub.local');
+SELECT tests.create_supabase_user('hub_hider', 'hub_hider@hub.local');
+UPDATE games.players SET hide_rating = true, matches_played = matches_played
+ WHERE player = pg_temp.p('weak1');
+UPDATE games.players SET linked_user_id = tests.get_supabase_uid('hub_hider') WHERE player = pg_temp.p('weak1');
+
+SELECT tests.authenticate_as('hub_viewer');
+SELECT throws_ok($$ SELECT * FROM games.player_strength $$, '42501', NULL, 'players cannot read the Hub index table');
+SELECT throws_ok($$ SELECT old_rating FROM games.elo_history LIMIT 1 $$, '42501', NULL, 'players cannot read history point values');
+SELECT lives_ok($$ SELECT direction FROM games.elo_history LIMIT 1 $$, 'players can read the direction of history rows');
+SELECT throws_ok(format($$ SELECT * FROM games.player_strengths(ARRAY[%L]::uuid[]) $$, pg_temp.p('a1')), '42501', NULL,
+  'players without constellation rights cannot read Hub indexes');
+SELECT is((SELECT category FROM games.ranking() WHERE player_id = pg_temp.p('a2')), 'women', 'ranking category defaults to Women for women');
+SELECT is((SELECT category FROM games.ranking() WHERE player_id = pg_temp.p('a1')), 'open', 'ranking category defaults to Open otherwise');
+SELECT is((SELECT ranked FROM games.ranking() WHERE player_id = pg_temp.p('a1')), false, 'fewer than 5 rated matches: provisional');
+SELECT ok((SELECT "position" IS NULL AND tier IS NULL FROM games.ranking() WHERE player_id = pg_temp.p('a1')),
+  'provisional players have no rank and no tier');
+SELECT is((SELECT count(*)::int FROM games.ranking() WHERE player_id = pg_temp.p('weak1')), 0,
+  'players who hide their rating are not listed for others');
+SELECT is((SELECT form FROM games.ranking() WHERE player_id = pg_temp.p('a1')), 1::smallint,
+  'the form arrow points up after winning');
+
+SELECT tests.authenticate_as('hub_hider');
+SELECT is((SELECT count(*)::int FROM games.ranking() WHERE player_id = pg_temp.p('weak1')), 1,
+  'a player who hides still sees their own row');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+
+-- Ranked: 5+ rated matches with one in the last 180 days; rank within the category, no tier below 10.
+UPDATE games.players SET matches_played = 5 WHERE player IN (pg_temp.p('a1'), pg_temp.p('b1'));
+SELECT tests.authenticate_as('hub_viewer');
+SELECT ok((SELECT ranked AND "position" IS NOT NULL AND tier IS NULL FROM games.ranking() WHERE player_id = pg_temp.p('a1')),
+  'ranked with 5 rated matches; no tier while the category has fewer than 10 ranked players');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+
 SELECT * FROM finish();
 ROLLBACK;

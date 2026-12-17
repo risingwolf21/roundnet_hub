@@ -17,7 +17,7 @@ GRANT SELECT, INSERT ON _m TO PUBLIC;
 
 CREATE FUNCTION pg_temp.add_guest_match(k text, sets json) RETURNS void LANGUAGE sql AS $$
   INSERT INTO _m SELECT k, games.add_match_with_sets(
-    gen_random_uuid(), 1000, gen_random_uuid(), 1000, gen_random_uuid(), 1000, gen_random_uuid(), 1000, sets
+    gen_random_uuid(), NULL, gen_random_uuid(), NULL, gen_random_uuid(), NULL, gen_random_uuid(), NULL, sets
   )
 $$;
 GRANT EXECUTE ON FUNCTION pg_temp.add_guest_match(text, json) TO PUBLIC;
@@ -45,7 +45,7 @@ SELECT ok(EXISTS (SELECT 1 FROM games.match WHERE id = (SELECT id FROM _m WHERE 
 
 DELETE FROM public.user_direct_grants WHERE "user" = tests.get_supabase_uid('cd_organizer');
 INSERT INTO _m SELECT 'again', games.add_match_with_sets(
-  gen_random_uuid(), 1000, gen_random_uuid(), 1000, gen_random_uuid(), 1000, gen_random_uuid(), 1000, '[]'::json,
+  gen_random_uuid(), NULL, gen_random_uuid(), NULL, gen_random_uuid(), NULL, gen_random_uuid(), NULL, '[]'::json,
   created_by => tests.get_supabase_uid('cd_organizer'));
 SELECT tests.authenticate_as('cd_organizer');
 DELETE FROM games.match WHERE id = (SELECT id FROM _m WHERE k = 'again');

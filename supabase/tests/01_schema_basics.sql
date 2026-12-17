@@ -27,8 +27,8 @@ SELECT
 SELECT
   has_table (
     'games',
-    'elo_calc_log',
-    'games.elo_calc_log exists'
+    'player_strength',
+    'games.player_strength exists'
   );
 
 -- Wichtige Views vorhanden?
