@@ -47,9 +47,9 @@ const storeSession = (session: Session) => {
 const Body = ({ children }: { children: ReactNode }) => <main className='flex-1 size-full bg-muted/30'>{children}</main>;
 const Footer = ({ children }: { children: ReactNode }) => (
   <div
-    // Sticks to the bottom of the content column, above the phone tab bar (which already covers the home indicator).
-    className='sticky z-30 border-t bg-background/95 px-4 pt-3 backdrop-blur'
-    style={{ bottom: 'var(--tab-bar, 0px)', paddingBottom: 'calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))' }}
+    // Sticks to the bottom of #page-scroll, whose bottom padding already keeps it above the phone tab bar (which covers the home indicator).
+    className='sticky bottom-0 z-30 border-t bg-background/95 px-4 pt-3 backdrop-blur'
+    style={{ paddingBottom: 'calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))' }}
   >
     <div className='mx-auto flex max-w-3xl gap-2 md:justify-end'>{children}</div>
   </div>
@@ -140,7 +140,8 @@ const ConstellationsPage = () => {
   };
 
   return (
-    <div>
+    // Fills the screen so the footer stays at the bottom when the content is short.
+    <div className='flex flex-1 flex-col'>
       <AppBar className='!border-b !shadow-sm' title={t('events.constellations.title')} user={user} />
       <ConstellationsBoard
         key={boardKey}
