@@ -209,6 +209,19 @@ test.describe('Spiele', () => {
       .eq('created_by', ids.ME).is('event', null).neq('id', matchId || randomUUID())).data?.length).toBe(0);
   });
 
+  test('on a phone the constellations buttons sit right above the tab bar @mobile', { annotation: flow('events.constellations.page') }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'phone layout only');
+    await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
+    await signIn(page, P.ME.email);
+    await page.goto('/constellations');
+    const footer = page.getByRole('button', { name: 'Runde 1 speichern' }).locator('xpath=../..');
+    const tabBar = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    await expect(footer).toBeVisible();
+    // The footer used to float a tab bar's height above it (sticky offset added on top of #page-scroll's padding).
+    await expect.poll(async () => Math.round((await footer.boundingBox())!.y + (await footer.boundingBox())!.height))
+      .toBe(Math.round((await tabBar.boundingBox())!.y));
+  });
+
   test('guests in a training: added with level and gender, back on reopen, and offered again in the player picker', { annotation: flow('events.constellations.guests') }, async ({ page }) => {
     await grantUser(admin, ids.ME, { perms: ['event.create.constellations', 'constellations.use'] });
 
