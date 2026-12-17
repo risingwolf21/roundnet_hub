@@ -6,7 +6,8 @@ function isChunkError(err: unknown) {
   // the Chromium-style "Failed to fetch dynamically imported module" — include both variants.
   // A chunk deleted by a deploy is answered with index.html (hosting rewrite), which Safari reports
   // as "'text/html' is not a valid JavaScript MIME type for module script".
-  return /ChunkLoadError|Loading chunk \d+ failed|Failed to fetch dynamically imported module|Importing a module script failed|Importing .*chunk.*failed|is not a valid JavaScript MIME type/i.test(
+  // Firefox reports "error loading dynamically imported module".
+  return /ChunkLoadError|Loading chunk \d+ failed|Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Importing .*chunk.*failed|is not a valid JavaScript MIME type/i.test(
     msg
   );
 }

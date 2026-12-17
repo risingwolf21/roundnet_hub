@@ -134,3 +134,15 @@ describe('network failures', () => {
     expect(await captureWithRealSdk([], failedFetch(message))).toHaveLength(0);
   });
 });
+
+describe('aborted requests', () => {
+  // What supabase-js returns when the fetch is aborted (Sentry ROUNDNET-KARLSRUHE-212).
+  const abortedFetch = (message: string) => ({ code: '', details: 'AbortError: signal is aborted without reason\n    at https://app/assets/vendor.js:535:16664', hint: '', message });
+
+  it.each(['AbortError: signal is aborted without reason', 'AbortError: The operation was aborted.'])(
+    'are not sent: %s',
+    async (message) => {
+      expect(await captureWithRealSdk([], abortedFetch(message))).toHaveLength(0);
+    }
+  );
+});
