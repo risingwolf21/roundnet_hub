@@ -5,15 +5,18 @@ App for roundnet communities (one tenant per community: Karlsruhe, Munich) to or
 ## Player strength
 
 **RG index**:
-A player's official strength from Roundnet Germany's Playerzone, fetched via their RG ID. Read-only for the app; it changes only through official tournaments.
+A player's official strength from Roundnet Germany's Playerzone, fetched via their RG ID. Read-only for the app; it changes only through official tournaments. Women have two: a **women RG index** (women and mixed tournaments) and, once they played open tournaments, an **open RG index**; the two are not comparable.
 _Avoid_: RG rating, Playerzone index
 
+**Women gap**:
+The typical difference between a woman's women RG index and her open RG index, measured once from the community's members and adjustable by an admin.
+
 **Hub index**:
-The single number the app uses for a player's strength, on the same scale as the RG index. Moved by rated matches in the app; used for balancing teams and for the leaderboard. Shown to players simply as "Index".
+The single hidden number the app uses for a player's strength, on the open RG scale for everyone. Moved by every rated match, mixed ones included; used for balancing teams and for ranking. Players never see the number itself, only their rank (and later tier) within their ranking category.
 _Avoid_: KA index, internal index, effective rating, Elo
 
 **Start index**:
-The Hub index a player has before their first rated match: their RG index if they have one, otherwise the value of their start level.
+The Hub index a player has before their first rated match: their open RG index; for a woman without one, her women RG index minus the women gap; without any RG index, the value of their start level.
 _Avoid_: seed, initial rating
 
 **Start level**:
@@ -34,4 +37,5 @@ A match's result for a team: sets won divided by sets played (2:0 = 1, 2:1 = 0.6
 _Avoid_: outcome, score margin
 
 **Team index**:
-The average Hub index of a team's two players, plus the tenant's gender offset where one is set.
+The average Hub index of a team's two players. No gender handicap: differences in level show up in the Hub index itself.
+_Avoid_: gender offset, handicap
