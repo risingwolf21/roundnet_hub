@@ -103,159 +103,27 @@ export type Database = {
   }
   games: {
     Tables: {
-      elo_calc_log: {
-        Row: {
-          a1_user: string | null
-          a2_user: string | null
-          b1_user: string | null
-          b2_user: string | null
-          calculated_at: string
-          category_a: string
-          category_b: string
-          cfg_snapshot: Json | null
-          eff_team_a: number
-          eff_team_b: number
-          expected_a: number
-          expected_b: number
-          k_base: number
-          k_eff: number
-          ka_a1_used: number | null
-          ka_a2_used: number | null
-          ka_b1_used: number | null
-          ka_b2_used: number | null
-          match: string
-          outcome_a: number
-          points_a: number
-          points_b: number
-          rated: boolean
-          rg_a1_used: number | null
-          rg_a2_used: number | null
-          rg_b1_used: number | null
-          rg_b2_used: number | null
-          sets_a: number
-          sets_b: number
-          upset_levels: number
-          upset_multiplier: number
-        }
-        Insert: {
-          a1_user?: string | null
-          a2_user?: string | null
-          b1_user?: string | null
-          b2_user?: string | null
-          calculated_at?: string
-          category_a: string
-          category_b: string
-          cfg_snapshot?: Json | null
-          eff_team_a: number
-          eff_team_b: number
-          expected_a: number
-          expected_b: number
-          k_base: number
-          k_eff: number
-          ka_a1_used?: number | null
-          ka_a2_used?: number | null
-          ka_b1_used?: number | null
-          ka_b2_used?: number | null
-          match: string
-          outcome_a: number
-          points_a: number
-          points_b: number
-          rated?: boolean
-          rg_a1_used?: number | null
-          rg_a2_used?: number | null
-          rg_b1_used?: number | null
-          rg_b2_used?: number | null
-          sets_a: number
-          sets_b: number
-          upset_levels: number
-          upset_multiplier: number
-        }
-        Update: {
-          a1_user?: string | null
-          a2_user?: string | null
-          b1_user?: string | null
-          b2_user?: string | null
-          calculated_at?: string
-          category_a?: string
-          category_b?: string
-          cfg_snapshot?: Json | null
-          eff_team_a?: number
-          eff_team_b?: number
-          expected_a?: number
-          expected_b?: number
-          k_base?: number
-          k_eff?: number
-          ka_a1_used?: number | null
-          ka_a2_used?: number | null
-          ka_b1_used?: number | null
-          ka_b2_used?: number | null
-          match?: string
-          outcome_a?: number
-          points_a?: number
-          points_b?: number
-          rated?: boolean
-          rg_a1_used?: number | null
-          rg_a2_used?: number | null
-          rg_b1_used?: number | null
-          rg_b2_used?: number | null
-          sets_a?: number
-          sets_b?: number
-          upset_levels?: number
-          upset_multiplier?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "elo_calc_log_match_fkey"
-            columns: ["match"]
-            isOneToOne: true
-            referencedRelation: "match"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "elo_calc_log_match_fkey"
-            columns: ["match"]
-            isOneToOne: true
-            referencedRelation: "user_matches"
-            referencedColumns: ["match_id"]
-          },
-        ]
-      }
       elo_config: {
         Row: {
           id: number
-          k_factor: number
-          men_offset: number
-          mixed_offset: number
-          rg_offset: number
-          rg_scale: number
-          upset_bonus_per_level: number
-          w_ka: number
-          w_rg: number
-          women_offset: number
+          k_established: number
+          k_new: number
+          new_player_matches: number
+          women_gap: number
         }
         Insert: {
           id?: number
-          k_factor?: number
-          men_offset?: number
-          mixed_offset?: number
-          rg_offset?: number
-          rg_scale?: number
-          upset_bonus_per_level?: number
-          w_ka?: number
-          w_rg?: number
-          women_offset?: number
+          k_established?: number
+          k_new?: number
+          new_player_matches?: number
+          women_gap?: number
         }
         Update: {
           id?: number
-          k_factor?: number
-          men_offset?: number
-          mixed_offset?: number
-          rg_offset?: number
-          rg_scale?: number
-          upset_bonus_per_level?: number
-          w_ka?: number
-          w_rg?: number
-          women_offset?: number
+          k_established?: number
+          k_new?: number
+          new_player_matches?: number
+          women_gap?: number
         }
         Relationships: []
       }
@@ -263,10 +131,10 @@ export type Database = {
         Row: {
           created_at: string
           delta: number
-          eff_new_rating: number | null
-          eff_old_rating: number | null
+          direction: number
           id: string
-          match: string
+          kind: string
+          match: string | null
           new_rating: number
           old_rating: number
           user: string
@@ -274,10 +142,10 @@ export type Database = {
         Insert: {
           created_at?: string
           delta: number
-          eff_new_rating?: number | null
-          eff_old_rating?: number | null
+          direction?: never
           id?: string
-          match: string
+          kind?: string
+          match?: string | null
           new_rating: number
           old_rating: number
           user: string
@@ -285,10 +153,10 @@ export type Database = {
         Update: {
           created_at?: string
           delta?: number
-          eff_new_rating?: number | null
-          eff_old_rating?: number | null
+          direction?: never
           id?: string
-          match?: string
+          kind?: string
+          match?: string | null
           new_rating?: number
           old_rating?: number
           user?: string
@@ -307,13 +175,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "user_matches"
             referencedColumns: ["match_id"]
-          },
-          {
-            foreignKeyName: "elo_history_user_fkey"
-            columns: ["user"]
-            isOneToOne: false
-            referencedRelation: "leaderboard"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "elo_history_user_fkey"
@@ -386,13 +247,6 @@ export type Database = {
             foreignKeyName: "match_a_player_1_fkey"
             columns: ["a_player_1"]
             isOneToOne: false
-            referencedRelation: "leaderboard"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "match_a_player_1_fkey"
-            columns: ["a_player_1"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["player"]
           },
@@ -408,13 +262,6 @@ export type Database = {
             columns: ["a_player_1"]
             isOneToOne: false
             referencedRelation: "unified_player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "match_a_player_2_fkey"
-            columns: ["a_player_2"]
-            isOneToOne: false
-            referencedRelation: "leaderboard"
             referencedColumns: ["player_id"]
           },
           {
@@ -442,13 +289,6 @@ export type Database = {
             foreignKeyName: "match_b_player_1_fkey"
             columns: ["b_player_1"]
             isOneToOne: false
-            referencedRelation: "leaderboard"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "match_b_player_1_fkey"
-            columns: ["b_player_1"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["player"]
           },
@@ -464,13 +304,6 @@ export type Database = {
             columns: ["b_player_1"]
             isOneToOne: false
             referencedRelation: "unified_player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "match_b_player_2_fkey"
-            columns: ["b_player_2"]
-            isOneToOne: false
-            referencedRelation: "leaderboard"
             referencedColumns: ["player_id"]
           },
           {
@@ -496,57 +329,97 @@ export type Database = {
           },
         ]
       }
+      player_strength: {
+        Row: {
+          hub_index: number
+          player: string
+        }
+        Insert: {
+          hub_index: number
+          player: string
+        }
+        Update: {
+          hub_index?: number
+          player?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_strength_player_fkey"
+            columns: ["player"]
+            isOneToOne: true
+            referencedRelation: "players"
+            referencedColumns: ["player"]
+          },
+          {
+            foreignKeyName: "player_strength_player_fkey"
+            columns: ["player"]
+            isOneToOne: true
+            referencedRelation: "players_public"
+            referencedColumns: ["player"]
+          },
+          {
+            foreignKeyName: "player_strength_player_fkey"
+            columns: ["player"]
+            isOneToOne: true
+            referencedRelation: "unified_player_profiles"
+            referencedColumns: ["player_id"]
+          },
+        ]
+      }
       players: {
         Row: {
           created_at: string
           display_name: string | null
-          effective_rating_cached: number
           gender: string
           hide_rating: boolean
-          ka_index: number
           linked_user_id: string | null
           matches_played: number | null
           player: string
           pro_status: boolean
+          ranking_category: string | null
           rg_avatar_url: string | null
           rg_fetch_error: string | null
           rg_id: string | null
           rg_index: number | null
           rg_link: string | null
+          rg_open_index: number | null
+          start_level: string | null
         }
         Insert: {
           created_at?: string
           display_name?: string | null
-          effective_rating_cached?: number
           gender?: string
           hide_rating?: boolean
-          ka_index?: number
           linked_user_id?: string | null
           matches_played?: number | null
           player?: string
           pro_status?: boolean
+          ranking_category?: string | null
           rg_avatar_url?: string | null
           rg_fetch_error?: string | null
           rg_id?: string | null
           rg_index?: number | null
           rg_link?: string | null
+          rg_open_index?: number | null
+          start_level?: string | null
         }
         Update: {
           created_at?: string
           display_name?: string | null
-          effective_rating_cached?: number
           gender?: string
           hide_rating?: boolean
-          ka_index?: number
           linked_user_id?: string | null
           matches_played?: number | null
           player?: string
           pro_status?: boolean
+          ranking_category?: string | null
           rg_avatar_url?: string | null
           rg_fetch_error?: string | null
           rg_id?: string | null
           rg_index?: number | null
           rg_link?: string | null
+          rg_open_index?: number | null
+          start_level?: string | null
         }
         Relationships: []
       }
@@ -600,69 +473,53 @@ export type Database = {
       }
     }
     Views: {
-      leaderboard: {
-        Row: {
-          activity_status: string | null
-          avatar_url: string | null
-          confidence_level: number | null
-          linked_user_id: string | null
-          matches_played: number | null
-          name: string | null
-          player_id: string | null
-          position: number | null
-          rating: number | null
-          trend_30_days: number | null
-        }
-        Relationships: []
-      }
       players_public: {
         Row: {
-          effective_rating_cached: number | null
           gender: string | null
           hide_rating: boolean | null
-          ka_index: number | null
           linked_user_id: string | null
           player: string | null
           pro_status: boolean | null
+          ranking_category: string | null
           rg_avatar_url: string | null
           rg_fetch_error: string | null
           rg_id: string | null
           rg_index: number | null
           rg_link: string | null
+          start_level: string | null
         }
         Insert: {
-          effective_rating_cached?: never
           gender?: string | null
           hide_rating?: boolean | null
-          ka_index?: never
           linked_user_id?: string | null
           player?: string | null
           pro_status?: boolean | null
+          ranking_category?: never
           rg_avatar_url?: string | null
           rg_fetch_error?: string | null
           rg_id?: string | null
           rg_index?: never
           rg_link?: string | null
+          start_level?: string | null
         }
         Update: {
-          effective_rating_cached?: never
           gender?: string | null
           hide_rating?: boolean | null
-          ka_index?: never
           linked_user_id?: string | null
           player?: string | null
           pro_status?: boolean | null
+          ranking_category?: never
           rg_avatar_url?: string | null
           rg_fetch_error?: string | null
           rg_id?: string | null
           rg_index?: never
           rg_link?: string | null
+          start_level?: string | null
         }
         Relationships: []
       }
       unified_player_profiles: {
         Row: {
-          effective_rating_cached: number | null
           full_name: string | null
           gender: string | null
           linked_user_id: string | null
@@ -674,8 +531,8 @@ export type Database = {
       user_matches: {
         Row: {
           created_at: string | null
-          elo_change_a: number | null
-          elo_change_b: number | null
+          direction_a: number | null
+          direction_b: number | null
           event: string | null
           is_public: boolean | null
           match_id: string | null
@@ -696,13 +553,6 @@ export type Database = {
             foreignKeyName: "match_a_player_1_fkey"
             columns: ["team_a_p1"]
             isOneToOne: false
-            referencedRelation: "leaderboard"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "match_a_player_1_fkey"
-            columns: ["team_a_p1"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["player"]
           },
@@ -718,13 +568,6 @@ export type Database = {
             columns: ["team_a_p1"]
             isOneToOne: false
             referencedRelation: "unified_player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "match_a_player_2_fkey"
-            columns: ["team_a_p2"]
-            isOneToOne: false
-            referencedRelation: "leaderboard"
             referencedColumns: ["player_id"]
           },
           {
@@ -752,13 +595,6 @@ export type Database = {
             foreignKeyName: "match_b_player_1_fkey"
             columns: ["team_b_p1"]
             isOneToOne: false
-            referencedRelation: "leaderboard"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "match_b_player_1_fkey"
-            columns: ["team_b_p1"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["player"]
           },
@@ -774,13 +610,6 @@ export type Database = {
             columns: ["team_b_p1"]
             isOneToOne: false
             referencedRelation: "unified_player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "match_b_player_2_fkey"
-            columns: ["team_b_p2"]
-            isOneToOne: false
-            referencedRelation: "leaderboard"
             referencedColumns: ["player_id"]
           },
           {
@@ -810,23 +639,30 @@ export type Database = {
     Functions: {
       add_match_with_sets: {
         Args: {
+          created_by?: string
           event?: string
-          player_names?: Json
+          is_public?: boolean
           match_sets: Json
           player_1a: string
-          player_1a_rating: number
-          player_2a: string
-          player_2a_rating: number
+          player_1a_level: string | null
           player_1b: string
-          player_1b_rating: number
+          player_1b_level: string | null
+          player_2a: string
+          player_2a_level: string | null
           player_2b: string
-          player_2b_rating: number
-          spezi_set?: Json
-          is_public?: boolean
+          player_2b_level: string | null
+          player_names?: Json
           rated?: boolean
-          created_by?: string
+          spezi_set?: Json
         }
         Returns: string
+      }
+      admin_set_start_level: {
+        Args: {
+          p_level: string | null
+          p_player: string
+        }
+        Returns: undefined
       }
       apply_elo_for_match: {
         Args: {
@@ -834,54 +670,15 @@ export type Database = {
         }
         Returns: undefined
       }
-      calculate_effective_rating: {
+      division_value: {
         Args: {
-          m_count?: number
-          rg: number
-          ka: number
-        }
-        Returns: number
-      }
-      calculate_match_physics: {
-        Args: {
-          p_p1_id: string
-          p_p2_id: string
-          p_p3_id: string
-          p_m_count_a2: number
-          p_m_count_a1: number
-          p_eff_b2: number
-          p_eff_b1: number
-          p_eff_a2: number
-          p_m_count_b1: number
-          p_m_count_b2: number
-          p_outcome_a: number
-          p_p4_id: string
-          p_eff_a1: number
-        }
-        Returns: Database["games"]["CompositeTypes"]["elo_calculation_result"]
-      }
-      category_offset: {
-        Args: {
-          p_cat: string
-        }
-        Returns: number
-      }
-      determine_k_factor: {
-        Args: {
-          m_count: number
-          base_k: number
+          p_level: string | null
         }
         Returns: number
       }
       fetch_all_player_infos_from_pz: {
         Args: Record<PropertyKey, never>
         Returns: undefined
-      }
-      get_confidence_level: {
-        Args: {
-          p_matches_played: number
-        }
-        Returns: number
       }
       get_player_short_name: {
         Args: {
@@ -901,6 +698,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      lock_ratings: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       merge_guest_player: {
         Args: {
           guest_player_id: string
@@ -908,9 +709,57 @@ export type Database = {
         }
         Returns: undefined
       }
+      player_strengths: {
+        Args: {
+          p_players: string[]
+        }
+        Returns: {
+          hub_index: number
+          player: string
+        }[]
+      }
+      ranking: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          category: string
+          form: number
+          linked_user_id: string
+          matches_played: number
+          name: string
+          player_id: string
+          position: number
+          ranked: boolean
+          ranked_count: number
+          tier: number
+        }[]
+      }
+      ranking_category_of: {
+        Args: {
+          p_category: string | null
+          p_gender: string | null
+        }
+        Returns: string
+      }
       recompute_all_elo_from_scratch: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      start_index: {
+        Args: {
+          p_gender: string | null
+          p_rg_index: number | null
+          p_rg_open_index: number | null
+          p_start_level: string | null
+        }
+        Returns: number
+      }
+      start_source: {
+        Args: {
+          p_rg_index: number | null
+          p_rg_open_index: number | null
+        }
+        Returns: string
       }
       team_category: {
         Args: {
@@ -924,13 +773,7 @@ export type Database = {
       [_ in never]: never
     }
     CompositeTypes: {
-      elo_calculation_result: {
-        v_outcome_a: number | null
-        base_delta: number | null
-        final_sync_delta: number | null
-        exp_a: number | null
-        global_conf: number | null
-      }
+      [_ in never]: never
     }
   }
   notifications: {

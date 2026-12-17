@@ -1,5 +1,5 @@
 import * as Sentry from 'sentry';
-import { parseProfile, playerIdFromRgId, PLAYERZONE } from './parse.ts';
+import { openHistoryUrl, parseOpenIndex, parseProfile, playerIdFromRgId, PLAYERZONE } from './parse.ts';
 import { withSentry } from '../_shared/sentry.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
@@ -121,6 +121,9 @@ async function fetchAndStore(player: string, rgId: string): Promise<RefreshResul
   }
   // An unrated player (no RG-Index) is a normal result: stored as null and counted as `unrated` in refresh-all.
 
+  // A woman's profile badge is her women index; the Hub index starts from her open index when she has one.
+  const rgOpenIndex = await fetchOpenIndexForWomen(player, playerId);
+
   // rg_id is the user's input and is not written here, so this update does not fire the rg_id trigger again.
   const { error } = await supabase
     .schema('games')
@@ -130,11 +133,27 @@ async function fetchAndStore(player: string, rgId: string): Promise<RefreshResul
       rg_avatar_url: profile.avatarUrl,
       pro_status: profile.pro,
       rg_fetch_error: null,
+      ...(rgOpenIndex !== undefined ? { rg_open_index: rgOpenIndex } : {}),
     })
     .eq('player', player);
   if (error) throw error;
 
   return { ok: true, rgIndex: profile.rgIndex };
+}
+
+/** Open RG index for women (null = none); undefined = not a woman, or playerzone could not be read (keep the stored value). */
+async function fetchOpenIndexForWomen(player: string, playerId: string): Promise<number | null | undefined> {
+  const { data, error } = await supabase.schema('games').from('players').select('gender').eq('player', player).maybeSingle();
+  if (error) throw error;
+  if (data?.gender !== 'w') return undefined;
+  const response = await fetch(openHistoryUrl(playerId));
+  if (!response.ok) {
+    Sentry.captureException(new RgUrlFetchError('Could not fetch playerzone open history', await response.text(), response.status, response.statusText));
+    return undefined;
+  }
+  const openIndex = parseOpenIndex(await response.text());
+  if (openIndex === undefined) Sentry.captureException(new ProfileParseError(`Unreadable open history for playerzone player ${playerId}`));
+  return openIndex;
 }
 
 /** Refresh-all needs `playerzone.refresh` (or `supabase.admin`), checked with the caller's own JWT. */

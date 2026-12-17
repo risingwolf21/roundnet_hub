@@ -2,7 +2,7 @@
 // Pure (no network), so they run without the local stack:
 //   deno test --allow-read --config supabase/functions/tests/deno.json supabase/functions/tests/fetchPlayerInfo.test.ts
 import { assertEquals } from '@std/assert';
-import { parseProfile, playerIdFromRgId } from '../fetch-player-info/parse.ts';
+import { parseOpenIndex, parseProfile, playerIdFromRgId } from '../fetch-player-info/parse.ts';
 
 const here = new URL('.', import.meta.url);
 const profileHtml = Deno.readTextFileSync(new URL('fixtures/player-info/profile.html', here));
@@ -38,4 +38,21 @@ Deno.test('playerIdFromRgId: three letters + number, nothing else', () => {
   assertEquals(playerIdFromRgId('SA221'), null);
   assertEquals(playerIdFromRgId('https://playerzone.roundnetgermany.de/players/221-sarah-kiel'), null);
   assertEquals(playerIdFromRgId('SAR221/../../admin'), null);
+});
+
+// Shape of playerzone's /ranking/rg-rating/history?player_id=…&ranking_id=1 response (shortened).
+const openHistory = (badge: string) =>
+  JSON.stringify({ html: `<div class="rgx-modal"><span>Open</span><span>Women</span><div>${badge}</div><table></table></div>` });
+
+Deno.test('parseOpenIndex: reads the open RG index from the open rating history', () => {
+  assertEquals(parseOpenIndex(openHistory('<rg-score-badge score="1385" size="large"></rg-score-badge>')), 1385);
+});
+
+Deno.test('parseOpenIndex: a woman without open tournaments has no open index', () => {
+  assertEquals(parseOpenIndex(openHistory('')), null);
+});
+
+Deno.test('parseOpenIndex: an unexpected response is unreadable (undefined), so the stored value is kept', () => {
+  assertEquals(parseOpenIndex('<html>maintenance</html>'), undefined);
+  assertEquals(parseOpenIndex(JSON.stringify({ error: 'x' })), undefined);
 });

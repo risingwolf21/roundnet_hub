@@ -34,3 +34,22 @@ export const parseProfile = (html: string): ScrapedProfile | null => {
     pro: badge.attr('pro') !== undefined,
   };
 };
+
+/** Playerzone's rating history of one ranking (1 = Open): JSON with the rendered `html`. */
+export const openHistoryUrl = (playerId: string) => `${PLAYERZONE}/ranking/rg-rating/history?player_id=${playerId}&ranking_id=1`;
+
+/**
+ * A woman's open RG index from her open rating history (her profile badge shows the women index).
+ * null = she has no open index; undefined = the response is not the expected JSON (keep what is stored).
+ */
+export const parseOpenIndex = (body: string): number | null | undefined => {
+  let html: unknown;
+  try {
+    html = JSON.parse(body)?.html;
+  } catch {
+    return undefined;
+  }
+  if (typeof html !== 'string') return undefined;
+  const score = load(html)('rg-score-badge').first().attr('score')?.trim();
+  return score && /^\d+$/.test(score) ? Number(score) : null;
+};
