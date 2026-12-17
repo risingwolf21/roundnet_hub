@@ -1678,7 +1678,14 @@
         "fetch_failed": "Playerzone nicht erreichbar",
         "unreadable": "Profilseite nicht lesbar",
         "internal": "Interner Fehler"
-      }
+      },
+      "womenGap": "Abstand Frauen-Index",
+      "womenGapLabel": "Abstand in Punkten",
+      "womenGapDescription": "Frauen ohne Open-Index starten in der Hub-Wertung mit ihrem Frauen-Index minus diesem Abstand, Frauen ohne RG-Index mit ihrer Spielstärke minus diesem Abstand. Gemessen am 17.12.2026: 246 (7 Spielerinnen mit beiden Indizes).",
+      "womenGapConfirm": "Abstand auf {{gap}} setzen? Alle Spiele werden danach neu gewertet.",
+      "womenGapSaved": "Abstand gespeichert, alle Spiele sind neu gewertet.",
+      "womenGapError": "Abstand konnte nicht gespeichert werden: {{error}}",
+      "womenGapLoadError": "Abstand konnte nicht geladen werden"
     },
     "dashboard": {
       "title": "Admin Übersicht",
@@ -1805,7 +1812,11 @@
       "noneSelected": "Kein Benutzer ausgewählt",
       "noneSelectedDescription": "Wähle links einen Benutzer, um ihn zu bearbeiten.",
       "columnName": "Name",
-      "columnActivity": "Aktivität"
+      "columnActivity": "Aktivität",
+      "startLevel": "Spielstärke (Start der Hub-Wertung)",
+      "startLevelHint": "Zählt nur ohne RG-Index. Eine Änderung rechnet die Spiele neu.",
+      "startLevelSaved": "Spielstärke gespeichert.",
+      "startLevelError": "Spielstärke konnte nicht gespeichert werden: {{error}}"
     },
     "payments": {
       "searchPlaceholder": "Suche nach einem Nutzer",
@@ -2000,7 +2011,9 @@
       "toLogin": "Zum Login",
       "toResetPassword": "Passwort zurücksetzen",
       "rgIdLabel": "RG-ID (optional)",
-      "rgIdHint": "Für deine Bundesliga- und Playerzone-Daten. Die ersten drei Buchstaben deines Vornamens und deine Playerzone-Nummer."
+      "rgIdHint": "Für deine Bundesliga- und Playerzone-Daten. Die ersten drei Buchstaben deines Vornamens und deine Playerzone-Nummer.",
+      "startLevelLabel": "Spielstärke (optional)",
+      "startLevelHint": "Nur ohne RG-ID: deine Wertung startet bei dieser RG-Division. Du kannst sie später im Profil ändern."
     },
     "forgot": {
       "failed": "Zurücksetzen des Passworts fehlgeschlagen. Versuche es erneut!",

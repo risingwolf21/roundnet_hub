@@ -677,3 +677,61 @@ grant select on games.user_matches to authenticated;
 -- Trigger functions are not callable through the API.
 revoke execute on function games.trg_player_strength_insert() from public, anon, authenticated;
 revoke execute on function games.trg_player_strength_start_change() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Sign-up: the optional start level arrives as auth metadata, like the RG ID (20261208090000).
+-- An unknown value is ignored, so it never blocks the sign-up.
+-- ---------------------------------------------------------------------------------------------
+create or replace function public.trg_handle_new_auth_user()
+ returns trigger
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$declare
+  v_name    text;
+  v_display text;
+  v_lang    text;
+  v_rg_id   text;
+  v_level   text;
+begin
+  v_name    := coalesce(new.raw_user_meta_data->>'name', new.raw_user_meta_data->>'displayName', 'Anonymous');
+  v_display := coalesce(new.raw_user_meta_data->>'displayName', v_name);
+
+  -- Only the two supported languages are accepted; anything else falls back to German.
+  v_lang := case when new.raw_user_meta_data->>'language' = 'en' then 'en' else 'de' end;
+
+  insert into public."user"("id","displayName","email","name","language")
+  values (new.id, v_display, coalesce(new.email, ''), v_name, v_lang)
+  on conflict ("id") do nothing;
+
+  -- The player row was created by trg_user_to_player on the insert above.
+  v_rg_id := upper(btrim(new.raw_user_meta_data->>'rg_id'));
+  if v_rg_id ~ '^[A-Z]{3}[0-9]+$' then
+    update games.players set rg_id = v_rg_id where linked_user_id = new.id;
+  end if;
+
+  v_level := new.raw_user_meta_data->>'start_level';
+  if v_level in ('basic', 'intermediate', 'advanced', 'contender') then
+    update games.players set start_level = v_level where linked_user_id = new.id;
+  end if;
+
+  return new;
+end;$function$;
+
+-- A new women gap moves the start index of every woman without an open index: replay everything.
+create or replace function games.trg_elo_config_replay()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.women_gap is distinct from old.women_gap then
+    perform games.recompute_all_elo_from_scratch();
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function games.trg_elo_config_replay() from public, anon, authenticated;
+create trigger trg_elo_config_replay after update of women_gap on games.elo_config
+  for each row execute function games.trg_elo_config_replay();

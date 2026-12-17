@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { START_LEVELS } from '@/features/games/startLevels';
 import { BRANDING, TENANT_LOGO } from '@/utils';
 import { Separator } from '@base-ui/react';
 import { captureException } from '@sentry/react';
@@ -23,6 +25,7 @@ const SignUpForm = () => {
   const [name, setName] = useState('')
   const [surname, setSurname] = useState('')
   const [rgId, setRgId] = useState('')
+  const [startLevel, setStartLevel] = useState('none')
   const [error, setError] = useState<string | null>(null)
   const [alreadyRegistered, setAlreadyRegistered] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -30,6 +33,10 @@ const SignUpForm = () => {
 
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const startLevels = [
+    { label: t('games.startLevel.none'), value: 'none' },
+    ...START_LEVELS.map((level) => ({ label: t(`games.startLevel.${level}`), value: level })),
+  ];
 
   const signUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,6 +86,8 @@ const SignUpForm = () => {
           role: 'user',
           language: i18n.resolvedLanguage,
           ...(normalizedRgId && { rg_id: normalizedRgId }),
+          // Only counts without an RG index: the Hub index starts from this RG division.
+          ...(!normalizedRgId && startLevel !== 'none' && { start_level: startLevel }),
         },
       },
     });
@@ -172,6 +181,26 @@ const SignUpForm = () => {
             />
             <p id="rgId-hint" className="text-xs text-muted-foreground">{t('auth.signup.rgIdHint')}</p>
           </div>
+          {rgId.trim() === '' && (
+            <div className="grid gap-2">
+              <Label htmlFor="startLevel">{t('auth.signup.startLevelLabel')}</Label>
+              <Select items={startLevels} value={startLevel} onValueChange={(value) => value && setStartLevel(value)}>
+                <SelectTrigger id="startLevel" className="w-full" aria-describedby="startLevel-hint">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {startLevels.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <p id="startLevel-hint" className="text-xs text-muted-foreground">{t('auth.signup.startLevelHint')}</p>
+            </div>
+          )}
           <div className="grid gap-2">
             <div className="flex items-center">
               <Label htmlFor="password">{t('auth.password')}</Label>

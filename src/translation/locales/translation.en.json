@@ -1678,7 +1678,14 @@
         "fetch_failed": "Playerzone not reachable",
         "unreadable": "Profile page not readable",
         "internal": "Internal error"
-      }
+      },
+      "womenGap": "Women index gap",
+      "womenGapLabel": "Gap in points",
+      "womenGapDescription": "Women without an open index start the Hub rating at their women index minus this gap, women without an RG index at their skill level minus this gap. Measured on 17 Dec 2026: 246 (7 players with both indexes).",
+      "womenGapConfirm": "Set the gap to {{gap}}? All matches are rated again afterwards.",
+      "womenGapSaved": "Gap saved, all matches are rated again.",
+      "womenGapError": "Could not save the gap: {{error}}",
+      "womenGapLoadError": "Could not load the gap"
     },
     "dashboard": {
       "title": "Admin Overview",
@@ -1805,7 +1812,11 @@
       "noneSelected": "No user selected",
       "noneSelectedDescription": "Pick a user on the left to edit them.",
       "columnName": "Name",
-      "columnActivity": "Activity"
+      "columnActivity": "Activity",
+      "startLevel": "Skill level (start of the Hub rating)",
+      "startLevelHint": "Only counts without an RG index. Changing it recalculates the matches.",
+      "startLevelSaved": "Skill level saved.",
+      "startLevelError": "Could not save the skill level: {{error}}"
     },
     "payments": {
       "searchPlaceholder": "Search for a user",
@@ -2000,7 +2011,9 @@
       "toLogin": "Go to login",
       "toResetPassword": "Reset password",
       "rgIdLabel": "RG ID (optional)",
-      "rgIdHint": "For your Bundesliga and Playerzone data. The first three letters of your first name and your Playerzone number."
+      "rgIdHint": "For your Bundesliga and Playerzone data. The first three letters of your first name and your Playerzone number.",
+      "startLevelLabel": "Skill level (optional)",
+      "startLevelHint": "Only without an RG ID: your rating starts at this RG division. You can change it later in your profile."
     },
     "forgot": {
       "failed": "Password reset failed. Try again!",

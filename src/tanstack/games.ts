@@ -36,6 +36,27 @@ export const usePlayerStrengths = (playerIds: string[], enabled = true) =>
     enabled: enabled && playerIds.length > 0,
   });
 
+export const useWomenGap = () =>
+  useQuery({
+    queryKey: [...gamesKeys.all, 'womenGap'],
+    queryFn: () => GamesRepository.fetchWomenGap(),
+  });
+
+export const useUpdateWomenGap = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: (womenGap: number) => GamesRepository.updateWomenGap(womenGap),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: gamesKeys.all }),
+  });
+
+export const useAdminSetStartLevel = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: ({ playerId, level }: { playerId: string; level: string | null }) =>
+      GamesRepository.adminSetStartLevel(playerId, level),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['player_data'] }),
+  });
+
 export const useMatch = (matchId?: string) =>
   useQuery({
     queryKey: gamesKeys.match(matchId),

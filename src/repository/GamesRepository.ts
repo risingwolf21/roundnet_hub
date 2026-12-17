@@ -136,6 +136,17 @@ export const GamesRepository = {
     await supabase.schema('games').rpc('admin_set_start_level', { p_player: playerId, p_level: level }).throwOnError();
   },
 
+  /** Women RG index minus open RG index; women without an open index start this much lower. */
+  async fetchWomenGap() {
+    const result = await supabase.schema('games').from('elo_config').select('women_gap').eq('id', 1).single().throwOnError();
+    return Number(result.data.women_gap);
+  },
+
+  /** Only games.admin; replays the whole history in the database. */
+  async updateWomenGap(womenGap: number) {
+    await supabase.schema('games').from('elo_config').update({ women_gap: womenGap }).eq('id', 1).select('id').single().throwOnError();
+  },
+
   async fetchMatchWithDetails(matchId: string) {
     // Single query: embed player rows via FK aliases to avoid a separate players fetch
     const { data: match, error } = await supabase
