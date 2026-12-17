@@ -2,19 +2,19 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DialogProps } from '@/contexts/DialogsProvider';
 import { cn } from '@/lib/utils';
-import { AnnouncementImage } from '@/repository/AnnouncementRepository';
 import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react';
 import { KeyboardEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-type Payload = { images: AnnouncementImage[]; index: number };
+/** `title` replaces the "1 / 3" counter, e.g. with a person's name for a profile picture. */
+type Payload = { images: { id: string; url: string }[]; index: number; title?: string };
 
 const SWIPE_MIN_PX = 50;
 // Photos are shown on black in both themes.
 const CHROME_BUTTON = 'rounded-full bg-white/10 text-white hover:bg-white/20 hover:text-white';
 
 /** Full-screen photo viewer: swipe or arrow keys to page, counter, download, close. */
-export const ImageViewerDialog = ({ payload: { images, index: start }, open, onClose }: DialogProps<Payload>) => {
+export const ImageViewerDialog = ({ payload: { images, index: start, title }, open, onClose }: DialogProps<Payload>) => {
   const { t } = useTranslation();
   const [index, setIndex] = useState(start);
   const touchX = useRef<number | null>(null);
@@ -38,10 +38,10 @@ export const ImageViewerDialog = ({ payload: { images, index: start }, open, onC
             }
           />
           <DialogTitle className="flex-1 text-center text-sm font-semibold">
-            {t('announcements.images.counter', { index: index + 1, count: images.length })}
+            {title ?? t('announcements.images.counter', { index: index + 1, count: images.length })}
           </DialogTitle>
           <a
-            href={`${image.url}&download=`}
+            href={`${image.url}${image.url.includes('?') ? '&' : '?'}download=`}
             target="_blank"
             rel="noreferrer"
             className={cn(buttonVariants({ variant: 'ghost', size: 'icon-lg' }), CHROME_BUTTON)}
