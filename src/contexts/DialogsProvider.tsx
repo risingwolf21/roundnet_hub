@@ -53,7 +53,7 @@ interface DialogsContextType {
   confirm: (title: string, options?: ConfirmOptions) => Promise<boolean>;
   alert: (content: React.ReactNode, options?: AlertOptions) => Promise<void>;
   selectSingleUser: (usersToFilter?: string[], onlyUsers?: string[]) => Promise<User | null>;
-  selectMultipleUser: (usersToFilter?: string[]) => Promise<User[] | null>;
+  selectMultipleUser: (usersToFilter?: string[], options?: { guests?: { id: string; name: string }[] }) => Promise<User[] | null>;
   selectGroup: (groupsToFilter?: string[], selectedGroupId?: string | null, options?: { fullMemberOnly?: boolean }) => Promise<Group | null>;
   selectSingleOption: <T>(options: { value: T, label: string, icon?: React.ReactNode }[], selectedOption?: T) => Promise<T | null>;
   userProfile: (userId: string) => Promise<void>;
@@ -112,8 +112,8 @@ const DialogsProvider = ({ children }: { children: React.ReactNode }) => {
     return result as User | null;
   }, [open]);
 
-  const selectMultipleUser = useCallback(async (usersToFilter?: string[]) => {
-    const result = await open(SearchAndSelectUserDialog, { option: 'multiple', usersToFilter: usersToFilter ?? [] });
+  const selectMultipleUser = useCallback(async (usersToFilter?: string[], options?: { guests?: { id: string; name: string }[] }) => {
+    const result = await open(SearchAndSelectUserDialog, { option: 'multiple', usersToFilter: usersToFilter ?? [], guests: options?.guests });
 
     return result as User[] | null;
   }, [open]);

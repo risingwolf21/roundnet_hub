@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 const confirm = vi.hoisted(() => vi.fn());
 const reportScores = vi.hoisted(() => vi.fn());
 const deleteConstellationRound = vi.hoisted(() => vi.fn());
+const openDialog = vi.hoisted(() => vi.fn());
+const fetchGuestPlayers = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
@@ -12,19 +14,27 @@ vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id
 vi.mock('@/components/ui/appbar', () => ({ AppBar: () => <header /> }));
 vi.mock('@/repository/GamesRepository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/repository/GamesRepository')>();
-  return { ...actual, GamesRepository: { ...actual.GamesRepository, reportScores, deleteConstellationRound } };
+  return { ...actual, GamesRepository: { ...actual.GamesRepository, reportScores, deleteConstellationRound, fetchGuestPlayers } };
 });
-vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), confirm }) }));
+vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), confirm, open: openDialog }) }));
+vi.mock('@/features/events/dialogs/startLevels', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/events/dialogs/startLevels')>()),
+  useStartLevelIndexes: () => ({ data: { beginner: 1000, intermediate: 1200, advanced: 1400 } }),
+}));
 
 import { toast } from 'sonner';
 import ConstellationsPage from '@/features/constellations/ConstellationsPage';
 
 const STORAGE_KEY = 'constellations.session';
 
-const addGuests = (names: string[]) => {
+/** Adds new guests as the guest sheet returns them (name, middle level, male). */
+const addGuests = async (names: string[]) => {
   for (const name of names) {
-    fireEvent.change(screen.getByRole('textbox', { name: 'Name eines Gasts' }), { target: { value: name } });
+    openDialog.mockResolvedValueOnce({
+      id: `guest-${name}`, name, rating: 1200, level: 'intermediate', gender: 'm', missing: true, guest: true, active: true, mustPlay: false,
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Gast hinzufügen' }));
+    await screen.findAllByText(name);
   }
 };
 
@@ -38,6 +48,8 @@ const saveAndPublish = async () => {
 beforeEach(() => {
   localStorage.clear();
   confirm.mockReset().mockResolvedValue(true);
+  openDialog.mockReset();
+  fetchGuestPlayers.mockReset().mockResolvedValue([]);
   reportScores.mockReset().mockResolvedValue({ data: 'match-id', error: null });
   deleteConstellationRound.mockReset().mockResolvedValue([]);
   vi.mocked(toast.error).mockReset();
@@ -47,7 +59,7 @@ beforeEach(() => {
 describe('ConstellationsPage', () => {
   test('saving a round keeps it on this device without creating matches', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
@@ -61,7 +73,7 @@ describe('ConstellationsPage', () => {
     const { unmount } = render(<ConstellationsPage />);
     expect(screen.getByText('Zu wenige Spieler')).toBeInTheDocument();
 
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave', 'Emil']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave', 'Emil']);
     expect(screen.getByText('Spieler · 5/5')).toBeInTheDocument();
     expect(screen.getByText('Netz 1')).toBeInTheDocument();
     expect(screen.getByText('Pausieren')).toBeInTheDocument();
@@ -76,13 +88,15 @@ describe('ConstellationsPage', () => {
     expect(stored.roster).toHaveLength(5);
     expect(stored.rounds).toHaveLength(1);
     expect(stored.rounds[0].published).toBe(true);
-    const [{ event, rated, sets, team_a, team_b, player_names }] = reportScores.mock.calls[0];
+    const [{ event, rated, sets, team_a, team_b, player_names, player_genders }] = reportScores.mock.calls[0];
     expect(event).toBeUndefined();
     expect(rated).toBe(true);
     expect(sets).toEqual([]);
     const ids = [team_a.player_1, team_a.player_2, team_b.player_1, team_b.player_2];
     expect(new Set(ids).size).toBe(4);
-    ids.forEach((id) => expect(id).toMatch(/^[0-9a-f-]{36}$/));
+    // New guests are created with the start index and gender picked in the guest sheet.
+    expect([team_a.player_1_rating, team_a.player_2_rating, team_b.player_1_rating, team_b.player_2_rating]).toEqual([1200, 1200, 1200, 1200]);
+    expect(player_genders).toEqual(Object.fromEntries(ids.map((id) => [id, 'm'])));
     expect(Object.values(player_names).every((name) => ['Anna', 'Ben', 'Cleo', 'Dave', 'Emil'].includes(name as string))).toBe(true);
 
     unmount();
@@ -97,7 +111,7 @@ describe('ConstellationsPage', () => {
   test('a round whose matches all fail to publish stays unpublished', async () => {
     reportScores.mockRejectedValue(new Error('nope'));
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
 
     await saveAndPublish();
 
@@ -109,7 +123,7 @@ describe('ConstellationsPage', () => {
   test('nothing is created when publishing is cancelled', async () => {
     confirm.mockResolvedValue(false);
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
 
     await saveAndPublish();
 
@@ -120,7 +134,7 @@ describe('ConstellationsPage', () => {
 
   test('an unpublished round is deleted on this device only', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
     fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
 
@@ -144,7 +158,7 @@ describe('ConstellationsPage', () => {
 
   test('a published round can be deleted with its matches', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
     await saveAndPublish();
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeNull());
 
@@ -160,7 +174,7 @@ describe('ConstellationsPage', () => {
 
   test('matches that already have scores stay in the round', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
     await saveAndPublish();
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeNull());
     deleteConstellationRound.mockImplementation(async (_: string, round: unknown[]) => round);
@@ -172,9 +186,9 @@ describe('ConstellationsPage', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds).toHaveLength(1);
   });
 
-  test('limiting the nets plays fewer matches and benches the rest', () => {
+  test('limiting the nets plays fewer matches and benches the rest', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave', 'Emil', 'Fay', 'Gus', 'Hana', 'Ida', 'Jan']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave', 'Emil', 'Fay', 'Gus', 'Hana', 'Ida', 'Jan']);
     expect(screen.getByText('Netz 2')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('switch', { name: /Netze begrenzen/ }));
@@ -189,7 +203,7 @@ describe('ConstellationsPage', () => {
 
   test('games of a round can be kept out of the index', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
     const team = within(screen.getByRole('list', { name: 'Spiele' })).getByRole('listitem').textContent;
 
     fireEvent.click(screen.getByRole('switch', { name: /Ohne Index-Wertung/ }));
@@ -204,7 +218,7 @@ describe('ConstellationsPage', () => {
 
   test('the index setting of a saved round can be changed until it is published', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
     fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
 
@@ -221,7 +235,7 @@ describe('ConstellationsPage', () => {
 
   test('the last unpublished round can be opened in the editor again', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave', 'Emil']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave', 'Emil']);
     fireEvent.click(screen.getByRole('switch', { name: /Ohne Index-Wertung/ }));
     const games = () => within(screen.getByRole('list', { name: 'Spiele' })).getByRole('listitem').textContent;
     const drawn = games();
@@ -244,7 +258,7 @@ describe('ConstellationsPage', () => {
 
   test('published rounds and earlier rounds cannot be edited', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
     fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
     await screen.findByRole('radio', { name: 'Runde 1 ✓' });
     fireEvent.click(screen.getByRole('button', { name: 'Runde 2 speichern' }));
@@ -257,9 +271,9 @@ describe('ConstellationsPage', () => {
     expect(screen.queryByRole('button', { name: 'Bearbeiten' })).toBeNull();
   });
 
-  test('a guest who is switched off can be removed', () => {
+  test('a guest who is switched off can be removed', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben']);
+    await addGuests(['Anna', 'Ben']);
 
     expect(screen.queryByRole('button', { name: 'Anna entfernen' })).toBeNull();
     fireEvent.click(screen.getByRole('switch', { name: 'Anna spielt mit' }));
@@ -271,7 +285,7 @@ describe('ConstellationsPage', () => {
 
   test('starting over removes all players and rounds after confirming', async () => {
     render(<ConstellationsPage />);
-    addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
+    await addGuests(['Anna', 'Ben', 'Cleo', 'Dave']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Neu starten' }));
 

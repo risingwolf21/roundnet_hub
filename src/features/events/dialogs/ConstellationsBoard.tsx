@@ -1,4 +1,4 @@
-import { ComponentType, ReactNode, useMemo, useState } from 'react';
+import { ComponentType, ReactNode, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { captureException } from '@sentry/react';
 import { Pin, Plus, Settings2, Shuffle, Trash2, TriangleAlert, UserPlus, Users } from 'lucide-react';
@@ -10,7 +10,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
-import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
@@ -20,6 +19,8 @@ import { cn } from '@/lib/utils';
 import { GamesRepository, userIdOfPlayer } from '@/repository/GamesRepository';
 import { FormSection, Stepper, ToggleRow } from './EventFormParts';
 import { Draw, generateRound, historyStats, Level, Match, matchStats, pairKey, Team } from './constellationGenerator';
+import { GuestSheet } from './GuestSheet';
+import { DEFAULT_START_LEVEL, START_LEVELS, StartLevel, useStartLevelIndexes } from './startLevels';
 
 export type RosterPlayer = {
   /** Player id; for users without a player yet their user id, for typed-in guests a new id (the match RPC then creates the player). */
@@ -27,8 +28,11 @@ export type RosterPlayer = {
   name: string;
   rating: number;
   gender: string;
-  /** No player data yet, the trainer may enter a start value. */
+  /** No player data yet: the trainer picks a start level, which sets `rating`. */
   missing: boolean;
+  level?: StartLevel;
+  /** No app account: typed in or taken over from an earlier game. */
+  guest?: boolean;
   active: boolean;
   mustPlay: boolean;
 };
@@ -76,7 +80,7 @@ type ConstellationsBoardProps = {
   onDeleteRound?: (index: number) => Promise<Match[][] | null>;
   /** Saves the drawn round and returns all saved rounds afterwards; unrated matches don't count for the index. */
   onSaveRound: (matches: Match[], rated: boolean) => Promise<Match[][]>;
-  /** Players can also be typed in by name and removed once they are switched off. */
+  /** Any player can be removed once switched off (guests always can). */
   freePlayers?: boolean;
   Body: ComponentType<{ children: ReactNode }>;
   Footer: ComponentType<{ children: ReactNode }>;
@@ -102,6 +106,7 @@ export const ConstellationsBoard = ({
 }: ConstellationsBoardProps) => {
   const { t } = useTranslation();
   const dialogs = useDialogs();
+  const levels = useStartLevelIndexes().data;
 
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   // Drawn once on mount; every later change goes through redraw().
@@ -110,7 +115,6 @@ export const ConstellationsBoard = ({
   const [viewedRound, setViewedRound] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [teamPick, setTeamPick] = useState<[string, string]>(['', '']);
-  const [guestName, setGuestName] = useState('');
 
   const stats = useMemo(() => historyStats(history), [history]);
   const nameOf = (id: string) => firstName(roster.find((p) => p.id === id)?.name ?? names?.get(id) ?? '?');
@@ -137,27 +141,45 @@ export const ConstellationsBoard = ({
   const patchPlayer = (id: string, patch: Partial<RosterPlayer>, regenerate = true) =>
     changeRoster(roster.map((p) => (p.id === id ? { ...p, ...patch } : p)), regenerate);
 
+  // Players without an index start at the middle level until the trainer picks another one.
+  useEffect(() => {
+    if (!levels || !roster.some((p) => p.missing && !p.level)) return;
+    changeRoster(roster.map((p) => (p.missing && !p.level ? { ...p, level: DEFAULT_START_LEVEL, rating: levels[DEFAULT_START_LEVEL] } : p)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levels, roster]);
+
+  /** Guests who already played and are not in the roster yet. */
+  const fetchGuests = async () => {
+    const guests = await GamesRepository.fetchGuestPlayers();
+    return guests.map(guestToRoster).filter((g) => !roster.some((r) => r.id === g.id));
+  };
+
   const addPlayers = async () => {
-    const users = await dialogs.selectMultipleUser(roster.map((p) => p.id));
-    if (!users?.length) return;
     try {
+      const guests = await fetchGuests();
+      const picked = await dialogs.selectMultipleUser(roster.map((p) => p.id), { guests: guests.map((g) => ({ id: g.id, name: g.name })) });
+      if (!picked?.length) return;
+      const pickedGuests = guests.filter((g) => picked.some((u) => u.id === g.id));
+      const users = picked.filter((u) => !pickedGuests.some((g) => g.id === u.id));
       const added = (await fetchRoster(users.map((u) => ({ id: u.id, name: u.name ?? '' })))).filter(
         (p) => !roster.some((r) => r.id === p.id)
       );
-      changeRoster([...roster, ...added]);
+      changeRoster([...roster, ...added, ...pickedGuests]);
     } catch (error) {
       captureException(error);
       toast.error(t('events.constellations.loadPlayersFailed'));
     }
   };
 
-  const addGuest = () => {
-    const name = guestName.trim();
-    if (!name) return;
-    // A fresh player id: saving a round creates the guest player (cf. CreatePlayerDialog).
-    const guest = { id: crypto.randomUUID(), name, rating: 1000, gender: 'm', missing: true, active: true, mustPlay: false };
-    changeRoster([...roster, guest]);
-    setGuestName('');
+  const addGuest = async () => {
+    if (!levels) return;
+    try {
+      const guest = await dialogs.open(GuestSheet, { guests: await fetchGuests(), levels });
+      if (guest && !roster.some((p) => p.id === guest.id)) changeRoster([...roster, guest]);
+    } catch (error) {
+      captureException(error);
+      toast.error(t('events.constellations.loadPlayersFailed'));
+    }
   };
 
   const togglePin = (m: Match) => {
@@ -198,7 +220,7 @@ export const ConstellationsBoard = ({
   };
 
   const active = roster.filter((p) => p.active);
-  const missing = roster.filter((p) => p.missing);
+  const missing = roster.filter((p) => p.missing && !p.guest);
   const draftNumber = history.length + 1;
   const shown = viewedRound === null ? draw : { matches: history[viewedRound] ?? [], bench: [] };
   const isDraft = viewedRound === null;
@@ -438,30 +460,16 @@ export const ConstellationsBoard = ({
               </FormSection>
 
               <FormSection icon={Users} title={t('events.constellations.players', { active: active.length, total: roster.length })}>
-                <Button variant='outline' className='w-full' onClick={addPlayers}>
-                  <Plus />
-                  {t('events.constellations.addPlayer')}
-                </Button>
-                {freePlayers && (
-                  <form
-                    className='flex items-center gap-2'
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      addGuest();
-                    }}
-                  >
-                    <Input
-                      value={guestName}
-                      onChange={(e) => setGuestName(e.target.value)}
-                      placeholder={t('events.constellations.guestName')}
-                      aria-label={t('events.constellations.guestName')}
-                      className='min-w-0 flex-1'
-                    />
-                    <Button type='submit' variant='outline' size='icon-lg' aria-label={t('events.constellations.addGuest')} disabled={!guestName.trim()}>
-                      <UserPlus />
-                    </Button>
-                  </form>
-                )}
+                <div className='grid grid-cols-2 gap-2'>
+                  <Button variant='outline' onClick={addPlayers}>
+                    <Plus />
+                    {t('events.constellations.addPlayer')}
+                  </Button>
+                  <Button variant='outline' onClick={addGuest} disabled={!levels}>
+                    <UserPlus />
+                    {t('events.constellations.addGuest')}
+                  </Button>
+                </div>
                 {missing.length > 0 && (
                   <Alert variant='warning'>
                     <TriangleAlert />
@@ -481,23 +489,27 @@ export const ConstellationsBoard = ({
                       </ItemContent>
                       <ItemActions className='gap-2'>
                         {p.missing ? (
-                          <Input
-                            type='number'
-                            inputMode='numeric'
-                            className='w-20'
-                            aria-label={t('events.constellations.startIndex', { name: p.name })}
-                            placeholder='1000'
-                            defaultValue={p.rating === 1000 ? undefined : p.rating}
-                            onChange={(e) => {
-                              const parsed = Number.parseInt(e.target.value);
-                              patchPlayer(p.id, { rating: Number.isNaN(parsed) || parsed < 0 ? 1000 : parsed }, false);
-                            }}
-                            onBlur={() => redraw()}
-                          />
+                          <Select
+                            value={p.level ?? DEFAULT_START_LEVEL}
+                            disabled={!levels}
+                            items={Object.fromEntries(START_LEVELS.map((l) => [l, t(`events.constellations.levels.${l}`)]))}
+                            onValueChange={(level: StartLevel | null) => level && levels && patchPlayer(p.id, { level, rating: levels[level] })}
+                          >
+                            <SelectTrigger className='w-36' aria-label={t('events.constellations.levelFor', { name: p.name })}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {START_LEVELS.map((l) => (
+                                <SelectItem key={l} value={l}>
+                                  {t(`events.constellations.levels.${l}`)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         ) : (
                           <span className='w-12 text-right text-sm font-semibold tabular-nums'>{Math.round(p.rating)}</span>
                         )}
-                        {freePlayers && !p.active ? (
+                        {(freePlayers || p.guest) && !p.active ? (
                           <Button
                             variant='ghost'
                             size='icon-lg'
@@ -529,7 +541,7 @@ export const ConstellationsBoard = ({
                   ))}
                 </div>
                 <p className='text-xs text-muted-foreground'>
-                  {freePlayers ? t('events.constellations.playersHintFree') : t('events.constellations.playersHint')}
+                  {t(freePlayers ? 'events.constellations.playersHintFree' : roster.some((p) => p.guest) ? 'events.constellations.playersHintGuests' : 'events.constellations.playersHint')}
                 </p>
               </FormSection>
               {children}
@@ -592,6 +604,10 @@ export async function saveRoundMatches(
         rated,
         is_public: true,
         player_names: Object.fromEntries([...a, ...b].map((id) => [id, fullName(id)])),
+        // Only players the match creates take it over: new guests with the gender picked when adding them.
+        player_genders: Object.fromEntries(
+          roster.filter((p) => p.guest && p.missing && [...a, ...b].includes(p.id)).map((p) => [p.id, p.gender])
+        ),
       });
       saved.push([a, b]);
     } catch (error) {
@@ -602,7 +618,19 @@ export async function saveRoundMatches(
   return { saved, failed };
 }
 
-/** Players of the given users, rated by the combined rating; users without player data get 1000. */
+/** A guest player (no app account) who already played, with their real index. */
+export const guestToRoster = (g: { player: string; display_name: string | null; effective_rating_cached: number | null; gender: string | null }): RosterPlayer => ({
+  id: g.player,
+  name: g.display_name ?? '',
+  rating: g.effective_rating_cached ?? 1000,
+  gender: g.gender ?? 'm',
+  missing: false,
+  guest: true,
+  active: true,
+  mustPlay: false,
+});
+
+/** Players of the given users, rated by the combined rating; users without player data get 1000 until a start level is picked. */
 export async function fetchRoster(users: { id: string; name: string }[]): Promise<RosterPlayer[]> {
   const players = await GamesRepository.fetchPlayersOfUsers(users.map((u) => u.id));
   return users
