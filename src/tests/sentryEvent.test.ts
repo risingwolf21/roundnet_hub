@@ -2,7 +2,7 @@ import * as Sentry from '@sentry/react';
 import type { ErrorEvent, EventHint } from '@sentry/react';
 import { describe, expect, it } from 'vitest';
 import { PostgrestError } from '@supabase/postgrest-js';
-import { describePlainError, prepareEvent } from '@/lib/sentryEvent';
+import { describePlainError, NETWORK_FAILURES, prepareEvent } from '@/lib/sentryEvent';
 
 // What Sentry builds for captureException(<plain object>): the values of the object are dropped.
 const eventFor = (): ErrorEvent =>
@@ -132,6 +132,15 @@ describe('network failures', () => {
     'TypeError: NetworkError when attempting to fetch resource. (gfvaurdkieqkehsuwotr.supabase.co)',
   ])('are not sent: %s', async (message) => {
     expect(await captureWithRealSdk([], failedFetch(message))).toHaveLength(0);
+  });
+
+  // A lazy page whose file is gone (e.g. after a deploy) and that lazyWithRetry could not recover is an app problem,
+  // not a flaky network: it must reach Sentry, also through the ignoreErrors filter of instrument.tsx.
+  it('do not hide a failed chunk load', async () => {
+    const chunkError = new TypeError('Failed to fetch dynamically imported module: https://app/assets/ErrorRouteElement-Be765HaO.js');
+    const sent = await captureWithRealSdk([Sentry.eventFiltersIntegration({ ignoreErrors: NETWORK_FAILURES })], chunkError);
+
+    expect(sent).toHaveLength(1);
   });
 });
 

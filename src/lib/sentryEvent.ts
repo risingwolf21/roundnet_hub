@@ -24,8 +24,13 @@ export function describePlainError(event: ErrorEvent, hint: EventHint): ErrorEve
   return event;
 }
 
-/** Requests that never reached the server (offline, flaky mobile network): nothing to fix in the app. */
-export const NETWORK_FAILURES = [/Load failed/, /Failed to fetch/, /NetworkError when attempting to fetch resource/];
+/** Requests that never reached the server (offline, flaky mobile network): nothing to fix in the app.
+ * Not "Failed to fetch dynamically imported module": a lazy page that could not be loaded is an app problem. */
+export const NETWORK_FAILURES = [
+  /Load failed/,
+  /Failed to fetch(?! dynamically imported module)/,
+  /NetworkError when attempting to fetch resource/,
+];
 
 /** Requests the browser aborted (page left or frozen before the response came back): nothing to fix in the app. */
 export const ABORTED_REQUESTS = [/signal is aborted without reason/, /The operation was aborted/];

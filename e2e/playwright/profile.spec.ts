@@ -96,6 +96,31 @@ test.describe('Profil', () => {
         .or(`linked_user_id.eq.${userId},and(player.eq.${userId},linked_user_id.is.null)`).maybeSingle();
       return (data as { rg_id: string | null } | null)?.rg_id;
     }).toBe(rgId);
+    // The overview finds the user's own player (new users have their own player id) and shows the RG ID.
+    await page.goto('/user');
+    await expect(page.getByRole('main').getByText(`RG-ID ${rgId}`, { exact: true })).toBeVisible();
+  });
+
+  test('a user sees that their RG ID was not found and corrects it', { annotation: flow('profile.playerzoneError') }, async ({ page }) => {
+    // What the fetch-player-info edge function stores when Playerzone answers 404.
+    const wrongId = `WRO${stamp}`;
+    await admin.schema('games').from('players').update({ rg_id: wrongId, rg_fetch_error: 'not_found' })
+      .or(`linked_user_id.eq.${userId},and(player.eq.${userId},linked_user_id.is.null)`).throwOnError();
+
+    await signIn(page, EMAIL);
+    await page.goto('/user');
+    await expect(page.getByRole('main').getByText(`RG-ID ${wrongId} nicht gefunden`)).toBeVisible();
+
+    await openSection(page, 'Playerzone Profil');
+    await expect(page.getByText(`Die RG-ID ${wrongId} wurde auf Playerzone nicht gefunden.`)).toBeVisible();
+    const rgIdField = page.getByLabel('RG-ID', { exact: true });
+    await expect(rgIdField).toHaveAttribute('aria-invalid', 'true');
+
+    await rgIdField.fill(`RIG${stamp}`);
+    await page.getByRole('button', { name: 'Änderungen Speichern' }).click();
+    await expect(page.getByText('Profil erfolgreich aktualisiert')).toBeVisible();
+    await expect(page.getByText(/wurde auf Playerzone nicht gefunden/)).toHaveCount(0);
+    await expect(rgIdField).toHaveAttribute('aria-invalid', 'false');
   });
 
   test('the calendar button opens the personal calendar feed', { annotation: flow('profile.calendar') }, async ({ page }) => {

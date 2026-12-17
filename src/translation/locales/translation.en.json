@@ -520,9 +520,8 @@
       "removeTeam": "Remove team {{names}}",
       "players": "Players · {{active}}/{{total}}",
       "addPlayer": "Add player",
-      "missingIndex_one": "{{count}} player has no index yet. Enter a start value, otherwise we use 1000.",
-      "missingIndex_other": "{{count}} players have no index yet. Enter a start value, otherwise we use 1000.",
-      "startIndex": "Start index for {{name}}",
+      "missingIndex_one": "{{count}} player has no index yet. Pick their skill level, otherwise we use Intermediate.",
+      "missingIndex_other": "{{count}} players have no index yet. Pick their skill level, otherwise we use Intermediate.",
       "gamesToday_one": "{{count}} match today",
       "gamesToday_other": "{{count}} matches today",
       "notPlaying": "not playing",
@@ -539,7 +538,27 @@
       "removePlayer": "Remove {{name}}",
       "playersHintFree": "Pin: plays next round for sure. Switch: plays or sits out. Players switched off can be removed.",
       "deleteRound": "Delete round {{number}}",
-      "deleteRoundHint": "Deletes the matches of this round, e.g. after a mistake. Matches that already have scores stay."
+      "deleteRoundHint": "Deletes the matches of this round, e.g. after a mistake. Matches that already have scores stay.",
+      "startLevel": "Skill level",
+      "levelFor": "Skill level of {{name}}",
+      "levels": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      },
+      "playersHintGuests": "Pin: plays next round for sure. Switch: plays or sits out. Guests switched off can be removed.",
+      "guestSheet": {
+        "title": "Add guest",
+        "existing": "Already played as a guest:",
+        "existingIndex": "Guest · Index {{index}}",
+        "takeOver": "Take over",
+        "takeOverName": "Take over {{name}}",
+        "levelHint": "Starts with index {{index}}.",
+        "gender": "Gender",
+        "male": "Male",
+        "female": "Female",
+        "addAnyway": "Add as new guest anyway"
+      }
     },
     "attendanceTab": {
       "attending": "Attending",
@@ -688,7 +707,9 @@
       "noUsersDescription": "There is nobody left to choose from.",
       "selectSome": "Select players",
       "addCount_one": "Add {{count}} player",
-      "addCount_other": "Add {{count}} players"
+      "addCount_other": "Add {{count}} players",
+      "guests": "Guests",
+      "guest": "Guest"
     }
   },
   "groups": {
@@ -1348,7 +1369,8 @@
       "edit": "Edit item",
       "create": "Create item",
       "name": "Name",
-      "icon": "Icon"
+      "icon": "Icon",
+      "holder": "Holder"
     },
     "icons": {
       "package": "Package",
@@ -1426,7 +1448,9 @@
       "updateError": "Could not update Playerzone profile: {{error}}",
       "updateSuccess": "Profile updated successfully",
       "avatarSuccess": "Profile picture updated successfully",
-      "avatarError": "Error loading profile picture: {{error}}"
+      "avatarError": "Error loading profile picture: {{error}}",
+      "rgIdNotFound": "The RG ID {{rgId}} was not found on Playerzone. Check it and save again.",
+      "rgDataUnreadable": "Your Playerzone data for RG ID {{rgId}} could not be read. Check the RG ID and save again, or try again later."
     },
     "calendar": {
       "title": "Calendar",
@@ -1523,7 +1547,9 @@
       "rgId": "RG ID {{rgId}}",
       "playerzoneNotLinked": "Not linked yet",
       "pushOn": "On",
-      "pushOff": "Off"
+      "pushOff": "Off",
+      "rgIdNotFound": "RG ID {{rgId}} not found",
+      "rgDataUnreadable": "RG ID {{rgId}}: data not readable"
     },
     "dialog": {
       "error": "Error",

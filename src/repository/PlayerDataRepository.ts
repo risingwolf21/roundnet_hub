@@ -15,7 +15,7 @@ export const PlayerDataRepository = {
       .schema('games')
       .from('players_public')
       .select('*')
-      .eq('player', userId)
+      .or(ownPlayerFilter(userId))
       .maybeSingle()
       .throwOnError();
     return result.data;

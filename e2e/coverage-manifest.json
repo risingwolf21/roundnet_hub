@@ -104,6 +104,10 @@
           "title": "Konstellationen ohne Training (eigene Seite)"
         },
         {
+          "id": "events.constellations.guests",
+          "title": "Gäste in Konstellationen (Spielstärke, Geschlecht, erneut auswählen)"
+        },
+        {
           "id": "events.matches",
           "title": "Spiele-Tab eines Events"
         }
@@ -523,6 +527,10 @@
           "id": "profile.playerzone",
           "title": "Playerzone verknüpfen",
           "boundary": true
+        },
+        {
+          "id": "profile.playerzoneError",
+          "title": "Nicht gefundene RG-ID im Profil sehen und korrigieren"
         }
       ]
     },
