@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Item, ItemActions, ItemContent, ItemHeader, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
@@ -16,11 +17,12 @@ import { Has } from '@/hooks/useGrants';
 import { cn } from '@/lib/utils';
 import { formatDateToDatabase } from '@/utils';
 import { captureException } from '@sentry/react';
-import { Minus, Plus, Search, Trash2 } from 'lucide-react';
+import { Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
 import { userErrorMessage } from '@/lib/userError';
+import { START_LEVELS } from './startLevels';
 
 type Props = {
   options: (Player | PlayerWithSimpleUser)[];
@@ -158,13 +160,14 @@ const ReportScore = ({ open, onClose, payload }: DialogProps<{ eventId?: string 
           // player row, which add_match_with_sets then creates.
           id: (p as PlayerWithSimpleUser & { player?: string }).player ?? p.id,
           name: p.name,
-          rating: p.ka_index
+          level: null,
         };
       }
       return {
         id: p.player,
         name: p.display_name || 'Unbekannt',
-        rating: p.ka_index
+        // Only used when the guest is new (the start level of their Hub index).
+        level: p.start_level,
       };
     };
 
@@ -198,16 +201,16 @@ const ReportScore = ({ open, onClose, payload }: DialogProps<{ eventId?: string 
         team_a: {
           name: team_a_name,
           player_1: p1a.id,
-          player_1_rating: p1a.rating,
+          player_1_level: p1a.level,
           player_2: p2a.id,
-          player_2_rating: p2a.rating,
+          player_2_level: p2a.level,
         },
         team_b: {
           name: team_b_name,
           player_1: p1b.id,
-          player_1_rating: p1b.rating,
+          player_1_level: p1b.level,
           player_2: p2b.id,
-          player_2_rating: p2b.rating,
+          player_2_level: p2b.level,
         },
         rating_enabled: rating_enabled,
         is_public: is_public,
@@ -569,7 +572,11 @@ const CreatePlayerDialog = ({ open, onClose }: DialogProps<null, Player | null>)
   const { t } = useTranslation();
   const [name, setName] = useState('');
 
-  const [index, setIndex] = useState(1000);
+  const [level, setLevel] = useState('none');
+  const levels = [
+    { label: t('games.startLevel.none'), value: 'none' },
+    ...START_LEVELS.map((x) => ({ label: t(`games.startLevel.${x}`), value: x })),
+  ];
 
 
   const submit = () => {
@@ -582,13 +589,15 @@ const CreatePlayerDialog = ({ open, onClose }: DialogProps<null, Player | null>)
       rg_id: null,
       rg_index: null,
       hide_rating: false,
-      effective_rating_cached: index,
       matches_played: 0,
       player: v4(),
       pro_status: false,
       display_name: name,
-      ka_index: index,
-      linked_user_id: null
+      linked_user_id: null,
+      rg_fetch_error: null,
+      rg_open_index: null,
+      start_level: level === 'none' ? null : level,
+      ranking_category: null,
     })
   }
 
@@ -613,31 +622,24 @@ const CreatePlayerDialog = ({ open, onClose }: DialogProps<null, Player | null>)
               />
             </Field>
 
-            <Has perm={"games.create.guest-player.with_index"}>
-              <Field key={"index"}>
-                <FieldLabel htmlFor="index">
-                  {t('games.index')}
-                </FieldLabel>
-                <div className='flex flex-row gap-2 w-full'>
-                  <Input
-                    id="index"
-                    value={index}
-                    type='number'
-                    step={50}
-                    onChange={(e) => Number.isInteger(Number(e.target.value)) && setIndex(Number(e.target.value))}
-                    required
-                    className='flex-1'
-                  />
-                  <Button onClick={() => index > 600 && setIndex(index - 50)}>
-                    <Minus />
-                  </Button>
-                  <Button onClick={() => index < 2000 && setIndex(index + 50)}>
-                    <Plus />
-                  </Button>
-
-                </div>
-              </Field>
-            </Has>
+            <Field>
+              <FieldLabel htmlFor="guest-level">{t('games.startLevel.label')}</FieldLabel>
+              <Select items={levels} value={level} onValueChange={(value) => value && setLevel(value)}>
+                <SelectTrigger id="guest-level" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {levels.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <FieldDescription>{t('games.startLevel.description')}</FieldDescription>
+            </Field>
           </div>
         </DialogBody>
         <DialogFooter variant={"fullscreen"}>

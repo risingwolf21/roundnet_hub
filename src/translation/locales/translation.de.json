@@ -158,7 +158,6 @@
   },
   "matches": {
     "leaderboard": "Rangliste",
-    "leaderboardTooltip": "Veränderung des Index in den letzten 30 Tagen: {{trend}}",
     "spezi": {
       "title": "Spezi (optional)",
       "teamA": "Team A Spezi-Punkte",
@@ -1271,10 +1270,10 @@
       "yourRank": "Dein Rang",
       "matches_one": "{{count}} Spiel",
       "matches_other": "{{count}} Spiele",
-      "notRankedHint": "Du bist noch nicht platziert. Spiele ein gewertetes Spiel, um in die Rangliste zu kommen.",
+      "notRankedHint": "Du stehst noch nicht in der Rangliste. Nach deinem ersten gewerteten Spiel erscheinst du hier als vorläufig.",
       "noResults": "Keine Spieler gefunden"
     },
-    "index": "Index",
+    "index": "Wertung",
     "sets": "Sätze",
     "editSets": "Sätze bearbeiten",
     "setsSaveError": "Die Sätze konnten nicht gespeichert werden.",
@@ -1286,24 +1285,14 @@
       "deleteConfirm": "Möchtest du dieses Spiel wirklich löschen?",
       "deleteError": "Spiel konnte nicht gelöscht werden. {{error}}",
       "awarded": "Zugesprochen",
-      "adminActions": "Admin - Aktionen",
-      "applyElo": "Elo anwenden",
-      "applyEloDescription": "Startet die ELO Berechnung für dieses Spiel neu",
-      "start": "Start",
-      "adminInformation": "Admin - Informationen",
       "player": "Spieler",
-      "delta": "Delta",
-      "oldRating": "Altes Rating",
-      "newRating": "Neues Rating",
       "backToList": "Zurück zu den Spielen",
       "editScores": "Ergebnis bearbeiten",
       "noScores": "Noch keine Ergebnisse gemeldet.",
       "setNumber": "Satz {{number}}",
       "eloPending": "Die Wertungsänderungen wurden noch nicht berechnet.",
       "deleteDescription": "Beim Löschen werden die Ergebnisse und Wertungsänderungen dieses Spiels endgültig entfernt.",
-      "delete": "Spiel löschen",
-      "applyEloError": "Wertung konnte nicht angewendet werden: {{error}}",
-      "applyEloSuccess": "Wertung angewendet."
+      "delete": "Spiel löschen"
     },
     "report": {
       "title": "Spiel erstellen",
@@ -1325,6 +1314,35 @@
       "create": "Erstellen",
       "createGuestPlayer": "Gastspieler erstellen",
       "playerName": "Spielername"
+    },
+    "ranking": {
+      "category": "Kategorie",
+      "open": "Open",
+      "women": "Frauen",
+      "formUp": "Form der letzten 30 Tage: steigend",
+      "formDown": "Form der letzten 30 Tage: fallend",
+      "formFlat": "Form der letzten 30 Tage: gleich",
+      "gameUp": "Dieses Spiel hat dich nach oben gebracht",
+      "gameDown": "Dieses Spiel hat dich nach unten gebracht",
+      "gameFlat": "Dieses Spiel hat nichts verändert",
+      "tier1": "Bronze",
+      "tier2": "Silber",
+      "tier3": "Gold",
+      "tier4": "Platin",
+      "tier5": "Diamant",
+      "ofRanked_one": "von {{count}} platzierten Spieler",
+      "ofRanked_other": "von {{count}} platzierten Spielern",
+      "provisionalHint": "Du bist noch vorläufig. Ab 5 gewerteten Spielen, davon eins in den letzten 180 Tagen, bekommst du einen Rang.",
+      "provisionalDescription": "Weniger als 5 gewertete Spiele oder keins in den letzten 180 Tagen."
+    },
+    "startLevel": {
+      "none": "Keine Angabe",
+      "basic": "Basic",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "contender": "Contender",
+      "label": "Spielstärke",
+      "description": "Wie die RG-Divisionen. Damit startet die Wertung von Spielern ohne RG-Index."
     }
   },
   "keys": {
@@ -1419,9 +1437,8 @@
       "genderWomen": "Women",
       "saveChanges": "Änderungen Speichern",
       "rgIndex": "Roundnet Germany Index",
-      "internalIndex": "Interner Index",
-      "hideIndex": "Index verbergen?",
-      "hideIndexDescription": "Dein Index wird anderen Spielern verborgen. Für die Berechnung wird er aber weiterhin verwendet",
+      "hideIndex": "In der Rangliste verbergen?",
+      "hideIndexDescription": "Andere sehen dich und deinen RG-Index nicht in der Rangliste. Du siehst deinen Rang weiterhin, und Teams werden trotzdem mit deiner Stärke eingeteilt.",
       "invalidRgId": "Gib deine RG-ID ein: drei Buchstaben und eine Zahl, z. B. SAR221.",
       "noGender": "Du musst ein Geschlecht auswählen, damit dein Profil korrekt angezeigt wird.",
       "updateError": "Playerzone Profil konnte nicht aktualisiert werden: {{error}}",
@@ -1429,7 +1446,11 @@
       "avatarSuccess": "Profilbild erfolgreich aktualisiert",
       "avatarError": "Fehler beim Laden des Profilbildes: {{error}}",
       "rgIdNotFound": "Die RG-ID {{rgId}} wurde auf Playerzone nicht gefunden. Prüfe sie und speichere erneut.",
-      "rgDataUnreadable": "Deine Playerzone-Daten zur RG-ID {{rgId}} konnten nicht gelesen werden. Prüfe die RG-ID und speichere erneut oder versuche es später noch einmal."
+      "rgDataUnreadable": "Deine Playerzone-Daten zur RG-ID {{rgId}} konnten nicht gelesen werden. Prüfe die RG-ID und speichere erneut oder versuche es später noch einmal.",
+      "rankingCategory": "Ranglisten-Kategorie",
+      "rankingCategoryDescription": "In welcher Rangliste du stehst. Die Wertung selbst ist für alle gleich.",
+      "startLevel": "Spielstärke",
+      "startLevelDescription": "Nur ohne RG-Index: damit startet deine Wertung. Eine Änderung rechnet deine Spiele neu."
     },
     "calendar": {
       "title": "Kalender",
@@ -1537,16 +1558,13 @@
       "place2": "2. Platz",
       "place3": "3. Platz",
       "playerData": "Spielerdaten",
-      "effectiveIndex": "Effektiver Index",
       "matchesPlayed": "Gespielte Matches",
-      "ranking": "Ranking",
       "winRate": "Gewinnrate",
       "pzLogoAlt": "Playerzone-Logo",
       "rgId": "RG ID",
       "rgIdCopied": "RG ID in die Zwischenablage kopiert",
       "rgIndex": "RG Index",
       "pro": "Pro",
-      "eloHistory": "ELO Verlauf",
       "points": "{{score}} Pkt",
       "indexHidden": "{{name}} hält den Index privat.",
       "recordTitle": "Deine Spiele mit {{name}}",
@@ -1557,7 +1575,10 @@
       "losses": "Niederlagen",
       "playerzone": "Playerzone",
       "copyRgId": "RG-ID kopieren",
-      "noData": "{{name}} hat noch keine Statistiken."
+      "noData": "{{name}} hat noch keine Statistiken.",
+      "rankingOpen": "Rang Open",
+      "rankingWomen": "Rang Frauen",
+      "tier": "Stufe"
     },
     "avatarErrors": {
       "uploadFailed": "Fehler beim Hochladen des Bildes",

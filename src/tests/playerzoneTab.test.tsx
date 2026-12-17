@@ -7,7 +7,6 @@ vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/tanstack/player_data', () => ({
-  useEloHistory: () => ({ data: [] }),
   usePlayer: () => ({ data: null }),
   useUpdateIndexHidden: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdatePlayer: () => updatePlayer,

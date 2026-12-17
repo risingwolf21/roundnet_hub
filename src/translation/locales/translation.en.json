@@ -158,7 +158,6 @@
   },
   "matches": {
     "leaderboard": "Leaderboard",
-    "leaderboardTooltip": "Change of index in the last 30 days: {{trend}}",
     "spezi": {
       "title": "Spezi (optional)",
       "teamA": "Team A Spezi Points",
@@ -1271,10 +1270,10 @@
       "yourRank": "Your rank",
       "matches_one": "{{count}} match",
       "matches_other": "{{count}} matches",
-      "notRankedHint": "You are not ranked yet. Play a rated match to enter the ranking.",
+      "notRankedHint": "You are not in the ranking yet. After your first rated match you show up here as provisional.",
       "noResults": "No players found"
     },
-    "index": "Index",
+    "index": "Rating",
     "sets": "Sets",
     "editSets": "Edit sets",
     "setsSaveError": "The sets could not be saved.",
@@ -1286,24 +1285,14 @@
       "deleteConfirm": "Do you really want to delete this match?",
       "deleteError": "Match could not be deleted. {{error}}",
       "awarded": "Awarded",
-      "adminActions": "Admin - Actions",
-      "applyElo": "Apply Elo",
-      "applyEloDescription": "Restarts the ELO calculation for this match",
-      "start": "Start",
-      "adminInformation": "Admin - Information",
       "player": "Player",
-      "delta": "Delta",
-      "oldRating": "Old rating",
-      "newRating": "New rating",
       "backToList": "Back to matches",
       "editScores": "Edit scores",
       "noScores": "No scores reported yet.",
       "setNumber": "Set {{number}}",
       "eloPending": "Rating changes have not been calculated yet.",
       "deleteDescription": "Deleting this match removes its scores and rating changes permanently.",
-      "delete": "Delete match",
-      "applyEloError": "Rating could not be applied: {{error}}",
-      "applyEloSuccess": "Rating applied."
+      "delete": "Delete match"
     },
     "report": {
       "title": "Create match",
@@ -1325,6 +1314,35 @@
       "create": "Create",
       "createGuestPlayer": "Create guest player",
       "playerName": "Player name"
+    },
+    "ranking": {
+      "category": "Category",
+      "open": "Open",
+      "women": "Women",
+      "formUp": "Form over the last 30 days: rising",
+      "formDown": "Form over the last 30 days: falling",
+      "formFlat": "Form over the last 30 days: steady",
+      "gameUp": "This match moved you up",
+      "gameDown": "This match moved you down",
+      "gameFlat": "This match changed nothing",
+      "tier1": "Bronze",
+      "tier2": "Silver",
+      "tier3": "Gold",
+      "tier4": "Platinum",
+      "tier5": "Diamond",
+      "ofRanked_one": "of {{count}} ranked player",
+      "ofRanked_other": "of {{count}} ranked players",
+      "provisionalHint": "You are still provisional. You get a rank after 5 rated matches, one of them in the last 180 days.",
+      "provisionalDescription": "Fewer than 5 rated matches or none in the last 180 days."
+    },
+    "startLevel": {
+      "none": "Not set",
+      "basic": "Basic",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "contender": "Contender",
+      "label": "Skill level",
+      "description": "Like the RG divisions. Players without an RG index start their rating from it."
     }
   },
   "keys": {
@@ -1419,9 +1437,8 @@
       "genderWomen": "Women",
       "saveChanges": "Save changes",
       "rgIndex": "Roundnet Germany Index",
-      "internalIndex": "Internal index",
-      "hideIndex": "Hide index?",
-      "hideIndexDescription": "Your index is hidden from other players, but it's still used for calculations.",
+      "hideIndex": "Hide from the ranking?",
+      "hideIndexDescription": "Others do not see you or your RG index in the ranking. You still see your own rank, and teams are still balanced with your strength.",
       "invalidRgId": "Enter your RG ID: three letters and a number, e.g. SAR221.",
       "noGender": "You must select a gender for your profile to be displayed correctly.",
       "updateError": "Could not update Playerzone profile: {{error}}",
@@ -1429,7 +1446,11 @@
       "avatarSuccess": "Profile picture updated successfully",
       "avatarError": "Error loading profile picture: {{error}}",
       "rgIdNotFound": "The RG ID {{rgId}} was not found on Playerzone. Check it and save again.",
-      "rgDataUnreadable": "Your Playerzone data for RG ID {{rgId}} could not be read. Check the RG ID and save again, or try again later."
+      "rgDataUnreadable": "Your Playerzone data for RG ID {{rgId}} could not be read. Check the RG ID and save again, or try again later.",
+      "rankingCategory": "Ranking category",
+      "rankingCategoryDescription": "Which ranking you appear in. The rating itself is the same for everyone.",
+      "startLevel": "Skill level",
+      "startLevelDescription": "Only without an RG index: your rating starts from it. Changing it recalculates your matches."
     },
     "calendar": {
       "title": "Calendar",
@@ -1537,16 +1558,13 @@
       "place2": "2nd place",
       "place3": "3rd place",
       "playerData": "Player data",
-      "effectiveIndex": "Effective index",
       "matchesPlayed": "Matches played",
-      "ranking": "Ranking",
       "winRate": "Win rate",
       "pzLogoAlt": "Playerzone logo",
       "rgId": "RG ID",
       "rgIdCopied": "RG ID copied to clipboard",
       "rgIndex": "RG Index",
       "pro": "Pro",
-      "eloHistory": "ELO history",
       "points": "{{score}} pts",
       "indexHidden": "{{name}} keeps their index private.",
       "recordTitle": "Your matches with {{name}}",
@@ -1557,7 +1575,10 @@
       "losses": "Losses",
       "playerzone": "Playerzone",
       "copyRgId": "Copy RG ID",
-      "noData": "{{name}} has no stats yet."
+      "noData": "{{name}} has no stats yet.",
+      "rankingOpen": "Rank Open",
+      "rankingWomen": "Rank Women",
+      "tier": "Tier"
     },
     "avatarErrors": {
       "uploadFailed": "Error uploading the image",

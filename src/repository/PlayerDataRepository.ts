@@ -5,11 +5,6 @@ import { GamesTableUpdate } from '../types/supabaseTypes';
 const ownPlayerFilter = (userId: string) => `linked_user_id.eq.${userId},and(player.eq.${userId},linked_user_id.is.null)`;
 
 export const PlayerDataRepository = {
-  async fetchEloHistory(userId: string) {
-    const result = await supabase.schema('games').from('elo_history').select('*').eq('user', userId).throwOnError();
-    return result.data ?? [];
-  },
-
   async fetchPublicPlayer(userId: string): Promise<PlayerPublic | null> {
     const result = await supabase
       .schema('games')

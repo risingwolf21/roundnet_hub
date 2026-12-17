@@ -7,15 +7,15 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { useEloHistory, usePlayer, useUpdateIndexHidden, useUpdatePlayer } from "@/tanstack/player_data";
+import { usePlayer, useUpdateIndexHidden, useUpdatePlayer } from "@/tanstack/player_data";
 import { useUpdateAvatarFromPlayerMutation } from "@/tanstack/user";
 import { GamesTableUpdate, UserWithGroups } from "@/types/supabaseTypes";
-import { addDays, isAfter } from "date-fns";
-import { Image, MoveRight, TrendingDown, TrendingUp, UploadCloud } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Image, UploadCloud } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { errorReason } from '@/lib/userError';
+import { START_LEVELS } from "@/features/games/startLevels";
 
 type PlayerPublic = NonNullable<ReturnType<typeof usePlayer>['data']>;
 
@@ -28,7 +28,6 @@ const rgFetchErrorKey = (code: string) =>
 
 export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; player_data: PlayerPublic | null }) => {
   const { t } = useTranslation();
-  const { data: elo_history } = useEloHistory(user);
 
   const [rgId, setRgId] = useState(player_data?.rg_id ?? '');
   const [gender, setGender] = useState(player_data?.gender ?? '');
@@ -37,12 +36,6 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
   const updateHideRatingMutation = useUpdateIndexHidden(user);
   const updatePlayer = useUpdatePlayer(user);
   const updateAvatarFromPlayer = useUpdateAvatarFromPlayerMutation(user);
-
-  const elo_change_last_30_days = useMemo(() => {
-    return (
-      elo_history?.filter((x) => isAfter(x.created_at, addDays(new Date(), -30))).reduce((p, c) => p + c.delta, 0) ?? 0
-    );
-  }, [elo_history]);
 
   const normalizedRgId = rgId.trim().toUpperCase();
   // Why Playerzone could not be read for the stored RG ID; hidden while the user types a different one.
@@ -86,6 +79,26 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
       }
     );
   };
+
+  // Saved right away, like the hide switch: both only change how the player is ranked.
+  const saveRankingSetting = (updates: GamesTableUpdate<'players'>) =>
+    updatePlayer.mutate(
+      { updates },
+      {
+        onError: (error) => toast.error(t('profile.playerzone.updateError', { error: errorReason(error) })),
+        onSuccess: () => toast.success(t('profile.playerzone.updateSuccess')),
+      }
+    );
+
+  const categories = [
+    { label: t('games.ranking.open'), value: 'open' },
+    { label: t('games.ranking.women'), value: 'women' },
+  ];
+  const startLevels = [
+    { label: t('games.startLevel.none'), value: 'none' },
+    ...START_LEVELS.map((level) => ({ label: t(`games.startLevel.${level}`), value: level })),
+  ];
+  const hasRgIndex = (player_data?.rg_index ?? 0) > 0;
 
   const genders = [
     { label: t('profile.playerzone.genderOpen'), value: "m" },
@@ -186,19 +199,57 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                   </Field>
                 )
               }
-              {(player_data?.effective_rating_cached !== null && player_data?.effective_rating_cached > 0) && (
-                <Field orientation={"horizontal"} className="flex !items-center">
+              <Field orientation="horizontal">
+                <FieldContent>
+                  <FieldLabel htmlFor="ranking-category">{t('profile.playerzone.rankingCategory')}</FieldLabel>
+                  <FieldDescription>{t('profile.playerzone.rankingCategoryDescription')}</FieldDescription>
+                </FieldContent>
+                <Select
+                  items={categories}
+                  value={player_data.ranking_category ?? 'open'}
+                  onValueChange={(value) => value && value !== player_data.ranking_category && saveRankingSetting({ ranking_category: value })}
+                >
+                  <SelectTrigger id="ranking-category" className="w-36 shrink-0">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {categories.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+              {!hasRgIndex && (
+                <Field orientation="horizontal">
                   <FieldContent>
-                    <FieldLabel htmlFor="elo-trend">{player_data.effective_rating_cached.toFixed()}</FieldLabel>
-                    <FieldDescription>{t('profile.playerzone.internalIndex')}</FieldDescription>
+                    <FieldLabel htmlFor="start-level">{t('profile.playerzone.startLevel')}</FieldLabel>
+                    <FieldDescription>{t('profile.playerzone.startLevelDescription')}</FieldDescription>
                   </FieldContent>
-                  {elo_change_last_30_days > 0 ? (
-                    <TrendingUp className="text-success" />
-                  ) : elo_change_last_30_days < 0 ? (
-                    <TrendingDown className="text-error" />
-                  ) : (
-                    <MoveRight className="text-info" />
-                  )}
+                  <Select
+                    items={startLevels}
+                    value={player_data.start_level ?? 'none'}
+                    onValueChange={(value) => {
+                      const level = !value || value === 'none' ? null : value;
+                      if (level !== player_data.start_level) saveRankingSetting({ start_level: level });
+                    }}
+                  >
+                    <SelectTrigger id="start-level" className="w-36 shrink-0">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {startLevels.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </Field>
               )}
               <Field orientation="horizontal">

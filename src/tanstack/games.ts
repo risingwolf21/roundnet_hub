@@ -11,15 +11,23 @@ export const gamesKeys = {
   match: (matchId?: string) => [...gamesKeys.matches(), matchId] as const,
   players: () => [...gamesKeys.all, 'players'] as const,
   playerMatches: (player_id: string) => [...gamesKeys.players(), player_id, 'matches'] as const,
-  Leaderboard: (minMatches: number) => [...gamesKeys.all, 'leaderboard', minMatches] as const,
+  ranking: () => [...gamesKeys.all, 'ranking'] as const,
+  strengths: (playerIds: string[]) => [...gamesKeys.all, 'strengths', ...[...playerIds].sort()] as const,
 };
 
-export const useLeaderboard = (minMatches = 5) => {
-  return useQuery({
-    queryKey: gamesKeys.Leaderboard(minMatches),
-    queryFn: () => GamesRepository.fetchLeaderboard(minMatches),
+export const useRanking = () =>
+  useQuery({
+    queryKey: gamesKeys.ranking(),
+    queryFn: () => GamesRepository.fetchRanking(),
   });
-};
+
+/** Hub index per player id; only for people allowed to build constellations. */
+export const usePlayerStrengths = (playerIds: string[], enabled = true) =>
+  useQuery({
+    queryKey: gamesKeys.strengths(playerIds),
+    queryFn: () => GamesRepository.fetchPlayerStrengths(playerIds),
+    enabled: enabled && playerIds.length > 0,
+  });
 
 export const useMatch = (matchId?: string) =>
   useQuery({
@@ -40,11 +48,11 @@ export const usePlayerMatches = (player_id: string) => useQuery({
   enabled: !!player_id,
 });
 
-export const usePlayerLeaderboardEntry = (userId: string) =>
+export const usePlayerRankingEntry = (userId: string) =>
   useQuery({
-    queryKey: gamesKeys.Leaderboard(0),
-    queryFn: () => GamesRepository.fetchLeaderboard(0),
-    select: (data) => data.find((x) => x.linked_user_id === userId) ?? null,
+    queryKey: gamesKeys.ranking(),
+    queryFn: () => GamesRepository.fetchRanking(),
+    select: (data) => data.find((x) => x.linked_user_id === userId || x.player_id === userId) ?? null,
     enabled: !!userId,
   });
 
@@ -79,16 +87,16 @@ export const useCreateMatch = () =>
       sets: { team_a_score: number; team_b_score: number }[];
       team_a: {
         player_1: string;
-        player_1_rating: number;
+        player_1_level?: string | null;
         player_2: string;
-        player_2_rating: number;
+        player_2_level?: string | null;
         name: string;
       };
       team_b: {
         player_1: string;
-        player_1_rating: number;
+        player_1_level?: string | null;
         player_2: string;
-        player_2_rating: number;
+        player_2_level?: string | null;
         name: string;
       };
       event?: string;

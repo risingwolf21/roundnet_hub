@@ -15,6 +15,7 @@ import { CircleCheck, Lock, Plus, SearchX, Trophy, TriangleAlert } from 'lucide-
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { GameArrow } from './RankingParts';
 import { useGrants } from '../auth/GrantsContext';
 import ReportScore from './ReportScore';
 
@@ -132,8 +133,8 @@ const GameList = ({ selectedId }: { selectedId?: string }) => {
                     const aSets = sets.filter((s) => s.aWon).length;
                     const bSets = sets.length - aSets;
                     const winner = aSets > bSets ? 'a' : bSets > aSets ? 'b' : null;
-                    const eloChange = Number(side === 'a' ? match.elo_change_a : match.elo_change_b);
-                    const showElo = side !== null && match.rated && sets.length > 0 && Number.isFinite(eloChange) && eloChange !== 0;
+                    const direction = side === 'a' ? match.direction_a : side === 'b' ? match.direction_b : null;
+                    const showElo = side !== null && match.rated && sets.length > 0 && direction != null;
 
                     return (
                       <Item
@@ -181,11 +182,7 @@ const GameList = ({ selectedId }: { selectedId?: string }) => {
                               )}
                               {!match.rated && <Badge variant="outline">{t('games.list.unrated')}</Badge>}
                               {!match.is_public && <Badge variant="outline"><Lock />{t('games.list.private')}</Badge>}
-                              {showElo && (
-                                <Badge variant={eloChange > 0 ? 'success' : 'destructive'}>
-                                  {eloChange > 0 ? '+' : ''}{eloChange.toFixed(1)} Elo
-                                </Badge>
-                              )}
+                              {showElo && <GameArrow value={direction} />}
                             </div>
                           )}
                         </div>

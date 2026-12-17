@@ -61,16 +61,16 @@ export const GamesRepository = {
       sets: { team_a_score: number; team_b_score: number }[],
       team_a: {
         player_1: string;
-        player_1_rating: number;
+        player_1_level?: string | null;
         player_2: string;
-        player_2_rating: number;
+        player_2_level?: string | null;
         name: string;
       },
       team_b: {
         player_1: string;
-        player_1_rating: number;
+        player_1_level?: string | null;
         player_2: string;
-        player_2_rating: number;
+        player_2_level?: string | null;
         name: string;
       },
       event?: string,
@@ -85,13 +85,13 @@ export const GamesRepository = {
       .rpc('add_match_with_sets', {
         match_sets: sets.map((x) => ({ team_a_score: x.team_a_score, team_b_score: x.team_b_score })),
         player_1a: team_a.player_1,
-        player_1a_rating: team_a.player_1_rating,
+        player_1a_level: team_a.player_1_level ?? null,
         player_2a: team_a.player_2,
-        player_2a_rating: team_a.player_2_rating,
+        player_2a_level: team_a.player_2_level ?? null,
         player_1b: team_b.player_1,
-        player_1b_rating: team_b.player_1_rating,
+        player_1b_level: team_b.player_1_level ?? null,
         player_2b: team_b.player_2,
-        player_2b_rating: team_b.player_2_rating,
+        player_2b_level: team_b.player_2_level ?? null,
         event,
         created_by,
         rated,
@@ -101,15 +101,21 @@ export const GamesRepository = {
       .throwOnError();
   },
 
-  async fetchLeaderboard(minMatches: number) {
-    const result = await supabase
-      .schema('games')
-      .from('leaderboard')
-      .select('*')
-      .gte('matches_played', minMatches)
-      .order('rating', { ascending: false })
-      .throwOnError();
+  /** Rank of every player within their ranking category (Open/Women); the Hub index itself stays hidden. */
+  async fetchRanking() {
+    const result = await supabase.schema('games').rpc('ranking').throwOnError();
     return result.data ?? [];
+  },
+
+  /** The hidden Hub index, only for people who build constellations (checked in the database). */
+  async fetchPlayerStrengths(playerIds: string[]) {
+    if (playerIds.length === 0) return new Map<string, number>();
+    const result = await supabase.schema('games').rpc('player_strengths', { p_players: playerIds }).throwOnError();
+    return new Map((result.data ?? []).map((x) => [x.player, Number(x.hub_index)]));
+  },
+
+  async adminSetStartLevel(playerId: string, level: string | null) {
+    await supabase.schema('games').rpc('admin_set_start_level', { p_player: playerId, p_level: level }).throwOnError();
   },
 
   async fetchMatchWithDetails(matchId: string) {
@@ -120,8 +126,7 @@ export const GamesRepository = {
       .select(`
         *,
         sets(*),
-        elo_calc_log(*),
-        elo_history!elo_history_match_fkey(*),
+        elo_history!elo_history_match_fkey(id, user, kind, direction),
         a_player_1_info: players!a_player_1(*),
         a_player_2_info: players!a_player_2(*),
         b_player_1_info: players!b_player_1(*),
@@ -189,16 +194,16 @@ export const GamesRepository = {
     sets: { team_a_score: number; team_b_score: number }[];
     team_a: {
       player_1: string;
-      player_1_rating: number;
+      player_1_level?: string | null;
       player_2: string;
-      player_2_rating: number;
+      player_2_level?: string | null;
       name: string;
     };
     team_b: {
       player_1: string;
-      player_1_rating: number;
+      player_1_level?: string | null;
       player_2: string;
-      player_2_rating: number;
+      player_2_level?: string | null;
       name: string;
     };
     event?: string;
@@ -213,13 +218,13 @@ export const GamesRepository = {
       .rpc('add_match_with_sets', {
         match_sets: params.sets.map((x) => ({ team_a_score: x.team_a_score, team_b_score: x.team_b_score })),
         player_1a: params.team_a.player_1,
-        player_1a_rating: params.team_a.player_1_rating,
+        player_1a_level: params.team_a.player_1_level ?? null,
         player_2a: params.team_a.player_2,
-        player_2a_rating: params.team_a.player_2_rating,
+        player_2a_level: params.team_a.player_2_level ?? null,
         player_1b: params.team_b.player_1,
-        player_1b_rating: params.team_b.player_1_rating,
+        player_1b_level: params.team_b.player_1_level ?? null,
         player_2b: params.team_b.player_2,
-        player_2b_rating: params.team_b.player_2_rating,
+        player_2b_level: params.team_b.player_2_level ?? null,
         event: params.event,
         rated: params.rated,
         is_public: params.is_public,

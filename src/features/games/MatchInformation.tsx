@@ -5,23 +5,20 @@ import { AppBar } from '@/components/ui/appbar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { useIsWide } from '@/hooks/use-mobile';
-import { Has } from '@/hooks/useGrants';
-import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import { useDeleteMatch, useMatch } from '@/tanstack/games';
-import { ChevronDown, Lock, Pencil, SearchX, Trash2, Trophy } from 'lucide-react';
-import { ReactNode, useState } from 'react';
+import { Lock, Pencil, SearchX, Trash2, Trophy } from 'lucide-react';
+import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
 import { ReportSetsDialog } from './dialogs/ReportSetsDialog';
+import { GameArrow } from './RankingParts';
 import { errorReason } from '@/lib/userError';
 
 type Slot = { player: Player | null; user: User | null };
@@ -91,7 +88,6 @@ const MatchInformation = () => {
   const { user, hasPerm } = useGrants();
   const dialogs = useDialogs();
   const navigate = useNavigate();
-  const [applyingElo, setApplyingElo] = useState(false);
 
   const { data: match, isLoading, refetch } = useMatch(matchId);
   const deleteMatch = useDeleteMatch(matchId);
@@ -164,18 +160,6 @@ const MatchInformation = () => {
       onSuccess: () => navigate('/matches'),
       onError: (error) => toast.error(t('games.information.deleteError', { error: errorReason(error) })),
     });
-  };
-
-  const applyElo = async () => {
-    setApplyingElo(true);
-    const { error } = await supabase.schema('games').rpc('apply_elo_for_match', { p_match: match.id });
-    setApplyingElo(false);
-    if (error) {
-      toast.error(t('games.information.applyEloError', { error: errorReason(error) }));
-      return;
-    }
-    toast.success(t('games.information.applyEloSuccess'));
-    refetch();
   };
 
   const setRows = [
@@ -286,71 +270,13 @@ const MatchInformation = () => {
                           <span className="truncate font-medium">{slotName(slot)}</span>
                           {isMine(slot) && <Badge variant="secondary">{t('games.list.you')}</Badge>}
                         </div>
-                        {history && (
-                          <div className="flex shrink-0 items-center gap-2 tabular-nums">
-                            <span className="text-sm text-muted-foreground">
-                              {history.old_rating.toFixed()} → {history.new_rating.toFixed()}
-                            </span>
-                            <Badge variant={history.delta > 0 ? 'success' : history.delta < 0 ? 'error' : 'outline'}>
-                              {history.delta > 0 ? '+' : ''}
-                              {history.delta.toFixed()}
-                            </Badge>
-                          </div>
-                        )}
+                        {history && <GameArrow value={history.direction} />}
                       </div>
                     );
                   })}
                 </div>
               </Card>
             )}
-
-            <Has perm={['games.admin.view', 'supabase.admin']}>
-              <Card title={t('games.information.adminActions')}>
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-muted-foreground">{t('games.information.applyEloDescription')}</p>
-                  <Button variant="outline" size="sm" disabled={applyingElo} onClick={applyElo}>
-                    {applyingElo && <Spinner />}
-                    {t('games.information.start')}
-                  </Button>
-                </div>
-              </Card>
-            </Has>
-
-            <Has perm="games.admin.view">
-              <Collapsible className="overflow-hidden rounded-xl border bg-card">
-                <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left font-semibold">
-                  <span>{t('games.information.adminInformation')}</span>
-                  <ChevronDown className="size-4 text-muted-foreground" />
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <div className="flex flex-col divide-y border-t">
-                    {match.elo_history.length === 0 && (
-                      <p className="p-4 text-sm text-muted-foreground">{t('games.information.eloPending')}</p>
-                    )}
-                    {match.elo_history.map((elo) => {
-                      const slot = [...teamA, ...teamB].find(
-                        (x) => x.player?.linked_user_id === elo.user || x.player?.player === elo.user
-                      );
-                      return (
-                        <div key={elo.id} className="grid grid-cols-3 gap-x-4 gap-y-2 p-4 text-sm">
-                          <div className="col-span-3 font-semibold">{slot ? slotName(slot) : elo.user}</div>
-                          {[
-                            [t('games.information.delta'), elo.delta.toFixed(2)],
-                            [t('games.information.oldRating'), elo.eff_old_rating?.toFixed(2) ?? '-'],
-                            [t('games.information.newRating'), elo.eff_new_rating?.toFixed(2) ?? '-'],
-                          ].map(([label, value]) => (
-                            <div key={label}>
-                              <div className="font-mono tabular-nums">{value}</div>
-                              <div className="text-xs text-muted-foreground">{label}</div>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CollapsibleContent>
-              </Collapsible>
-            </Has>
 
             {canDelete && (
               <DangerZone

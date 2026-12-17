@@ -1,4 +1,4 @@
-import { ListError, ListSectionHeader, ListSkeleton } from '@/components/list/ListParts';
+import { ListError, ListSectionHeader, ListSkeleton, SegmentedControl } from '@/components/list/ListParts';
 import { PullToRefresh } from '@/components/PullToRefresh';
 import { AppBar } from '@/components/ui/appbar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -7,35 +7,17 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Item } from '@/components/ui/item';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { cn } from '@/lib/utils';
-import { useLeaderboard } from '@/tanstack/games';
-import { Minus, TrendingDown, TrendingUp, Trophy } from 'lucide-react';
+import { useRanking } from '@/tanstack/games';
+import { Trophy } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGrants } from '../auth/GrantsContext';
 import { GameHistoryDialog } from './dialogs/GameHistoryDialog';
+import { FormArrow, RankingCategory, TierBadge } from './RankingParts';
 
-type Entry = NonNullable<ReturnType<typeof useLeaderboard>['data']>[number];
+type Entry = NonNullable<ReturnType<typeof useRanking>['data']>[number];
 
 const MEDAL_CLASSES = ['bg-warning/20 text-warning-900', 'bg-muted text-foreground', 'bg-error/10 text-error-900'];
-
-const Trend = ({ value, className }: { value: number | null; className?: string }) => {
-  const { t } = useTranslation();
-  const trend = value ?? 0;
-  const Icon = trend > 0 ? TrendingUp : trend < 0 ? TrendingDown : Minus;
-  return (
-    <span
-      title={t('matches.leaderboardTooltip', { trend: trend.toFixed(1) })}
-      className={cn(
-        'inline-flex items-center gap-0.5 text-xs font-medium tabular-nums',
-        trend > 0 ? 'text-success' : trend < 0 ? 'text-error' : 'text-muted-foreground',
-        className
-      )}
-    >
-      <Icon className="size-3.5" />
-      {trend > 0 ? '+' : ''}
-      {trend.toFixed(1)}
-    </span>
-  );
-};
 
 const PlayerAvatar = ({ entry, className }: { entry: Entry; className?: string }) => {
   const dialogs = useDialogs();
@@ -55,7 +37,6 @@ const PlayerAvatar = ({ entry, className }: { entry: Entry; className?: string }
 };
 
 const Podium = ({ entries, onOpen }: { entries: Entry[]; onOpen: (entry: Entry) => void }) => {
-  const { t } = useTranslation();
   // Visual order: 2nd, 1st, 3rd
   const order = [entries[1], entries[0], entries[2]];
   return (
@@ -68,7 +49,7 @@ const Podium = ({ entries, onOpen }: { entries: Entry[]; onOpen: (entry: Entry) 
             key={entry.player_id}
             type="button"
             onClick={() => onOpen(entry)}
-            aria-label={`${entry.position}. ${entry.name}, ${entry.rating?.toFixed()}`}
+            aria-label={`${entry.position}. ${entry.name}`}
             className={cn(
               'flex min-w-0 flex-col items-center gap-1 rounded-xl border bg-card px-2 pb-3 pt-3 text-center transition-colors hover:bg-muted/50',
               first && 'pb-5 pt-4'
@@ -86,11 +67,10 @@ const Podium = ({ entries, onOpen }: { entries: Entry[]; onOpen: (entry: Entry) 
               </span>
             </div>
             <span className="mt-1 w-full truncate text-sm font-semibold">{entry.name}</span>
-            <span className="text-lg font-bold tabular-nums leading-none">{entry.rating?.toFixed()}</span>
-            <Trend value={entry.trend_30_days} />
-            {entry.activity_status === 'Provisional' && (
-              <Badge variant="outline">{t('games.leaderboard.provisional')}</Badge>
-            )}
+            <span className="flex items-center gap-1">
+              <TierBadge tier={entry.tier} />
+              <FormArrow value={entry.form} />
+            </span>
           </button>
         );
       })}
@@ -98,21 +78,65 @@ const Podium = ({ entries, onOpen }: { entries: Entry[]; onOpen: (entry: Entry) 
   );
 };
 
+const PlayerRow = ({ entry, me, onOpen }: { entry: Entry; me: boolean; onOpen: (entry: Entry) => void }) => {
+  const { t } = useTranslation();
+  return (
+    <Item variant="outline" className={cn(me && 'border-primary/40 bg-primary/5')} onClick={() => onOpen(entry)}>
+      <div className="flex w-full items-center gap-3 py-0.5">
+        {entry.ranked && (
+          <span className="w-7 shrink-0 text-center text-base font-bold tabular-nums text-muted-foreground">
+            {entry.position}
+          </span>
+        )}
+        <PlayerAvatar entry={entry} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <span className="truncate font-medium">{entry.name}</span>
+            {me && (
+              <Badge variant="secondary" className="shrink-0">
+                {t('games.list.you')}
+              </Badge>
+            )}
+          </div>
+          <div className="text-xs text-muted-foreground">
+            {t('games.leaderboard.matches', { count: entry.matches_played ?? 0 })}
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <TierBadge tier={entry.tier} />
+          <FormArrow value={entry.form} />
+        </div>
+      </div>
+    </Item>
+  );
+};
+
 const Leaderboard = () => {
   const { t } = useTranslation();
   const { user } = useGrants();
   const dialogs = useDialogs();
-  const { data: leaderboard = [], isLoading, error, refetch } = useLeaderboard(0);
+  const { data: ranking = [], isLoading, error, refetch } = useRanking();
 
   const isMe = (entry: Entry) => entry.linked_user_id === user.id || entry.player_id === user.id;
-  const mine = leaderboard.find(isMe);
-  const showPodium = leaderboard.length >= 3;
-  const podium = showPodium ? leaderboard.slice(0, 3) : [];
-  const rest = leaderboard.slice(3);
+  const mine = ranking.find(isMe);
+  const [chosen, setCategory] = useState<RankingCategory | null>(null);
+  const category: RankingCategory = chosen ?? (mine?.category === 'women' ? 'women' : 'open');
+
+  const inCategory = ranking.filter((x) => x.category === category);
+  const ranked = inCategory.filter((x) => x.ranked);
+  const provisional = inCategory.filter((x) => !x.ranked);
+  const mineHere = mine?.category === category ? mine : undefined;
+  const showPodium = ranked.length >= 3;
+  const podium = showPodium ? ranked.slice(0, 3) : [];
+  const rest = ranked.slice(showPodium ? 3 : 0);
 
   const openHistory = (entry: Entry) => {
-    if (entry.player_id && entry.name && entry.rating != null)
-      dialogs.open(GameHistoryDialog, { player_id: entry.player_id, name: entry.name, rating: entry.rating.toFixed() });
+    if (entry.player_id && entry.name)
+      dialogs.open(GameHistoryDialog, {
+        player_id: entry.player_id,
+        name: entry.name,
+        rank: entry.ranked ? `#${entry.position}` : t('games.leaderboard.provisional'),
+      });
   };
 
   return (
@@ -125,6 +149,16 @@ const Leaderboard = () => {
       <main className="flex-1 size-full pb-safe-bottom">
         <PullToRefresh onRefresh={() => refetch()}>
           <div className="flex flex-col gap-3 p-4">
+            <SegmentedControl<RankingCategory>
+              ariaLabel={t('games.ranking.category')}
+              value={category}
+              onChange={setCategory}
+              options={[
+                { value: 'open', label: t('games.ranking.open') },
+                { value: 'women', label: t('games.ranking.women') },
+              ]}
+            />
+
             {isLoading && <ListSkeleton rows={6} />}
 
             {!isLoading && error && (
@@ -136,7 +170,7 @@ const Leaderboard = () => {
               />
             )}
 
-            {!isLoading && !error && leaderboard.length === 0 && (
+            {!isLoading && !error && inCategory.length === 0 && (
               <Empty className="mt-12">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
@@ -148,30 +182,30 @@ const Leaderboard = () => {
               </Empty>
             )}
 
-            {!isLoading && !error && leaderboard.length > 0 && (
+            {!isLoading && !error && inCategory.length > 0 && (
               <>
-                {mine ? (
-                  <Item variant="outline" className="border-primary/40 bg-primary/5" onClick={() => openHistory(mine)}>
+                {mineHere?.ranked ? (
+                  <Item variant="outline" className="border-primary/40 bg-primary/5" onClick={() => openHistory(mineHere)}>
                     <div className="flex w-full items-center gap-3">
                       <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-primary text-primary-foreground">
                         <span className="text-[10px] uppercase leading-none opacity-80">{t('games.leaderboard.rank')}</span>
-                        <span className="text-lg font-bold leading-tight">{mine.position}</span>
+                        <span className="text-lg font-bold leading-tight">{mineHere.position}</span>
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-semibold">{t('games.leaderboard.yourRank')}</div>
                         <div className="text-xs text-muted-foreground">
-                          {t('games.leaderboard.matches', { count: mine.matches_played ?? 0 })}
+                          {t('games.ranking.ofRanked', { count: mineHere.ranked_count })}
                         </div>
                       </div>
-                      <div className="flex flex-col items-end">
-                        <span className="text-xl font-bold tabular-nums leading-none">{mine.rating?.toFixed()}</span>
-                        <Trend value={mine.trend_30_days} />
+                      <div className="flex shrink-0 items-center gap-2">
+                        <TierBadge tier={mineHere.tier} />
+                        <FormArrow value={mineHere.form} />
                       </div>
                     </div>
                   </Item>
-                ) : (
+                ) : (mineHere || !mine) && (
                   <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-                    {t('games.leaderboard.notRankedHint')}
+                    {mineHere ? t('games.ranking.provisionalHint') : t('games.leaderboard.notRankedHint')}
                   </div>
                 )}
 
@@ -179,41 +213,19 @@ const Leaderboard = () => {
 
                 {rest.length > 0 && (
                   <section className="flex flex-col gap-2">
-                    <ListSectionHeader title={t('matches.leaderboard')} count={leaderboard.length} className="px-0 pt-0" />
+                    <ListSectionHeader title={t('matches.leaderboard')} count={ranked.length} className="px-0 pt-0" />
                     {rest.map((entry) => (
-                      <Item
-                        key={entry.player_id}
-                        variant="outline"
-                        className={cn(isMe(entry) && 'border-primary/40 bg-primary/5')}
-                        onClick={() => openHistory(entry)}
-                      >
-                        <div className="flex w-full items-center gap-3 py-0.5">
-                          <span className="w-7 shrink-0 text-center text-base font-bold tabular-nums text-muted-foreground">
-                            {entry.position}
-                          </span>
-                          <PlayerAvatar entry={entry} />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="truncate font-medium">{entry.name}</span>
-                              {isMe(entry) && (
-                                <Badge variant="secondary" className="shrink-0">
-                                  {t('games.list.you')}
-                                </Badge>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                              <span>{t('games.leaderboard.matches', { count: entry.matches_played ?? 0 })}</span>
-                              {entry.activity_status === 'Provisional' && (
-                                <Badge variant="outline">{t('games.leaderboard.provisional')}</Badge>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex shrink-0 flex-col items-end">
-                            <span className="text-lg font-bold tabular-nums leading-none">{entry.rating?.toFixed()}</span>
-                            <Trend value={entry.trend_30_days} />
-                          </div>
-                        </div>
-                      </Item>
+                      <PlayerRow key={entry.player_id} entry={entry} me={isMe(entry)} onOpen={openHistory} />
+                    ))}
+                  </section>
+                )}
+
+                {provisional.length > 0 && (
+                  <section className="flex flex-col gap-2">
+                    <ListSectionHeader title={t('games.leaderboard.provisional')} count={provisional.length} className="px-0 pt-0" />
+                    <p className="text-xs text-muted-foreground">{t('games.ranking.provisionalDescription')}</p>
+                    {provisional.map((entry) => (
+                      <PlayerRow key={entry.player_id} entry={entry} me={isMe(entry)} onOpen={openHistory} />
                     ))}
                   </section>
                 )}
