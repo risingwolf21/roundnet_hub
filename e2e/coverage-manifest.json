@@ -87,6 +87,10 @@
           "title": "Nächste Termine generieren"
         },
         {
+          "id": "events.time",
+          "title": "Uhrzeit in 5-Minuten-Schritten wählen"
+        },
+        {
           "id": "events.details",
           "title": "Eventdetails (Zeit, Ort, Beschreibung)"
         },

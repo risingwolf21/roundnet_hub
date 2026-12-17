@@ -19,7 +19,7 @@ import { TimePicker } from '@/components/ui/time-picker';
 import { DialogProps, useDialogs } from '@/contexts/DialogsProvider';
 import { Has } from '@/hooks/useGrants';
 import { cn } from '@/lib/utils';
-import { add, addDays, addMilliseconds, differenceInCalendarDays, differenceInMinutes, Duration, format, isAfter, isBefore, isSameDay, set } from 'date-fns';
+import { add, addDays, addMilliseconds, differenceInCalendarDays, differenceInMinutes, Duration, format, isAfter, isBefore, isSameDay, roundToNearestMinutes, set } from 'date-fns';
 import { t } from 'i18next';
 import { CalendarClock, CalendarX2, ChevronRight, Info, Map, MapPin, Package, Pencil, Repeat, ShoppingBag, Trash2, TriangleAlert, Type, UserCheck, Users } from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
@@ -40,12 +40,15 @@ const FORM_ID = 'create-or-update-event-form';
 // Attendance opens this long before the start unless the creator changes or removes it.
 const DEFAULT_ANSWER_START_DAYS_BEFORE = 5;
 
+// New events start at the next full 5 minutes, matching the time picker's steps.
+const nextFiveMinutes = () => roundToNearestMinutes(new Date(), { nearestTo: 5, roundingMethod: 'ceil' });
+
 const createEmptyEvent = () => ({
   title: '',
   description: '',
-  startingDateTime: formatDateToDatabase(set(new Date(), { seconds: 0, milliseconds: 0 })),
+  startingDateTime: formatDateToDatabase(nextFiveMinutes()),
   meetingDateTime: null,
-  endDateTime: formatDateToDatabase(add(set(new Date(), { seconds: 0, milliseconds: 0 }), DEFAULT_DURATION)),
+  endDateTime: formatDateToDatabase(add(nextFiveMinutes(), DEFAULT_DURATION)),
   recurrence: 'None',
   maxAttendees: null,
   max_trial_attendees: null,
@@ -54,7 +57,7 @@ const createEmptyEvent = () => ({
   required_items: [] as number[],
   answerDeadline: null,
   answerStart: formatDateToDatabase(
-    add(set(new Date(), { seconds: 0, milliseconds: 0 }), { days: -DEFAULT_ANSWER_START_DAYS_BEFORE })
+    add(nextFiveMinutes(), { days: -DEFAULT_ANSWER_START_DAYS_BEFORE })
   ),
   place: null,
 }) as EventTable;
@@ -811,7 +814,6 @@ const SelectRecurrenceEndDialog = ({ open, onClose, payload }: DialogProps<Date 
               <FieldLabel htmlFor="time">{t('events.creation.time')}</FieldLabel>
               <TimePicker
                 id="time"
-                placeholder="12:30"
                 value={date ?? undefined}
                 onValueChange={(val) => {
                   if (!val) return;
