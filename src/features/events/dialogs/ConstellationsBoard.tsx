@@ -17,10 +17,11 @@ import { Switch } from '@/components/ui/switch';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { cn } from '@/lib/utils';
 import { GamesRepository, userIdOfPlayer } from '@/repository/GamesRepository';
+import { useStartLevelIndexes } from '@/tanstack/games';
 import { FormSection, Stepper, ToggleRow } from './EventFormParts';
 import { Draw, generateRound, historyStats, Level, Match, matchStats, pairKey, Team } from './constellationGenerator';
 import { GuestSheet } from './GuestSheet';
-import { DEFAULT_START_LEVEL, START_LEVELS, StartLevel, useStartLevelIndexes } from './startLevels';
+import { DEFAULT_START_LEVEL, START_LEVELS, StartLevel } from './startLevels';
 
 export type RosterPlayer = {
   /** Player id; for users without a player yet their user id, for typed-in guests a new id (the match RPC then creates the player). */
