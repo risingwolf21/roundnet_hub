@@ -37,8 +37,8 @@ test.describe('Sätze korrigieren', () => {
       players[k] = (data as { player: string }).player;
     }
     const { data, error } = await admin.schema('games').rpc('add_match_with_sets', {
-      player_1a: players.ME, player_1a_rating: 1000, player_2a: players.MATE, player_2a_rating: 1000,
-      player_1b: players.OPP1, player_1b_rating: 1000, player_2b: players.OPP2, player_2b_rating: 1000,
+      player_1a: players.ME, player_1a_level: null, player_2a: players.MATE, player_2a_level: null,
+      player_1b: players.OPP1, player_1b_level: null, player_2b: players.OPP2, player_2b_level: null,
       match_sets: [{ team_a_score: 21, team_b_score: 18 }], rated: true, is_public: true, player_names: {},
     });
     if (error) throw error;

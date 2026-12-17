@@ -109,10 +109,36 @@ test.describe('Spiele', () => {
   test('the leaderboard lists the players and opens a game history', { annotation: flow('games.leaderboard', 'games.history') }, async ({ page }) => {
     await signIn(page, P.ME.email);
     await page.goto('/matches/leaderboard');
-    await expect(page.getByText(P.ME.name).first()).toBeVisible();
-    // The signed-in player's own rank card opens their game history.
-    await page.getByText('Dein Rang').click();
-    await expect(page.getByRole('dialog').locator('[data-slot="item"]', { hasText: String(stamp) }).first()).toBeVisible();
+    // After one rated match everyone is still provisional: listed without a rank, and no index number anywhere.
+    await expect(page.getByText(/Du bist noch vorläufig/)).toBeVisible();
+    const mine = page.locator('[data-slot="item"]', { hasText: P.ME.name }).first();
+    await expect(mine).toBeVisible();
+    await mine.click();
+    const history = page.getByRole('dialog');
+    await expect(history.locator('[data-slot="item"]', { hasText: String(stamp) }).first()).toBeVisible();
+    // Each game shows which way it moved the player, never the points.
+    await expect(history.getByRole('img', { name: 'Dieses Spiel hat dich nach oben gebracht' }).first()).toBeVisible();
+  });
+
+  test('five rated matches give a rank within the category', { annotation: flow('games.ranking') }, async ({ page }) => {
+    // Four more won matches through the same RPC as the app (service role passes its participant check).
+    const player = async (userId: string) =>
+      ((await admin.schema('games').from('players').select('player').eq('linked_user_id', userId).single()).data as { player: string }).player;
+    const [me, mate, opp1, opp2] = await Promise.all([ids.ME, ids.MATE, ids.OPP1, ids.OPP2].map(player));
+    for (let i = 0; i < 4; i++) {
+      await admin.schema('games').rpc('add_match_with_sets', {
+        player_1a: me, player_1a_level: null, player_2a: mate, player_2a_level: null,
+        player_1b: opp1, player_1b_level: null, player_2b: opp2, player_2b_level: null,
+        match_sets: [{ team_a_score: 21, team_b_score: 10 }],
+      }).throwOnError();
+    }
+
+    await signIn(page, P.ME.email);
+    await page.goto('/matches/leaderboard');
+    await expect(page.getByText('Dein Rang')).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Open' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByText(/von \d+ platzierten Spieler/)).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Form der letzten 30 Tage: steigend' }).first()).toBeVisible();
   });
 
   test('a match is booked on the players\' own player records', { annotation: flow('games.report') }, async () => {
@@ -237,8 +263,8 @@ test.describe('Spiele', () => {
     await expect(page.getByText('Runde 2 gespeichert')).toBeVisible();
 
     // The guest player is created with the picked gender and never joins the attendance.
-    await expect.poll(async () => (await admin.schema('games').from('players').select('gender')
-      .eq('display_name', GUEST).is('linked_user_id', null)).data?.map((p) => p.gender)).toEqual(['w']);
+    await expect.poll(async () => (await admin.schema('games').from('players').select('gender, start_level')
+      .eq('display_name', GUEST).is('linked_user_id', null)).data).toEqual([{ gender: 'w', start_level: 'advanced' }]);
     const { data: attendance } = await admin.from('event_attendance_user_mapping').select('user').eq('event', CONST_EVENT);
     expect(attendance).toHaveLength(Object.keys(ids).length);
 

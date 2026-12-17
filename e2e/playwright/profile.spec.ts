@@ -84,7 +84,8 @@ test.describe('Profil', () => {
     // The RG ID is stored in upper case.
     const rgId = `EEE${stamp}`;
     await rgIdField.fill(rgId.toLowerCase());
-    await page.getByRole('combobox').filter({ hasText: /Geschlecht auswählen|Open|Women/ }).click();
+    // The gender picker comes first; the ranking category picker further down also shows "Open".
+    await page.getByRole('combobox').filter({ hasText: /Geschlecht auswählen|Open|Women/ }).first().click();
     await page.getByRole('option', { name: 'Open' }).click();
     await page.getByRole('button', { name: 'Änderungen Speichern' }).click();
     await expect(page.getByText('Profil erfolgreich aktualisiert')).toBeVisible();
@@ -99,6 +100,23 @@ test.describe('Profil', () => {
     // The overview finds the user's own player (new users have their own player id) and shows the RG ID.
     await page.goto('/user');
     await expect(page.getByRole('main').getByText(`RG-ID ${rgId}`, { exact: true })).toBeVisible();
+  });
+
+  test('a user picks their ranking category and, without an RG index, their skill level', { annotation: flow('profile.ranking') }, async ({ page }) => {
+    const ownPlayer = `linked_user_id.eq.${userId},and(player.eq.${userId},linked_user_id.is.null)`;
+    await admin.schema('games').from('players').update({ rg_index: null }).or(ownPlayer).throwOnError();
+    await signIn(page, EMAIL);
+    await openSection(page, 'Playerzone Profil');
+
+    await page.getByRole('combobox', { name: 'Ranglisten-Kategorie' }).click();
+    await page.getByRole('option', { name: 'Frauen' }).click();
+    await expect.poll(async () => (await admin.schema('games').from('players').select('ranking_category').or(ownPlayer).single()).data?.ranking_category)
+      .toBe('women');
+
+    await page.getByRole('combobox', { name: 'Spielstärke' }).click();
+    await page.getByRole('option', { name: 'Advanced' }).click();
+    await expect.poll(async () => (await admin.schema('games').from('players').select('start_level').or(ownPlayer).single()).data?.start_level)
+      .toBe('advanced');
   });
 
   test('a user sees that their RG ID was not found and corrects it', { annotation: flow('profile.playerzoneError') }, async ({ page }) => {

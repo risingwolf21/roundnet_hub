@@ -437,7 +437,11 @@
         },
         {
           "id": "games.leaderboard",
-          "title": "Rangliste / ELO"
+          "title": "Rangliste (Open/Frauen, vorläufige Spieler)"
+        },
+        {
+          "id": "games.ranking",
+          "title": "Rang in der Kategorie ab 5 gewerteten Spielen"
         },
         {
           "id": "games.history",
@@ -531,6 +535,10 @@
           "id": "profile.playerzone",
           "title": "Playerzone verknüpfen",
           "boundary": true
+        },
+        {
+          "id": "profile.ranking",
+          "title": "Ranglisten-Kategorie und Spielstärke wählen"
         },
         {
           "id": "profile.playerzoneError",
