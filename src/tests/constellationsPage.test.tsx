@@ -17,8 +17,8 @@ vi.mock('@/repository/GamesRepository', async (importOriginal) => {
   return { ...actual, GamesRepository: { ...actual.GamesRepository, reportScores, deleteConstellationRound, fetchGuestPlayers } };
 });
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), confirm, open: openDialog }) }));
-vi.mock('@/features/events/dialogs/startLevels', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/features/events/dialogs/startLevels')>()),
+vi.mock('@/tanstack/games', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/tanstack/games')>()),
   useStartLevelIndexes: () => ({ data: { beginner: 1000, intermediate: 1200, advanced: 1400 } }),
 }));
 

@@ -1,3 +1,4 @@
+import type { StartLevelIndexes } from '@/features/events/dialogs/startLevels';
 import { supabase } from '@/lib/supabase';
 import { GamesTable } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
@@ -32,12 +33,14 @@ export const GamesRepository = {
 
   /** Guest players (no app account) with a name who played at least one match, e.g. to take them over in constellations. */
   async fetchGuestPlayers() {
-    const [{ data: guests }, { data: matches }] = await Promise.all([
-      supabase.schema('games').from('players').select('*').is('linked_user_id', null).not('display_name', 'is', null).throwOnError(),
-      supabase.schema('games').from('match').select('a_player_1, a_player_2, b_player_1, b_player_2').throwOnError(),
-    ]);
-    const played = new Set((matches ?? []).flatMap((m) => [m.a_player_1, m.a_player_2, m.b_player_1, m.b_player_2]));
-    return (guests ?? []).filter((g) => played.has(g.player) && g.display_name?.trim());
+    const result = await supabase.schema('games').rpc('guest_players').throwOnError();
+    return result.data ?? [];
+  },
+
+  /** Start index per level (25th / 50th / 75th percentile of the community's RG indexes) for players without an index. */
+  async fetchStartLevelIndexes(): Promise<StartLevelIndexes> {
+    const result = await supabase.schema('games').rpc('start_level_indexes').single().throwOnError();
+    return result.data;
   },
 
   async fetchAvailablePlayers(): Promise<(PlayerWithSimpleUser | Player)[]> {
