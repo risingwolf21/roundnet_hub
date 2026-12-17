@@ -39,3 +39,7 @@ _Avoid_: outcome, score margin
 **Team index**:
 The average Hub index of a team's two players. No gender handicap: differences in level show up in the Hub index itself.
 _Avoid_: gender offset, handicap
+
+**Ranking category**:
+The list a player is ranked within: Open or Women. Each player picks one in their profile (preselected from gender: women → Women, everyone else → Open). Shown as rank within the category; tiers switch on once a category has at least 10 ranked players.
+_Avoid_: group (that means training groups in this app), leaderboard group, division
