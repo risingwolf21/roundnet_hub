@@ -289,4 +289,27 @@ describe('ConstellationsPage', () => {
     expect(confirm).toHaveBeenCalled();
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')).toEqual({ roster: [], rounds: [], names: {} });
   });
+
+  test('matches show full names, long ones as first name and initial', async () => {
+    const player = (id: string, name: string) => ({ id, name, rating: 1200, gender: 'm', missing: false, active: true, mustPlay: false });
+    const roster = [player('a', 'Anna Schmidt'), player('m', 'Maximilian Weber'), player('l', 'Lena van der Berg'), player('t', 'Tom')];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster, rounds: [], names: {} }));
+    render(<ConstellationsPage />);
+
+    const matches = within(screen.getByRole('list', { name: 'Spiele' }));
+    for (const name of ['Anna Schmidt', 'Maximilian Weber', 'Lena v.', 'Tom']) expect(matches.getByText(name)).toBeInTheDocument();
+  });
+
+  test('a changed index shows the real index struck through next to it', async () => {
+    const roster = [{ id: 'a', name: 'Anna Schmidt', rating: 1240, hubIndex: 1240, gender: 'w', missing: false, active: true, mustPlay: false }];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster, rounds: [], names: {} }));
+    render(<ConstellationsPage />);
+    expect(screen.queryByText('1240', { selector: 'del' })).toBeNull();
+
+    const index = screen.getByRole('spinbutton', { name: 'Index von Anna Schmidt' });
+    fireEvent.change(index, { target: { value: '1190' } });
+    fireEvent.blur(index);
+
+    expect(screen.getByText('1240', { selector: 'del' })).toBeInTheDocument();
+  });
 });
