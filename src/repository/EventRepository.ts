@@ -210,6 +210,12 @@ export const EventRepository = {
     assertRowsAffected(result.data, t('events.repositoryErrors.updateFailed'));
   },
 
+  /** Title, time and group of an event the user may not see, for the "join this group" page; null if it doesn't exist. */
+  async fetchEventAccessInfo(eventId: string) {
+    const { data } = await supabase.rpc('event_access_info', { p_event: eventId }).throwOnError();
+    return data?.[0] ?? null;
+  },
+
   async fetchUserEvent(eventId: string): Promise<EventsUserView | null> {
     const result = await supabase
       .schema('public')

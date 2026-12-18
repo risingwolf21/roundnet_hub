@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { PlaceType } from './types';
 
-import { EventInformation as EventInformationComp, EventInformationError, EventInformationSkeleton } from './EventInformation';
+import { EventInformation as EventInformationComp, EventInformationSkeleton } from './EventInformation';
+import { EventNoAccess } from './EventInformation/EventNoAccess';
 
 const EventInformation = () => {
   const { selectedEventId } = useParams();
@@ -48,7 +49,8 @@ const EventInformation = () => {
   }
 
   if (!event) {
-    return <EventInformationError />
+    // Not found: either it doesn't exist or the user is not in its group.
+    return <EventNoAccess eventId={selectedEventId} />
   }
 
   return <EventInformationComp

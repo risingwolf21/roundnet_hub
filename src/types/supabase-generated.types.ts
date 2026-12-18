@@ -4289,6 +4289,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      event_access_info: {
+        Args: { p_event: string }
+        Returns: {
+          can_join_directly: boolean
+          end_date_time: string
+          event_title: string
+          findable: boolean
+          group_id: string
+          group_name: string
+          my_role: Database["public"]["Enums"]["GroupRole"] | null
+          starting_date_time: string
+        }[]
+      }
       expand_all_due_series: {
         Args: {
           p_horizon_days?: number
