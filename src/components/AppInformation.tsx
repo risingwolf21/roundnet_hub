@@ -6,6 +6,7 @@ import { FormSection } from '@/features/events/dialogs/EventFormParts';
 import { PUSH_OPTED_OUT_KEY } from '@/features/push/WebPushKeeper';
 import { isInstalled, promptInstall, useCanInstall } from '@/features/pwa/installPrompt';
 import { Feature, Permission } from '@/generated/supabase-types';
+import { useCanSeeRanking } from '@/features/games/rankingAccess';
 import { Has } from '@/hooks/useGrants';
 import { cn } from '@/lib/utils';
 import { useGroups } from '@/tanstack/groups';
@@ -51,12 +52,13 @@ import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from './ui/item';
 
-type Gate = { feat?: Feature; perm?: Permission };
+/** The feature, the permission and (for the ranking) who may see the ranking. */
+type Gate = { feat?: Feature; perm?: Permission; ranking?: boolean };
 
 /** Other areas of the app, gated like their sidebar entries. */
 const MORE: (Gate & { key: string; title: string; path: string; icon: LucideIcon })[] = [
   { key: 'matches', title: 'navigation.matches', path: '/matches/list', icon: Trophy, feat: 'games' },
-  { key: 'leaderboard', title: 'navigation.leaderboard', path: '/matches/leaderboard', icon: Medal, feat: 'games' },
+  { key: 'leaderboard', title: 'navigation.leaderboard', path: '/matches/leaderboard', icon: Medal, feat: 'games', ranking: true },
   { key: 'challenges', title: 'navigation.challenges', path: '/challenges/list', icon: Swords, feat: 'challenges' },
   { key: 'drinks', title: 'navigation.drinks', path: '/drinks/list', icon: Wine, feat: 'drinks', perm: 'drinks.select' },
   { key: 'keys', title: 'browse.keys', path: '/keys', icon: KeyRound, feat: 'items' },
@@ -119,6 +121,7 @@ const Topic = ({ id, ...props }: React.ComponentProps<typeof FormSection> & { id
 
 const AppInformation = () => {
   const { user, hasFeat, hasPerm } = useGrants();
+  const canSeeRanking = useCanSeeRanking();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const canInstall = useCanInstall();
@@ -127,7 +130,7 @@ const AppInformation = () => {
   const installed = isInstalled();
   const push = pushState();
   const hasGroup = (user?.groups.length ?? 0) > 0;
-  const allowed = (gate: Gate) => (!gate.feat || hasFeat(gate.feat)) && (!gate.perm || hasPerm(gate.perm));
+  const allowed = (gate: Gate) => (!gate.feat || hasFeat(gate.feat)) && (!gate.perm || hasPerm(gate.perm)) && (!gate.ranking || canSeeRanking);
   const more = MORE.filter(allowed);
 
   const topics: { id: string; icon: LucideIcon; show?: boolean }[] = [

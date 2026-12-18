@@ -15,13 +15,6 @@ export const gamesKeys = {
   ranking: () => [...gamesKeys.all, 'ranking'] as const,
 };
 
-export const useStartLevels = () =>
-  useQuery({
-    queryKey: [...gamesKeys.all, 'startLevels'],
-    queryFn: () => GamesRepository.fetchStartLevels(),
-    staleTime: 60 * 60 * 1000,
-  });
-
 export const useRanking = () =>
   useQuery({
     queryKey: gamesKeys.ranking(),
@@ -75,12 +68,13 @@ export const usePlayerMatches = (player_id: string) => useQuery({
   enabled: !!player_id,
 });
 
-export const usePlayerRankingEntry = (userId: string) =>
+/** The ranking row of a user; only loaded for people who may see the ranking (`enabled`). */
+export const usePlayerRankingEntry = (userId: string, enabled: boolean) =>
   useQuery({
     queryKey: gamesKeys.ranking(),
     queryFn: () => GamesRepository.fetchRanking(),
     select: (data) => data.find((x) => x.linked_user_id === userId || x.player_id === userId) ?? null,
-    enabled: !!userId,
+    enabled: !!userId && enabled,
   });
 
 export const usePlayers = (user: UserWithGroups | null) =>

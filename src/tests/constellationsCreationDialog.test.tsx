@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { op, supabaseMock } from './helpers/supabaseMock';
 
-const repo = vi.hoisted(() => ({ reportScores: vi.fn(), fetchGamesForEvent: vi.fn(), fetchHubIndexes: vi.fn(), fetchStartLevels: vi.fn() }));
+const repo = vi.hoisted(() => ({ reportScores: vi.fn(), fetchGamesForEvent: vi.fn(), fetchHubIndexes: vi.fn() }));
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
@@ -55,12 +55,6 @@ const PLAYERS = [
 ];
 // Hub indexes come from games.hub_indexes (hidden from players, readable for constellations).
 const HUB_INDEXES = new Map([['u-1', 1111], ['p-2', 1222], ['p-3', 1000], ['p-4', 1050], ['p-5', 990], ['g-1', 1333]]);
-const LEVELS = {
-  basic: { open: 1000, women: 750 },
-  intermediate: { open: 1100, women: 850 },
-  advanced: { open: 1250, women: 1000 },
-  contender: { open: 1400, women: 1150 },
-};
 
 const renderDialog = (users = USERS) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -77,7 +71,6 @@ beforeEach(() => {
   repo.reportScores.mockReset().mockResolvedValue({ data: 'match-id', error: null });
   repo.fetchGamesForEvent.mockReset().mockResolvedValue([]);
   repo.fetchHubIndexes.mockReset().mockImplementation(async (ids: string[]) => new Map(ids.filter((id) => HUB_INDEXES.has(id)).map((id) => [id, HUB_INDEXES.get(id)!])));
-  repo.fetchStartLevels.mockReset().mockResolvedValue(LEVELS);
   vi.mocked(toast.success).mockReset();
 });
 
@@ -108,8 +101,8 @@ describe('ConstellationCreationDialog', () => {
 
     const section = within(players.closest('section') as HTMLElement);
     expect(section.getByText('Alice Legacy')).toBeInTheDocument();
-    expect(section.getByText('1111')).toBeInTheDocument();
-    expect(section.getByText('1222')).toBeInTheDocument();
+    expect(section.getByRole('spinbutton', { name: 'Index von Alice Legacy' })).toHaveValue(1111);
+    expect(section.getByRole('spinbutton', { name: 'Index von Bob Linked' })).toHaveValue(1222);
     expect(screen.getByText('Zu wenige Spieler')).toBeInTheDocument();
   });
 
@@ -152,17 +145,25 @@ describe('ConstellationCreationDialog', () => {
 
     const players = within((await screen.findByText('Spieler · 6/6')).closest('section') as HTMLElement);
     expect(players.getByText('Gina Gast')).toBeInTheDocument();
-    expect(players.getByText('1333')).toBeInTheDocument();
+    expect(players.getByRole('spinbutton', { name: 'Index von Gina Gast' })).toHaveValue(1333);
     expect(players.getAllByText('Alice Legacy')).toHaveLength(1);
     expect(players.getByRole('button', { name: 'Gast hinzufügen' })).toBeInTheDocument();
   });
 
-  test('a player without an index starts at the middle level and can get another one', async () => {
+  test('a player without an index starts at 1200 and the trainer can type another number', async () => {
     supabaseMock.respond = (q) => (q.table === 'players' ? { data: PLAYERS.slice(1), error: null } : { data: [], error: null });
     renderDialog(USERS.slice(0, 2));
 
-    expect(await screen.findByText('1 Spieler hat noch keinen Index. Wähle die Spielstärke, sonst rechnen wir mit Intermediate.')).toBeInTheDocument();
-    const level = await screen.findByRole('combobox', { name: 'Spielstärke von Alice Legacy' });
-    await waitFor(() => expect(level).toHaveTextContent('Intermediate'));
+    expect(await screen.findByText('1 Spieler hat noch keinen Index und startet mit 1200. Trag eine passende Zahl ein.')).toBeInTheDocument();
+    const index = screen.getByRole('spinbutton', { name: 'Index von Alice Legacy' });
+    expect(index).toHaveValue(1200);
+    fireEvent.change(index, { target: { value: '1450' } });
+    fireEvent.blur(index);
+    await waitFor(() => expect(index).toHaveValue(1450));
+    // A number outside 0 to 3000 is not taken over.
+    fireEvent.change(index, { target: { value: '9999' } });
+    expect(index).toHaveAttribute('aria-invalid', 'true');
+    fireEvent.blur(index);
+    expect(index).toHaveValue(1450);
   });
 });

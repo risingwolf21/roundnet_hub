@@ -1,4 +1,4 @@
-import type { StartLevel, StartLevelIndexes } from '@/features/games/startLevels';
+import type { StartLevel } from '@/features/games/startLevels';
 import { supabase } from '@/lib/supabase';
 import { GamesTable } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
@@ -46,14 +46,6 @@ export const GamesRepository = {
     return result.data ?? [];
   },
 
-  /** Start index per RG division (open and women) for players without an RG index. */
-  async fetchStartLevels(): Promise<StartLevelIndexes> {
-    const result = await supabase.schema('games').rpc('start_levels').throwOnError();
-    return Object.fromEntries(
-      (result.data ?? []).map((x) => [x.level as StartLevel, { open: x.open_index, women: x.women_index }])
-    ) as StartLevelIndexes;
-  },
-
   async fetchAvailablePlayers(): Promise<(PlayerWithSimpleUser | Player)[]> {
     const [{ data: simpleUsers }, { data: linkedPlayers }, { data: guestPlayers }] = await Promise.all([
       fetchSimpleUser(),
@@ -80,7 +72,7 @@ export const GamesRepository = {
 
   async reportScores(
     {
-      sets, team_a, team_b, event, created_by, rated, is_public, player_names, player_genders
+      sets, team_a, team_b, event, created_by, rated, is_public, player_names, player_genders, player_indexes
     }: {
       sets: { team_a_score: number; team_b_score: number }[],
       team_a: MatchTeam,
@@ -91,7 +83,9 @@ export const GamesRepository = {
       is_public?: boolean,
       player_names?: { [key: string]: string },
       /** Gender ('m' / 'w') of players the match creates, e.g. guests from constellations. */
-      player_genders?: { [key: string]: string }
+      player_genders?: { [key: string]: string },
+      /** Start index of new guests, typed in by people who build constellations (others are ignored). */
+      player_indexes?: { [key: string]: number }
     }
   ): Promise<PostgrestSingleResponse<string>> {
     return supabase
@@ -111,7 +105,8 @@ export const GamesRepository = {
         rated,
         is_public,
         player_names,
-        player_genders
+        player_genders,
+        player_indexes
       })
       .throwOnError();
   },

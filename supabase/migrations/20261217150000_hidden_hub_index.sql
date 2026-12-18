@@ -22,6 +22,27 @@ drop function if exists games.get_confidence_level(integer);
 drop function if exists games.category_offset(text);
 drop type if exists games.elo_calculation_result;
 drop table if exists games.elo_calc_log;
+-- Leftovers of the old rating that nothing calls any more (no trigger uses them).
+drop function if exists games.trg_players_set_effective_cached();
+drop function if exists games.trg_on_elo_config_recompute();
+drop function if exists games.trg_recalc_match_elo();
+drop function if exists games.team_category(uuid, uuid);
+
+-- Same function, without the comment about ka_index.
+create or replace function games.trg_user_to_player()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  -- Only the player row; trg_hub_index_insert gives it its start index.
+  insert into games.players (linked_user_id)
+  values (new."id")
+  on conflict (player) do nothing;
+  return new;
+end;
+$$;
 
 -- ---------------------------------------------------------------------------------------------
 -- 2. Config (one row, shared formula for both tenants)
@@ -62,7 +83,9 @@ alter table games.players
   drop column effective_rating_cached,
   add column start_level text check (start_level in ('basic', 'intermediate', 'advanced', 'contender')),
   -- null = preselected from gender (see games.ranking_category_of)
-  add column ranking_category text check (ranking_category in ('open', 'women'));
+  add column ranking_category text check (ranking_category in ('open', 'women')),
+  -- start index a trainer typed in for a new constellations guest (used as is, no women gap)
+  add column start_hub_index numeric check (start_hub_index between 0 and 3000);
 
 -- Not readable by players (no grants, RLS on without policies): only security definer functions.
 create table games.hub_index (
@@ -103,10 +126,11 @@ as $$
   end::numeric;
 $$;
 
--- The RG index of the profile badge (for women their women index) or, without one, the division
--- value; for women minus the women gap. A woman's open index is not used, so playing open
--- tournaments never lowers her start.
-create or replace function games.start_index(p_gender text, p_rg_index numeric, p_start_level text)
+-- The RG index of the profile badge (for women their women index) or, without one, the number a
+-- trainer typed in for a guest, or else the division value; RG index and division value minus the
+-- women gap for women. A woman's open index is not used, so playing open tournaments never lowers
+-- her start.
+create or replace function games.start_index(p_gender text, p_rg_index numeric, p_start_level text, p_start_hub_index numeric default null)
 returns numeric
 language sql
 stable
@@ -114,6 +138,7 @@ set search_path = ''
 as $$
   select case
     when p_rg_index > 0 then p_rg_index - case when p_gender = 'w' then c.women_gap else 0 end
+    when p_start_hub_index is not null then p_start_hub_index
     else games.division_value(p_start_level) - case when p_gender = 'w' then c.women_gap else 0 end
   end
   from games.elo_config c where c.id = 1;
@@ -121,13 +146,13 @@ $$;
 
 -- Where the start index comes from; a new source means a full replay, a changed value of the same
 -- RG source means an RG shift.
-create or replace function games.start_source(p_rg_index numeric)
+create or replace function games.start_source(p_rg_index numeric, p_start_hub_index numeric default null)
 returns text
 language sql
 immutable
 set search_path = ''
 as $$
-  select case when p_rg_index > 0 then 'rg' else 'level' end;
+  select case when p_rg_index > 0 then 'rg' when p_start_hub_index is not null then 'manual' else 'level' end;
 $$;
 
 create or replace function games.ranking_category_of(p_category text, p_gender text)
@@ -251,7 +276,7 @@ begin
   perform games.lock_ratings();
 
   insert into games.hub_index (player, hub_index)
-  select p.player, games.start_index(p.gender, p.rg_index, p.start_level)
+  select p.player, games.start_index(p.gender, p.rg_index, p.start_level, p.start_hub_index)
     from games.players p
   on conflict (player) do update set hub_index = excluded.hub_index;
   update games.players set matches_played = 0 where coalesce(matches_played, 0) <> 0;
@@ -275,7 +300,7 @@ set search_path = ''
 as $$
 begin
   insert into games.hub_index (player, hub_index)
-  values (new.player, games.start_index(new.gender, new.rg_index, new.start_level))
+  values (new.player, games.start_index(new.gender, new.rg_index, new.start_level, new.start_hub_index))
   on conflict (player) do nothing;
   return null;
 end;
@@ -292,11 +317,12 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_old numeric := games.start_index(old.gender, old.rg_index, old.start_level);
-  v_new numeric := games.start_index(new.gender, new.rg_index, new.start_level);
+  v_old numeric := games.start_index(old.gender, old.rg_index, old.start_level, old.start_hub_index);
+  v_new numeric := games.start_index(new.gender, new.rg_index, new.start_level, new.start_hub_index);
+  v_old_source text := games.start_source(old.rg_index, old.start_hub_index);
+  v_new_source text := games.start_source(new.rg_index, new.start_hub_index);
 begin
-  if v_old = v_new
-     and games.start_source(old.rg_index) = games.start_source(new.rg_index) then
+  if v_old = v_new and v_old_source = v_new_source then
     return null;
   end if;
 
@@ -304,8 +330,8 @@ begin
 
   if coalesce(new.matches_played, 0) = 0 then
     update games.hub_index set hub_index = v_new where player = new.player;
-  elsif games.start_source(old.rg_index) = games.start_source(new.rg_index)
-        and games.start_source(new.rg_index) <> 'level'
+  elsif v_old_source = v_new_source
+        and v_new_source = 'rg'
         and old.gender is not distinct from new.gender then
     -- RG shift: official results count, app results are kept.
     update games.hub_index set hub_index = hub_index + (v_new - v_old) where player = new.player;
@@ -313,7 +339,7 @@ begin
     select null, new.player, s.hub_index - (v_new - v_old), s.hub_index, v_new - v_old, 'rg_update'
       from games.hub_index s where s.player = new.player;
   else
-    -- New start source (first RG link, RG ID removed, start level or gender change):
+    -- New start source (first RG link, RG ID removed, start level, typed start or gender change):
     -- replay everything, because this player's old results also moved their opponents.
     perform games.recompute_all_elo_from_scratch();
   end if;
@@ -322,19 +348,20 @@ end;
 $$;
 
 create trigger trg_hub_index_start_change
-  after update of rg_index, start_level, gender on games.players
+  after update of rg_index, start_level, start_hub_index, gender on games.players
   for each row execute function games.trg_hub_index_start_change();
 
 -- Players may also pick their start level and ranking category (besides gender, rg_id, hide_rating).
 grant update (start_level, ranking_category) on games.players to authenticated;
 
 insert into games.hub_index (player, hub_index)
-select p.player, games.start_index(p.gender, p.rg_index, p.start_level)
+select p.player, games.start_index(p.gender, p.rg_index, p.start_level, p.start_hub_index)
   from games.players p
 on conflict (player) do nothing;
 
 -- ---------------------------------------------------------------------------------------------
--- 7. Match creation: new guests get a start level, never a number
+-- 7. Match creation: new guests get a start level, or from constellations the start index the
+--    trainer typed in
 -- ---------------------------------------------------------------------------------------------
 drop function if exists games.add_match_with_sets(uuid, numeric, uuid, numeric, uuid, numeric, uuid, numeric, json, uuid, uuid, boolean, json, boolean, json, json);
 
@@ -350,7 +377,8 @@ create or replace function games.add_match_with_sets(
   player_names json default '{}'::json,
   is_public boolean default true,
   spezi_set json default null,
-  player_genders json default '{}'::json
+  player_genders json default '{}'::json,
+  player_indexes json default '{}'::json
 )
 returns uuid
 language plpgsql
@@ -362,9 +390,11 @@ declare
   v_set_count int := 1;
   v_set_record json;
   v_guest record;
+  v_constellations boolean := coalesce((select public.authorize('event.create.constellations')), false)
+                              or coalesce((select public.authorize('constellations.use')), false);
+  v_index numeric;
 begin
-  if not (coalesce((select public.authorize('event.create.constellations')), false)
-          or coalesce((select public.authorize('constellations.use')), false)) then
+  if not v_constellations then
     if auth.uid() not in (player_1a, player_2a, player_1b, player_2b)
        and not exists (
          select 1 from games.players p
@@ -380,10 +410,14 @@ begin
                           (player_1b, player_1b_level), (player_2b, player_2b_level)) v(id, level)
   loop
     if v_guest.id is not null and not exists (select 1 from games.players where player = v_guest.id) then
-      insert into games.players (player, display_name, gender, start_level, matches_played)
+      -- Only people who build constellations may give a guest a start index.
+      v_index := case when v_constellations and (player_indexes ->> v_guest.id::text) ~ '^\d{1,4}(\.\d+)?$'
+                      then (player_indexes ->> v_guest.id::text)::numeric end;
+      insert into games.players (player, display_name, gender, start_level, start_hub_index, matches_played)
       values (v_guest.id, nullif(player_names ->> v_guest.id::text, ''),
               coalesce(nullif(player_genders ->> v_guest.id::text, ''), 'm'),
-              case when v_guest.level in ('basic', 'intermediate', 'advanced', 'contender') then v_guest.level end, 0);
+              case when v_guest.level in ('basic', 'intermediate', 'advanced', 'contender') then v_guest.level end,
+              case when v_index between 0 and 3000 then v_index end, 0);
     end if;
   end loop;
 
@@ -406,26 +440,11 @@ begin
   return v_match_id;
 end;
 $$;
-revoke execute on function games.add_match_with_sets(uuid, text, uuid, text, uuid, text, uuid, text, json, uuid, uuid, boolean, json, boolean, json, json) from public, anon;
-grant execute on function games.add_match_with_sets(uuid, text, uuid, text, uuid, text, uuid, text, json, uuid, uuid, boolean, json, boolean, json, json) to authenticated, service_role;
+revoke execute on function games.add_match_with_sets(uuid, text, uuid, text, uuid, text, uuid, text, json, uuid, uuid, boolean, json, boolean, json, json, json) from public, anon;
+grant execute on function games.add_match_with_sets(uuid, text, uuid, text, uuid, text, uuid, text, json, uuid, uuid, boolean, json, boolean, json, json, json) to authenticated, service_role;
 
--- Constellations: start index per RG division for guests and attendees without player data,
--- replacing the RG-index percentiles of 20261217140000 (one set of levels everywhere).
+-- Constellations take a typed-in start index now, so the per-division start indexes of 20261217140000 go.
 drop function if exists games.start_level_indexes();
-create or replace function games.start_levels()
-returns table (level text, open_index integer, women_index integer)
-language sql
-stable
-set search_path = ''
-as $$
-  select l.level,
-         round(games.start_index('m', null, l.level))::integer,
-         round(games.start_index('w', null, l.level))::integer
-    from unnest(array['basic', 'intermediate', 'advanced', 'contender']) with ordinality as l(level, ord)
-   order by l.ord;
-$$;
-revoke execute on function games.start_levels() from public, anon;
-grant execute on function games.start_levels() to authenticated, service_role;
 
 -- Guest merge created the target row with the old rating columns.
 create or replace function games.merge_guest_player(target_user_id uuid, guest_player_id uuid)
@@ -489,6 +508,29 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- 8. What players and trainers can read
 -- ---------------------------------------------------------------------------------------------
+-- Ranking (list, ranks, tiers, form arrows): everyone when the tenant sets app_config
+-- ranking_public = 'true', otherwise only game admins and people who build constellations.
+create or replace function games.can_see_ranking()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce((select trim(c.value) = 'true' from public.app_config c where c.key = 'ranking_public'), false)
+      or coalesce(public.authorize('games.admin'), false)
+      or coalesce(public.authorize('constellations.use'), false)
+      or coalesce(public.authorize('event.create.constellations'), false);
+$$;
+revoke execute on function games.can_see_ranking() from public, anon;
+grant execute on function games.can_see_ranking() to authenticated;
+
+-- The form arrows of single matches (elo_history.direction, games.user_matches) follow the same rule.
+drop policy if exists el_history_if_participant on games.elo_history;
+create policy el_history_if_participant on games.elo_history for select to authenticated using (
+  (select games.can_see_ranking())
+  and ((select games.is_match_public_or_match_member(match)) or (select public.authorize('games.admin')))
+);
+
 -- Ranking per category: rank and (from 10 ranked players on) tier, form arrow over 30 days.
 -- Ranked = at least elo_config.ranked_matches (5) rated matches, one of them in the last 180 days. Players who hide their
 -- rating are left out for everyone but themselves (positions and counts too: a hidden player sees
@@ -531,6 +573,7 @@ as $$
       join games.hub_index s on s.player = p.player
       left join public."user" u on u.id = p.linked_user_id
      where coalesce(p.matches_played, 0) > 0
+       and (select games.can_see_ranking())
   ),
   ranked as (
     select b.player,

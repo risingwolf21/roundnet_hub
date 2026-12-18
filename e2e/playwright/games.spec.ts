@@ -21,13 +21,14 @@ const GROUP = randomUUID();
 const EVENT = randomUUID();
 const CONST_EVENT = randomUUID();
 const GUEST = `Gina${stamp}`;
+const UNAUTHORIZED = 'Halt!';
 
 /** Adds a new guest through the guest sheet (submitted with Enter, so it works whether or not a guest of that name exists). */
-async function addGuest(page: Page, name: string, options: { level?: string; gender?: string } = {}) {
+async function addGuest(page: Page, name: string, options: { index?: string; gender?: string } = {}) {
   await page.getByRole('button', { name: 'Gast hinzufügen' }).click();
   const sheet = page.getByRole('dialog', { name: 'Gast hinzufügen' });
-  if (options.level) await sheet.getByRole('radio', { name: options.level }).click();
   if (options.gender) await sheet.getByRole('radio', { name: options.gender }).click();
+  if (options.index) await sheet.getByLabel('Index', { exact: true }).fill(options.index);
   await sheet.getByLabel('Name eines Gasts').fill(name);
   await sheet.getByLabel('Name eines Gasts').press('Enter');
   await expect(sheet).toBeHidden();
@@ -106,7 +107,26 @@ test.describe('Spiele', () => {
     await expect(page.getByText(P.OPP1.name.split(' ')[0], { exact: false }).first()).toBeVisible();
   });
 
+  test('players without constellation rights see no leaderboard, unless the tenant opens it to everyone', { annotation: flow('games.leaderboard.access') }, async ({ page }) => {
+    await signIn(page, P.MATE.email);
+    await page.goto('/matches/leaderboard');
+    await expect(page.getByRole('heading', { name: UNAUTHORIZED })).toBeVisible();
+    await expect(page.getByText(/Du bist noch vorläufig/)).toBeHidden();
+
+    // app_config ranking_public = 'true' (set per tenant) shows it to every player.
+    await admin.from('app_config').upsert({ key: 'ranking_public', value: 'true' }).throwOnError();
+    try {
+      await page.reload();
+      await page.goto('/matches/leaderboard');
+      await expect(page.getByText(/Du bist noch vorläufig/)).toBeVisible();
+    } finally {
+      await admin.from('app_config').delete().eq('key', 'ranking_public');
+    }
+  });
+
   test('the leaderboard lists the players and opens a game history', { annotation: flow('games.leaderboard', 'games.history') }, async ({ page }) => {
+    // The ranking is for people who build constellations (and game admins).
+    await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
     await signIn(page, P.ME.email);
     await page.goto('/matches/leaderboard');
     // After one rated match everyone is still provisional: listed without a rank, and no index number anywhere.
@@ -235,6 +255,36 @@ test.describe('Spiele', () => {
       .eq('created_by', ids.ME).is('event', null).neq('id', matchId || randomUUID())).data?.length).toBe(0);
   });
 
+  test('constellations: an index can be typed and set opponents always play against each other', { annotation: flow('events.constellations.opponents') }, async ({ page }) => {
+    await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
+    await signIn(page, P.ME.email);
+    await page.goto('/constellations');
+    await page.evaluate(() => localStorage.removeItem('constellations.session'));
+    await page.reload();
+    for (const name of ['Olga', 'Paul', 'Quinn', 'Rosa']) await addGuest(page, name);
+
+    const index = page.getByRole('spinbutton', { name: 'Index von Olga' });
+    await index.fill('1500');
+    await index.press('Enter');
+    await expect(index).toHaveValue('1500');
+
+    await page.getByRole('switch', { name: 'Gegner festlegen' }).click();
+    await page.getByRole('combobox', { name: 'Gegner 1' }).click();
+    await page.getByRole('option', { name: 'Olga' }).click();
+    await page.getByRole('combobox', { name: 'Gegner 2' }).click();
+    await page.getByRole('option', { name: 'Paul' }).click();
+    await page.getByRole('button', { name: 'Gegner hinzufügen' }).click();
+    await expect(page.getByText('Olga + Paul')).toBeVisible();
+
+    // Olga and Paul end up on different sides of the net, however often the round is shuffled.
+    const firstTeam = page.getByRole('list', { name: 'Spiele' }).getByRole('listitem').first().locator('.grid > div').first();
+    for (let i = 0; i < 4; i++) {
+      const team = await firstTeam.innerText();
+      expect(team.includes('Olga')).not.toBe(team.includes('Paul'));
+      await page.getByRole('button', { name: 'Neu mischen', exact: true }).click();
+    }
+  });
+
   test('on a phone the constellations buttons sit right above the tab bar @mobile', { annotation: flow('events.constellations.page') }, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'phone layout only');
     await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
@@ -248,7 +298,7 @@ test.describe('Spiele', () => {
       .toBe(Math.round((await tabBar.boundingBox())!.y));
   });
 
-  test('guests in a training: added with level and gender, back on reopen, and offered again in the player picker', { annotation: flow('events.constellations.guests') }, async ({ page }) => {
+  test('guests in a training: added with index and gender, back on reopen, and offered again in the player picker', { annotation: flow('events.constellations.guests') }, async ({ page }) => {
     await grantUser(admin, ids.ME, { perms: ['event.create.constellations', 'constellations.use'] });
 
     await signIn(page, P.ME.email);
@@ -257,14 +307,14 @@ test.describe('Spiele', () => {
     const dialog = page.getByRole('dialog', { name: 'Konstellationen' });
     await expect(dialog.getByRole('button', { name: 'Runde 2 speichern' })).toBeVisible();
 
-    await addGuest(page, GUEST, { level: 'Advanced', gender: 'Weiblich' });
+    await addGuest(page, GUEST, { gender: 'Weiblich', index: '1180' });
     await dialog.getByRole('button', { name: `${GUEST} spielt sicher` }).click();
     await dialog.getByRole('button', { name: 'Runde 2 speichern' }).click();
     await expect(page.getByText('Runde 2 gespeichert')).toBeVisible();
 
-    // The guest player is created with the picked gender and never joins the attendance.
-    await expect.poll(async () => (await admin.schema('games').from('players').select('gender, start_level')
-      .eq('display_name', GUEST).is('linked_user_id', null)).data).toEqual([{ gender: 'w', start_level: 'advanced' }]);
+    // The guest player is created with the picked gender and the typed start index, and never joins the attendance.
+    await expect.poll(async () => (await admin.schema('games').from('players').select('gender, start_hub_index')
+      .eq('display_name', GUEST).is('linked_user_id', null)).data).toEqual([{ gender: 'w', start_hub_index: 1180 }]);
     const { data: attendance } = await admin.from('event_attendance_user_mapping').select('user').eq('event', CONST_EVENT);
     expect(attendance).toHaveLength(Object.keys(ids).length);
 

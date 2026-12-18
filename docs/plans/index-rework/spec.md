@@ -28,7 +28,7 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
 14. As a player who doesn't want to be publicly ranked, I want to hide myself from others' ranking lists, so that only I see my rank.
 15. As a player who hides, I still want to count for team balancing, so that constellations stay fair.
 16. As a trainer, I want constellations to balance teams by the Hub index, so that matches are even.
-17. As a trainer, I want to see the Hub index of players in constellations, so that I can judge and adjust the balance.
+17. As a trainer, I want to see and override the Hub index of players in constellations for this session, so that I can judge and adjust the balance.
 18. As a player with an RG index, I want my Hub index to start there, so that my app strength matches my official one.
 19. As a woman, I want my start to be my women RG index minus the women gap, so that I start on the same scale as everyone I'll play against.
 20. As a woman who plays open tournaments, I want my start to stay based on my women RG index, so that playing open never makes me regret it.
@@ -44,13 +44,17 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
 30. As an established player with a new partner, I want my change to use my own speed, so that the newcomer's fast start doesn't swing my index.
 31. As a woman playing mixed or open matches, I want those games to count fully with no handicap, so that my index reflects how I actually play.
 32. As a player reporting a match with a new guest, I want to pick the guest's division instead of typing a number, so that nobody can invent a rating.
-33. As a trainer adding a guest to constellations, I want the same division picker, so that guests are placed sensibly.
+33. As a trainer adding a guest to constellations, I want to type their index (prefilled 1200, 950 for women), so that guests are placed where I think they belong and keep that start.
 34. As a player, I want unrated matches to keep not counting, so that practice stays practice.
 35. As an admin, I want deleting or correcting a rated match to undo its effect, also on the matches played after it, so that mistakes leave no trace.
 36. As an admin, I want to adjust the women gap, so that the community can correct it if it proves wrong.
 37. As Karl, I want the one-time replay at release to run only with my go for each community, so that no production data changes without permission.
 38. As a German or English user, I want all new texts in my language, so that the app stays fully translated.
 39. As a phone user, I want the leaderboard tabs, pickers and arrows to work at 360 px, so that they're usable on small screens.
+
+40. As a community admin, I want to decide per community whether every player sees the ranking, so that Karlsruhe can show it while Munich keeps it closed.
+41. As a player in a community with a closed ranking, I want no ranking page, ranks, tiers, form arrows or category picker, so that the app doesn't push competition there.
+42. As a trainer, I want to set two players as opponents in constellations, so that they play against each other every round.
 
 ## Implementation Decisions
 
@@ -72,15 +76,16 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
   - the Hub index is never exposed to players
   - computed live
 - **Hub index visibility:** readable only through constellations, for holders of the constellations permission and admins. Removed from profile, leaderboard and history payloads.
+- **Ranking access:** ranks, tiers, form arrows and the category picker only for `games.admin` and constellation rights, or for everyone when the tenant's app_config `ranking_public` is `'true'`; enforced in the database (`games.can_see_ranking()`). App config loads once at sign-in.
 - **Start level visibility:** only the player themselves and `games.admin` holders can read a start level.
-- **Match creation API:** new guests take a start level, not a number. This closes the security-audit follow-up about arbitrary start ratings.
+- **Match creation API:** new guests take a start level; only people with constellation rights may also give a new guest a typed start index (0 to 3000), which then wins over the level.
 - **Women gap:** measured once, read-only, from members with both RG indexes. It is seeded into the config by the migration or as a separate write, with Karl's go.
 - **UI:**
   - leaderboard tabs Open and Women (rank, tier, form arrow, provisional section)
   - profile pickers for ranking category and start level (start level only without an RG index)
   - admin can edit a player's start level
   - game history shows results with a small arrow
-  - guest and constellation prompts use the division picker
+  - the score-entry guest dialog uses the division picker; constellations use a number field per player and in the guest sheet, plus an opponents rule
   - profile shows "#3 of 12" in the category plus tier, or "provisional" with what is missing (matches left to 5, or a match in the last 180 days), instead of the index; the RG index stays as today
   - de and en texts, 360 px first, following the design philosophy
 - **Release:** the migration changes schema and functions only. The one-time replay runs per tenant only with Karl's go.

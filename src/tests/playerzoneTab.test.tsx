@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { updatePlayer } = vi.hoisted(() => ({ updatePlayer: { mutate: vi.fn() } }));
+const { updatePlayer, ranking } = vi.hoisted(() => ({ updatePlayer: { mutate: vi.fn() }, ranking: { visible: true } }));
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -11,6 +11,7 @@ vi.mock('@/tanstack/player_data', () => ({
   useUpdateIndexHidden: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdatePlayer: () => updatePlayer,
 }));
+vi.mock('@/features/games/rankingAccess', () => ({ useCanSeeRanking: () => ranking.visible }));
 vi.mock('@/tanstack/user', () => ({
   useUpdateAvatarFromPlayerMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
@@ -33,6 +34,7 @@ const playerData = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  ranking.visible = true;
 });
 
 describe('PlayerzoneTab', () => {
@@ -106,5 +108,11 @@ describe('PlayerzoneTab', () => {
 
     render(<PlayerzoneTab user={user} player_data={{ ...playerData!, rg_index: null }} />);
     expect(screen.getByText('profile.playerzone.startLevel')).toBeInTheDocument();
+  });
+
+  test('the ranking category is only offered to people who see the ranking', () => {
+    ranking.visible = false;
+    render(<PlayerzoneTab user={user} player_data={playerData} />);
+    expect(screen.queryByText('profile.playerzone.rankingCategory')).not.toBeInTheDocument();
   });
 });

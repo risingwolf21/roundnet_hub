@@ -105,6 +105,8 @@ test.describe('Profil', () => {
   test('a user picks their ranking category and, without an RG index, their skill level', { annotation: flow('profile.ranking') }, async ({ page }) => {
     const ownPlayer = `linked_user_id.eq.${userId},and(player.eq.${userId},linked_user_id.is.null)`;
     await admin.schema('games').from('players').update({ rg_index: null }).or(ownPlayer).throwOnError();
+    // The ranking category is only offered to people who see the ranking.
+    await grantUser(admin, userId, { perms: ['constellations.use'] });
     await signIn(page, EMAIL);
     await openSection(page, 'Playerzone Profil');
 

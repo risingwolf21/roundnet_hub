@@ -519,10 +519,14 @@
       "teamPlayer": "Spieler {{number}}",
       "addTeam": "Team hinzufügen",
       "removeTeam": "Team {{names}} entfernen",
+      "opponents": "Gegner festlegen",
+      "opponentsHint_one": "{{count}} Paar spielt jede Runde gegeneinander",
+      "opponentsHint_other": "{{count}} Paare spielen jede Runde gegeneinander",
+      "opponentPlayer": "Gegner {{number}}",
+      "addOpponents": "Gegner hinzufügen",
+      "removeOpponents": "Gegner {{names}} entfernen",
       "players": "Spieler · {{active}}/{{total}}",
       "addPlayer": "Spieler hinzufügen",
-      "missingIndex_one": "{{count}} Spieler hat noch keinen Index. Wähle die Spielstärke, sonst rechnen wir mit Intermediate.",
-      "missingIndex_other": "{{count}} Spieler haben noch keinen Index. Wähle die Spielstärke, sonst rechnen wir mit Intermediate.",
       "gamesToday_one": "{{count}} Spiel heute",
       "gamesToday_other": "{{count}} Spiele heute",
       "notPlaying": "spielt nicht mit",
@@ -540,14 +544,6 @@
       "playersHintFree": "Pin: spielt nächste Runde sicher. Schalter: spielt mit oder setzt aus. Wer ausgeschaltet ist, kann entfernt werden.",
       "deleteRound": "Runde {{number}} löschen",
       "deleteRoundHint": "Löscht die Spiele dieser Runde, z. B. nach einem Fehler. Spiele, für die schon Ergebnisse eingetragen sind, bleiben.",
-      "startLevel": "Spielstärke",
-      "levelFor": "Spielstärke von {{name}}",
-      "levels": {
-        "basic": "Basic",
-        "intermediate": "Intermediate",
-        "advanced": "Advanced",
-        "contender": "Contender"
-      },
       "playersHintGuests": "Pin: spielt nächste Runde sicher. Schalter: spielt mit oder setzt aus. Ausgeschaltete Gäste kannst du entfernen.",
       "guestSheet": {
         "title": "Gast hinzufügen",
@@ -555,12 +551,17 @@
         "existingIndex": "Gast · Index {{index}}",
         "takeOver": "Übernehmen",
         "takeOverName": "{{name}} übernehmen",
-        "levelHint": "Startet mit Index {{index}}.",
         "gender": "Geschlecht",
         "male": "Männlich",
         "female": "Weiblich",
-        "addAnyway": "Trotzdem neu hinzufügen"
-      }
+        "addAnyway": "Trotzdem neu hinzufügen",
+        "index": "Index",
+        "indexHint": "Startwert für die Einteilung, gespeichert als Start des Gasts, sobald er ein Spiel hat."
+      },
+      "indexOf": "Index von {{name}}",
+      "indexInvalid": "Gib eine ganze Zahl von 0 bis 3000 ein.",
+      "missingIndex_one": "{{count}} Spieler hat noch keinen Index und startet mit 1200. Trag eine passende Zahl ein.",
+      "missingIndex_other": "{{count}} Spieler haben noch keinen Index und starten mit 1200. Trag passende Zahlen ein."
     },
     "attendanceTab": {
       "attending": "Zusagen",
@@ -1294,8 +1295,7 @@
       "yourRank": "Dein Rang",
       "matches_one": "{{count}} Spiel",
       "matches_other": "{{count}} Spiele",
-      "notRankedHint": "Du stehst noch nicht in der Rangliste. Nach deinem ersten gewerteten Spiel erscheinst du hier als vorläufig.",
-      "noResults": "Keine Spieler gefunden"
+      "notRankedHint": "Du stehst noch nicht in der Rangliste. Nach deinem ersten gewerteten Spiel erscheinst du hier als vorläufig."
     },
     "index": "Wertung",
     "sets": "Sätze",

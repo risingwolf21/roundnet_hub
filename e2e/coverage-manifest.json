@@ -113,7 +113,11 @@
         },
         {
           "id": "events.constellations.guests",
-          "title": "Gäste in Konstellationen (Spielstärke, Geschlecht, erneut auswählen)"
+          "title": "Gäste in Konstellationen (Index, Geschlecht, erneut auswählen)"
+        },
+        {
+          "id": "events.constellations.opponents",
+          "title": "Konstellationen: Index eintippen, Gegner festlegen"
         },
         {
           "id": "events.matches",
@@ -445,7 +449,11 @@
         },
         {
           "id": "games.leaderboard",
-          "title": "Rangliste (Open/Frauen, vorläufige Spieler)"
+          "title": "Rangliste (Open/Frauen, vorläufige Spieler) für Konstellationsrechte"
+        },
+        {
+          "id": "games.leaderboard.access",
+          "title": "Rangliste nur für Admins/Konstellationen, per app_config ranking_public für alle"
         },
         {
           "id": "games.ranking",

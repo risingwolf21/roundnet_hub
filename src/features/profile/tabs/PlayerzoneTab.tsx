@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { errorReason } from '@/lib/userError';
 import { StartLevel } from "@/features/games/startLevels";
 import { StartLevelSelect } from "@/features/games/StartLevelSelect";
+import { useCanSeeRanking } from "@/features/games/rankingAccess";
 
 type PlayerPublic = NonNullable<ReturnType<typeof usePlayer>['data']>;
 
@@ -29,6 +30,8 @@ const rgFetchErrorKey = (code: string) =>
 
 export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; player_data: PlayerPublic | null }) => {
   const { t } = useTranslation();
+  // The ranking category only matters to people who see the ranking (games.can_see_ranking).
+  const canSeeRanking = useCanSeeRanking();
 
   const [rgId, setRgId] = useState(player_data?.rg_id ?? '');
   const [gender, setGender] = useState(player_data?.gender ?? '');
@@ -196,6 +199,7 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                   </Field>
                 )
               }
+              {canSeeRanking && (
               <Field orientation="horizontal">
                 <FieldContent>
                   <FieldLabel htmlFor="ranking-category">{t('profile.playerzone.rankingCategory')}</FieldLabel>
@@ -220,6 +224,7 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                   </SelectContent>
                 </Select>
               </Field>
+              )}
               {!hasRgIndex && (
                 <Field orientation="horizontal">
                   <FieldContent>

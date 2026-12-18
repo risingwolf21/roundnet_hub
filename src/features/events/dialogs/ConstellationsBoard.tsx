@@ -1,4 +1,4 @@
-import { ComponentType, ReactNode, useEffect, useMemo, useState } from 'react';
+import { ComponentType, ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { captureException } from '@sentry/react';
 import { Pin, Plus, Settings2, Shuffle, Trash2, TriangleAlert, UserPlus, Users } from 'lucide-react';
@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
@@ -17,11 +18,10 @@ import { Switch } from '@/components/ui/switch';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { cn } from '@/lib/utils';
 import { GamesRepository, userIdOfPlayer } from '@/repository/GamesRepository';
-import { useStartLevels } from '@/tanstack/games';
 import { FormSection, Stepper, ToggleRow } from './EventFormParts';
 import { Draw, generateRound, historyStats, Level, Match, matchStats, pairKey, Team } from './constellationGenerator';
 import { GuestSheet } from './GuestSheet';
-import { DEFAULT_START_LEVEL, START_LEVELS, StartLevel, startIndexOf } from '@/features/games/startLevels';
+import { DEFAULT_START_INDEX } from '@/features/games/startLevels';
 
 export type RosterPlayer = {
   /** Player id; for users without a player yet their user id, for typed-in guests a new id (the match RPC then creates the player). */
@@ -30,9 +30,8 @@ export type RosterPlayer = {
   /** The Hub index (named like the generator's input; also kept in sessions stored on the device). */
   rating: number;
   gender: string;
-  /** No player data yet: the trainer picks a start level, which sets `rating`. */
+  /** No player data yet (starts at DEFAULT_START_INDEX); for a new guest, `rating` becomes their start index. */
   missing: boolean;
-  level?: StartLevel;
   /** No app account: typed in or taken over from an earlier game. */
   guest?: boolean;
   active: boolean;
@@ -46,6 +45,8 @@ type Settings = {
   genderMode: 'mixed' | 'separate';
   fixedTeamsOn: boolean;
   fixedTeams: Team[];
+  opponentsOn: boolean;
+  opponents: Team[];
   courtLimitOn: boolean;
   maxCourts: number;
   unrated: boolean;
@@ -58,12 +59,20 @@ const DEFAULT_SETTINGS: Settings = {
   genderMode: 'mixed',
   fixedTeamsOn: false,
   fixedTeams: [],
+  opponentsOn: false,
+  opponents: [],
   courtLimitOn: false,
   maxCourts: 1,
   unrated: false,
 };
 
 const matchKey = (m: Match) => m.flat().join(',');
+export const MAX_INDEX = 3000;
+/** A typed index: a whole number from 0 to MAX_INDEX, else null. */
+export const parseIndex = (text: string) => {
+  const n = Number(text);
+  return text.trim() !== '' && Number.isInteger(n) && n >= 0 && n <= MAX_INDEX ? n : null;
+};
 const firstName = (name: string) => name.split(' ')[0];
 
 type ConstellationsBoardProps = {
@@ -108,7 +117,6 @@ export const ConstellationsBoard = ({
 }: ConstellationsBoardProps) => {
   const { t } = useTranslation();
   const dialogs = useDialogs();
-  const levels = useStartLevels().data;
 
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   // Drawn once on mount; every later change goes through redraw().
@@ -116,7 +124,6 @@ export const ConstellationsBoard = ({
   const [pinned, setPinned] = useState<Match[]>([]);
   const [viewedRound, setViewedRound] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
-  const [teamPick, setTeamPick] = useState<[string, string]>(['', '']);
 
   const stats = useMemo(() => historyStats(history), [history]);
   const nameOf = (id: string) => firstName(roster.find((p) => p.id === id)?.name ?? names?.get(id) ?? '?');
@@ -143,13 +150,6 @@ export const ConstellationsBoard = ({
   const patchPlayer = (id: string, patch: Partial<RosterPlayer>, regenerate = true) =>
     changeRoster(roster.map((p) => (p.id === id ? { ...p, ...patch } : p)), regenerate);
 
-  // Players without an index start at the middle level until the trainer picks another one.
-  useEffect(() => {
-    if (!levels || !roster.some((p) => p.missing && !p.level)) return;
-    changeRoster(roster.map((p) => (p.missing && !p.level ? { ...p, level: DEFAULT_START_LEVEL, rating: startIndexOf(levels, DEFAULT_START_LEVEL, p.gender) } : p)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [levels, roster]);
-
   /** Guests who already played and are not in the roster yet. */
   const fetchGuests = async () => {
     const guests = (await GamesRepository.fetchGuestPlayers()).filter((g) => !roster.some((r) => r.id === g.player));
@@ -175,9 +175,8 @@ export const ConstellationsBoard = ({
   };
 
   const addGuest = async () => {
-    if (!levels) return;
     try {
-      const guest = await dialogs.open(GuestSheet, { guests: await fetchGuests(), levels });
+      const guest = await dialogs.open(GuestSheet, { guests: await fetchGuests() });
       if (guest && !roster.some((p) => p.id === guest.id)) changeRoster([...roster, guest]);
     } catch (error) {
       captureException(error);
@@ -227,8 +226,9 @@ export const ConstellationsBoard = ({
   const draftNumber = history.length + 1;
   const shown = viewedRound === null ? draw : { matches: history[viewedRound] ?? [], bench: [] };
   const isDraft = viewedRound === null;
-  const fixedIds = new Set(settings.fixedTeams.flat());
-  const teamCandidates = active.filter((p) => !fixedIds.has(p.id));
+  // A player is in at most one fixed team or opponent pair.
+  const pairedIds = new Set([...settings.fixedTeams, ...settings.opponents].flat());
+  const pairCandidates = active.filter((p) => !pairedIds.has(p.id));
 
   return (
     <>
@@ -413,52 +413,28 @@ export const ConstellationsBoard = ({
                   checked={settings.fixedTeamsOn}
                   onCheckedChange={(fixedTeamsOn) => patchSettings({ fixedTeamsOn })}
                 >
-                  <div className='flex flex-col gap-2'>
-                    {settings.fixedTeams.map((team) => (
-                      <div key={pairKey(...team)} className='flex items-center gap-2'>
-                        <span className='min-w-0 flex-1 truncate text-sm'>{team.map(nameOf).join(' + ')}</span>
-                        <Button
-                          variant='outline'
-                          size='icon-lg'
-                          aria-label={t('events.constellations.removeTeam', { names: team.map(nameOf).join(' + ') })}
-                          onClick={() => patchSettings({ fixedTeams: settings.fixedTeams.filter((x) => pairKey(...x) !== pairKey(...team)) })}
-                        >
-                          <Trash2 />
-                        </Button>
-                      </div>
-                    ))}
-                    <div className='flex items-center gap-2'>
-                      {[0, 1].map((slot) => (
-                        <Select
-                          key={slot}
-                          value={teamPick[slot] || null}
-                          items={Object.fromEntries(teamCandidates.map((p) => [p.id, p.name]))}
-                          onValueChange={(v) => setTeamPick((prev) => (slot === 0 ? [v as string, prev[1]] : [prev[0], v as string]))}
-                        >
-                          <SelectTrigger className='min-w-0 flex-1' aria-label={t('events.constellations.teamPlayer', { number: slot + 1 })}>
-                            <SelectValue placeholder={t('events.constellations.teamPlayer', { number: slot + 1 })} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {teamCandidates
-                              .filter((p) => p.id !== teamPick[slot === 0 ? 1 : 0])
-                              .map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                      ))}
-                      <Button
-                        variant='outline'
-                        size='icon-lg'
-                        aria-label={t('events.constellations.addTeam')}
-                        disabled={!teamPick[0] || !teamPick[1]}
-                        onClick={() => {
-                          patchSettings({ fixedTeams: [...settings.fixedTeams, teamPick] });
-                          setTeamPick(['', '']);
-                        }}
-                      >
-                        <Plus />
-                      </Button>
-                    </div>
-                  </div>
+                  <PairPicker
+                    pairs={settings.fixedTeams}
+                    candidates={pairCandidates}
+                    nameOf={nameOf}
+                    labels={{ player: 'events.constellations.teamPlayer', add: 'events.constellations.addTeam', remove: 'events.constellations.removeTeam' }}
+                    onChange={(fixedTeams) => patchSettings({ fixedTeams })}
+                  />
+                </ToggleRow>
+                <ToggleRow
+                  id='constellations-opponents'
+                  title={t('events.constellations.opponents')}
+                  description={t('events.constellations.opponentsHint', { count: settings.opponents.length })}
+                  checked={settings.opponentsOn}
+                  onCheckedChange={(opponentsOn) => patchSettings({ opponentsOn })}
+                >
+                  <PairPicker
+                    pairs={settings.opponents}
+                    candidates={pairCandidates}
+                    nameOf={nameOf}
+                    labels={{ player: 'events.constellations.opponentPlayer', add: 'events.constellations.addOpponents', remove: 'events.constellations.removeOpponents' }}
+                    onChange={(opponents) => patchSettings({ opponents })}
+                  />
                 </ToggleRow>
               </FormSection>
 
@@ -468,7 +444,7 @@ export const ConstellationsBoard = ({
                     <Plus />
                     {t('events.constellations.addPlayer')}
                   </Button>
-                  <Button variant='outline' onClick={addGuest} disabled={!levels}>
+                  <Button variant='outline' onClick={addGuest}>
                     <UserPlus />
                     {t('events.constellations.addGuest')}
                   </Button>
@@ -491,27 +467,11 @@ export const ConstellationsBoard = ({
                         </ItemDescription>
                       </ItemContent>
                       <ItemActions className='gap-2'>
-                        {p.missing ? (
-                          <Select
-                            value={p.level ?? DEFAULT_START_LEVEL}
-                            disabled={!levels}
-                            items={Object.fromEntries(START_LEVELS.map((l) => [l, t(`events.constellations.levels.${l}`)]))}
-                            onValueChange={(level: StartLevel | null) => level && levels && patchPlayer(p.id, { level, rating: startIndexOf(levels, level, p.gender) })}
-                          >
-                            <SelectTrigger className='w-36' aria-label={t('events.constellations.levelFor', { name: p.name })}>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {START_LEVELS.map((l) => (
-                                <SelectItem key={l} value={l}>
-                                  {t(`events.constellations.levels.${l}`)}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          <span className='w-12 text-right text-sm font-semibold tabular-nums'>{Math.round(p.rating)}</span>
-                        )}
+                        <IndexInput
+                          value={p.rating}
+                          label={t('events.constellations.indexOf', { name: p.name })}
+                          onChange={(rating) => patchPlayer(p.id, { rating })}
+                        />
                         {(freePlayers || p.guest) && !p.active ? (
                           <Button
                             variant='ghost'
@@ -576,6 +536,96 @@ const Stat = ({ value, label }: { value: number; label: string }) => (
   </div>
 );
 
+/** The index of a roster player, changed for this session only (for a new guest it becomes their start index). */
+const IndexInput = ({ value, label, onChange }: { value: number; label: string; onChange: (value: number) => void }) => {
+  const [text, setText] = useState<string | null>(null);
+  const shown = text ?? String(Math.round(value));
+  const commit = () => {
+    const parsed = parseIndex(shown);
+    if (parsed !== null && parsed !== Math.round(value)) onChange(parsed);
+    setText(null);
+  };
+  return (
+    <Input
+      type='number'
+      inputMode='numeric'
+      className='w-20 text-right tabular-nums'
+      aria-label={label}
+      aria-invalid={parseIndex(shown) === null}
+      value={shown}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+    />
+  );
+};
+
+/** Pairs of players for a rule (fixed teams, opponents): the list with remove buttons and two pickers to add one. */
+const PairPicker = ({
+  pairs,
+  candidates,
+  nameOf,
+  labels,
+  onChange,
+}: {
+  pairs: Team[];
+  candidates: RosterPlayer[];
+  nameOf: (id: string) => string;
+  labels: { player: string; add: string; remove: string };
+  onChange: (pairs: Team[]) => void;
+}) => {
+  const { t } = useTranslation();
+  const [pick, setPick] = useState<[string, string]>(['', '']);
+  return (
+    <div className='flex flex-col gap-2'>
+      {pairs.map((pair) => (
+        <div key={pairKey(...pair)} className='flex items-center gap-2'>
+          <span className='min-w-0 flex-1 truncate text-sm'>{pair.map(nameOf).join(' + ')}</span>
+          <Button
+            variant='outline'
+            size='icon-lg'
+            aria-label={t(labels.remove, { names: pair.map(nameOf).join(' + ') })}
+            onClick={() => onChange(pairs.filter((x) => pairKey(...x) !== pairKey(...pair)))}
+          >
+            <Trash2 />
+          </Button>
+        </div>
+      ))}
+      <div className='flex items-center gap-2'>
+        {[0, 1].map((slot) => (
+          <Select
+            key={slot}
+            value={pick[slot] || null}
+            items={Object.fromEntries(candidates.map((p) => [p.id, p.name]))}
+            onValueChange={(v) => setPick((prev) => (slot === 0 ? [v as string, prev[1]] : [prev[0], v as string]))}
+          >
+            <SelectTrigger className='min-w-0 flex-1' aria-label={t(labels.player, { number: slot + 1 })}>
+              <SelectValue placeholder={t(labels.player, { number: slot + 1 })} />
+            </SelectTrigger>
+            <SelectContent>
+              {candidates
+                .filter((p) => p.id !== pick[slot === 0 ? 1 : 0])
+                .map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        ))}
+        <Button
+          variant='outline'
+          size='icon-lg'
+          aria-label={t(labels.add)}
+          disabled={!pick[0] || !pick[1]}
+          onClick={() => {
+            onChange([...pairs, pick]);
+            setPick(['', '']);
+          }}
+        >
+          <Plus />
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 const TeamNames = ({ team, nameOf, className }: { team: Team; nameOf: (id: string) => string; className?: string }) => (
   <div className={cn('flex min-w-0 flex-col', className)}>
     {team.map((id) => <span key={id} className='truncate'>{nameOf(id)}</span>)}
@@ -588,18 +638,8 @@ export async function saveRoundMatches(
   { roster, names, event, rated }: { roster: RosterPlayer[]; names: Map<string, string>; event?: string; rated: boolean }
 ): Promise<{ saved: Match[]; failed: string[] }> {
   const fullName = (id: string) => roster.find((p) => p.id === id)?.name ?? names.get(id) ?? '';
-  // Only players the match creates take over a start level.
-  const levelOf = (id: string) => {
-    const p = roster.find((x) => x.id === id);
-    return p?.missing ? p.level ?? null : null;
-  };
-  const team = ([p1, p2]: Team) => ({
-    name: `${firstName(fullName(p1))}/${firstName(fullName(p2))}`,
-    player_1: p1,
-    player_1_level: levelOf(p1),
-    player_2: p2,
-    player_2_level: levelOf(p2),
-  });
+  const team = ([p1, p2]: Team) => ({ name: `${firstName(fullName(p1))}/${firstName(fullName(p2))}`, player_1: p1, player_2: p2 });
+  const newGuests = (ids: string[]) => roster.filter((p) => p.guest && p.missing && ids.includes(p.id));
   const saved: Match[] = [];
   const failed: string[] = [];
   for (const [a, b] of matches) {
@@ -612,10 +652,9 @@ export async function saveRoundMatches(
         rated,
         is_public: true,
         player_names: Object.fromEntries([...a, ...b].map((id) => [id, fullName(id)])),
-        // Only players the match creates take it over: new guests with the gender picked when adding them.
-        player_genders: Object.fromEntries(
-          roster.filter((p) => p.guest && p.missing && [...a, ...b].includes(p.id)).map((p) => [p.id, p.gender])
-        ),
+        // Only players the match creates take these over: new guests with the gender and index set here.
+        player_genders: Object.fromEntries(newGuests([...a, ...b]).map((p) => [p.id, p.gender])),
+        player_indexes: Object.fromEntries(newGuests([...a, ...b]).map((p) => [p.id, Math.round(p.rating)])),
       });
       saved.push([a, b]);
     } catch (error) {
@@ -633,7 +672,7 @@ export const guestToRoster = (
 ): RosterPlayer => ({
   id: g.player,
   name: g.display_name ?? '',
-  rating: hubIndexes.get(g.player) ?? 1000,
+  rating: hubIndexes.get(g.player) ?? DEFAULT_START_INDEX,
   gender: g.gender ?? 'm',
   missing: false,
   guest: true,
@@ -641,7 +680,7 @@ export const guestToRoster = (
   mustPlay: false,
 });
 
-/** Players of the given users, rated by their Hub index; users without player data get a start level. */
+/** Players of the given users, rated by their Hub index; users without player data start at the default index. */
 export async function fetchRoster(users: { id: string; name: string }[]): Promise<RosterPlayer[]> {
   const players = await GamesRepository.fetchPlayersOfUsers(users.map((u) => u.id));
   const hubIndexes = await GamesRepository.fetchHubIndexes(players.map((p) => p.player));
@@ -651,7 +690,7 @@ export async function fetchRoster(users: { id: string; name: string }[]): Promis
       return {
         id: p?.player ?? u.id,
         name: u.name,
-        rating: (p && hubIndexes.get(p.player)) ?? 1000,
+        rating: (p && hubIndexes.get(p.player)) ?? DEFAULT_START_INDEX,
         gender: p?.gender ?? 'm',
         missing: !p,
         active: true,
@@ -677,6 +716,7 @@ function drawRound(roster: RosterPlayer[], s: Settings, history: Match[][], pinn
     history,
     mustPlay,
     fixedTeams: s.fixedTeamsOn ? s.fixedTeams : [],
+    opponents: s.opponentsOn ? s.opponents : [],
     pinned: keep,
     maxCourts,
   });

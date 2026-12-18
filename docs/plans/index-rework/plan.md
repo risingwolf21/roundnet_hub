@@ -102,9 +102,8 @@ Screenshots use the local demo seed plus a few extra matches (360 px).
   only through `games.ranking()` (rank, tier, form) and `games.hub_indexes()` (constellation
   rights or `games.admin`). The history keeps its point values, but players can only read the
   direction column.
-- **One set of start levels.** Today's constellation guests (PR 206) used three levels from RG-index
-  percentiles. They now use the four RG divisions too (`games.start_levels()` replaces
-  `start_level_indexes()`), with the women gap for women. Level labels are the RG division names.
+- **Constellations take a number, not a level** (Karl, 2026-12-18, see below). Sign-up, profile,
+  admin and the score-entry guest dialog keep the four RG divisions.
 - **Match page:** the "Index" card is now "Wertung" with one arrow per player. The admin cards
   ("ELO anwenden" and the point breakdown) are gone: every result is applied by the trigger, and
   the numbers are hidden.
@@ -133,12 +132,40 @@ Screenshots use the local demo seed plus a few extra matches (360 px).
 - The unused match prediction function (`calculate_match_physics`) is dropped without
   replacement: the app never called it.
 
+### Ranking access, constellation index and opponents (Karl, 2026-12-18)
+
+- **Who sees the ranking:** the ranking page, ranks and tiers in the profile, the form arrows of
+  games and the ranking category picker are only for `games.admin`, `constellations.use` and
+  `event.create.constellations` (`games.can_see_ranking()`, enforced in `games.ranking()` and the
+  `elo_history` policy). A tenant opens it to every player with `app_config` key `ranking_public`
+  = `'true'` (no row = closed). RG data on profiles stays visible as before.
+- **App config at sign-in:** all `app_config` rows load with the grants (one query), so screens
+  that depend on them never wait. The items info text uses the same load.
+- **Constellations index as a number:** every roster row has a number field (0 to 3000), prefilled
+  with the Hub index, or 1200 without data. "Gast hinzufügen" asks for a number (1200, 950 for
+  women until edited). For app users the number only changes this session's balancing; for a new
+  guest it becomes their start index when the round is published (`games.players.start_hub_index`,
+  only accepted from people with constellation rights, used as is without the women gap; RG index
+  still wins over it).
+- **"Gegner festlegen":** a rule next to "Feste Teams". The picked pairs play in the same match on
+  opposite sides every round while it is on, never sit out unless there is no other way, and a
+  player can only be in one fixed team or opponent pair.
+| Index field per player + "Gegner festlegen" | Guest sheet with index |
+| --- | --- |
+| ![constellations](./06-constellations-index-opponents.png) | ![guest sheet](./07-guest-sheet-index.png) |
+
+- **Cleanup:** unused old-rating functions (`trg_players_set_effective_cached`,
+  `trg_on_elo_config_recompute`, `trg_recalc_match_elo`, `team_category`), `games.start_levels()`
+  and its client code are gone.
+
 ## Release checklist
 
 1. Merge, release to production (migration runs on both tenants).
 2. Until the replay runs, every Hub index equals its start index and the old history stays as it is.
 3. **With Karl's go, per tenant:** `select games.recompute_all_elo_from_scratch();` (a few seconds
    with today's data).
+4. **Karl, Karlsruhe only:** `insert into public.app_config (key, value) values ('ranking_public', 'true');`
+   to show the ranking to every player there. Munich stays closed (no row).
 
 ## Open questions
 

@@ -1,7 +1,7 @@
 -- Regression tests for 20261217140000_constellation_guest_queries.sql:
--- guest_players lists named guests with a match; start_levels (20261217150000) gives the division start indexes.
+-- guest_players lists named guests with a match.
 BEGIN;
-SELECT plan(2);
+SELECT plan(1);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
@@ -27,12 +27,6 @@ SELECT results_eq(
   $$ SELECT display_name FROM games.guest_players() WHERE player::text LIKE 'b0000000-%' $$,
   $$ VALUES ('Anna'), ('Bert'), ('Carla') $$,
   'only named guests with at least one match are listed'
-);
-
-SELECT results_eq(
-  $$ SELECT level, open_index, women_index FROM games.start_levels() $$,
-  $$ VALUES ('basic', 1000, 750), ('intermediate', 1100, 850), ('advanced', 1250, 1000), ('contender', 1400, 1150) $$,
-  'every RG division has its start index, minus the women gap for women'
 );
 
 SELECT * FROM finish();

@@ -385,6 +385,7 @@ export type Database = {
           rg_id: string | null
           rg_index: number | null
           rg_link: string | null
+          start_hub_index: number | null
           start_level: string | null
         }
         Insert: {
@@ -402,6 +403,7 @@ export type Database = {
           rg_id?: string | null
           rg_index?: number | null
           rg_link?: string | null
+          start_hub_index?: number | null
           start_level?: string | null
         }
         Update: {
@@ -419,6 +421,7 @@ export type Database = {
           rg_id?: string | null
           rg_index?: number | null
           rg_link?: string | null
+          start_hub_index?: number | null
           start_level?: string | null
         }
         Relationships: []
@@ -486,6 +489,7 @@ export type Database = {
           rg_id: string | null
           rg_index: number | null
           rg_link: string | null
+          start_hub_index: number | null
           start_level: string | null
         }
         Insert: {
@@ -500,6 +504,7 @@ export type Database = {
           rg_id?: string | null
           rg_index?: never
           rg_link?: string | null
+          start_hub_index?: number | null
           start_level?: string | null
         }
         Update: {
@@ -514,6 +519,7 @@ export type Database = {
           rg_id?: string | null
           rg_index?: never
           rg_link?: string | null
+          start_hub_index?: number | null
           start_level?: string | null
         }
         Relationships: []
@@ -652,6 +658,7 @@ export type Database = {
           player_2b: string
           player_2b_level: string | null
           player_genders?: Json
+          player_indexes?: Json
           player_names?: Json
           rated?: boolean
           spezi_set?: Json
@@ -670,6 +677,10 @@ export type Database = {
           p_match: string
         }
         Returns: undefined
+      }
+      can_see_ranking: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       division_value: {
         Args: {
@@ -754,6 +765,7 @@ export type Database = {
         Args: {
           p_gender: string | null
           p_rg_index: number | null
+          p_start_hub_index?: number
           p_start_level: string | null
         }
         Returns: number
@@ -761,21 +773,7 @@ export type Database = {
       start_source: {
         Args: {
           p_rg_index: number | null
-        }
-        Returns: string
-      }
-      start_levels: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          level: string
-          open_index: number
-          women_index: number
-        }[]
-      }
-      team_category: {
-        Args: {
-          p_p2: string
-          p_p1: string
+          p_start_hub_index?: number
         }
         Returns: string
       }

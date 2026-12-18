@@ -519,10 +519,14 @@
       "teamPlayer": "Player {{number}}",
       "addTeam": "Add team",
       "removeTeam": "Remove team {{names}}",
+      "opponents": "Set opponents",
+      "opponentsHint_one": "{{count}} pair plays against each other every round",
+      "opponentsHint_other": "{{count}} pairs play against each other every round",
+      "opponentPlayer": "Opponent {{number}}",
+      "addOpponents": "Add opponents",
+      "removeOpponents": "Remove opponents {{names}}",
       "players": "Players · {{active}}/{{total}}",
       "addPlayer": "Add player",
-      "missingIndex_one": "{{count}} player has no index yet. Pick their skill level, otherwise we use Intermediate.",
-      "missingIndex_other": "{{count}} players have no index yet. Pick their skill level, otherwise we use Intermediate.",
       "gamesToday_one": "{{count}} match today",
       "gamesToday_other": "{{count}} matches today",
       "notPlaying": "not playing",
@@ -540,14 +544,6 @@
       "playersHintFree": "Pin: plays next round for sure. Switch: plays or sits out. Players switched off can be removed.",
       "deleteRound": "Delete round {{number}}",
       "deleteRoundHint": "Deletes the matches of this round, e.g. after a mistake. Matches that already have scores stay.",
-      "startLevel": "Skill level",
-      "levelFor": "Skill level of {{name}}",
-      "levels": {
-        "basic": "Basic",
-        "intermediate": "Intermediate",
-        "advanced": "Advanced",
-        "contender": "Contender"
-      },
       "playersHintGuests": "Pin: plays next round for sure. Switch: plays or sits out. Guests switched off can be removed.",
       "guestSheet": {
         "title": "Add guest",
@@ -555,12 +551,17 @@
         "existingIndex": "Guest · Index {{index}}",
         "takeOver": "Take over",
         "takeOverName": "Take over {{name}}",
-        "levelHint": "Starts with index {{index}}.",
         "gender": "Gender",
         "male": "Male",
         "female": "Female",
-        "addAnyway": "Add as new guest anyway"
-      }
+        "addAnyway": "Add as new guest anyway",
+        "index": "Index",
+        "indexHint": "Used for the draw, and saved as the guest's start once they have a game."
+      },
+      "indexOf": "Index of {{name}}",
+      "indexInvalid": "Enter a whole number from 0 to 3000.",
+      "missingIndex_one": "{{count}} player has no index yet and starts at 1200. Enter a better number if you know one.",
+      "missingIndex_other": "{{count}} players have no index yet and start at 1200. Enter better numbers if you know them."
     },
     "attendanceTab": {
       "attending": "Attending",
@@ -1294,8 +1295,7 @@
       "yourRank": "Your rank",
       "matches_one": "{{count}} match",
       "matches_other": "{{count}} matches",
-      "notRankedHint": "You are not in the ranking yet. After your first rated match you show up here as provisional.",
-      "noResults": "No players found"
+      "notRankedHint": "You are not in the ranking yet. After your first rated match you show up here as provisional."
     },
     "index": "Rating",
     "sets": "Sets",

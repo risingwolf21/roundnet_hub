@@ -2,16 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
+vi.mock('@/tanstack/games', () => ({ useWomenGap: () => ({ data: 250 }) }));
 
 import { GuestSheet } from '@/features/events/dialogs/GuestSheet';
 import type { RosterPlayer } from '@/features/events/dialogs/ConstellationsBoard';
 
-const LEVELS = {
-  basic: { open: 1000, women: 750 },
-  intermediate: { open: 1100, women: 850 },
-  advanced: { open: 1250, women: 1000 },
-  contender: { open: 1400, women: 1150 },
-};
 const TOM: RosterPlayer = {
   id: 'g-tom',
   name: 'Tom Gast',
@@ -25,35 +20,36 @@ const TOM: RosterPlayer = {
 
 const renderSheet = (guests: RosterPlayer[] = []) => {
   const onClose = vi.fn();
-  render(<GuestSheet open onClose={onClose} payload={{ guests, levels: LEVELS }} />);
+  render(<GuestSheet open onClose={onClose} payload={{ guests }} />);
   return onClose;
 };
 
 describe('GuestSheet', () => {
-  test('creates a new guest with the picked level as start index and the picked gender', () => {
+  test('creates a new guest with the typed start index and the picked gender', () => {
     const onClose = renderSheet();
     const add = screen.getByRole('button', { name: 'Gast hinzufügen' });
     expect(add).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText('Name eines Gasts'), { target: { value: '  Lena  ' } });
-    expect(screen.getByText('Startet mit Index 1100.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: 'Advanced' }));
+    const index = screen.getByLabelText('Index');
+    expect(index).toHaveValue(1200);
+    // Until a number is typed, women start one women gap lower.
     fireEvent.click(screen.getByRole('radio', { name: 'Weiblich' }));
-    // Women start one women gap lower than the division value.
-    expect(screen.getByText('Startet mit Index 1000.')).toBeInTheDocument();
+    expect(index).toHaveValue(950);
+    fireEvent.change(index, { target: { value: '1180' } });
     fireEvent.click(add);
 
     const guest = onClose.mock.calls[0][0];
-    expect(guest).toMatchObject({
-      name: 'Lena',
-      rating: 1000,
-      level: 'advanced',
-      gender: 'w',
-      missing: true,
-      guest: true,
-      active: true,
-    });
+    expect(guest).toMatchObject({ name: 'Lena', rating: 1180, gender: 'w', missing: true, guest: true, active: true });
     expect(guest.id).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  test('an index outside 0 to 3000 blocks adding the guest', () => {
+    renderSheet();
+    fireEvent.change(screen.getByLabelText('Name eines Gasts'), { target: { value: 'Lena' } });
+    fireEvent.change(screen.getByLabelText('Index'), { target: { value: '5000' } });
+    expect(screen.getByText('Gib eine ganze Zahl von 0 bis 3000 ein.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Gast hinzufügen' })).toBeDisabled();
   });
 
   test('suggests a guest who already played instead of creating the same person again', () => {

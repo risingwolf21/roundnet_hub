@@ -6,6 +6,7 @@ import { useIsOffline } from '@/hooks/useIsOffline';
 import { cn } from '@/lib/utils';
 import { useUserTrophies } from '@/tanstack/challenge';
 import { usePlayerMatches, usePlayerRankingEntry, useRankedMatches } from '@/tanstack/games';
+import { useCanSeeRanking } from '@/features/games/rankingAccess';
 import { useProfile } from '@/tanstack/user';
 import { getInitials } from '@/utils';
 import { FormArrow, TierBadge } from '@/features/games/RankingParts';
@@ -58,7 +59,9 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
 
   const { data: profile, isLoading: profileLoading, isError: profileError } = useProfile(userId);
   const { data: trophies = [], isLoading: trophiesLoading, isError: trophiesError } = useUserTrophies(userId);
-  const { data: rankingEntry, isLoading: rankingLoading } = usePlayerRankingEntry(userId);
+  // Ranks follow the ranking rule (games.can_see_ranking).
+  const canSeeRanking = useCanSeeRanking();
+  const { data: rankingEntry, isLoading: rankingLoading } = usePlayerRankingEntry(userId, canSeeRanking);
   const { data: rankedMatches = 5 } = useRankedMatches();
 
   const playerId = profile?.player?.player ?? '';

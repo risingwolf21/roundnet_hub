@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
 import { ReportSetsDialog } from './dialogs/ReportSetsDialog';
 import { GameArrow } from './RankingParts';
+import { useCanSeeRanking } from './rankingAccess';
 import { errorReason } from '@/lib/userError';
 
 type Slot = { player: Player | null; user: User | null };
@@ -91,6 +92,8 @@ const MatchInformation = () => {
 
   const { data: match, isLoading, refetch } = useMatch(matchId);
   const deleteMatch = useDeleteMatch(matchId);
+  // Form arrows follow the ranking rule (games.can_see_ranking).
+  const canSeeRanking = useCanSeeRanking();
 
   const appBar = <AppBar className="!border-b !shadow-sm" title={t('games.information.title')} user={user} primaryAction={isWide ? null : "back"} actions={match && <ShareButton title={t('games.information.title')} text={match.team_a_name && match.team_b_name ? `${match.team_a_name} – ${match.team_b_name}` : undefined} />} />;
 
@@ -257,7 +260,7 @@ const MatchInformation = () => {
               )}
             </Card>
 
-            {(match.rated || hasEloHistory) && (
+            {canSeeRanking && (match.rated || hasEloHistory) && (
               <Card title={t('games.index')}>
                 {!hasEloHistory && <p className="text-sm text-muted-foreground">{t('games.information.eloPending')}</p>}
                 <div className="flex flex-col divide-y">

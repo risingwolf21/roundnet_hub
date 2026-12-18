@@ -12,11 +12,11 @@ _Avoid_: RG rating, Playerzone index
 The typical difference between a woman's women RG index and her open RG index, measured once from the community's members and adjustable by an admin.
 
 **Hub index**:
-The single hidden number the app uses for a player's strength, on the open RG scale for everyone. Moved by every rated match, mixed ones included; used for balancing teams and for ranking. Players never see the number itself, only their rank (and later tier) within their ranking category.
+The single hidden number the app uses for a player's strength, on the open RG scale for everyone. Moved by every rated match, mixed ones included; used for balancing teams and for ranking. Players never see the number itself. The people who build constellations see and can override it there for one session.
 _Avoid_: KA index, internal index, effective rating, Elo
 
 **Start index**:
-The Hub index a player has before their first rated match: the RG index on their Playerzone profile (for a woman her women RG index, minus the women gap; her open RG index is never used); without an RG index, the value of their start level.
+The Hub index a player has before their first rated match: the RG index on their Playerzone profile (for a woman her women RG index, minus the women gap; her open RG index is never used); without an RG index, the number typed in for a new guest in constellations, or else the value of their start level.
 _Avoid_: seed, initial rating
 
 **Start level**:
@@ -48,6 +48,14 @@ _Avoid_: outcome, score margin
 **Team index**:
 The average Hub index of a team's two players. No gender handicap: differences in level show up in the Hub index itself.
 _Avoid_: gender offset, handicap
+
+**Ranking access**:
+Who sees ranks, tiers and form arrows at all: game admins and the people who build constellations, or every player when the community opens the ranking.
+_Avoid_: leaderboard permission
+
+**Opponent pair**:
+Two players a constellation builder sets to play against each other: same match, opposite sides, every round while the rule is on.
+_Avoid_: rivals, fixed opponents
 
 **Ranking category**:
 The list a player is ranked within: Open or Women. Each player picks one in their profile (preselected from gender: women → Women, everyone else → Open). Shown as rank within the category; tiers switch on once a category has at least 10 ranked players.

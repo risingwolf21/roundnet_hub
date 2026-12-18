@@ -593,6 +593,7 @@ const CreatePlayerDialog = ({ open, onClose }: DialogProps<null, Player | null>)
       rg_fetch_error: null,
       start_level: level,
       ranking_category: null,
+      start_hub_index: null,
     })
   }
 

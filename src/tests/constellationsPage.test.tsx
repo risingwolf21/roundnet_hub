@@ -17,28 +17,17 @@ vi.mock('@/repository/GamesRepository', async (importOriginal) => {
   return { ...actual, GamesRepository: { ...actual.GamesRepository, reportScores, deleteConstellationRound, fetchGuestPlayers } };
 });
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), confirm, open: openDialog }) }));
-vi.mock('@/tanstack/games', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/tanstack/games')>()),
-  useStartLevels: () => ({
-    data: {
-      basic: { open: 1000, women: 750 },
-      intermediate: { open: 1100, women: 850 },
-      advanced: { open: 1250, women: 1000 },
-      contender: { open: 1400, women: 1150 },
-    },
-  }),
-}));
 
 import { toast } from 'sonner';
 import ConstellationsPage from '@/features/constellations/ConstellationsPage';
 
 const STORAGE_KEY = 'constellations.session';
 
-/** Adds new guests as the guest sheet returns them (name, middle level, male). */
+/** Adds new guests as the guest sheet returns them (name, typed index, male). */
 const addGuests = async (names: string[]) => {
   for (const name of names) {
     openDialog.mockResolvedValueOnce({
-      id: `guest-${name}`, name, rating: 1200, level: 'intermediate', gender: 'm', missing: true, guest: true, active: true, mustPlay: false,
+      id: `guest-${name}`, name, rating: 1180, gender: 'm', missing: true, guest: true, active: true, mustPlay: false,
     });
     fireEvent.click(screen.getByRole('button', { name: 'Gast hinzufügen' }));
     await screen.findAllByText(name);
@@ -95,14 +84,14 @@ describe('ConstellationsPage', () => {
     expect(stored.roster).toHaveLength(5);
     expect(stored.rounds).toHaveLength(1);
     expect(stored.rounds[0].published).toBe(true);
-    const [{ event, rated, sets, team_a, team_b, player_names, player_genders }] = reportScores.mock.calls[0];
+    const [{ event, rated, sets, team_a, team_b, player_names, player_genders, player_indexes }] = reportScores.mock.calls[0];
     expect(event).toBeUndefined();
     expect(rated).toBe(true);
     expect(sets).toEqual([]);
     const ids = [team_a.player_1, team_a.player_2, team_b.player_1, team_b.player_2];
     expect(new Set(ids).size).toBe(4);
     // New guests are created with the start index and gender picked in the guest sheet.
-    expect([team_a.player_1_level, team_a.player_2_level, team_b.player_1_level, team_b.player_2_level]).toEqual(['intermediate', 'intermediate', 'intermediate', 'intermediate']);
+    expect(player_indexes).toEqual(Object.fromEntries(ids.map((id) => [id, 1180])));
     expect(player_genders).toEqual(Object.fromEntries(ids.map((id) => [id, 'm'])));
     expect(Object.values(player_names).every((name) => ['Anna', 'Ben', 'Cleo', 'Dave', 'Emil'].includes(name as string))).toBe(true);
 

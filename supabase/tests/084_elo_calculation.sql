@@ -1,7 +1,7 @@
 -- 20261217150000_hidden_hub_index: one hidden Hub index per player (docs/plans/index-rework).
 -- Driven only through the games API: players, matches and sets in, Hub index / history / ranking out.
 BEGIN;
-SELECT plan(54);
+SELECT plan(61);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
@@ -165,8 +165,13 @@ SELECT is((SELECT array_agg(pg_temp.hub(k) ORDER BY k) FROM _p)::text, :'before_
 INSERT INTO games.players (player, gender, rg_index, matches_played) VALUES (pg_temp.p('rg_only'), 'm', 1500, 1);
 UPDATE games.players SET rg_index = 1600 WHERE player = pg_temp.p('rg_only');
 
+-- The ranking is for people who build constellations (and game admins); hub_player has no such right.
 SELECT tests.create_supabase_user('hub_viewer', 'hub_viewer@hub.local');
 SELECT tests.create_supabase_user('hub_hider', 'hub_hider@hub.local');
+SELECT tests.create_supabase_user('hub_player', 'hub_player@hub.local');
+INSERT INTO public.user_direct_grants("user", kind, key)
+VALUES (tests.get_supabase_uid('hub_viewer'), 'perm', 'constellations.use'),
+       (tests.get_supabase_uid('hub_hider'), 'perm', 'constellations.use');
 UPDATE games.players SET hide_rating = true, matches_played = matches_played
  WHERE player = pg_temp.p('weak1');
 UPDATE games.players SET linked_user_id = tests.get_supabase_uid('hub_hider') WHERE player = pg_temp.p('weak1');
@@ -175,8 +180,6 @@ SELECT tests.authenticate_as('hub_viewer');
 SELECT throws_ok($$ SELECT * FROM games.hub_index $$, '42501', NULL, 'players cannot read the Hub index table');
 SELECT throws_ok($$ SELECT old_rating FROM games.elo_history LIMIT 1 $$, '42501', NULL, 'players cannot read history point values');
 SELECT lives_ok($$ SELECT direction FROM games.elo_history LIMIT 1 $$, 'players can read the direction of history rows');
-SELECT throws_ok(format($$ SELECT * FROM games.hub_indexes(ARRAY[%L]::uuid[]) $$, pg_temp.p('a1')), '42501', NULL,
-  'players without constellation rights cannot read Hub indexes');
 SELECT is((SELECT category FROM games.ranking() WHERE player_id = pg_temp.p('a2')), 'women', 'ranking category defaults to Women for women');
 SELECT is((SELECT category FROM games.ranking() WHERE player_id = pg_temp.p('a1')), 'open', 'ranking category defaults to Open otherwise');
 SELECT is((SELECT ranked FROM games.ranking() WHERE player_id = pg_temp.p('a1')), false, 'fewer than 5 rated matches: provisional');
@@ -192,6 +195,24 @@ SELECT is((SELECT count(*)::int FROM games.ranking() WHERE player_id = pg_temp.p
   'players without a rated match are not listed');
 SELECT is((SELECT start_level FROM games.players_public WHERE player = pg_temp.p('man_level')), NULL,
   'players cannot see the start level of others');
+
+SELECT tests.authenticate_as('hub_player');
+SELECT throws_ok(format($$ SELECT * FROM games.hub_indexes(ARRAY[%L]::uuid[]) $$, pg_temp.p('a1')), '42501', NULL,
+  'players without constellation rights cannot read Hub indexes');
+SELECT is((SELECT count(*)::int FROM games.ranking()), 0, 'players without constellation rights see no ranking');
+SELECT is((SELECT count(*)::int FROM games.elo_history), 0, 'players without constellation rights see no form arrows');
+SELECT is((SELECT count(*)::int FROM games.user_matches WHERE direction_a IS NOT NULL), 0,
+  'the match list shows players no form arrows');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+INSERT INTO public.app_config (key, value) VALUES ('ranking_public', 'true')
+ON CONFLICT (key) DO UPDATE SET value = excluded.value;
+SELECT tests.authenticate_as('hub_player');
+SELECT ok((SELECT count(*) > 0 FROM games.ranking()), 'with app_config ranking_public every player sees the ranking');
+SELECT ok(games.can_see_ranking(), 'with app_config ranking_public every player may see form arrows');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+DELETE FROM public.app_config WHERE key = 'ranking_public';
 
 SELECT tests.authenticate_as('hub_hider');
 SELECT is((SELECT count(*)::int FROM games.ranking() WHERE player_id = pg_temp.p('weak1')), 1,
@@ -264,7 +285,28 @@ UPDATE games.elo_config SET women_gap = 300 WHERE id = 1;
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
 SELECT is((SELECT women_gap FROM games.elo_config WHERE id = 1), 300::numeric, 'games.admin changes the women gap, members do not');
-SELECT is((SELECT women_index FROM games.start_levels() WHERE level = 'basic'), 700, 'start levels follow the women gap');
+
+-- Constellations: a new guest starts at the index the trainer typed in (no women gap); others can't set one.
+SELECT gen_random_uuid() AS typed_guest, gen_random_uuid() AS plain_guest \gset
+SELECT tests.authenticate_as('hub_viewer');
+SELECT games.add_match_with_sets(:'typed_guest', NULL, pg_temp.p('a1'), NULL, pg_temp.p('b1'), NULL, pg_temp.p('b2'), NULL, '[]'::json,
+  player_names => json_build_object(:'typed_guest', 'Typed Guest'), player_genders => json_build_object(:'typed_guest', 'w'),
+  player_indexes => json_build_object(:'typed_guest', 1180));
+SELECT tests.authenticate_as('hub_player');
+SELECT games.add_match_with_sets(
+  (SELECT player FROM games.players WHERE linked_user_id = tests.get_supabase_uid('hub_player')), NULL,
+  :'plain_guest', NULL, pg_temp.p('b1'), NULL, pg_temp.p('b2'), NULL, '[]'::json,
+  player_names => json_build_object(:'plain_guest', 'Plain Guest'),
+  player_indexes => json_build_object(:'plain_guest', 2500));
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+SELECT is((SELECT round(hub_index) FROM games.hub_index WHERE player = :'typed_guest'), 1180::numeric,
+  'a new guest from constellations starts at the typed index, without the women gap');
+SELECT is((SELECT start_hub_index FROM games.players WHERE player = :'plain_guest'), NULL,
+  'players without constellation rights cannot give a guest a start index');
+SELECT games.recompute_all_elo_from_scratch();
+SELECT is((SELECT round(hub_index) FROM games.hub_index WHERE player = :'typed_guest'), 1180::numeric,
+  'a full replay keeps the typed start index');
 SELECT tests.authenticate_as('hub_admin');
 SELECT is((SELECT start_level FROM games.players_public WHERE player = pg_temp.p('man_level')), 'contender',
   'games.admin sees start levels');
