@@ -1356,8 +1356,8 @@
       "tier5": "Diamant",
       "ofRanked_one": "von {{count}} platzierten Spieler",
       "ofRanked_other": "von {{count}} platzierten Spielern",
-      "provisionalHint": "Du bist noch vorläufig. Ab 5 gewerteten Spielen, davon eins in den letzten 180 Tagen, bekommst du einen Rang.",
-      "provisionalDescription": "Weniger als 5 gewertete Spiele oder keins in den letzten 180 Tagen."
+      "provisionalHint": "Du bist noch vorläufig. Ab {{count}} gewerteten Spielen, davon eins in den letzten 180 Tagen, bekommst du einen Rang.",
+      "provisionalDescription": "Weniger als {{count}} gewertete Spiele oder keins in den letzten 180 Tagen."
     },
     "startLevel": {
       "none": "Keine Angabe",

@@ -126,6 +126,7 @@ Screenshots use the local demo seed plus a few extra matches (360 px).
   result). Correcting the latest match stays a quick undo. Deleting a match replays once per set.
 - **Profile:** "#3 of 12" in the category plus tier, or "Provisional" with what is missing.
 - **Start levels** are only readable by the player and `games.admin`.
+- **The 5 rated matches for a rank** are a setting (`elo_config.ranked_matches`), used by the ranking and the app texts (Karl, 2026-12-18).
 - **Names follow the glossary:** `games.hub_index`, `games.hub_indexes()`, `fetchHubIndexes`.
   The constellation roster keeps its `rating` field: it is the generator's input and is stored in
   sessions on the device.

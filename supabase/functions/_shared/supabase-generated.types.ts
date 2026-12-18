@@ -109,6 +109,7 @@ export type Database = {
           k_established: number
           k_new: number
           new_player_matches: number
+          ranked_matches: number
           women_gap: number
         }
         Insert: {
@@ -116,6 +117,7 @@ export type Database = {
           k_established?: number
           k_new?: number
           new_player_matches?: number
+          ranked_matches?: number
           women_gap?: number
         }
         Update: {
@@ -123,6 +125,7 @@ export type Database = {
           k_established?: number
           k_new?: number
           new_player_matches?: number
+          ranked_matches?: number
           women_gap?: number
         }
         Relationships: []

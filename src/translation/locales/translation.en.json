@@ -1356,8 +1356,8 @@
       "tier5": "Diamond",
       "ofRanked_one": "of {{count}} ranked player",
       "ofRanked_other": "of {{count}} ranked players",
-      "provisionalHint": "You are still provisional. You get a rank after 5 rated matches, one of them in the last 180 days.",
-      "provisionalDescription": "Fewer than 5 rated matches or none in the last 180 days."
+      "provisionalHint": "You are still provisional. You get a rank after {{count}} rated matches, one of them in the last 180 days.",
+      "provisionalDescription": "Fewer than {{count}} rated matches or none in the last 180 days."
     },
     "startLevel": {
       "none": "Not set",

@@ -1,12 +1,12 @@
 -- 20261217150000_hidden_hub_index: one hidden Hub index per player (docs/plans/index-rework).
 -- Driven only through the games API: players, matches and sets in, Hub index / history / ranking out.
 BEGIN;
-SELECT plan(53);
+SELECT plan(54);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
 INSERT INTO games.elo_config(id) VALUES (1) ON CONFLICT DO NOTHING;
-UPDATE games.elo_config SET k_new = 40, k_established = 20, new_player_matches = 10, women_gap = 250 WHERE id = 1;
+UPDATE games.elo_config SET k_new = 40, k_established = 20, new_player_matches = 10, ranked_matches = 5, women_gap = 250 WHERE id = 1;
 
 CREATE TEMP TABLE _p (k text PRIMARY KEY, id uuid DEFAULT gen_random_uuid()) ON COMMIT DROP;
 GRANT SELECT ON _p TO PUBLIC;
@@ -221,6 +221,15 @@ SELECT ok((SELECT "position" IS NOT NULL AND ranked_count = (SELECT count(*)::in
   'a hidden player sees their place among the listed players and themselves');
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
+
+-- The match count for a rank is a setting.
+UPDATE games.elo_config SET ranked_matches = 50 WHERE id = 1;
+SELECT tests.authenticate_as('hub_viewer');
+SELECT is((SELECT ranked FROM games.ranking() WHERE player_id = pg_temp.p('a1')), false,
+  'the rated matches needed for a rank come from elo_config.ranked_matches');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', NULL, true);
+UPDATE games.elo_config SET ranked_matches = 5 WHERE id = 1;
 
 -- 180-day rule: 5 rated matches, but the last one is older than 180 days.
 UPDATE games.players SET matches_played = 5 WHERE player = pg_temp.p('vet');

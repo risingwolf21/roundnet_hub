@@ -139,6 +139,12 @@ export const GamesRepository = {
     return Number(result.data.women_gap);
   },
 
+  /** Rated matches a player needs for a rank (elo_config.ranked_matches). */
+  async fetchRankedMatches() {
+    const result = await supabase.schema('games').from('elo_config').select('ranked_matches').eq('id', 1).single().throwOnError();
+    return result.data.ranked_matches;
+  },
+
   /** Only games.admin; replays the whole history in the database. */
   async updateWomenGap(womenGap: number) {
     await supabase.schema('games').from('elo_config').update({ women_gap: womenGap }).eq('id', 1).select('id').single().throwOnError();

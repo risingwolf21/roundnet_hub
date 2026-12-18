@@ -5,7 +5,7 @@ import { useGrants } from '@/features/auth/GrantsContext';
 import { useIsOffline } from '@/hooks/useIsOffline';
 import { cn } from '@/lib/utils';
 import { useUserTrophies } from '@/tanstack/challenge';
-import { usePlayerMatches, usePlayerRankingEntry } from '@/tanstack/games';
+import { usePlayerMatches, usePlayerRankingEntry, useRankedMatches } from '@/tanstack/games';
 import { useProfile } from '@/tanstack/user';
 import { getInitials } from '@/utils';
 import { FormArrow, TierBadge } from '@/features/games/RankingParts';
@@ -59,6 +59,7 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
   const { data: profile, isLoading: profileLoading, isError: profileError } = useProfile(userId);
   const { data: trophies = [], isLoading: trophiesLoading, isError: trophiesError } = useUserTrophies(userId);
   const { data: rankingEntry, isLoading: rankingLoading } = usePlayerRankingEntry(userId);
+  const { data: rankedMatches = 5 } = useRankedMatches();
 
   const playerId = profile?.player?.player ?? '';
   const { data: playerMatches = [], isLoading: matchesLoading } = usePlayerMatches(playerId);
@@ -171,8 +172,8 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
               {rankingEntry && !rankingEntry.ranked && (
                 <StatTile
                   label={
-                    rankingEntry.matches_played < 5
-                      ? t('profile.dialog.provisionalMatches', { count: 5 - rankingEntry.matches_played })
+                    rankingEntry.matches_played < rankedMatches
+                      ? t('profile.dialog.provisionalMatches', { count: rankedMatches - rankingEntry.matches_played })
                       : t('profile.dialog.provisionalRecent')
                   }
                   value={t('profile.dialog.provisional')}

@@ -34,6 +34,13 @@ export const useWomenGap = () =>
     queryFn: () => GamesRepository.fetchWomenGap(),
   });
 
+export const useRankedMatches = () =>
+  useQuery({
+    queryKey: [...gamesKeys.all, 'rankedMatches'],
+    queryFn: () => GamesRepository.fetchRankedMatches(),
+    staleTime: 60 * 60 * 1000,
+  });
+
 export const useUpdateWomenGap = () =>
   useMutation({
     meta: { suppressErrorToast: true },

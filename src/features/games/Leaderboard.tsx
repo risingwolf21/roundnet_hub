@@ -7,7 +7,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Item } from '@/components/ui/item';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { cn } from '@/lib/utils';
-import { useRanking } from '@/tanstack/games';
+import { useRankedMatches, useRanking } from '@/tanstack/games';
 import { Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -116,6 +116,7 @@ const Leaderboard = () => {
   const { user } = useGrants();
   const dialogs = useDialogs();
   const { data: ranking = [], isLoading, error, refetch } = useRanking();
+  const { data: rankedMatches = 5 } = useRankedMatches();
 
   const isMe = (entry: Entry) => entry.linked_user_id === user.id || entry.player_id === user.id;
   const mine = ranking.find(isMe);
@@ -205,7 +206,7 @@ const Leaderboard = () => {
                   </Item>
                 ) : (mineHere || !mine) && (
                   <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-                    {mineHere ? t('games.ranking.provisionalHint') : t('games.leaderboard.notRankedHint')}
+                    {mineHere ? t('games.ranking.provisionalHint', { count: rankedMatches }) : t('games.leaderboard.notRankedHint')}
                   </div>
                 )}
 
@@ -223,7 +224,7 @@ const Leaderboard = () => {
                 {provisional.length > 0 && (
                   <section className="flex flex-col gap-2">
                     <ListSectionHeader title={t('games.leaderboard.provisional')} count={provisional.length} className="px-0 pt-0" />
-                    <p className="text-xs text-muted-foreground">{t('games.ranking.provisionalDescription')}</p>
+                    <p className="text-xs text-muted-foreground">{t('games.ranking.provisionalDescription', { count: rankedMatches })}</p>
                     {provisional.map((entry) => (
                       <PlayerRow key={entry.player_id} entry={entry} me={isMe(entry)} onOpen={openHistory} />
                     ))}

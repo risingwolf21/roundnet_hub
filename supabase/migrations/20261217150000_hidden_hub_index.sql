@@ -39,6 +39,8 @@ alter table games.elo_config
   add column k_new integer not null default 40,
   add column k_established integer not null default 20,
   add column new_player_matches integer not null default 10,
+  -- rated matches a player needs (one of them in the last 180 days) to get a rank
+  add column ranked_matches integer not null default 5,
   -- women RG index minus open RG index, measured 2026-12-17 on the 7 member women who have both (mean 246)
   add column women_gap numeric not null default 250;
 
@@ -488,7 +490,7 @@ $$;
 -- 8. What players and trainers can read
 -- ---------------------------------------------------------------------------------------------
 -- Ranking per category: rank and (from 10 ranked players on) tier, form arrow over 30 days.
--- Ranked = at least 5 rated matches, one of them in the last 180 days. Players who hide their
+-- Ranked = at least elo_config.ranked_matches (5) rated matches, one of them in the last 180 days. Players who hide their
 -- rating are left out for everyone but themselves (positions and counts too: a hidden player sees
 -- their place among the listed players). Players without a rated match are not listed.
 create or replace function games.ranking()
@@ -519,7 +521,7 @@ as $$
            coalesce(p.matches_played, 0) as matches_played,
            p.hide_rating,
            s.hub_index,
-           coalesce(p.matches_played, 0) >= 5 and exists (
+           coalesce(p.matches_played, 0) >= (select c.ranked_matches from games.elo_config c where c.id = 1) and exists (
              select 1 from games.elo_history h join games.match m on m.id = h.match
               where h."user" = p.player and h.kind = 'match' and m.created_at >= now() - interval '180 days'
            ) as ranked,

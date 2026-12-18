@@ -65,7 +65,7 @@ Every player has one hidden **Hub index** on the open RG scale. It is used to ba
 - **Replay module:** a full chronological replay from start indexes, used at release and whenever a player's start source changes (first RG link, RG index removed, start level or gender change), when a guest is merged into a member, when the women gap changes, and when the sets of a match are corrected or deleted while later rated matches exist (correcting the latest match just undoes and recalculates it). 46 s for 50k matches is acceptable.
 - **RG shift:** when the RG index a player's start comes from changes value, the Hub index moves by the same delta. The history records it but doesn't show it to players.
 - **Ranking view:**
-  - per ranking category: ranked players (at least 5 rated matches, one in the last 180 days) get a rank, and a tier (5 equal slices) once the category has at least 10 ranked players
+  - per ranking category: ranked players (at least 5 rated matches, a setting in the config, one in the last 180 days) get a rank, and a tier (5 equal slices) once the category has at least 10 ranked players
   - everyone else with at least one rated match is provisional; players without a rated match are not listed
   - form arrow from the Hub index change of rated matches over 30 days (RG shifts don't count)
   - players with the hide switch are left out of other players' results, including positions and counts, so others see no gaps; a hidden player sees their own place among the listed players
