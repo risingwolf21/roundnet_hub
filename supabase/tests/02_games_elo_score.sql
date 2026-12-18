@@ -21,11 +21,11 @@ INSERT INTO public.user ("id") VALUES
   (tests.get_supabase_uid('user_1b')), (tests.get_supabase_uid('user_2b'))
 ON CONFLICT DO NOTHING;
 
-INSERT INTO games.players (player, gender, effective_rating_cached, ka_index) VALUES 
-  (tests.get_supabase_uid('user_1a'), 'm', 1000, 1000),
-  (tests.get_supabase_uid('user_2a'), 'm', 1000, 1000),
-  (tests.get_supabase_uid('user_1b'), 'm', 1000, 1000),
-  (tests.get_supabase_uid('user_2b'), 'm', 1000, 1000)
+INSERT INTO games.players (player, gender) VALUES 
+  (tests.get_supabase_uid('user_1a'), 'm'),
+  (tests.get_supabase_uid('user_2a'), 'm'),
+  (tests.get_supabase_uid('user_1b'), 'm'),
+  (tests.get_supabase_uid('user_2b'), 'm')
 ON CONFLICT DO NOTHING;
 
 -- 2. MATCH & SETS ERSTELLEN (Team A gewinnt 2:0)
@@ -61,20 +61,20 @@ SELECT is(
   'elo_history has 4 rows for the match'
 );
 
--- Assert 2: Calc Log existiert
+-- Assert 2: jede Zeile ist eine Match-Zeile mit Richtung
 SELECT ok( 
-  (SELECT count(*)=1 FROM games.elo_calc_log l
-   JOIN games.match m ON m.id=l.match
+  (SELECT bool_and(kind = 'match' AND direction IN (-1, 1)) FROM games.elo_history eh
+   JOIN games.match m ON m.id=eh.match
    WHERE m.a_player_1 = tests.get_supabase_uid('user_1a')), 
-  'elo_calc_log has row'
+  'history rows are match rows with a direction'
 );
 
--- Assert 3: expected_a liegt im validen Bereich (0,1)
+-- Assert 3: alle vier haben jetzt ein gezähltes Spiel
 SELECT ok( 
-  (SELECT expected_a>0 AND expected_a<1 FROM games.elo_calc_log l
-   JOIN games.match m ON m.id=l.match
-   WHERE m.a_player_1 = tests.get_supabase_uid('user_1a')), 
-  'expected_a in (0,1)'
+  (SELECT bool_and(matches_played = 1) FROM games.players
+   WHERE player IN (tests.get_supabase_uid('user_1a'), tests.get_supabase_uid('user_2a'),
+                    tests.get_supabase_uid('user_1b'), tests.get_supabase_uid('user_2b'))), 
+  'all four players have one rated match'
 );
 
 -- Assert 4: Gewinner (Team A) sollten Delta > 0 bekommen haben

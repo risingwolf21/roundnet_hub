@@ -84,7 +84,8 @@ test.describe('Profil', () => {
     // The RG ID is stored in upper case.
     const rgId = `EEE${stamp}`;
     await rgIdField.fill(rgId.toLowerCase());
-    await page.getByRole('combobox').filter({ hasText: /Geschlecht auswählen|Open|Women/ }).click();
+    // The gender picker comes first; the ranking category picker further down also shows "Open".
+    await page.getByRole('combobox').filter({ hasText: /Geschlecht auswählen|Open|Women/ }).first().click();
     await page.getByRole('option', { name: 'Open' }).click();
     await page.getByRole('button', { name: 'Änderungen Speichern' }).click();
     await expect(page.getByText('Profil erfolgreich aktualisiert')).toBeVisible();
@@ -99,6 +100,25 @@ test.describe('Profil', () => {
     // The overview finds the user's own player (new users have their own player id) and shows the RG ID.
     await page.goto('/user');
     await expect(page.getByRole('main').getByText(`RG-ID ${rgId}`, { exact: true })).toBeVisible();
+  });
+
+  test('a user picks their ranking category and, without an RG index, their skill level', { annotation: flow('profile.ranking') }, async ({ page }) => {
+    const ownPlayer = `linked_user_id.eq.${userId},and(player.eq.${userId},linked_user_id.is.null)`;
+    await admin.schema('games').from('players').update({ rg_index: null }).or(ownPlayer).throwOnError();
+    // The ranking category is only offered to people who see the ranking.
+    await grantUser(admin, userId, { perms: ['constellations.use'] });
+    await signIn(page, EMAIL);
+    await openSection(page, 'Playerzone Profil');
+
+    await page.getByRole('combobox', { name: 'Ranglisten-Kategorie' }).click();
+    await page.getByRole('option', { name: 'Frauen' }).click();
+    await expect.poll(async () => (await admin.schema('games').from('players').select('ranking_category').or(ownPlayer).single()).data?.ranking_category)
+      .toBe('women');
+
+    await page.getByRole('combobox', { name: 'Spielstärke' }).click();
+    await page.getByRole('option', { name: 'Advanced' }).click();
+    await expect.poll(async () => (await admin.schema('games').from('players').select('start_level').or(ownPlayer).single()).data?.start_level)
+      .toBe('advanced');
   });
 
   test('a user sees that their RG ID was not found and corrects it', { annotation: flow('profile.playerzoneError') }, async ({ page }) => {
@@ -216,6 +236,26 @@ test('signing up creates an account and opens the app', { annotation: flow('auth
   const { data: player } = await admin2.schema('games').from('players').select('rg_id')
     .eq('linked_user_id', (data as { id: string }).id).maybeSingle();
   expect(player).toMatchObject({ rg_id: 'NEU42' });
+  await admin2.auth.admin.deleteUser((data as { id: string }).id).catch(() => undefined);
+});
+
+test('signing up without an RG ID asks for the skill level', { annotation: flow('auth.signup.level') }, async ({ page }) => {
+  const admin2 = adminClient();
+  const email = `e2e_signup_level_${Date.now()}@test.com`;
+  await page.goto('/auth/signup');
+  await page.locator('#email').fill(email);
+  await page.locator('#name').fill('Neuer');
+  await page.locator('#surname').fill('Anfänger');
+  await page.getByRole('combobox', { name: 'Spielstärke (optional)' }).click();
+  await page.getByRole('option', { name: 'Intermediate' }).click();
+  await page.locator('#password').fill(PASSWORD);
+  await page.locator('#repeat-password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Registrieren' }).click();
+
+  await expect(page).toHaveURL(/\/help|\/auth\/login/);
+  const { data } = await admin2.from('user').select('id').eq('email', email).maybeSingle();
+  await expect.poll(async () => (await admin2.schema('games').from('players').select('start_level')
+    .eq('linked_user_id', (data as { id: string }).id).maybeSingle()).data).toMatchObject({ start_level: 'intermediate' });
   await admin2.auth.admin.deleteUser((data as { id: string }).id).catch(() => undefined);
 });
 

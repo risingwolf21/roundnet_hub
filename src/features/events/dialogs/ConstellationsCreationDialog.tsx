@@ -37,7 +37,9 @@ export const ConstellationCreationDialog = ({
     setLoadError(false);
     try {
       const [attendees, eventGames] = await Promise.all([fetchRoster(payload.users), GamesRepository.fetchGamesForEvent(payload.event.id)]);
-      setRoster([...attendees, ...guestsOfGames(eventGames, attendees)]);
+      const guests = guestsOfGames(eventGames, attendees);
+      const hubIndexes = await GamesRepository.fetchHubIndexes(guests.map((g) => g.player));
+      setRoster([...attendees, ...guests.map((g) => guestToRoster(g, hubIndexes))]);
     } catch (error) {
       captureException(error);
       setLoadError(true);
@@ -126,11 +128,11 @@ function gamesToRounds(games: FullMatch[]): { created_at: string; teams: Match }
 }
 
 /** Guests who already played in this training, so they come back into the list; they never join the attendance. */
-function guestsOfGames(games: FullMatch[], roster: RosterPlayer[]): RosterPlayer[] {
-  const guests = new Map<string, RosterPlayer>();
+function guestsOfGames(games: FullMatch[], roster: RosterPlayer[]) {
+  const guests = new Map<string, NonNullable<FullMatch['a_player_1']>>();
   for (const g of games) {
     for (const p of [g.a_player_1, g.a_player_2, g.b_player_1, g.b_player_2]) {
-      if (p && !p.linked_user_id && p.display_name && !roster.some((r) => r.id === p.player)) guests.set(p.player, guestToRoster(p));
+      if (p && !p.linked_user_id && p.display_name && !roster.some((r) => r.id === p.player)) guests.set(p.player, p);
     }
   }
   return [...guests.values()];

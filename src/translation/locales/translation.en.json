@@ -160,7 +160,6 @@
   },
   "matches": {
     "leaderboard": "Leaderboard",
-    "leaderboardTooltip": "Change of index in the last 30 days: {{trend}}",
     "spezi": {
       "title": "Spezi (optional)",
       "teamA": "Team A Spezi Points",
@@ -530,10 +529,14 @@
       "teamPlayer": "Player {{number}}",
       "addTeam": "Add team",
       "removeTeam": "Remove team {{names}}",
+      "opponents": "Set opponents",
+      "opponentsHint_one": "{{count}} pair plays against each other every round",
+      "opponentsHint_other": "{{count}} pairs play against each other every round",
+      "opponentPlayer": "Opponent {{number}}",
+      "addOpponents": "Add opponents",
+      "removeOpponents": "Remove opponents {{names}}",
       "players": "Players · {{active}}/{{total}}",
       "addPlayer": "Add player",
-      "missingIndex_one": "{{count}} player has no index yet. Pick their skill level, otherwise we use Intermediate.",
-      "missingIndex_other": "{{count}} players have no index yet. Pick their skill level, otherwise we use Intermediate.",
       "gamesToday_one": "{{count}} match today",
       "gamesToday_other": "{{count}} matches today",
       "notPlaying": "not playing",
@@ -551,13 +554,6 @@
       "playersHintFree": "Pin: plays next round for sure. Switch: plays or sits out. Players switched off can be removed.",
       "deleteRound": "Delete round {{number}}",
       "deleteRoundHint": "Deletes the matches of this round, e.g. after a mistake. Matches that already have scores stay.",
-      "startLevel": "Skill level",
-      "levelFor": "Skill level of {{name}}",
-      "levels": {
-        "beginner": "Beginner",
-        "intermediate": "Intermediate",
-        "advanced": "Advanced"
-      },
       "playersHintGuests": "Pin: plays next round for sure. Switch: plays or sits out. Guests switched off can be removed.",
       "guestSheet": {
         "title": "Add guest",
@@ -565,12 +561,17 @@
         "existingIndex": "Guest · Index {{index}}",
         "takeOver": "Take over",
         "takeOverName": "Take over {{name}}",
-        "levelHint": "Starts with index {{index}}.",
         "gender": "Gender",
         "male": "Male",
         "female": "Female",
-        "addAnyway": "Add as new guest anyway"
-      }
+        "addAnyway": "Add as new guest anyway",
+        "index": "Index",
+        "indexHint": "Used for the draw, and saved as the guest's start once they have a game."
+      },
+      "indexOf": "Index of {{name}}",
+      "indexInvalid": "Enter a whole number from 0 to 3000.",
+      "missingIndex_one": "{{count}} player has no index yet and starts at 1200. Enter a better number if you know one.",
+      "missingIndex_other": "{{count}} players have no index yet and start at 1200. Enter better numbers if you know them."
     },
     "attendanceTab": {
       "attending": "Attending",
@@ -1302,10 +1303,9 @@
       "yourRank": "Your rank",
       "matches_one": "{{count}} match",
       "matches_other": "{{count}} matches",
-      "notRankedHint": "You are not ranked yet. Play a rated match to enter the ranking.",
-      "noResults": "No players found"
+      "notRankedHint": "You are not in the ranking yet. After your first rated match you show up here as provisional."
     },
-    "index": "Index",
+    "index": "Rating",
     "sets": "Sets",
     "editSets": "Edit sets",
     "setsSaveError": "The sets could not be saved.",
@@ -1317,24 +1317,14 @@
       "deleteConfirm": "Do you really want to delete this match?",
       "deleteError": "Match could not be deleted. {{error}}",
       "awarded": "Awarded",
-      "adminActions": "Admin - Actions",
-      "applyElo": "Apply Elo",
-      "applyEloDescription": "Restarts the ELO calculation for this match",
-      "start": "Start",
-      "adminInformation": "Admin - Information",
       "player": "Player",
-      "delta": "Delta",
-      "oldRating": "Old rating",
-      "newRating": "New rating",
       "backToList": "Back to matches",
       "editScores": "Edit scores",
       "noScores": "No scores reported yet.",
       "setNumber": "Set {{number}}",
       "eloPending": "Rating changes have not been calculated yet.",
       "deleteDescription": "Deleting this match removes its scores and rating changes permanently.",
-      "delete": "Delete match",
-      "applyEloError": "Rating could not be applied: {{error}}",
-      "applyEloSuccess": "Rating applied."
+      "delete": "Delete match"
     },
     "report": {
       "title": "Create match",
@@ -1356,6 +1346,35 @@
       "create": "Create",
       "createGuestPlayer": "Create guest player",
       "playerName": "Player name"
+    },
+    "ranking": {
+      "category": "Category",
+      "open": "Open",
+      "women": "Women",
+      "formUp": "Form over the last 30 days: rising",
+      "formDown": "Form over the last 30 days: falling",
+      "formFlat": "Form over the last 30 days: steady",
+      "gameUp": "This match moved you up",
+      "gameDown": "This match moved you down",
+      "gameFlat": "This match changed nothing",
+      "tier1": "Bronze",
+      "tier2": "Silver",
+      "tier3": "Gold",
+      "tier4": "Platinum",
+      "tier5": "Diamond",
+      "ofRanked_one": "of {{count}} ranked player",
+      "ofRanked_other": "of {{count}} ranked players",
+      "provisionalHint": "You are still provisional. You get a rank after {{count}} rated matches, one of them in the last 180 days.",
+      "provisionalDescription": "Fewer than {{count}} rated matches or none in the last 180 days."
+    },
+    "startLevel": {
+      "none": "Not set",
+      "basic": "Basic",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "contender": "Contender",
+      "label": "Skill level",
+      "description": "Like the RG divisions. Players without an RG index start their rating from it."
     }
   },
   "keys": {
@@ -1450,9 +1469,8 @@
       "genderWomen": "Women",
       "saveChanges": "Save changes",
       "rgIndex": "Roundnet Germany Index",
-      "internalIndex": "Internal index",
-      "hideIndex": "Hide index?",
-      "hideIndexDescription": "Your index is hidden from other players, but it's still used for calculations.",
+      "hideIndex": "Hide from the ranking?",
+      "hideIndexDescription": "Others do not see you or your RG index in the ranking. You still see your own rank, and teams are still balanced with your strength.",
       "invalidRgId": "Enter your RG ID: three letters and a number, e.g. SAR221.",
       "noGender": "You must select a gender for your profile to be displayed correctly.",
       "updateError": "Could not update Playerzone profile: {{error}}",
@@ -1460,7 +1478,11 @@
       "avatarSuccess": "Profile picture updated successfully",
       "avatarError": "Error loading profile picture: {{error}}",
       "rgIdNotFound": "The RG ID {{rgId}} was not found on Playerzone. Check it and save again.",
-      "rgDataUnreadable": "Your Playerzone data for RG ID {{rgId}} could not be read. Check the RG ID and save again, or try again later."
+      "rgDataUnreadable": "Your Playerzone data for RG ID {{rgId}} could not be read. Check the RG ID and save again, or try again later.",
+      "rankingCategory": "Ranking category",
+      "rankingCategoryDescription": "Which ranking you appear in. The rating itself is the same for everyone.",
+      "startLevel": "Skill level",
+      "startLevelDescription": "Only without an RG index: your rating starts from it. Changing it recalculates your matches."
     },
     "calendar": {
       "title": "Calendar",
@@ -1568,9 +1590,7 @@
       "place2": "2nd place",
       "place3": "3rd place",
       "playerData": "Player data",
-      "effectiveIndex": "Effective index",
       "matchesPlayed": "Matches played",
-      "ranking": "Ranking",
       "winRate": "Win rate",
       "pzLogoAlt": "Playerzone logo",
       "openAvatar": "Show {{name}}'s profile picture large",
@@ -1578,7 +1598,6 @@
       "rgIdCopied": "RG ID copied to clipboard",
       "rgIndex": "RG Index",
       "pro": "Pro",
-      "eloHistory": "ELO history",
       "points": "{{score}} pts",
       "indexHidden": "{{name}} keeps their index private.",
       "recordTitle": "Your matches with {{name}}",
@@ -1589,7 +1608,15 @@
       "losses": "Losses",
       "playerzone": "Playerzone",
       "copyRgId": "Copy RG ID",
-      "noData": "{{name}} has no stats yet."
+      "noData": "{{name}} has no stats yet.",
+      "rankingOpen": "Rank Open",
+      "rankingWomen": "Rank Women",
+      "tier": "Tier",
+      "rankOf": "#{{position}} of {{count}}",
+      "provisional": "Provisional",
+      "provisionalMatches_one": "{{count}} more match to a rank",
+      "provisionalMatches_other": "{{count}} more matches to a rank",
+      "provisionalRecent": "Needs a match in the last 180 days"
     },
     "avatarErrors": {
       "uploadFailed": "Error uploading the image",
@@ -1665,7 +1692,15 @@
         "fetch_failed": "Playerzone not reachable",
         "unreadable": "Profile page not readable",
         "internal": "Internal error"
-      }
+      },
+      "womenGap": "Women index gap",
+      "womenGapLabel": "Gap in points",
+      "womenGapInvalid": "Enter a whole number from 0 to 1000.",
+      "womenGapDescription": "Women start the Hub rating at their women index minus this gap, women without an RG index at their skill level minus this gap. Measured on 17 Dec 2026: 246 (7 players with both indexes).",
+      "womenGapConfirm": "Set the gap to {{gap}}? All matches are rated again afterwards.",
+      "womenGapSaved": "Gap saved, all matches are rated again.",
+      "womenGapError": "Could not save the gap: {{error}}",
+      "womenGapLoadError": "Could not load the gap"
     },
     "dashboard": {
       "title": "Admin Overview",
@@ -1792,7 +1827,11 @@
       "noneSelected": "No user selected",
       "noneSelectedDescription": "Pick a user on the left to edit them.",
       "columnName": "Name",
-      "columnActivity": "Activity"
+      "columnActivity": "Activity",
+      "startLevel": "Skill level (start of the Hub rating)",
+      "startLevelHint": "Only counts without an RG index. Changing it recalculates the matches.",
+      "startLevelSaved": "Skill level saved.",
+      "startLevelError": "Could not save the skill level: {{error}}"
     },
     "payments": {
       "searchPlaceholder": "Search for a user",
@@ -1987,7 +2026,9 @@
       "toLogin": "Go to login",
       "toResetPassword": "Reset password",
       "rgIdLabel": "RG ID (optional)",
-      "rgIdHint": "For your Bundesliga and Playerzone data. The first three letters of your first name and your Playerzone number."
+      "rgIdHint": "For your Bundesliga and Playerzone data. The first three letters of your first name and your Playerzone number.",
+      "startLevelLabel": "Skill level (optional)",
+      "startLevelHint": "Only without an RG ID: your rating starts at this RG division. You can change it later in your profile."
     },
     "forgot": {
       "failed": "Password reset failed. Try again!",

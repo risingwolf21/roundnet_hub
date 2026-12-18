@@ -2,7 +2,7 @@
 -- The RG ID entered on the sign-up form arrives as auth metadata and lands on the new player row
 -- (20261208090000_signup_rg_id); a malformed one is ignored instead of failing the sign-up.
 BEGIN;
-SELECT plan(4);
+SELECT plan(7);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
@@ -15,7 +15,9 @@ RETURNS bigint LANGUAGE sql AS $$ INSERT INTO pg_temp.calls VALUES (p_function_n
 INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES
   ('00000000-0000-0000-0000-0000000000b1', 'rg_ok@test.com', '{"name": "Rg Ok", "rg_id": " sar221 "}'),
   ('00000000-0000-0000-0000-0000000000b2', 'rg_bad@test.com', '{"name": "Rg Bad", "rg_id": "https://playerzone"}'),
-  ('00000000-0000-0000-0000-0000000000b3', 'rg_none@test.com', '{"name": "Rg None"}');
+  ('00000000-0000-0000-0000-0000000000b3', 'rg_none@test.com', '{"name": "Rg None"}'),
+  ('00000000-0000-0000-0000-0000000000b4', 'level_ok@test.com', '{"name": "Level Ok", "start_level": "advanced"}'),
+  ('00000000-0000-0000-0000-0000000000b5', 'level_bad@test.com', '{"name": "Level Bad", "start_level": "pro"}');
 
 SELECT is(
   (SELECT rg_id FROM games.players WHERE linked_user_id = '00000000-0000-0000-0000-0000000000b1'),
@@ -33,6 +35,18 @@ SELECT is(
 SELECT is(
   (SELECT rg_id FROM games.players WHERE linked_user_id = '00000000-0000-0000-0000-0000000000b3'),
   NULL, 'sign-up without an RG ID leaves it empty');
+
+-- The start level (20261217150000_hidden_hub_index) sets where the Hub index starts.
+SELECT is(
+  (SELECT start_level FROM games.players WHERE linked_user_id = '00000000-0000-0000-0000-0000000000b4'),
+  'advanced', 'sign-up with a start level saves it on the player');
+SELECT is(
+  (SELECT round(s.hub_index)::int FROM games.players p JOIN games.hub_index s ON s.player = p.player
+    WHERE p.linked_user_id = '00000000-0000-0000-0000-0000000000b4'),
+  1250, 'and the Hub index starts at that RG division');
+SELECT is(
+  (SELECT start_level FROM games.players WHERE linked_user_id = '00000000-0000-0000-0000-0000000000b5'),
+  NULL, 'an unknown start level is ignored, the account is still created');
 
 SELECT * FROM finish();
 ROLLBACK;

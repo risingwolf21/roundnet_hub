@@ -10,14 +10,7 @@ export const itemKeys = {
   list: () => [...itemKeys.all, 'list'] as const,
   item: (itemId: number) => [...itemKeys.all, itemId] as const,
   history: (itemId: number) => [...itemKeys.item(itemId), 'history'] as const,
-  infoText: () => [...itemKeys.all, 'infoText'] as const,
 };
-
-export const useItemsInfoText = () =>
-  useQuery<string>({
-    queryKey: itemKeys.infoText(),
-    queryFn: () => KeysRepository.getItemsInfoText(),
-  });
 
 export const useAllItems = () =>
   useQuery<FullItemHolder[]>({

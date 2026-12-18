@@ -14,7 +14,7 @@ VALUES (tests.get_supabase_uid('cp_organizer'), 'perm', 'constellations.use');
 
 CREATE FUNCTION pg_temp.add_guest_match() RETURNS uuid LANGUAGE sql AS $$
   SELECT games.add_match_with_sets(
-    gen_random_uuid(), 1000, gen_random_uuid(), 1000, gen_random_uuid(), 1000, gen_random_uuid(), 1000,
+    gen_random_uuid(), NULL, gen_random_uuid(), NULL, gen_random_uuid(), NULL, gen_random_uuid(), NULL,
     '[]'::json, player_names => '{}'::json
   )
 $$;

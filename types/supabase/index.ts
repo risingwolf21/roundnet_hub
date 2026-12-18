@@ -39,7 +39,6 @@ declare global {
   type Voucher = Tables<'vouchers'>;
   type Player = GamesTable<'players'>;
   type PlayerPublic = GamesTable<'players_public'>;
-  type LeaderboardEntry = GamesTable<'leaderboard'>;
   type Match = GamesTable<'match'>;
   type MatchSet = GamesTable<'sets'>;
   type PlayerWithSimpleUser = Player & { name: string; id: string; avatarUrl: string | null };

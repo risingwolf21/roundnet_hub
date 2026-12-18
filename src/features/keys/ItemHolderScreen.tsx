@@ -1,5 +1,6 @@
 import { Has } from '@/hooks/useGrants';
-import { useAllItems, useHandoverKeyMutation, useItemsInfoText } from '@/tanstack/items';
+import { useAllItems, useHandoverKeyMutation } from '@/tanstack/items';
+import { useAppConfig } from '@/tanstack/appConfig';
 import { captureException } from '@sentry/react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -38,7 +39,8 @@ const ItemHolderScreen = () => {
   const handoverKeyMutation = useHandoverKeyMutation();
 
   const { data: keyHolders = [], isLoading, error, refetch } = useAllItems();
-  const { data: infoText } = useItemsInfoText();
+  // Info text above the list, set per tenant in app_config; absent or empty hides it.
+  const infoText = useAppConfig().data?.items_info_text;
 
   useEffect(() => {
     if (!hasPerm('items.update.holder')) return;

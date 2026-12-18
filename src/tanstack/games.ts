@@ -1,5 +1,6 @@
 import { queryClient } from '@/lib/queryClient';
-import { GamesRepository } from '@/repository/GamesRepository';
+import { StartLevel } from '@/features/games/startLevels';
+import { GamesRepository, MatchTeam } from '@/repository/GamesRepository';
 import { GamesTable, UserWithGroups } from '@/types/supabaseTypes';
 import { formatDateToDatabase } from '@/utils';
 import { captureException } from '@sentry/react';
@@ -11,22 +12,42 @@ export const gamesKeys = {
   match: (matchId?: string) => [...gamesKeys.matches(), matchId] as const,
   players: () => [...gamesKeys.all, 'players'] as const,
   playerMatches: (player_id: string) => [...gamesKeys.players(), player_id, 'matches'] as const,
-  Leaderboard: (minMatches: number) => [...gamesKeys.all, 'leaderboard', minMatches] as const,
+  ranking: () => [...gamesKeys.all, 'ranking'] as const,
 };
 
-export const useStartLevelIndexes = () =>
+export const useRanking = () =>
   useQuery({
-    queryKey: [...gamesKeys.all, 'startLevelIndexes'],
-    queryFn: () => GamesRepository.fetchStartLevelIndexes(),
+    queryKey: gamesKeys.ranking(),
+    queryFn: () => GamesRepository.fetchRanking(),
+  });
+
+export const useWomenGap = () =>
+  useQuery({
+    queryKey: [...gamesKeys.all, 'womenGap'],
+    queryFn: () => GamesRepository.fetchWomenGap(),
+  });
+
+export const useRankedMatches = () =>
+  useQuery({
+    queryKey: [...gamesKeys.all, 'rankedMatches'],
+    queryFn: () => GamesRepository.fetchRankedMatches(),
     staleTime: 60 * 60 * 1000,
   });
 
-export const useLeaderboard = (minMatches = 5) => {
-  return useQuery({
-    queryKey: gamesKeys.Leaderboard(minMatches),
-    queryFn: () => GamesRepository.fetchLeaderboard(minMatches),
+export const useUpdateWomenGap = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: (womenGap: number) => GamesRepository.updateWomenGap(womenGap),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: gamesKeys.all }),
   });
-};
+
+export const useAdminSetStartLevel = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: ({ playerId, level }: { playerId: string; level: StartLevel | null }) =>
+      GamesRepository.adminSetStartLevel(playerId, level),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['player_data'] }),
+  });
 
 export const useMatch = (matchId?: string) =>
   useQuery({
@@ -47,12 +68,13 @@ export const usePlayerMatches = (player_id: string) => useQuery({
   enabled: !!player_id,
 });
 
-export const usePlayerLeaderboardEntry = (userId: string) =>
+/** The ranking row of a user; only loaded for people who may see the ranking (`enabled`). */
+export const usePlayerRankingEntry = (userId: string, enabled: boolean) =>
   useQuery({
-    queryKey: gamesKeys.Leaderboard(0),
-    queryFn: () => GamesRepository.fetchLeaderboard(0),
-    select: (data) => data.find((x) => x.linked_user_id === userId) ?? null,
-    enabled: !!userId,
+    queryKey: gamesKeys.ranking(),
+    queryFn: () => GamesRepository.fetchRanking(),
+    select: (data) => data.find((x) => x.linked_user_id === userId || x.player_id === userId) ?? null,
+    enabled: !!userId && enabled,
   });
 
 export const usePlayers = (user: UserWithGroups | null) =>
@@ -84,20 +106,8 @@ export const useCreateMatch = () =>
       spezi_set,
     }: {
       sets: { team_a_score: number; team_b_score: number }[];
-      team_a: {
-        player_1: string;
-        player_1_rating: number;
-        player_2: string;
-        player_2_rating: number;
-        name: string;
-      };
-      team_b: {
-        player_1: string;
-        player_1_rating: number;
-        player_2: string;
-        player_2_rating: number;
-        name: string;
-      };
+      team_a: MatchTeam;
+      team_b: MatchTeam;
       event?: string;
       rating_enabled: boolean;
       is_public: boolean;

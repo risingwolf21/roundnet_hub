@@ -115,7 +115,7 @@ SELECT lives_ok(
 );
 
 SELECT throws_like(
-  $$ UPDATE games.players SET ka_index = 3000 WHERE coalesce(linked_user_id, player) = auth.uid() $$,
+  $$ UPDATE games.players SET matches_played = 3000 WHERE coalesce(linked_user_id, player) = auth.uid() $$,
   '%permission denied%',
   'users cannot change their own ELO rating'
 );
@@ -202,6 +202,9 @@ SELECT set_eq(
     'public.group_has_no_members',
     'games.is_match_public_or_match_member',
     'games.match_has_sets',
+    'games.ranking',
+    'games.hub_indexes',
+    'games.admin_set_start_level',
     'public.grant_group_grants',
     'public.revoke_group_grants',
     'public.grant_user_grants',

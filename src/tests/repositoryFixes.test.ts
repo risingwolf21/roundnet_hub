@@ -114,19 +114,6 @@ describe('PlayerDataRepository', () => {
     supabaseMock.respond = () => ({ data: null, error: dbError });
     await expect(PlayerDataRepository.updatePlayer('user-1', {})).rejects.toEqual(dbError);
   });
-
-  test('fetchEloHistory rejects on error instead of returning an empty list', async () => {
-    supabaseMock.respond = () => ({ data: null, error: dbError });
-    await expect(PlayerDataRepository.fetchEloHistory('user-1')).rejects.toEqual(dbError);
-  });
-
-  test('fetchEloHistory returns the rows', async () => {
-    supabaseMock.respond = () => ({ data: [{ delta: 3 }], error: null });
-    await expect(PlayerDataRepository.fetchEloHistory('user-1')).resolves.toEqual([{ delta: 3 }]);
-    const [q] = supabaseMock.queries;
-    expect(q.table).toBe('elo_history');
-    expect(op(q, 'eq')).toEqual(['user', 'user-1']);
-  });
 });
 
 describe('DrinkRepository', () => {

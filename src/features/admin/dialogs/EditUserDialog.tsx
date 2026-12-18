@@ -15,6 +15,12 @@ import i18n from 'i18next';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { StartLevel } from '@/features/games/startLevels';
+import { StartLevelSelect } from '@/features/games/StartLevelSelect';
+import { Has } from '@/hooks/useGrants';
+import { errorReason } from '@/lib/userError';
+import { useAdminSetStartLevel } from '@/tanstack/games';
+import { usePlayer } from '@/tanstack/player_data';
 
 type EditUserDialogProps = {
   user: UserWithGroups;
@@ -48,6 +54,31 @@ async function resetUserPassword(userId: string, newPassword: string) {
   if (!resp.ok) throw new Error(await resp.text());
   return await resp.json();
 }
+
+/** games.admin corrects the start level a player without an RG index starts from (replays their matches). */
+const StartLevelField = ({ user }: { user: UserWithGroups }) => {
+  const { t } = useTranslation();
+  const { data: player } = usePlayer(user);
+  const setStartLevel = useAdminSetStartLevel();
+  if (!player?.player) return null;
+  return (
+    <Field>
+      <FieldLabel htmlFor="admin-start-level">{t('admin.users.startLevel')}</FieldLabel>
+      <StartLevelSelect
+        id="admin-start-level"
+        value={player.start_level as StartLevel | null}
+        disabled={setStartLevel.isPending}
+        onChange={(level) =>
+          setStartLevel.mutateAsync({ playerId: player.player!, level }).then(
+            () => toast.success(t('admin.users.startLevelSaved')),
+            (error) => toast.error(t('admin.users.startLevelError', { error: errorReason(error) }))
+          )
+        }
+      />
+      <p className="text-xs text-muted-foreground">{t('admin.users.startLevelHint')}</p>
+    </Field>
+  );
+};
 
 /** The edit form: inside the dialog on phones, in the side panel of the user list on wide screens. */
 export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps & { onSave: (result: UserEdited) => void }) => {
@@ -123,6 +154,10 @@ export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps 
             </Button>
           </div>
         </Field>
+
+        <Has perm="games.admin">
+          <StartLevelField user={user} />
+        </Has>
 
         <div className='flex flex-col gap-4'>
           <div className='text-base font-semibold'>{t('navigation.groups')}</div>

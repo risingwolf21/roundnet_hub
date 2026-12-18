@@ -160,7 +160,6 @@
   },
   "matches": {
     "leaderboard": "Rangliste",
-    "leaderboardTooltip": "Veränderung des Index in den letzten 30 Tagen: {{trend}}",
     "spezi": {
       "title": "Spezi (optional)",
       "teamA": "Team A Spezi-Punkte",
@@ -530,10 +529,14 @@
       "teamPlayer": "Spieler {{number}}",
       "addTeam": "Team hinzufügen",
       "removeTeam": "Team {{names}} entfernen",
+      "opponents": "Gegner festlegen",
+      "opponentsHint_one": "{{count}} Paar spielt jede Runde gegeneinander",
+      "opponentsHint_other": "{{count}} Paare spielen jede Runde gegeneinander",
+      "opponentPlayer": "Gegner {{number}}",
+      "addOpponents": "Gegner hinzufügen",
+      "removeOpponents": "Gegner {{names}} entfernen",
       "players": "Spieler · {{active}}/{{total}}",
       "addPlayer": "Spieler hinzufügen",
-      "missingIndex_one": "{{count}} Spieler hat noch keinen Index. Wähle die Spielstärke, sonst rechnen wir mit Mittel.",
-      "missingIndex_other": "{{count}} Spieler haben noch keinen Index. Wähle die Spielstärke, sonst rechnen wir mit Mittel.",
       "gamesToday_one": "{{count}} Spiel heute",
       "gamesToday_other": "{{count}} Spiele heute",
       "notPlaying": "spielt nicht mit",
@@ -551,13 +554,6 @@
       "playersHintFree": "Pin: spielt nächste Runde sicher. Schalter: spielt mit oder setzt aus. Wer ausgeschaltet ist, kann entfernt werden.",
       "deleteRound": "Runde {{number}} löschen",
       "deleteRoundHint": "Löscht die Spiele dieser Runde, z. B. nach einem Fehler. Spiele, für die schon Ergebnisse eingetragen sind, bleiben.",
-      "startLevel": "Spielstärke",
-      "levelFor": "Spielstärke von {{name}}",
-      "levels": {
-        "beginner": "Anfänger",
-        "intermediate": "Mittel",
-        "advanced": "Fortgeschritten"
-      },
       "playersHintGuests": "Pin: spielt nächste Runde sicher. Schalter: spielt mit oder setzt aus. Ausgeschaltete Gäste kannst du entfernen.",
       "guestSheet": {
         "title": "Gast hinzufügen",
@@ -565,12 +561,17 @@
         "existingIndex": "Gast · Index {{index}}",
         "takeOver": "Übernehmen",
         "takeOverName": "{{name}} übernehmen",
-        "levelHint": "Startet mit Index {{index}}.",
         "gender": "Geschlecht",
         "male": "Männlich",
         "female": "Weiblich",
-        "addAnyway": "Trotzdem neu hinzufügen"
-      }
+        "addAnyway": "Trotzdem neu hinzufügen",
+        "index": "Index",
+        "indexHint": "Startwert für die Einteilung, gespeichert als Start des Gasts, sobald er ein Spiel hat."
+      },
+      "indexOf": "Index von {{name}}",
+      "indexInvalid": "Gib eine ganze Zahl von 0 bis 3000 ein.",
+      "missingIndex_one": "{{count}} Spieler hat noch keinen Index und startet mit 1200. Trag eine passende Zahl ein.",
+      "missingIndex_other": "{{count}} Spieler haben noch keinen Index und starten mit 1200. Trag passende Zahlen ein."
     },
     "attendanceTab": {
       "attending": "Zusagen",
@@ -1302,10 +1303,9 @@
       "yourRank": "Dein Rang",
       "matches_one": "{{count}} Spiel",
       "matches_other": "{{count}} Spiele",
-      "notRankedHint": "Du bist noch nicht platziert. Spiele ein gewertetes Spiel, um in die Rangliste zu kommen.",
-      "noResults": "Keine Spieler gefunden"
+      "notRankedHint": "Du stehst noch nicht in der Rangliste. Nach deinem ersten gewerteten Spiel erscheinst du hier als vorläufig."
     },
-    "index": "Index",
+    "index": "Wertung",
     "sets": "Sätze",
     "editSets": "Sätze bearbeiten",
     "setsSaveError": "Die Sätze konnten nicht gespeichert werden.",
@@ -1317,24 +1317,14 @@
       "deleteConfirm": "Möchtest du dieses Spiel wirklich löschen?",
       "deleteError": "Spiel konnte nicht gelöscht werden. {{error}}",
       "awarded": "Zugesprochen",
-      "adminActions": "Admin - Aktionen",
-      "applyElo": "Elo anwenden",
-      "applyEloDescription": "Startet die ELO Berechnung für dieses Spiel neu",
-      "start": "Start",
-      "adminInformation": "Admin - Informationen",
       "player": "Spieler",
-      "delta": "Delta",
-      "oldRating": "Altes Rating",
-      "newRating": "Neues Rating",
       "backToList": "Zurück zu den Spielen",
       "editScores": "Ergebnis bearbeiten",
       "noScores": "Noch keine Ergebnisse gemeldet.",
       "setNumber": "Satz {{number}}",
       "eloPending": "Die Wertungsänderungen wurden noch nicht berechnet.",
       "deleteDescription": "Beim Löschen werden die Ergebnisse und Wertungsänderungen dieses Spiels endgültig entfernt.",
-      "delete": "Spiel löschen",
-      "applyEloError": "Wertung konnte nicht angewendet werden: {{error}}",
-      "applyEloSuccess": "Wertung angewendet."
+      "delete": "Spiel löschen"
     },
     "report": {
       "title": "Spiel erstellen",
@@ -1356,6 +1346,35 @@
       "create": "Erstellen",
       "createGuestPlayer": "Gastspieler erstellen",
       "playerName": "Spielername"
+    },
+    "ranking": {
+      "category": "Kategorie",
+      "open": "Open",
+      "women": "Frauen",
+      "formUp": "Form der letzten 30 Tage: steigend",
+      "formDown": "Form der letzten 30 Tage: fallend",
+      "formFlat": "Form der letzten 30 Tage: gleich",
+      "gameUp": "Dieses Spiel hat dich nach oben gebracht",
+      "gameDown": "Dieses Spiel hat dich nach unten gebracht",
+      "gameFlat": "Dieses Spiel hat nichts verändert",
+      "tier1": "Bronze",
+      "tier2": "Silber",
+      "tier3": "Gold",
+      "tier4": "Platin",
+      "tier5": "Diamant",
+      "ofRanked_one": "von {{count}} platzierten Spieler",
+      "ofRanked_other": "von {{count}} platzierten Spielern",
+      "provisionalHint": "Du bist noch vorläufig. Ab {{count}} gewerteten Spielen, davon eins in den letzten 180 Tagen, bekommst du einen Rang.",
+      "provisionalDescription": "Weniger als {{count}} gewertete Spiele oder keins in den letzten 180 Tagen."
+    },
+    "startLevel": {
+      "none": "Keine Angabe",
+      "basic": "Basic",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "contender": "Contender",
+      "label": "Spielstärke",
+      "description": "Wie die RG-Divisionen. Damit startet die Wertung von Spielern ohne RG-Index."
     }
   },
   "keys": {
@@ -1450,9 +1469,8 @@
       "genderWomen": "Women",
       "saveChanges": "Änderungen Speichern",
       "rgIndex": "Roundnet Germany Index",
-      "internalIndex": "Interner Index",
-      "hideIndex": "Index verbergen?",
-      "hideIndexDescription": "Dein Index wird anderen Spielern verborgen. Für die Berechnung wird er aber weiterhin verwendet",
+      "hideIndex": "In der Rangliste verbergen?",
+      "hideIndexDescription": "Andere sehen dich und deinen RG-Index nicht in der Rangliste. Du siehst deinen Rang weiterhin, und Teams werden trotzdem mit deiner Stärke eingeteilt.",
       "invalidRgId": "Gib deine RG-ID ein: drei Buchstaben und eine Zahl, z. B. SAR221.",
       "noGender": "Du musst ein Geschlecht auswählen, damit dein Profil korrekt angezeigt wird.",
       "updateError": "Playerzone Profil konnte nicht aktualisiert werden: {{error}}",
@@ -1460,7 +1478,11 @@
       "avatarSuccess": "Profilbild erfolgreich aktualisiert",
       "avatarError": "Fehler beim Laden des Profilbildes: {{error}}",
       "rgIdNotFound": "Die RG-ID {{rgId}} wurde auf Playerzone nicht gefunden. Prüfe sie und speichere erneut.",
-      "rgDataUnreadable": "Deine Playerzone-Daten zur RG-ID {{rgId}} konnten nicht gelesen werden. Prüfe die RG-ID und speichere erneut oder versuche es später noch einmal."
+      "rgDataUnreadable": "Deine Playerzone-Daten zur RG-ID {{rgId}} konnten nicht gelesen werden. Prüfe die RG-ID und speichere erneut oder versuche es später noch einmal.",
+      "rankingCategory": "Ranglisten-Kategorie",
+      "rankingCategoryDescription": "In welcher Rangliste du stehst. Die Wertung selbst ist für alle gleich.",
+      "startLevel": "Spielstärke",
+      "startLevelDescription": "Nur ohne RG-Index: damit startet deine Wertung. Eine Änderung rechnet deine Spiele neu."
     },
     "calendar": {
       "title": "Kalender",
@@ -1568,9 +1590,7 @@
       "place2": "2. Platz",
       "place3": "3. Platz",
       "playerData": "Spielerdaten",
-      "effectiveIndex": "Effektiver Index",
       "matchesPlayed": "Gespielte Matches",
-      "ranking": "Ranking",
       "winRate": "Gewinnrate",
       "pzLogoAlt": "Playerzone-Logo",
       "openAvatar": "Profilbild von {{name}} groß anzeigen",
@@ -1578,7 +1598,6 @@
       "rgIdCopied": "RG ID in die Zwischenablage kopiert",
       "rgIndex": "RG Index",
       "pro": "Pro",
-      "eloHistory": "ELO Verlauf",
       "points": "{{score}} Pkt",
       "indexHidden": "{{name}} hält den Index privat.",
       "recordTitle": "Deine Spiele mit {{name}}",
@@ -1589,7 +1608,15 @@
       "losses": "Niederlagen",
       "playerzone": "Playerzone",
       "copyRgId": "RG-ID kopieren",
-      "noData": "{{name}} hat noch keine Statistiken."
+      "noData": "{{name}} hat noch keine Statistiken.",
+      "rankingOpen": "Rang Open",
+      "rankingWomen": "Rang Frauen",
+      "tier": "Stufe",
+      "rankOf": "#{{position}} von {{count}}",
+      "provisional": "Vorläufig",
+      "provisionalMatches_one": "Noch {{count}} Spiel bis zum Rang",
+      "provisionalMatches_other": "Noch {{count}} Spiele bis zum Rang",
+      "provisionalRecent": "Ein Spiel in den letzten 180 Tagen fehlt"
     },
     "avatarErrors": {
       "uploadFailed": "Fehler beim Hochladen des Bildes",
@@ -1665,7 +1692,15 @@
         "fetch_failed": "Playerzone nicht erreichbar",
         "unreadable": "Profilseite nicht lesbar",
         "internal": "Interner Fehler"
-      }
+      },
+      "womenGap": "Abstand Frauen-Index",
+      "womenGapLabel": "Abstand in Punkten",
+      "womenGapInvalid": "Bitte eine ganze Zahl von 0 bis 1000 eingeben.",
+      "womenGapDescription": "Frauen starten in der Hub-Wertung mit ihrem Frauen-Index minus diesem Abstand, Frauen ohne RG-Index mit ihrer Spielstärke minus diesem Abstand. Gemessen am 17.12.2026: 246 (7 Spielerinnen mit beiden Indizes).",
+      "womenGapConfirm": "Abstand auf {{gap}} setzen? Alle Spiele werden danach neu gewertet.",
+      "womenGapSaved": "Abstand gespeichert, alle Spiele sind neu gewertet.",
+      "womenGapError": "Abstand konnte nicht gespeichert werden: {{error}}",
+      "womenGapLoadError": "Abstand konnte nicht geladen werden"
     },
     "dashboard": {
       "title": "Admin Übersicht",
@@ -1792,7 +1827,11 @@
       "noneSelected": "Kein Benutzer ausgewählt",
       "noneSelectedDescription": "Wähle links einen Benutzer, um ihn zu bearbeiten.",
       "columnName": "Name",
-      "columnActivity": "Aktivität"
+      "columnActivity": "Aktivität",
+      "startLevel": "Spielstärke (Start der Hub-Wertung)",
+      "startLevelHint": "Zählt nur ohne RG-Index. Eine Änderung rechnet die Spiele neu.",
+      "startLevelSaved": "Spielstärke gespeichert.",
+      "startLevelError": "Spielstärke konnte nicht gespeichert werden: {{error}}"
     },
     "payments": {
       "searchPlaceholder": "Suche nach einem Nutzer",
@@ -1987,7 +2026,9 @@
       "toLogin": "Zum Login",
       "toResetPassword": "Passwort zurücksetzen",
       "rgIdLabel": "RG-ID (optional)",
-      "rgIdHint": "Für deine Bundesliga- und Playerzone-Daten. Die ersten drei Buchstaben deines Vornamens und deine Playerzone-Nummer."
+      "rgIdHint": "Für deine Bundesliga- und Playerzone-Daten. Die ersten drei Buchstaben deines Vornamens und deine Playerzone-Nummer.",
+      "startLevelLabel": "Spielstärke (optional)",
+      "startLevelHint": "Nur ohne RG-ID: deine Wertung startet bei dieser RG-Division. Du kannst sie später im Profil ändern."
     },
     "forgot": {
       "failed": "Zurücksetzen des Passworts fehlgeschlagen. Versuche es erneut!",

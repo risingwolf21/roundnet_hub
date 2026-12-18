@@ -1,6 +1,7 @@
 import { useGrants } from '@/features/auth/GrantsContext';
 import { Feature, Permission } from '@/generated/supabase-types';
 import { Has } from '@/hooks/useGrants';
+import { useCanSeeRanking } from '@/features/games/rankingAccess';
 import { queryClient } from '@/lib/queryClient';
 import { useGroups, useRequestedUsersPerGroup } from '@/tanstack/groups';
 import { useNewAnnouncements } from '@/tanstack/announcements';
@@ -75,6 +76,7 @@ const updateServiceWorkerWithTimeout = async (timeoutMs: number) => {
 
 /** Every place the app can navigate to, grouped as in the sidebar. The phone's "Mehr" panel shows the same list. */
 export function useNavCategories(): NavCategory[] {
+  const canSeeRanking = useCanSeeRanking();
   const { t } = useTranslation();
   const openJoinRequests = useOpenJoinRequests();
   const unreadNotifications = useUnreadNotifications();
@@ -194,14 +196,14 @@ export function useNavCategories(): NavCategory[] {
             feat: 'games'
           }
         },
-        {
+        ...(canSeeRanking ? [{
           title: t('navigation.leaderboard'),
           icon: <Trophy />,
           path: 'matches/leaderboard',
           permission: {
             feat: 'games'
           }
-        },
+        } satisfies NavItem] : []),
         {
           title: t('navigation.constellations'),
           icon: <Shuffle />,

@@ -10,6 +10,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle }
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { Feature } from '@/generated/supabase-types';
+import { useCanSeeRanking } from '@/features/games/rankingAccess';
 import { Has } from '@/hooks/useGrants';
 import { queryClient } from '@/lib/queryClient';
 import { cn } from '@/lib/utils';
@@ -344,6 +345,7 @@ const HomePage = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user } = useGrants();
+  const canSeeRanking = useCanSeeRanking();
   // eslint-disable-next-line @eslint-react/naming-convention/use-state
   const [now] = useState(() => new Date());
 
@@ -379,7 +381,7 @@ const HomePage = () => {
     { key: 'events', label: t('navigation.training'), path: '/training/list', icon: <Volleyball />, feat: 'events' },
     { key: 'groups', label: t('navigation.groups'), path: '/groups/list', icon: <Users /> },
     { key: 'games', label: t('navigation.matches'), path: '/matches/list', icon: <Swords />, feat: 'games' },
-    { key: 'leaderboard', label: t('navigation.leaderboard'), path: '/matches/leaderboard', icon: <Trophy />, feat: 'games' },
+    ...(canSeeRanking ? [{ key: 'leaderboard', label: t('navigation.leaderboard'), path: '/matches/leaderboard', icon: <Trophy />, feat: 'games' } as Tile] : []),
     { key: 'challenges', label: t('navigation.challenges'), path: '/challenges/list', icon: <Target />, feat: 'challenges' },
     { key: 'drinks-payments', label: t('browse.payment'), path: '/drinks/payments', icon: <Euro />, feat: 'drinks' },
     { key: 'costs', label: t('navigation.costs'), path: '/costs', icon: <Receipt />, feat: 'costs' },
