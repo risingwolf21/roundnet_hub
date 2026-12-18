@@ -47,6 +47,18 @@
           "title": "Eventliste zeigt nur Events der eigenen Gruppen"
         },
         {
+          "id": "events.noaccess.join",
+          "title": "Event-Link ohne Gruppe: Gruppe direkt beitreten und Event öffnen"
+        },
+        {
+          "id": "events.noaccess.request",
+          "title": "Event-Link ohne Gruppe: Beitritt anfragen, Anfrage bleibt sichtbar"
+        },
+        {
+          "id": "events.noaccess.hidden",
+          "title": "Event-Link einer versteckten Gruppe: Admin fragen"
+        },
+        {
           "id": "events.create",
           "title": "Einzelnes Event anlegen"
         },

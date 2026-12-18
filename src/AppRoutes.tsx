@@ -324,7 +324,7 @@ const createRouter = (user: UserWithGroups | null) =>
             {
               path: '/training',
               element: (
-                <Has feat={'events'} fallback={<Pages.FeatureLockedRouteElement />}>
+                <Has feat={'events'} fallback={<Pages.TrainingLocked />}>
                   <Outlet />
                 </Has>
               ),

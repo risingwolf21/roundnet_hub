@@ -170,6 +170,16 @@
     }
   },
   "events": {
+    "noAccess": {
+      "title": "Du bist nicht in der Gruppe „{{group}}“",
+      "description": "Dieses Event sehen nur Mitglieder der Gruppe. Tritt ihr bei, um zu sehen, wer kommt, und um zu- oder abzusagen.",
+      "join": "Gruppe beitreten",
+      "request": "Beitritt anfragen",
+      "requested": "Anfrage gesendet",
+      "requestedHint": "Du siehst das Event, sobald ein Admin dich annimmt.",
+      "askAdmin": "Dieser Gruppe kann man nicht selbst beitreten. Frag einen Admin der Gruppe, ob er dich aufnimmt.",
+      "viewGroup": "Gruppe ansehen"
+    },
     "upcoming": "Anstehende",
     "past": "Vergangene",
     "editEvent": "Event bearbeiten",
@@ -1247,10 +1257,8 @@
     "featureLocked": {
       "title": "Schade!",
       "subtitle": "Feature nicht freigeschaltet",
-      "description": "Diese Funktion ist in deinem aktuellen Account nicht aktiviert. Führe ein Upgrade durch, um das volle Potenzial zu nutzen.",
-      "upgrade": "Jetzt upgraden",
-      "later": "Später vielleicht",
-      "illustrationAlt": "Illustration: Feature gesperrt"
+      "description": "Diese Funktion ist für deine Gruppen nicht aktiviert. Wenn du sie brauchst, frag einen Admin deiner Gruppe.",
+      "home": "Zur Startseite"
     },
     "unauthorized": {
       "title": "Halt!",

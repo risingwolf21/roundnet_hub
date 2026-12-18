@@ -170,6 +170,16 @@
     }
   },
   "events": {
+    "noAccess": {
+      "title": "You're not in the group “{{group}}”",
+      "description": "Only members of this group can see this event. Join it to see who's coming and to answer.",
+      "join": "Join group",
+      "request": "Request to join",
+      "requested": "Request sent",
+      "requestedHint": "You'll see the event as soon as an admin accepts you.",
+      "askAdmin": "You can't join this group yourself. Ask an admin of the group to add you.",
+      "viewGroup": "View group"
+    },
     "upcoming": "Upcoming",
     "past": "Past",
     "editEvent": "Edit Event",
@@ -1247,10 +1257,8 @@
     "featureLocked": {
       "title": "Too bad!",
       "subtitle": "Feature not unlocked",
-      "description": "This feature isn't enabled for your current account. Upgrade to unlock its full potential.",
-      "upgrade": "Upgrade now",
-      "later": "Maybe later",
-      "illustrationAlt": "Feature locked illustration"
+      "description": "This feature isn't enabled for your groups. If you need it, ask an admin of your group.",
+      "home": "Go to home"
     },
     "unauthorized": {
       "title": "Stop!",
