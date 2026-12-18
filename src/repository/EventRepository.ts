@@ -477,7 +477,8 @@ export const EventRepository = {
     if (items.length > 0) {
       await supabase.from('event_bring_items').upsert(
         items.map((item, i) => ({
-          ...(item.id ? { id: item.id } : {}),
+          // Every row needs the same keys: a missing id in a mixed bulk upsert is sent as null, not the column default.
+          id: item.id || crypto.randomUUID(),
           event: eventId,
           name: item.name,
           required_qty: item.required_qty ?? 0,
