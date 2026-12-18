@@ -6,6 +6,7 @@ import {
   matchStats,
   pairKey,
   roundsFromGames,
+  validOpponents,
   type GenPlayer,
 } from '@/features/events/dialogs/constellationGenerator';
 
@@ -137,6 +138,66 @@ describe('generateRound', () => {
         : draw.matches.some((m) => m.some((t) => t.includes('p4') && t.includes('p9')));
       expect(together).toBe(true);
     }
+  });
+
+  const sameMatch = (draw: { matches: Match[] }, x: string, y: string) => draw.matches.find((m) => m.flat().includes(x) && m.flat().includes(y));
+  const sameTeam = (m: Match, x: string, y: string) => m.some((t) => t.includes(x) && t.includes(y));
+  const everyone = (draw: { matches: Match[]; bench: string[] }) => [...ids(draw.matches), ...draw.bench].sort();
+
+  test('fixed opponents play in the same match on opposite teams, or sit out together', () => {
+    for (const level of ['homogeneous', 'mixed'] as const) {
+      const ps = players(13);
+      const { history } = simulate(ps, 1, level);
+      for (let i = 0; i < 30; i++) {
+        const draw = generateRound({ players: ps, level, history, fixedOpponents: [['p0', 'p12'], ['p3', 'p5']] });
+        expect(everyone(draw)).toEqual(ps.map((p) => p.id).sort());
+        for (const [x, y] of [['p0', 'p12'], ['p3', 'p5']]) {
+          if (draw.bench.includes(x)) {
+            expect(draw.bench).toContain(y);
+            continue;
+          }
+          const m = sameMatch(draw, x, y);
+          expect(m, `${level}: ${x} vs ${y}`).toBeDefined();
+          expect(sameTeam(m!, x, y)).toBe(false);
+        }
+      }
+    }
+  });
+
+  test('fixed opponents work together with fixed teams', () => {
+    const ps = players(12);
+    for (let i = 0; i < 30; i++) {
+      const draw = generateRound({ players: ps, level: 'mixed', fixedTeams: [['p0', 'p1']], fixedOpponents: [['p0', 'p7']] });
+      expect(draw.bench).toEqual([]);
+      const m = sameMatch(draw, 'p0', 'p7')!;
+      expect(m.flat()).toContain('p1');
+      expect(sameTeam(m, 'p0', 'p1')).toBe(true);
+      expect(sameTeam(m, 'p0', 'p7')).toBe(false);
+    }
+  });
+
+  test('fixed groups that cannot fill the matches are broken up, nobody gets lost', () => {
+    // Groups of three, three and two cannot fill two matches: one is broken up instead of losing players.
+    const ps = players(8);
+    const draw = generateRound({
+      players: ps,
+      level: 'mixed',
+      fixedTeams: [['p0', 'p1'], ['p3', 'p4'], ['p6', 'p7']],
+      fixedOpponents: [['p0', 'p2'], ['p3', 'p5']],
+    });
+    expect(everyone(draw)).toEqual(ps.map((p) => p.id).sort());
+    expect(draw.matches).toHaveLength(2);
+  });
+
+  test('validOpponents drops impossible pairs', () => {
+    const teams: [string, string][] = [['a', 'b'], ['c', 'd']];
+    expect(validOpponents(teams, [['a', 'b']])).toEqual([]);
+    expect(validOpponents([], [['a', 'b'], ['a', 'c']])).toEqual([['a', 'b']]);
+    expect(validOpponents([], [['a', 'a']])).toEqual([]);
+    // a+b vs c+d is one match; e would make five.
+    expect(validOpponents(teams, [['a', 'c'], ['b', 'e']])).toEqual([['a', 'c']]);
+    expect(validOpponents(teams, [['a', 'c'], ['b', 'd']])).toEqual([['a', 'c'], ['b', 'd']]);
+    expect(validOpponents([], [['a', 'b']], new Set(['a']))).toEqual([]);
   });
 
   test('mixed teams pair one woman with one man when possible', () => {

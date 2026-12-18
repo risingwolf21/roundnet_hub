@@ -209,6 +209,30 @@ test.describe('Spiele', () => {
       .eq('created_by', ids.ME).is('event', null).neq('id', matchId || randomUUID())).data?.length).toBe(0);
   });
 
+  test('constellations with fixed opponents: the pair stays on opposite teams when reshuffled', { annotation: flow('events.constellations.rules') }, async ({ page }) => {
+    await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
+
+    await signIn(page, P.ME.email);
+    await page.goto('/constellations');
+    for (const name of ['Anna', 'Ben', 'Cleo', 'Dave']) await addGuest(page, name);
+    await expect(page.getByText('Netz 1')).toBeVisible();
+
+    // Anna and Ben always play against each other.
+    await page.getByRole('switch', { name: /Feste Gegner/ }).click();
+    await page.getByRole('combobox', { name: 'Spieler 1' }).click();
+    await page.getByRole('option', { name: 'Anna', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Spieler 2' }).click();
+    await page.getByRole('option', { name: 'Ben', exact: true }).click();
+    await page.getByRole('button', { name: 'Gegner hinzufügen' }).click();
+    await expect(page.getByText('1 Paar spielt immer gegeneinander')).toBeVisible();
+    const matches = page.getByRole('list', { name: 'Spiele' });
+    await expect(matches.getByText('Anna gegen Ben')).toBeVisible();
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole('button', { name: 'Neu mischen', exact: true }).click();
+      await expect(matches.getByText('Anna gegen Ben')).toBeVisible();
+    }
+  });
+
   test('on a phone the constellations buttons sit right above the tab bar @mobile', { annotation: flow('events.constellations.page') }, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'phone layout only');
     await grantUser(admin, ids.ME, { perms: ['constellations.use'] });

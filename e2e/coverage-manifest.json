@@ -120,6 +120,10 @@
           "title": "Konstellationen ohne Training (eigene Seite)"
         },
         {
+          "id": "events.constellations.rules",
+          "title": "Konstellationen: feste Gegner"
+        },
+        {
           "id": "events.constellations.guests",
           "title": "Gäste in Konstellationen (Spielstärke, Geschlecht, erneut auswählen)"
         },

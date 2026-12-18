@@ -46,26 +46,31 @@ is skipped for these pairs.
    the roster), in the training dialog until it is closed.
 7. No marker in the match cards. Note for later: Ø / Δ should become visible to admins only (not part
    of this change).
-8. Players without an index (level picker) can be adjusted too; the offset adds on top of the level.
+8. Players without an index keep their level picker (Anfänger / Mittel / Fortgeschritten) as the way to
+   set their planning strength; the offset field is only on players with an index.
 
 ### 3. Names
 
 1. Everywhere the board shows a player in a match, the bench or the fixed team / opponent lists, it shows
    the **full name**.
 2. A name longer than **16 characters** becomes first name + initial of the last name:
-   "Maximilian Weber" → "Maximilian W.". The initial is the first character of the whole last name:
+   "Maximilian Schneider" → "Maximilian S.". The initial is the first character of the whole last name:
    "Lena van der Berg" → "Lena v.".
 3. Names without a last name (e.g. typed-in guest "Tom") stay as they are.
 4. The player list (Spieler card) keeps the full name as today.
 5. Team names of saved matches (Spiele tab, "Anna/Ben") stay first names.
 
-## Screens (360 px)
+## Screens (built, 360 px)
 
-| Matches with full names, opponent badge | Regeln: Feste Gegner | Spieler: index for one player |
-| --- | --- | --- |
-| ![](01-matches-names.png) | ![](02-rules-opponents.png) | ![](03-rating-adjust.png) |
+| Matches: full names, "Maximilian S.", opponent badge | Regeln: Feste Gegner |
+| --- | --- |
+| ![](01-matches-names.png) | ![](02-rules-opponents.png) |
 
-Mockup source: [mockup.html](mockup.html).
+| Typing an adjustment for one player | Two players adjusted |
+| --- | --- |
+| ![](03-rating-adjust.png) | ![](04-rating-adjusted.png) |
+
+Mockup from the planning stage: [mockup.html](mockup.html).
 
 ## Steps
 

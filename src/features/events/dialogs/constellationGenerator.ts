@@ -24,6 +24,8 @@ export interface GenerateOptions {
   /** Players who must not sit out this round. */
   mustPlay?: string[];
   fixedTeams?: Team[];
+  /** Pairs who always play against each other: same match, opposite teams. */
+  fixedOpponents?: Team[];
   /** Matches kept as they are. */
   pinned?: Match[];
   /** Most matches at once (one per net, pinned ones included); everyone else sits out. Unset = no limit. */
@@ -85,8 +87,9 @@ export function generateRound(options: GenerateOptions): Draw {
   const free = options.players.map((p) => p.id).filter((id) => !inPinned.has(id));
   const freeSet = new Set(free);
   const fixedTeams = (options.fixedTeams ?? []).filter(([a, b]) => a !== b && freeSet.has(a) && freeSet.has(b));
-  const fixedOf = new Map<string, Team>();
-  fixedTeams.forEach((t) => t.forEach((p) => fixedOf.set(p, t)));
+  const fixedOpponents = validOpponents(fixedTeams, options.fixedOpponents ?? [], freeSet);
+  const blockOf = blocks(fixedTeams, fixedOpponents);
+  const blockList = [...new Set(blockOf.values())];
 
   // --- who sits out: players with the most games today first, never someone who must play if avoidable
   const benchCount = Math.max(free.length % 4, free.length - 4 * Math.max(0, maxCourts - pinned.length));
@@ -96,14 +99,16 @@ export function generateRound(options: GenerateOptions): Draw {
       .map((id) => ({ id, k: [must.has(id) ? 0 : 1, stats.games.get(id) ?? 0, random()] }))
       .sort((x, y) => y.k[0] - x.k[0] || y.k[1] - x.k[1] || y.k[2] - x.k[2])
       .map((x) => x.id);
-  const bench = order(free.filter((id) => !fixedOf.has(id))).slice(0, benchCount);
-  for (const team of [...fixedTeams].sort(() => random() - 0.5)) {
-    if (bench.length + 2 > benchCount) break;
-    bench.push(...team);
+  // Fixed teams and opponents sit out together; a group that does not fit keeps playing.
+  const bench = order(free.filter((id) => !blockOf.has(id))).slice(0, benchCount);
+  for (const block of [...blockList].sort(() => random() - 0.5)) {
+    if (bench.length + block.length <= benchCount) bench.push(...block);
   }
   const benchSet = new Set(bench);
   const playing = free.filter((id) => !benchSet.has(id));
   const playingFixed = fixedTeams.filter(([a]) => !benchSet.has(a));
+  const playingOpponents = fixedOpponents.filter(([a]) => !benchSet.has(a));
+  const playingBlocks = blockList.filter((b) => !benchSet.has(b[0]));
 
   const avg = (ids: string[]) => ids.reduce((s, id) => s + rating(id), 0) / ids.length;
   const ratings = playing.map(rating);
@@ -119,6 +124,9 @@ export function generateRound(options: GenerateOptions): Draw {
     return cost;
   };
 
+  // Fixed opponents meet every round on purpose, so repeating them costs nothing.
+  const opponentKeys = new Set(fixedOpponents.map((t) => pairKey(...t)));
+
   const matchCost = ([a, b]: Match) => {
     let cost = Math.abs(avg(a) - avg(b)) * W.balance + teamCost(a) + teamCost(b);
     if (level === 'homogeneous') {
@@ -126,11 +134,11 @@ export function generateRound(options: GenerateOptions): Draw {
       cost += (Math.max(...rs) - Math.min(...rs)) * W.spread;
     }
     if (genderMode === 'separate' && a.filter(isWoman).length !== b.filter(isWoman).length) cost += W.gender;
-    for (const x of a) for (const y of b) cost += (stats.opponents.get(pairKey(x, y)) ?? 0) * W.opponent;
+    for (const x of a) for (const y of b) if (!opponentKeys.has(pairKey(x, y))) cost += (stats.opponents.get(pairKey(x, y)) ?? 0) * W.opponent;
     return cost;
   };
 
-  /** Best of the three ways to split four players into two teams; fixed teams stay together. */
+  /** Best of the three ways to split four players into two teams; fixed teams stay together, fixed opponents apart. */
   const split = (g: string[]): { match: Match; cost: number } => {
     const [p, q, r, s] = g;
     const options: Match[] = [
@@ -138,8 +146,11 @@ export function generateRound(options: GenerateOptions): Draw {
       [[p, r], [q, s]],
       [[p, s], [q, r]],
     ];
-    const valid = options.filter((m) =>
-      playingFixed.every(([x, y]) => !g.includes(x) || m.some((t) => t.includes(x) && t.includes(y)))
+    const together = (m: Match, x: string, y: string) => m.some((t) => t.includes(x) && t.includes(y));
+    const valid = options.filter(
+      (m) =>
+        playingFixed.every(([x, y]) => !g.includes(x) || !g.includes(y) || together(m, x, y)) &&
+        playingOpponents.every(([x, y]) => !g.includes(x) || !g.includes(y) || !together(m, x, y))
     );
     return (valid.length ? valid : options)
       .map((match) => ({ match, cost: matchCost(match) }))
@@ -150,7 +161,7 @@ export function generateRound(options: GenerateOptions): Draw {
     const noise = level === 'homogeneous' ? random() * 0.9 * sd : 0;
     const keyOf = (ids: string[]) => (level === 'homogeneous' ? avg(ids) + (random() * 2 - 1) * noise : random());
     const singles: Unit[] = playing
-      .filter((id) => !fixedOf.has(id))
+      .filter((id) => !blockOf.has(id))
       .map((id) => ({ ids: [id], key: keyOf([id]), women: isWoman(id) ? 1 : 0 }))
       .sort((x, y) => y.key - x.key);
 
@@ -167,17 +178,23 @@ export function generateRound(options: GenerateOptions): Draw {
         while (men.length || women.length) seq.push(...men.splice(0, 2), ...women.splice(0, 2));
       }
     }
-    for (const team of playingFixed) {
-      const unit = { ids: [...team], key: keyOf(team), women: team.filter(isWoman).length };
+    for (const block of playingBlocks) {
+      const unit = { ids: [...block], key: keyOf(block), women: block.filter(isWoman).length };
       const at = seq.findIndex((u) => u.key < unit.key);
       seq.splice(at < 0 ? seq.length : at, 0, unit);
     }
 
-    // Fill groups of four in order; a fixed team that does not fit waits for the next group.
+    // Fill groups of four in order; a fixed group that does not fit waits for the next group.
     const groups: string[][] = [];
     let group: string[] = [];
     while (seq.length) {
       const i = seq.findIndex((u) => group.length + u.ids.length <= 4);
+      if (i < 0) {
+        // Only groups too big for the free places are left (e.g. two groups of three): break one up.
+        const [unit] = seq.splice(0, 1);
+        seq.unshift(...unit.ids.map((id) => ({ ids: [id], key: unit.key, women: isWoman(id) ? 1 : 0 })));
+        continue;
+      }
       group.push(...seq.splice(i, 1)[0].ids);
       if (group.length === 4) {
         groups.push(group);
@@ -186,7 +203,8 @@ export function generateRound(options: GenerateOptions): Draw {
     }
 
     const matches = groups.map(split);
-    return { matches: matches.map((m) => m.match), cost: matches.reduce((s, m) => s + m.cost, 0) };
+    // Players left over when fixed groups kept the bench short sit out after all.
+    return { matches: matches.map((m) => m.match), cost: matches.reduce((s, m) => s + m.cost, 0), leftover: group };
   };
 
   const drafts = Array.from({ length: playing.length >= 4 ? iterations : 1 }, draft);
@@ -194,7 +212,48 @@ export function generateRound(options: GenerateOptions): Draw {
   const good = drafts.filter((d) => d.cost <= best + 25 + best * 0.05);
   const pick = good[Math.floor(random() * good.length)];
 
-  return { matches: [...pinned, ...pick.matches], bench };
+  return { matches: [...pinned, ...pick.matches], bench: [...bench, ...pick.leftover] };
+}
+
+/**
+ * Fixed opponents that can be honoured: both players free, not a fixed team, at most one opponent each,
+ * and no chain of teams and opponents longer than one match (four players).
+ */
+export function validOpponents(fixedTeams: Team[], fixedOpponents: Team[], available?: Set<string>): Team[] {
+  const teamKeys = new Set(fixedTeams.map((t) => pairKey(...t)));
+  const used = new Set<string>();
+  const kept: Team[] = [];
+  for (const [a, b] of fixedOpponents) {
+    if (a === b || used.has(a) || used.has(b) || teamKeys.has(pairKey(a, b))) continue;
+    if (available && (!available.has(a) || !available.has(b))) continue;
+    if (blocks(fixedTeams, [...kept, [a, b]]).get(a)!.length > 4) continue;
+    kept.push([a, b]);
+    used.add(a).add(b);
+  }
+  return kept;
+}
+
+/** Players linked by fixed teams or fixed opponents, who must end up in the same match, by player. */
+function blocks(fixedTeams: Team[], fixedOpponents: Team[]): Map<string, string[]> {
+  const links = new Map<string, string[]>();
+  for (const [a, b] of [...fixedTeams, ...fixedOpponents]) {
+    links.set(a, [...(links.get(a) ?? []), b]);
+    links.set(b, [...(links.get(b) ?? []), a]);
+  }
+  const blockOf = new Map<string, string[]>();
+  for (const start of links.keys()) {
+    if (blockOf.has(start)) continue;
+    const block: string[] = [];
+    const todo = [start];
+    while (todo.length) {
+      const id = todo.pop()!;
+      if (block.includes(id)) continue;
+      block.push(id);
+      todo.push(...(links.get(id) ?? []));
+    }
+    block.forEach((id) => blockOf.set(id, block));
+  }
+  return blockOf;
 }
 
 /** Team average, and the difference between the two teams. */

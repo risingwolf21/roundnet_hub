@@ -15,6 +15,7 @@ vi.mock('@/repository/GamesRepository', async (importOriginal) => {
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), open: vi.fn() }) }));
 
 import { toast } from 'sonner';
+import { displayName } from '@/features/events/dialogs/ConstellationsBoard';
 import { ConstellationCreationDialog } from '@/features/events/dialogs/ConstellationsCreationDialog';
 import { playersOfUsersFilter, userIdOfPlayer } from '@/repository/GamesRepository';
 import type { EventsUserView, GamesTable } from '@/types/supabaseTypes';
@@ -80,6 +81,21 @@ describe('userIdOfPlayer', () => {
   });
 });
 
+describe('displayName', () => {
+  test('shows the full name up to 16 characters', () => {
+    expect(displayName('Anna Meyer')).toBe('Anna Meyer');
+    expect(displayName('Annabell Schmidt')).toBe('Annabell Schmidt');
+    expect(displayName('  Tom  ')).toBe('Tom');
+  });
+
+  test('longer names keep the first name and the initial of the last name', () => {
+    expect(displayName('Maximilian Weber')).toBe('Maximilian Weber');
+    expect(displayName('Maximilian Webers')).toBe('Maximilian W.');
+    expect(displayName('Lena van der Berg')).toBe('Lena v.');
+    expect(displayName('Bartholomäusschmidt')).toBe('Bartholomäusschmidt');
+  });
+});
+
 describe('playersOfUsersFilter', () => {
   test('matches players by linked_user_id or (legacy) player id', () => {
     expect(playersOfUsersFilter(['a', 'b'])).toBe('linked_user_id.in.(a,b),player.in.(a,b)');
@@ -118,6 +134,72 @@ describe('ConstellationCreationDialog', () => {
     expect(new Set([team_a.player_1, team_a.player_2, team_b.player_1, team_b.player_2]).size).toBe(4);
   });
 
+  test('a planning adjustment changes the shown index for the draw only, saving sends the real one', async () => {
+    renderDialog(USERS.slice(0, 4));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Index von Alice Legacy für die Planung anpassen' }));
+    // Only Alice gets a field.
+    expect(screen.getAllByRole('textbox')).toHaveLength(1);
+    const field = screen.getByRole('textbox', { name: 'Anpassung für Alice Legacy' });
+    fireEvent.change(field, { target: { value: '−50' } });
+    fireEvent.blur(field);
+
+    const players = within(screen.getByText('Spieler · 4/4').closest('section') as HTMLElement);
+    expect(players.getByText('1061')).toBeInTheDocument();
+    expect(players.getByText(/Index angepasst/)).toBeInTheDocument();
+    expect(players.getByText(/Index von 1 Spieler nur für die Auslosung angepasst/)).toBeInTheDocument();
+    // Averages of the drawn match use the planning index: (1061 + 1222 + 1000 + 1050) / 4 = 1083.
+    expect(screen.getByText(/Ø 1083/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
+    await waitFor(() => expect(repo.reportScores).toHaveBeenCalledTimes(1));
+    const [{ team_a, team_b }] = repo.reportScores.mock.calls[0];
+    const ratings = Object.fromEntries(
+      [team_a, team_b].flatMap((t) => [[t.player_1, t.player_1_rating], [t.player_2, t.player_2_rating]])
+    );
+    expect(ratings['u-1']).toBe(1111);
+  });
+
+  test('resetting the adjustment brings back the real index', async () => {
+    renderDialog(USERS.slice(0, 4));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Index von Bob Linked für die Planung anpassen' }));
+    const field = screen.getByRole('textbox', { name: 'Anpassung für Bob Linked' });
+    fireEvent.change(field, { target: { value: '+30' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(await screen.findByText('1252')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Index von Bob Linked für die Planung anpassen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Anpassung von Bob Linked zurücksetzen' }));
+    expect(screen.queryByText('1252')).toBeNull();
+    expect(screen.getByText('1222')).toBeInTheDocument();
+    expect(screen.queryByText(/Index angepasst/)).toBeNull();
+  });
+
+  test('fixed opponents land on opposite teams of the same match', async () => {
+    renderDialog(USERS.slice(0, 4));
+    await screen.findByText('Spieler · 4/4');
+
+    fireEvent.click(screen.getByRole('switch', { name: /Feste Gegner/ }));
+    expect(screen.getByText('Wähle zwei Spieler, die immer gegeneinander spielen')).toBeInTheDocument();
+    const pick = async (slot: number, name: string) => {
+      fireEvent.click(screen.getAllByRole('combobox', { name: `Spieler ${slot}` }).at(-1)!);
+      fireEvent.click(await screen.findByRole('option', { name }));
+    };
+    await pick(1, 'Alice Legacy');
+    await pick(2, 'Bob Linked');
+    fireEvent.click(screen.getByRole('button', { name: 'Gegner hinzufügen' }));
+
+    expect(await screen.findByText('Alice Legacy gegen Bob Linked')).toBeInTheDocument();
+    expect(screen.getByText('1 Paar spielt immer gegeneinander')).toBeInTheDocument();
+    const match = within(screen.getByRole('list', { name: 'Spiele' })).getByRole('listitem');
+    expect(within(match).getByText('Alice gegen Bob')).toBeInTheDocument();
+    // Both have their one opponent now, so they are no longer offered.
+    fireEvent.click(screen.getAllByRole('combobox', { name: 'Spieler 1' }).at(-1)!);
+    await screen.findByRole('option', { name: 'Carla C' });
+    expect(screen.queryByRole('option', { name: 'Alice Legacy' })).toBeNull();
+  });
+
   test('loads saved games as a round, and who sat out plays in the next one', async () => {
     const p = (id: string) => ({ player: id, display_name: null });
     repo.fetchGamesForEvent.mockResolvedValue([
@@ -128,7 +210,7 @@ describe('ConstellationCreationDialog', () => {
     expect(await screen.findByRole('radio', { name: 'Runde 1 ✓' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Runde 2 speichern' })).toBeInTheDocument();
     const matches = screen.getByRole('list', { name: 'Spiele' });
-    expect(within(matches).getByText('Eve')).toBeInTheDocument();
+    expect(within(matches).getByText('Eve E')).toBeInTheDocument();
   });
 
   test('guests who already played in this training come back into the list, attendees are not doubled', async () => {
