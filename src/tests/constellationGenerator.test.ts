@@ -154,10 +154,41 @@ describe('generateRound', () => {
     }
   });
 
-  test('an opponent pair with a player of a fixed team is ignored', () => {
+  test('a fixed team plays against the fixed opponent of one of its players', () => {
+    const ps = players(13);
+    for (let i = 0; i < 30; i++) {
+      const draw = generateRound({ players: ps, level: 'homogeneous', fixedTeams: [['p0', 'p1']], opponents: [['p0', 'p5']] });
+      expect(draw.bench).not.toContain('p0');
+      const match = draw.matches.find((m) => m.flat().includes('p0'))!;
+      expect(match.some((t) => t.includes('p0') && t.includes('p1'))).toBe(true);
+      expect(match.find((t) => !t.includes('p0'))).toContain('p5');
+    }
+  });
+
+  test('both players of a fixed team can have a fixed opponent', () => {
+    const ps = players(12);
+    for (let i = 0; i < 30; i++) {
+      const draw = generateRound({
+        players: ps,
+        level: 'mixed',
+        fixedTeams: [['p0', 'p1']],
+        opponents: [['p0', 'p5'], ['p6', 'p1']],
+      });
+      const match = draw.matches.find((m) => m.flat().includes('p0'))!;
+      expect(match.map((t) => [...t].sort())).toEqual(expect.arrayContaining([['p0', 'p1'], ['p5', 'p6']]));
+    }
+  });
+
+  test('an opponent pair inside one fixed team or across two fixed teams is ignored', () => {
     const ps = players(8);
-    const draw = generateRound({ players: ps, level: 'mixed', fixedTeams: [['p0', 'p1']], opponents: [['p0', 'p5']] });
+    const draw = generateRound({
+      players: ps,
+      level: 'mixed',
+      fixedTeams: [['p0', 'p1'], ['p2', 'p3']],
+      opponents: [['p0', 'p1'], ['p0', 'p2']],
+    });
     expect(draw.matches.some((m) => m.some((t) => t.includes('p0') && t.includes('p1')))).toBe(true);
+    expect(draw.matches.some((m) => m.some((t) => t.includes('p2') && t.includes('p3')))).toBe(true);
   });
 
   test('mixed teams pair one woman with one man when possible', () => {

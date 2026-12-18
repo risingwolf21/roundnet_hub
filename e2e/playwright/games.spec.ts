@@ -285,6 +285,40 @@ test.describe('Spiele', () => {
     }
   });
 
+  test('constellations: a fixed team plays against the fixed opponent of one of its players', { annotation: flow('events.constellations.opponents') }, async ({ page }) => {
+    await grantUser(admin, ids.ME, { perms: ['constellations.use'] });
+    await signIn(page, P.ME.email);
+    await page.goto('/constellations');
+    await page.evaluate(() => localStorage.removeItem('constellations.session'));
+    await page.reload();
+    for (const name of ['Sara', 'Tim', 'Uwe', 'Vera']) await addGuest(page, name);
+
+    await page.getByRole('switch', { name: 'Feste Teams' }).click();
+    await page.getByRole('combobox', { name: 'Spieler 1' }).click();
+    await page.getByRole('option', { name: 'Sara' }).click();
+    await page.getByRole('combobox', { name: 'Spieler 2' }).click();
+    await page.getByRole('option', { name: 'Tim' }).click();
+    await page.getByRole('button', { name: 'Team hinzufügen' }).click();
+
+    await page.getByRole('switch', { name: 'Gegner festlegen' }).click();
+    await page.getByRole('combobox', { name: 'Gegner 1' }).click();
+    await page.getByRole('option', { name: 'Sara' }).click();
+    // Her teammate can't be her opponent.
+    await page.getByRole('combobox', { name: 'Gegner 2' }).click();
+    await expect(page.getByRole('option', { name: 'Tim' })).toHaveCount(0);
+    await page.getByRole('option', { name: 'Uwe' }).click();
+    await page.getByRole('button', { name: 'Gegner hinzufügen' }).click();
+    await expect(page.getByText('Sara + Uwe')).toBeVisible();
+
+    const firstTeam = page.getByRole('list', { name: 'Spiele' }).getByRole('listitem').first().locator('.grid > div').first();
+    for (let i = 0; i < 4; i++) {
+      const team = await firstTeam.innerText();
+      expect(team.includes('Sara')).toBe(team.includes('Tim'));
+      expect(team.includes('Sara')).not.toBe(team.includes('Uwe'));
+      await page.getByRole('button', { name: 'Neu mischen', exact: true }).click();
+    }
+  });
+
   test('on a phone the constellations buttons sit right above the tab bar @mobile', { annotation: flow('events.constellations.page') }, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'phone layout only');
     await grantUser(admin, ids.ME, { perms: ['constellations.use'] });

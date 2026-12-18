@@ -132,7 +132,7 @@ describe('ConstellationCreationDialog', () => {
     expect(await screen.findByRole('radio', { name: 'Runde 1 ✓' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Runde 2 speichern' })).toBeInTheDocument();
     const matches = screen.getByRole('list', { name: 'Spiele' });
-    expect(within(matches).getByText('Eve')).toBeInTheDocument();
+    expect(within(matches).getByText('Eve E')).toBeInTheDocument();
   });
 
   test('guests who already played in this training come back into the list, attendees are not doubled', async () => {
