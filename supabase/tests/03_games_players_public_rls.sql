@@ -36,10 +36,10 @@ SELECT throws_like(
 SELECT lives_ok(
   format($$
   SELECT games.add_match_with_sets(
-    '%s', 1000,
-    '%s', 1000,
-    '%s', 1000,
-    '%s', 1000,
+    '%s', NULL,
+    '%s', NULL,
+    '%s', NULL,
+    '%s', NULL,
     '[{"team_a_score":15,"team_b_score":10}]'::json,
     NULL,
     '%s',
@@ -58,10 +58,10 @@ SELECT lives_ok(
 SELECT throws_like(
   format($$
   SELECT games.add_match_with_sets(
-    '%s', 1000,
-    '%s', 1000,
-    '%s', 1000,
-    '%s', 1000,
+    '%s', NULL,
+    '%s', NULL,
+    '%s', NULL,
+    '%s', NULL,
     '[{"team_a_score":15,"team_b_score":10}]'::json,
     NULL,
     '%s',

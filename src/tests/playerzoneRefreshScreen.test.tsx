@@ -2,10 +2,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { mutateAsync, confirm, refetch } = vi.hoisted(() => ({
+const { mutateAsync, confirm, refetch, grants, updateGap } = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
   confirm: vi.fn(),
   refetch: vi.fn(),
+  grants: { perms: [] as string[] },
+  updateGap: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
@@ -13,7 +15,18 @@ vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ confirm }) }));
-vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id: 'admin' } }) }));
+vi.mock('@/features/auth/GrantsContext', () => ({
+  useGrants: () => ({
+    user: { id: 'admin' },
+    loading: false,
+    hasPerm: (perm: string) => grants.perms.includes(perm),
+    hasFeat: () => true,
+  }),
+}));
+vi.mock('@/tanstack/games', () => ({
+  useWomenGap: () => ({ data: 250, isLoading: false, isError: false, refetch: vi.fn() }),
+  useUpdateWomenGap: () => ({ mutateAsync: updateGap, isPending: false }),
+}));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: ({ title }: { title?: string }) => <header>{title}</header> }));
 vi.mock('@/tanstack/player_data', () => ({
   usePlayerzoneStats: () => ({
@@ -30,6 +43,7 @@ import PlayerzoneRefreshScreen from '@/features/admin/PlayerzoneRefreshScreen';
 
 beforeEach(() => {
   vi.clearAllMocks();
+  grants.perms = [];
 });
 
 describe('PlayerzoneRefreshScreen', () => {
@@ -60,5 +74,26 @@ describe('PlayerzoneRefreshScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: /admin.playerzone.start/ }));
 
     expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
+  test('only games.admin sees the women gap; saving asks first because it replays every match', async () => {
+    const { unmount } = render(<PlayerzoneRefreshScreen />);
+    expect(screen.queryByText('admin.playerzone.womenGap')).not.toBeInTheDocument();
+    unmount();
+
+    grants.perms = ['games.admin'];
+    confirm.mockResolvedValue(true);
+    updateGap.mockResolvedValue(undefined);
+    render(<PlayerzoneRefreshScreen />);
+    const field = screen.getByLabelText('admin.playerzone.womenGapLabel');
+    expect(field).toHaveValue(250);
+    const save = screen.getByRole('button', { name: 'common.save' });
+    expect(save).toBeDisabled();
+
+    await userEvent.clear(field);
+    await userEvent.type(field, '240');
+    await userEvent.click(save);
+    await waitFor(() => expect(updateGap).toHaveBeenCalledWith(240));
+    expect(confirm).toHaveBeenCalledWith('admin.playerzone.womenGapConfirm');
   });
 });

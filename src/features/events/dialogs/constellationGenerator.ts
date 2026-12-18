@@ -24,6 +24,8 @@ export interface GenerateOptions {
   /** Players who must not sit out this round. */
   mustPlay?: string[];
   fixedTeams?: Team[];
+  /** Pairs who play against each other (same match, opposite teams) and never sit out. Ignored for players of a fixed team. */
+  opponents?: Team[];
   /** Matches kept as they are. */
   pinned?: Match[];
   /** Most matches at once (one per net, pinned ones included); everyone else sits out. Unset = no limit. */
@@ -62,7 +64,8 @@ export function historyStats(history: Match[][]) {
   return { partners, opponents, games, lastPartners };
 }
 
-type Unit = { ids: string[]; key: number; women: number };
+/** One player, a fixed team or an opponent pair, placed into a group of four together. */
+type Unit = { ids: string[]; key: number; women: number; kind: 'single' | 'fixed' | 'opponents' };
 
 export function generateRound(options: GenerateOptions): Draw {
   const {
@@ -87,6 +90,14 @@ export function generateRound(options: GenerateOptions): Draw {
   const fixedTeams = (options.fixedTeams ?? []).filter(([a, b]) => a !== b && freeSet.has(a) && freeSet.has(b));
   const fixedOf = new Map<string, Team>();
   fixedTeams.forEach((t) => t.forEach((p) => fixedOf.set(p, t)));
+  const opponents: Team[] = [];
+  const opponentOf = new Map<string, Team>();
+  for (const pair of options.opponents ?? []) {
+    const [a, b] = pair;
+    if (a === b || !freeSet.has(a) || !freeSet.has(b) || [a, b].some((p) => fixedOf.has(p) || opponentOf.has(p))) continue;
+    opponents.push(pair);
+    pair.forEach((p) => opponentOf.set(p, pair));
+  }
 
   // --- who sits out: players with the most games today first, never someone who must play if avoidable
   const benchCount = Math.max(free.length % 4, free.length - 4 * Math.max(0, maxCourts - pinned.length));
@@ -96,14 +107,16 @@ export function generateRound(options: GenerateOptions): Draw {
       .map((id) => ({ id, k: [must.has(id) ? 0 : 1, stats.games.get(id) ?? 0, random()] }))
       .sort((x, y) => y.k[0] - x.k[0] || y.k[1] - x.k[1] || y.k[2] - x.k[2])
       .map((x) => x.id);
-  const bench = order(free.filter((id) => !fixedOf.has(id))).slice(0, benchCount);
-  for (const team of [...fixedTeams].sort(() => random() - 0.5)) {
+  const bench = order(free.filter((id) => !fixedOf.has(id) && !opponentOf.has(id))).slice(0, benchCount);
+  // Opponent pairs only sit out when there is no other way.
+  for (const pair of [...[...fixedTeams].sort(() => random() - 0.5), ...[...opponents].sort(() => random() - 0.5)]) {
     if (bench.length + 2 > benchCount) break;
-    bench.push(...team);
+    bench.push(...pair);
   }
   const benchSet = new Set(bench);
   const playing = free.filter((id) => !benchSet.has(id));
   const playingFixed = fixedTeams.filter(([a]) => !benchSet.has(a));
+  const playingOpponents = opponents.filter(([a]) => !benchSet.has(a));
 
   const avg = (ids: string[]) => ids.reduce((s, id) => s + rating(id), 0) / ids.length;
   const ratings = playing.map(rating);
@@ -130,7 +143,7 @@ export function generateRound(options: GenerateOptions): Draw {
     return cost;
   };
 
-  /** Best of the three ways to split four players into two teams; fixed teams stay together. */
+  /** Best of the three ways to split four players into two teams; fixed teams stay together, opponents apart. */
   const split = (g: string[]): { match: Match; cost: number } => {
     const [p, q, r, s] = g;
     const options: Match[] = [
@@ -138,8 +151,11 @@ export function generateRound(options: GenerateOptions): Draw {
       [[p, r], [q, s]],
       [[p, s], [q, r]],
     ];
-    const valid = options.filter((m) =>
-      playingFixed.every(([x, y]) => !g.includes(x) || m.some((t) => t.includes(x) && t.includes(y)))
+    const together = (m: Match, x: string, y: string) => m.some((t) => t.includes(x) && t.includes(y));
+    const valid = options.filter(
+      (m) =>
+        playingFixed.every(([x, y]) => !g.includes(x) || together(m, x, y)) &&
+        playingOpponents.every(([x, y]) => !g.includes(x) || !together(m, x, y))
     );
     return (valid.length ? valid : options)
       .map((match) => ({ match, cost: matchCost(match) }))
@@ -150,8 +166,8 @@ export function generateRound(options: GenerateOptions): Draw {
     const noise = level === 'homogeneous' ? random() * 0.9 * sd : 0;
     const keyOf = (ids: string[]) => (level === 'homogeneous' ? avg(ids) + (random() * 2 - 1) * noise : random());
     const singles: Unit[] = playing
-      .filter((id) => !fixedOf.has(id))
-      .map((id) => ({ ids: [id], key: keyOf([id]), women: isWoman(id) ? 1 : 0 }))
+      .filter((id) => !fixedOf.has(id) && !opponentOf.has(id))
+      .map((id) => ({ ids: [id], key: keyOf([id]), women: isWoman(id) ? 1 : 0, kind: 'single' as const }))
       .sort((x, y) => y.key - x.key);
 
     let seq: Unit[];
@@ -167,21 +183,34 @@ export function generateRound(options: GenerateOptions): Draw {
         while (men.length || women.length) seq.push(...men.splice(0, 2), ...women.splice(0, 2));
       }
     }
-    for (const team of playingFixed) {
-      const unit = { ids: [...team], key: keyOf(team), women: team.filter(isWoman).length };
+    // Fixed teams and opponent pairs go into one group of four as a unit.
+    const pairs = [
+      ...playingFixed.map((team) => ({ team, kind: 'fixed' as const })),
+      ...playingOpponents.map((team) => ({ team, kind: 'opponents' as const })),
+    ];
+    for (const { team, kind } of pairs) {
+      const unit: Unit = { ids: [...team], key: keyOf(team), women: team.filter(isWoman).length, kind };
       const at = seq.findIndex((u) => u.key < unit.key);
       seq.splice(at < 0 ? seq.length : at, 0, unit);
     }
 
-    // Fill groups of four in order; a fixed team that does not fit waits for the next group.
+    // Fill groups of four in order; a pair that does not fit waits for the next group.
+    // A fixed team and an opponent pair can't share a group (the opponents would end up as one team).
     const groups: string[][] = [];
     let group: string[] = [];
+    let kinds = new Set<Unit['kind']>();
+    const clash = (u: Unit) => (u.kind === 'fixed' && kinds.has('opponents')) || (u.kind === 'opponents' && kinds.has('fixed'));
     while (seq.length) {
-      const i = seq.findIndex((u) => group.length + u.ids.length <= 4);
-      group.push(...seq.splice(i, 1)[0].ids);
+      const fits = (u: Unit) => group.length + u.ids.length <= 4;
+      let i = seq.findIndex((u) => fits(u) && !clash(u));
+      if (i < 0) i = seq.findIndex(fits);
+      const unit = seq.splice(i, 1)[0];
+      group.push(...unit.ids);
+      kinds.add(unit.kind);
       if (group.length === 4) {
         groups.push(group);
         group = [];
+        kinds = new Set();
       }
     }
 

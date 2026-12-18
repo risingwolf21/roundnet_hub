@@ -6,6 +6,7 @@ import { ScrollRestorer } from './components/ScrollRestorer';
 import { Megaphone, Swords, Trophy, Users } from 'lucide-react';
 
 import { Has } from './hooks/useGrants';
+import { RankingGate } from './features/games/rankingAccess';
 import { sentryCreateBrowserRouter } from './instrument';
 import { UserWithGroups } from './types/supabaseTypes';
 
@@ -324,7 +325,7 @@ const createRouter = (user: UserWithGroups | null) =>
             {
               path: '/training',
               element: (
-                <Has feat={'events'} fallback={<Pages.FeatureLockedRouteElement />}>
+                <Has feat={'events'} fallback={<Pages.TrainingLocked />}>
                   <Outlet />
                 </Has>
               ),
@@ -382,7 +383,11 @@ const createRouter = (user: UserWithGroups | null) =>
                 },
                 {
                   path: 'leaderboard',
-                  element: <Pages.Leaderboard />,
+                  element: (
+                    <RankingGate fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.Leaderboard />
+                    </RankingGate>
+                  ),
                 }
               ],
             },

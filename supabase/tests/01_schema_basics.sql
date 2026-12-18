@@ -27,8 +27,8 @@ SELECT
 SELECT
   has_table (
     'games',
-    'elo_calc_log',
-    'games.elo_calc_log exists'
+    'hub_index',
+    'games.hub_index exists'
   );
 
 -- Wichtige Views vorhanden?

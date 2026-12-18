@@ -7,22 +7,8 @@ import { GamesTableUpdate } from '../types/supabaseTypes';
 export const playerDataKeys = {
   all: ['player_data'] as const,
   player: (playerId: string) => [...playerDataKeys.all, playerId] as const,
-  eloHistory: (playerId: string) => [...playerDataKeys.player(playerId), 'elo_history'] as const,
   playerzoneStats: () => [...playerDataKeys.all, 'playerzone_stats'] as const,
 };
-
-export const useEloHistory = (user: User) =>
-  useQuery({
-    queryKey: playerDataKeys.eloHistory(user.id),
-    queryFn: () => PlayerDataRepository.fetchEloHistory(user.id),
-  });
-
-export const useEloHistoryForPlayer = (playerId: string) =>
-  useQuery({
-    queryKey: playerDataKeys.eloHistory(playerId),
-    queryFn: () => PlayerDataRepository.fetchEloHistory(playerId),
-    enabled: !!playerId,
-  });
 
 export const usePlayer = (user: User) =>
   useQuery<PlayerPublic | null>({

@@ -1,17 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { updatePlayer } = vi.hoisted(() => ({ updatePlayer: { mutate: vi.fn() } }));
+const { updatePlayer, ranking } = vi.hoisted(() => ({ updatePlayer: { mutate: vi.fn() }, ranking: { visible: true } }));
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/tanstack/player_data', () => ({
-  useEloHistory: () => ({ data: [] }),
   usePlayer: () => ({ data: null }),
   useUpdateIndexHidden: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdatePlayer: () => updatePlayer,
 }));
+vi.mock('@/features/games/rankingAccess', () => ({ useCanSeeRanking: () => ranking.visible }));
 vi.mock('@/tanstack/user', () => ({
   useUpdateAvatarFromPlayerMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
@@ -28,11 +28,13 @@ const playerData = {
   rg_id: 'TES1',
   gender: 'm',
   hide_rating: false,
-  effective_rating_cached: 1000,
+  ranking_category: 'open',
+  start_level: null,
 } as unknown as Parameters<typeof PlayerzoneTab>[0]['player_data'];
 
 beforeEach(() => {
   vi.clearAllMocks();
+  ranking.visible = true;
 });
 
 describe('PlayerzoneTab', () => {
@@ -96,5 +98,21 @@ describe('PlayerzoneTab', () => {
 
     expect(screen.queryByText('profile.playerzone.rgIdNotFound')).not.toBeInTheDocument();
     expect(screen.getByLabelText('profile.playerzone.rgIdLabel')).toHaveAttribute('aria-invalid', 'false');
+  });
+
+  test('the start level is only offered without an RG index', () => {
+    const { unmount } = render(<PlayerzoneTab user={user} player_data={playerData} />);
+    expect(screen.getByText('profile.playerzone.rankingCategory')).toBeInTheDocument();
+    expect(screen.queryByText('profile.playerzone.startLevel')).not.toBeInTheDocument();
+    unmount();
+
+    render(<PlayerzoneTab user={user} player_data={{ ...playerData!, rg_index: null }} />);
+    expect(screen.getByText('profile.playerzone.startLevel')).toBeInTheDocument();
+  });
+
+  test('the ranking category is only offered to people who see the ranking', () => {
+    ranking.visible = false;
+    render(<PlayerzoneTab user={user} player_data={playerData} />);
+    expect(screen.queryByText('profile.playerzone.rankingCategory')).not.toBeInTheDocument();
   });
 });

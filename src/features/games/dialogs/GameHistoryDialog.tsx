@@ -11,14 +11,15 @@ import { cn } from "@/lib/utils";
 import { sideBar } from "@/components/list/ListParts";
 import { SearchX } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { GameArrow } from "../RankingParts";
 
 type GameHistoryDialogProps = {
   player_id: string
   name: string
-  rating: string
+  rank: string
 }
 
-export const GameHistoryDialog = ({ payload: { player_id, name, rating }, open, onClose }: DialogProps<GameHistoryDialogProps>) => {
+export const GameHistoryDialog = ({ payload: { player_id, name, rank }, open, onClose }: DialogProps<GameHistoryDialogProps>) => {
   const { t } = useTranslation();
   const { data: games = [], isLoading, isFetching } = usePlayerMatches(player_id);
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ export const GameHistoryDialog = ({ payload: { player_id, name, rating }, open, 
       <DialogHeader className="p-4 pb-0">
         <DialogTitle className={"flex gap-2 items-center"}>
           {name}
-          <Badge>{rating}</Badge>
+          <Badge>{rank}</Badge>
         </DialogTitle>
       </DialogHeader>
       <div className="no-scrollbar overflow-y-auto px-4 flex flex-col gap-4 ">
@@ -54,8 +55,8 @@ export const GameHistoryDialog = ({ payload: { player_id, name, rating }, open, 
               }
             });
             const teamASetWins = sets.reduce((acc, curr) => acc + (curr.teamAWon ? 1 : -1), 0);
-            const elo_change = player_id === match.team_a_p1 || player_id === match.team_a_p2
-              ? Number(match.elo_change_a) : Number(match.elo_change_b);
+            const direction = player_id === match.team_a_p1 || player_id === match.team_a_p2
+              ? match.direction_a : match.direction_b;
 
             return <Item key={match.match_id} variant={"outline"} className={cn('p-1', sideBar(teamASetWins > 0 ? 'success' : teamASetWins < 0 ? 'error' : 'neutral'))} onClick={() => {
               onClose();
@@ -80,7 +81,7 @@ export const GameHistoryDialog = ({ payload: { player_id, name, rating }, open, 
                     </div>
                   </div>
                   <div className="flex-shrink flex flex-row h-full items-center">
-                    <Badge variant={elo_change > 0 ? "success" : "error"}>{elo_change}</Badge>
+                    <GameArrow value={direction} />
                   </div>
                   <div className='flex-shrink flex flex-row h-full items-center gap-2'>
                     {

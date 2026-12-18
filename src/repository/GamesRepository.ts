@@ -1,8 +1,17 @@
-import type { StartLevelIndexes } from '@/features/events/dialogs/startLevels';
+import type { StartLevel } from '@/features/games/startLevels';
 import { supabase } from '@/lib/supabase';
 import { GamesTable } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
 import { fetchSimpleUser } from './UserRepository';
+
+/** One side of a new match; the levels are only used when the match creates a guest. */
+export type MatchTeam = {
+  player_1: string;
+  player_1_level?: StartLevel | null;
+  player_2: string;
+  player_2_level?: StartLevel | null;
+  name: string;
+};
 
 export const fetchMatch = () =>
   supabase.schema('games').from('match').select(`
@@ -37,12 +46,6 @@ export const GamesRepository = {
     return result.data ?? [];
   },
 
-  /** Start index per level (25th / 50th / 75th percentile of the community's RG indexes) for players without an index. */
-  async fetchStartLevelIndexes(): Promise<StartLevelIndexes> {
-    const result = await supabase.schema('games').rpc('start_level_indexes').single().throwOnError();
-    return result.data;
-  },
-
   async fetchAvailablePlayers(): Promise<(PlayerWithSimpleUser | Player)[]> {
     const [{ data: simpleUsers }, { data: linkedPlayers }, { data: guestPlayers }] = await Promise.all([
       fetchSimpleUser(),
@@ -69,30 +72,20 @@ export const GamesRepository = {
 
   async reportScores(
     {
-      sets, team_a, team_b, event, created_by, rated, is_public, player_names, player_genders
+      sets, team_a, team_b, event, created_by, rated, is_public, player_names, player_genders, player_indexes
     }: {
       sets: { team_a_score: number; team_b_score: number }[],
-      team_a: {
-        player_1: string;
-        player_1_rating: number;
-        player_2: string;
-        player_2_rating: number;
-        name: string;
-      },
-      team_b: {
-        player_1: string;
-        player_1_rating: number;
-        player_2: string;
-        player_2_rating: number;
-        name: string;
-      },
+      team_a: MatchTeam,
+      team_b: MatchTeam,
       event?: string,
       created_by?: string,
       rated?: boolean,
       is_public?: boolean,
       player_names?: { [key: string]: string },
       /** Gender ('m' / 'w') of players the match creates, e.g. guests from constellations. */
-      player_genders?: { [key: string]: string }
+      player_genders?: { [key: string]: string },
+      /** Start index of new guests, typed in by people who build constellations (others are ignored). */
+      player_indexes?: { [key: string]: number }
     }
   ): Promise<PostgrestSingleResponse<string>> {
     return supabase
@@ -100,32 +93,56 @@ export const GamesRepository = {
       .rpc('add_match_with_sets', {
         match_sets: sets.map((x) => ({ team_a_score: x.team_a_score, team_b_score: x.team_b_score })),
         player_1a: team_a.player_1,
-        player_1a_rating: team_a.player_1_rating,
+        player_1a_level: team_a.player_1_level ?? null,
         player_2a: team_a.player_2,
-        player_2a_rating: team_a.player_2_rating,
+        player_2a_level: team_a.player_2_level ?? null,
         player_1b: team_b.player_1,
-        player_1b_rating: team_b.player_1_rating,
+        player_1b_level: team_b.player_1_level ?? null,
         player_2b: team_b.player_2,
-        player_2b_rating: team_b.player_2_rating,
+        player_2b_level: team_b.player_2_level ?? null,
         event,
         created_by,
         rated,
         is_public,
         player_names,
-        player_genders
+        player_genders,
+        player_indexes
       })
       .throwOnError();
   },
 
-  async fetchLeaderboard(minMatches: number) {
-    const result = await supabase
-      .schema('games')
-      .from('leaderboard')
-      .select('*')
-      .gte('matches_played', minMatches)
-      .order('rating', { ascending: false })
-      .throwOnError();
+  /** Rank of every player within their ranking category (Open/Women); the Hub index itself stays hidden. */
+  async fetchRanking() {
+    const result = await supabase.schema('games').rpc('ranking').throwOnError();
     return result.data ?? [];
+  },
+
+  /** The hidden Hub index, only for people who build constellations (checked in the database). */
+  async fetchHubIndexes(playerIds: string[]) {
+    if (playerIds.length === 0) return new Map<string, number>();
+    const result = await supabase.schema('games').rpc('hub_indexes', { p_players: playerIds }).throwOnError();
+    return new Map((result.data ?? []).map((x) => [x.player, Number(x.hub_index)]));
+  },
+
+  async adminSetStartLevel(playerId: string, level: StartLevel | null) {
+    await supabase.schema('games').rpc('admin_set_start_level', { p_player: playerId, p_level: level }).throwOnError();
+  },
+
+  /** Women RG index minus open RG index; women without an open index start this much lower. */
+  async fetchWomenGap() {
+    const result = await supabase.schema('games').from('elo_config').select('women_gap').eq('id', 1).single().throwOnError();
+    return Number(result.data.women_gap);
+  },
+
+  /** Rated matches a player needs for a rank (elo_config.ranked_matches). */
+  async fetchRankedMatches() {
+    const result = await supabase.schema('games').from('elo_config').select('ranked_matches').eq('id', 1).single().throwOnError();
+    return result.data.ranked_matches;
+  },
+
+  /** Only games.admin; replays the whole history in the database. */
+  async updateWomenGap(womenGap: number) {
+    await supabase.schema('games').from('elo_config').update({ women_gap: womenGap }).eq('id', 1).select('id').single().throwOnError();
   },
 
   async fetchMatchWithDetails(matchId: string) {
@@ -136,8 +153,7 @@ export const GamesRepository = {
       .select(`
         *,
         sets(*),
-        elo_calc_log(*),
-        elo_history!elo_history_match_fkey(*),
+        elo_history!elo_history_match_fkey(id, user, kind, direction),
         a_player_1_info: players!a_player_1(*),
         a_player_2_info: players!a_player_2(*),
         b_player_1_info: players!b_player_1(*),
@@ -203,20 +219,8 @@ export const GamesRepository = {
 
   async createMatchWithSets(params: {
     sets: { team_a_score: number; team_b_score: number }[];
-    team_a: {
-      player_1: string;
-      player_1_rating: number;
-      player_2: string;
-      player_2_rating: number;
-      name: string;
-    };
-    team_b: {
-      player_1: string;
-      player_1_rating: number;
-      player_2: string;
-      player_2_rating: number;
-      name: string;
-    };
+    team_a: MatchTeam;
+    team_b: MatchTeam;
     event?: string;
     rated: boolean;
     is_public: boolean;
@@ -229,13 +233,13 @@ export const GamesRepository = {
       .rpc('add_match_with_sets', {
         match_sets: params.sets.map((x) => ({ team_a_score: x.team_a_score, team_b_score: x.team_b_score })),
         player_1a: params.team_a.player_1,
-        player_1a_rating: params.team_a.player_1_rating,
+        player_1a_level: params.team_a.player_1_level ?? null,
         player_2a: params.team_a.player_2,
-        player_2a_rating: params.team_a.player_2_rating,
+        player_2a_level: params.team_a.player_2_level ?? null,
         player_1b: params.team_b.player_1,
-        player_1b_rating: params.team_b.player_1_rating,
+        player_1b_level: params.team_b.player_1_level ?? null,
         player_2b: params.team_b.player_2,
-        player_2b_rating: params.team_b.player_2_rating,
+        player_2b_level: params.team_b.player_2_level ?? null,
         event: params.event,
         rated: params.rated,
         is_public: params.is_public,

@@ -19,6 +19,10 @@
           "boundary": true
         },
         {
+          "id": "auth.signup.level",
+          "title": "Registrierung ohne RG-ID: Spielstärke wählen"
+        },
+        {
           "id": "auth.forgot",
           "title": "Passwort vergessen anfordern",
           "boundary": true
@@ -45,6 +49,18 @@
         {
           "id": "events.list",
           "title": "Eventliste zeigt nur Events der eigenen Gruppen"
+        },
+        {
+          "id": "events.noaccess.join",
+          "title": "Event-Link ohne Gruppe: Gruppe direkt beitreten und Event öffnen"
+        },
+        {
+          "id": "events.noaccess.request",
+          "title": "Event-Link ohne Gruppe: Beitritt anfragen, Anfrage bleibt sichtbar"
+        },
+        {
+          "id": "events.noaccess.hidden",
+          "title": "Event-Link einer versteckten Gruppe: Admin fragen"
         },
         {
           "id": "events.create",
@@ -109,7 +125,11 @@
         },
         {
           "id": "events.constellations.guests",
-          "title": "Gäste in Konstellationen (Spielstärke, Geschlecht, erneut auswählen)"
+          "title": "Gäste in Konstellationen (Index, Geschlecht, erneut auswählen)"
+        },
+        {
+          "id": "events.constellations.opponents",
+          "title": "Konstellationen: Index eintippen, Gegner festlegen"
         },
         {
           "id": "events.matches",
@@ -428,6 +448,10 @@
           "title": "Ergebnis melden"
         },
         {
+          "id": "games.report.guest",
+          "title": "Neuer Gastspieler mit Spielstärke beim Eintragen"
+        },
+        {
           "id": "games.sets",
           "title": "Sätze eines Spiels nachträglich korrigieren"
         },
@@ -437,7 +461,15 @@
         },
         {
           "id": "games.leaderboard",
-          "title": "Rangliste / ELO"
+          "title": "Rangliste (Open/Frauen, vorläufige Spieler) für Konstellationsrechte"
+        },
+        {
+          "id": "games.leaderboard.access",
+          "title": "Rangliste nur für Admins/Konstellationen, per app_config ranking_public für alle"
+        },
+        {
+          "id": "games.ranking",
+          "title": "Rang in der Kategorie ab 5 gewerteten Spielen"
         },
         {
           "id": "games.history",
@@ -535,6 +567,10 @@
           "id": "profile.playerzone",
           "title": "Playerzone verknüpfen",
           "boundary": true
+        },
+        {
+          "id": "profile.ranking",
+          "title": "Ranglisten-Kategorie und Spielstärke wählen"
         },
         {
           "id": "profile.playerzoneError",
@@ -652,6 +688,14 @@
         {
           "id": "admin.users",
           "title": "Benutzer verwalten"
+        },
+        {
+          "id": "admin.startLevel",
+          "title": "Spielstärke eines Mitglieds korrigieren (games.admin)"
+        },
+        {
+          "id": "admin.womenGap",
+          "title": "Abstand Frauen-Index ändern (games.admin)"
         },
         {
           "id": "admin.nav",

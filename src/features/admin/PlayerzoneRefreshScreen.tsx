@@ -8,11 +8,17 @@ import { useDialogs } from '@/contexts/DialogsProvider';
 import { PlayerzoneRefreshBatch } from '@/repository/PlayerDataRepository';
 import { usePlayerzoneStats, useRefreshPlayerzoneBatch } from '@/tanstack/player_data';
 import { captureException } from '@sentry/react';
-import { CircleCheck, RefreshCw, TriangleAlert } from 'lucide-react';
+import { CircleCheck, RefreshCw, TriangleAlert, Venus } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { FieldHint } from '@/features/events/dialogs/EventFormParts';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Has } from '@/hooks/useGrants';
+import { errorReason } from '@/lib/userError';
+import { useUpdateWomenGap, useWomenGap } from '@/tanstack/games';
 
 // Roughly one playerzone request plus the pause between requests per player (see fetch-player-info).
 const SECONDS_PER_PLAYER = 0.6;
@@ -26,6 +32,87 @@ type Run = {
   failed: PlayerzoneRefreshBatch['failed'];
   stopped: boolean;
   error: boolean;
+};
+
+/** The women gap of the Hub index: women start with their women index (or start level) minus this. */
+const WomenGapCard = () => {
+  const { t } = useTranslation();
+  const dialogs = useDialogs();
+  const gap = useWomenGap();
+  const update = useUpdateWomenGap();
+  const [value, setValue] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const current = value ?? (gap.data != null ? String(gap.data) : '');
+  const parsed = Number.parseInt(current, 10);
+  const valid = Number.isInteger(parsed) && parsed >= 0 && parsed <= 1000;
+  const changed = gap.data != null && parsed !== gap.data;
+
+  const save = async () => {
+    setSubmitted(true);
+    if (!valid || !changed) return;
+    if (!(await dialogs.confirm(t('admin.playerzone.womenGapConfirm', { gap: parsed })))) return;
+    update.mutateAsync(parsed).then(
+      () => {
+        setValue(null);
+        setSubmitted(false);
+        toast.success(t('admin.playerzone.womenGapSaved'));
+      },
+      (error) => toast.error(t('admin.playerzone.womenGapError', { error: errorReason(error) }))
+    );
+  };
+
+  return (
+    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+      <header className="flex items-center gap-2 text-sm font-semibold">
+        <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <Venus className="size-4" />
+        </span>
+        {t('admin.playerzone.womenGap')}
+      </header>
+      <p className="text-xs text-muted-foreground">{t('admin.playerzone.womenGapDescription')}</p>
+      {gap.isError ? (
+        <ListError
+          title={t('admin.playerzone.womenGapLoadError')}
+          description={t('admin.playerzone.statsErrorDescription')}
+          retryLabel={t('common.retry')}
+          onRetry={() => gap.refetch()}
+        />
+      ) : (
+        <form
+          noValidate
+          className="flex items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <Label htmlFor="women-gap">{t('admin.playerzone.womenGapLabel')}</Label>
+            <Input
+              id="women-gap"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={1000}
+              value={current}
+              disabled={gap.isLoading || update.isPending}
+              onChange={(e) => setValue(e.target.value)}
+              aria-invalid={submitted && !valid}
+              aria-describedby="women-gap-hint"
+            />
+            {submitted && !valid && (
+              <FieldHint error>
+                <span id="women-gap-hint">{t('admin.playerzone.womenGapInvalid')}</span>
+              </FieldHint>
+            )}
+          </div>
+          <Button type="submit" variant="outline" disabled={!changed || update.isPending}>
+            {t('common.save')}
+          </Button>
+        </form>
+      )}
+    </section>
+  );
 };
 
 /** Admin tool: reload RG-Index, avatar and Pro status of every player with an RG ID, batch by batch. */
@@ -142,6 +229,10 @@ const PlayerzoneRefreshScreen = () => {
             </>
           )}
         </section>
+
+        <Has perm="games.admin">
+          <WomenGapCard />
+        </Has>
 
         {/* Result of the last run */}
         {run && !run.running && (

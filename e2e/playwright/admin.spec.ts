@@ -23,7 +23,7 @@ test.describe('Administration', () => {
     for (const [k, u] of Object.entries({ BOSS, MEMBER })) ids[k] = await ensureUser(admin, u.email, u.name);
     await grantUser(admin, ids.BOSS, {
       feats: ['games'],
-      perms: ['drinks.confirm.payments', 'users.manage', 'games.admin.merge_accounts', 'admin.audit.view'],
+      perms: ['drinks.confirm.payments', 'users.manage', 'games.admin.merge_accounts', 'admin.audit.view', 'games.admin', 'playerzone.refresh'],
     });
     await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: false }).throwOnError();
     await admin.from('group_user_mapping').upsert([
@@ -56,6 +56,39 @@ test.describe('Administration', () => {
     await expect(page.getByText('Benutzer erfolgreich aktualisiert!')).toBeVisible();
     await expect.poll(async () => (await admin.from('user').select('displayName').eq('id', ids.MEMBER).single()).data?.displayName)
       .toBe(`Umbenannt ${stamp}`);
+  });
+
+  test('a games admin corrects a member\'s skill level', { annotation: flow('admin.startLevel') }, async ({ page }) => {
+    await signIn(page, BOSS.email);
+    await page.goto('/admin/users');
+    await page.getByText(MEMBER.name).first().click();
+    await page.getByRole('dialog').getByRole('combobox', { name: 'Spielstärke (Start der Hub-Wertung)' }).click();
+    await page.getByRole('option', { name: 'Contender' }).click();
+    await expect(page.getByText('Spielstärke gespeichert.')).toBeVisible();
+    await expect.poll(async () => (await admin.schema('games').from('players').select('start_level')
+      .eq('linked_user_id', ids.MEMBER).maybeSingle()).data?.start_level).toBe('contender');
+  });
+
+  test('the women gap only takes whole numbers and asks before replaying all games', { annotation: flow('admin.womenGap') }, async ({ page }) => {
+    await signIn(page, BOSS.email);
+    await page.goto('/admin/playerzone');
+    const form = page.locator('form', { has: page.locator('#women-gap') });
+    const field = form.getByLabel('Abstand in Punkten');
+    await expect(field).not.toHaveValue('');
+    const before = await field.inputValue();
+    await field.fill('5000');
+    await expect(field).toHaveAttribute('aria-invalid', 'false');
+    await form.getByRole('button', { name: 'Speichern' }).click();
+    await expect(form.getByText('Bitte eine ganze Zahl von 0 bis 1000 eingeben.')).toBeVisible();
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    // A valid value asks first; cancelling keeps the gap (saving would replay every game of the stack).
+    await field.fill(String(Number(before) + 10));
+    await form.getByRole('button', { name: 'Speichern' }).click();
+    const confirm = page.getByRole('dialog', { name: /Abstand auf \d+ setzen/ });
+    await confirm.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(confirm).toBeHidden();
+    await page.reload();
+    await expect(field).toHaveValue(before);
   });
 
   test('the change log shows who changed what and filters by person', { annotation: flow('admin.audit') }, async ({ page }) => {

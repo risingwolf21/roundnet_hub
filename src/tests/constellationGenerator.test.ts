@@ -139,6 +139,27 @@ describe('generateRound', () => {
     }
   });
 
+  test('opponent pairs play in the same match on opposite teams and never sit out', () => {
+    const ps = players(13);
+    const opponents: Match[0][] = [['p1', 'p7'], ['p3', 'p11']];
+    for (let i = 0; i < 30; i++) {
+      const draw = generateRound({ players: ps, level: 'homogeneous', opponents, fixedTeams: [['p4', 'p9']] });
+      for (const [x, y] of opponents) {
+        expect(draw.bench).not.toContain(x);
+        expect(draw.bench).not.toContain(y);
+        const match = draw.matches.find((m) => m.flat().includes(x))!;
+        expect(match.flat()).toContain(y);
+        expect(match.some((t) => t.includes(x) && t.includes(y))).toBe(false);
+      }
+    }
+  });
+
+  test('an opponent pair with a player of a fixed team is ignored', () => {
+    const ps = players(8);
+    const draw = generateRound({ players: ps, level: 'mixed', fixedTeams: [['p0', 'p1']], opponents: [['p0', 'p5']] });
+    expect(draw.matches.some((m) => m.some((t) => t.includes('p0') && t.includes('p1')))).toBe(true);
+  });
+
   test('mixed teams pair one woman with one man when possible', () => {
     const ps = players(16, 8);
     const draw = generateRound({ players: ps, level: 'homogeneous', genderMode: 'mixed' });

@@ -5,12 +5,13 @@ import { useGrants } from '@/features/auth/GrantsContext';
 import { useIsOffline } from '@/hooks/useIsOffline';
 import { cn } from '@/lib/utils';
 import { useUserTrophies } from '@/tanstack/challenge';
-import { usePlayerLeaderboardEntry, usePlayerMatches } from '@/tanstack/games';
-import { useEloHistoryForPlayer } from '@/tanstack/player_data';
+import { usePlayerMatches, usePlayerRankingEntry, useRankedMatches } from '@/tanstack/games';
+import { useCanSeeRanking } from '@/features/games/rankingAccess';
 import { useProfile } from '@/tanstack/user';
 import { getInitials } from '@/utils';
-import { AlertCircle, Copy, EyeOff, Medal, TrendingDown, TrendingUp, WifiOff } from 'lucide-react';
-import { useId, useMemo } from 'react';
+import { FormArrow, TierBadge } from '@/features/games/RankingParts';
+import { AlertCircle, Copy, EyeOff, Medal, WifiOff } from 'lucide-react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ListSectionHeader } from './list/ListParts';
@@ -26,8 +27,6 @@ import { Skeleton } from './ui/skeleton';
 type ProfilePayload = {
   userId: string;
 };
-
-type EloPoint = { new_rating: number; created_at: string };
 
 const StatTile = ({ label, value, extra }: { label: string; value: React.ReactNode; extra?: React.ReactNode }) => (
   <div className="flex flex-col items-center rounded-lg bg-muted px-2 py-3 text-center">
@@ -49,49 +48,6 @@ const SectionError = ({ label }: { label: string }) => {
   );
 };
 
-const EloSparkline = ({ history, positive }: { history: EloPoint[]; positive: boolean }) => {
-  const gradientId = useId();
-  if (history.length < 2) return null;
-
-  const ratings = history.map((d) => d.new_rating);
-  const min = Math.min(...ratings) - 2;
-  const max = Math.max(...ratings) + 2;
-  const range = max - min || 1;
-  const W = 240, H = 48;
-
-  const toX = (i: number) => (i / (ratings.length - 1)) * W;
-  const toY = (r: number) => H - ((r - min) / range) * H;
-
-  const linePoints = ratings.map((r, i) => `${toX(i)},${toY(r)}`).join(' ');
-  const areaPoints = `0,${H} ${linePoints} ${W},${H}`;
-
-  return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      className={cn('h-12 w-full', positive ? 'text-success' : 'text-destructive')}
-      preserveAspectRatio="none"
-      aria-hidden
-    >
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon points={areaPoints} fill={`url(#${gradientId})`} />
-      <polyline
-        points={linePoints}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-};
-
 export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<ProfilePayload, null>) => {
   const { t } = useTranslation();
   const isOffline = useIsOffline();
@@ -103,11 +59,13 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
 
   const { data: profile, isLoading: profileLoading, isError: profileError } = useProfile(userId);
   const { data: trophies = [], isLoading: trophiesLoading, isError: trophiesError } = useUserTrophies(userId);
-  const { data: leaderboardEntry, isLoading: leaderboardLoading } = usePlayerLeaderboardEntry(userId);
+  // Ranks follow the ranking rule (games.can_see_ranking).
+  const canSeeRanking = useCanSeeRanking();
+  const { data: rankingEntry, isLoading: rankingLoading } = usePlayerRankingEntry(userId, canSeeRanking);
+  const { data: rankedMatches = 5 } = useRankedMatches();
 
   const playerId = profile?.player?.player ?? '';
   const { data: playerMatches = [], isLoading: matchesLoading } = usePlayerMatches(playerId);
-  const { data: eloHistory = [], isLoading: eloLoading, isError: eloError } = useEloHistoryForPlayer(playerId);
 
   const player = profile?.player;
   const displayName = profile?.displayName ?? '';
@@ -132,24 +90,13 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
     return { wins, draws, losses: shared.length - wins - draws, total: shared.length, rate: Math.round((wins / shared.length) * 100) };
   }, [currentPlayerId, matchesLoading, playerMatches]);
 
-  const sortedEloHistory = useMemo(
-    () => [...eloHistory].sort((a, b) => a.created_at.localeCompare(b.created_at)),
-    [eloHistory]
-  );
-  const eloDelta = sortedEloHistory.length >= 2
-    ? sortedEloHistory[sortedEloHistory.length - 1].new_rating - sortedEloHistory[0].new_rating
-    : 0;
-
-  const trend = leaderboardEntry?.trend_30_days;
-
   const rankStyle: Record<number, { color: string; label: string }> = {
     1: { color: 'text-yellow-500', label: t('profile.dialog.place1') },
     2: { color: 'text-slate-400', label: t('profile.dialog.place2') },
     3: { color: 'text-amber-700', label: t('profile.dialog.place3') },
   };
 
-  const hasStats = !!leaderboardEntry?.position || (!indexHidden && !!player?.effective_rating_cached) ||
-    !!player?.matches_played || (isSelf && !!record);
+  const hasStats = !!rankingEntry || !!player?.matches_played || (isSelf && !!record);
 
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && onClose(null)}>
@@ -210,7 +157,7 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
           {profileError && <SectionError label={t('profile.dialog.playerData')} />}
 
           {/* Stats */}
-          {(profileLoading || leaderboardLoading) ? (
+          {(profileLoading || rankingLoading) ? (
             <div className="grid grid-cols-3 gap-2">
               <Skeleton className="h-[74px] rounded-lg" />
               <Skeleton className="h-[74px] rounded-lg" />
@@ -218,20 +165,25 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
             </div>
           ) : hasStats ? (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {!!leaderboardEntry?.position && (
+              {rankingEntry?.ranked && (
                 <StatTile
-                  label={t('profile.dialog.ranking')}
-                  value={`#${leaderboardEntry.position}`}
-                  extra={trend != null && trend !== 0 ? (
-                    <span className={cn('flex items-center gap-0.5 text-xs font-normal', trend > 0 ? 'text-success' : 'text-destructive')}>
-                      {trend > 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
-                      {Math.abs(trend).toFixed(0)}
-                    </span>
-                  ) : undefined}
+                  label={t(rankingEntry.category === 'women' ? 'profile.dialog.rankingWomen' : 'profile.dialog.rankingOpen')}
+                  value={t('profile.dialog.rankOf', { position: rankingEntry.position, count: rankingEntry.ranked_count })}
+                  extra={<FormArrow value={rankingEntry.form} />}
                 />
               )}
-              {!indexHidden && !!player?.effective_rating_cached && (
-                <StatTile label={t('profile.dialog.effectiveIndex')} value={player.effective_rating_cached.toFixed()} />
+              {rankingEntry && !rankingEntry.ranked && (
+                <StatTile
+                  label={
+                    rankingEntry.matches_played < rankedMatches
+                      ? t('profile.dialog.provisionalMatches', { count: rankedMatches - rankingEntry.matches_played })
+                      : t('profile.dialog.provisionalRecent')
+                  }
+                  value={t('profile.dialog.provisional')}
+                />
+              )}
+              {rankingEntry?.ranked && !!rankingEntry.tier && (
+                <StatTile label={t('profile.dialog.tier')} value={<TierBadge tier={rankingEntry.tier} className="text-sm" />} />
               )}
               {!!player?.matches_played && (
                 <StatTile label={t('profile.dialog.matchesPlayed')} value={player.matches_played.toFixed()} />
@@ -259,23 +211,6 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
               </div>
             </div>
           )}
-
-          {/* ELO history */}
-          {!indexHidden && (eloLoading ? (
-            <Skeleton className="h-[104px] w-full rounded-xl" />
-          ) : eloError ? (
-            <SectionError label={t('profile.dialog.eloHistory')} />
-          ) : sortedEloHistory.length >= 2 ? (
-            <div className="rounded-xl border bg-card p-4">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-sm font-semibold">{t('profile.dialog.eloHistory')}</span>
-                <span className={cn('text-sm font-medium tabular-nums', eloDelta >= 0 ? 'text-success' : 'text-destructive')}>
-                  {eloDelta >= 0 ? '+' : ''}{eloDelta.toFixed(0)}
-                </span>
-              </div>
-              <EloSparkline history={sortedEloHistory} positive={eloDelta >= 0} />
-            </div>
-          ) : null)}
 
           {/* Playerzone */}
           {!profileLoading && !profileError && (player?.rg_id || (!indexHidden && player?.rg_index)) && (

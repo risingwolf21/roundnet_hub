@@ -121,12 +121,6 @@ VALUES (
   tests.get_supabase_uid('test_admin')
 );
 
-INSERT INTO games.elo_calc_log (match, eff_team_a, eff_team_b, expected_a, expected_b, k_base, k_eff, category_a, category_b, upset_levels, upset_multiplier, outcome_a, sets_a, sets_b, points_a, points_b, a1_user, b1_user)
-VALUES (
-  '22222222-0000-0000-0000-000000000000', 1000, 1000, 0.5, 0.5, 32, 32, 'test', 'test', 0, 1, 1, 2, 0, 21, 10,
-  tests.get_supabase_uid('test_main_user'), 
-  tests.get_supabase_uid('test_guest_2')    
-);
 
 SELECT tests.authenticate_as('test_admin');
 
@@ -155,20 +149,9 @@ VALUES (
   tests.get_supabase_uid('test_guest_2') 
 );
 
--- Elo Log für Test 8 vorbereiten
-INSERT INTO games.elo_calc_log (
-  match, rated, outcome_a, sets_a, sets_b, points_a, points_b, 
-  eff_team_a, eff_team_b, expected_a, expected_b, k_base, k_eff, category_a, category_b, upset_levels, upset_multiplier,
-  a1_user, a2_user, b1_user, b2_user  -- <--- Alle Spieler-Slots befüllen
-)
-VALUES (
-  '33333333-3333-3333-3333-333333333333', true, 1, 2, 0, 21, 10,
-  1000, 1000, 0.5, 0.5, 32, 32, 'test', 'test', 0, 1,
-  tests.get_supabase_uid('test_guest_1'), 
-  tests.get_supabase_uid('test_partner'), 
-  tests.get_supabase_uid('test_admin'),
-  tests.get_supabase_uid('test_guest_2')
-);
+-- A played set, so the match has rating history for test 8
+INSERT INTO games.sets (match, set_number, team_a_score, team_b_score)
+VALUES ('33333333-3333-3333-3333-333333333333', 1, 21, 10);
 
 SELECT tests.authenticate_as('test_admin');
 
@@ -196,10 +179,10 @@ SELECT is(
 );
 
 -- TEST 8: Wurden die Logs aktualisiert?
-SELECT is(
-  (SELECT a1_user FROM games.elo_calc_log WHERE match = '33333333-3333-3333-3333-333333333333'),
-  tests.get_supabase_uid('test_main_user'),
-  'Datenkonsistenz: a1_user im Elo-Log wurde erfolgreich auf den Hauptnutzer aktualisiert'
+SELECT ok(
+  EXISTS (SELECT 1 FROM games.elo_history WHERE match = '33333333-3333-3333-3333-333333333333'
+            AND "user" = (SELECT player FROM games.players WHERE coalesce(linked_user_id, player) = tests.get_supabase_uid('test_main_user'))),
+  'Datenkonsistenz: die Index-Historie des Matches zeigt auf den Hauptnutzer'
 );
 
 -------------------------------------------------------------------------------

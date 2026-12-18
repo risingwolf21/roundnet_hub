@@ -136,6 +136,14 @@ export const useEvent = (eventId?: string) =>
     queryFn: () => EventRepository.fetchUserEvent(eventId!),
   });
 
+/** Lives under the event's key, so joining the group (which invalidates all events) refetches it. */
+export const useEventAccessInfo = (eventId?: string) =>
+  useQuery({
+    queryKey: [...eventKeys.event(eventId), 'access'] as const,
+    enabled: !!eventId,
+    queryFn: () => EventRepository.fetchEventAccessInfo(eventId!),
+  });
+
 /** Active series with their occurrences in [from, to) — the recurring-events overview. */
 export const useSeriesOverview = (from: Date, to: Date) =>
   useQuery({

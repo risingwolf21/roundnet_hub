@@ -13,8 +13,8 @@ VALUES (tests.get_supabase_uid('gpg_organizer'), 'perm', 'constellations.use');
 SELECT tests.authenticate_as('gpg_organizer');
 SELECT lives_ok($$
   SELECT games.add_match_with_sets(
-    'a0000000-0000-4000-8000-000000000001', 1315, 'a0000000-0000-4000-8000-000000000002', 1205,
-    'a0000000-0000-4000-8000-000000000003', 1205, 'a0000000-0000-4000-8000-000000000004', 1040,
+    'a0000000-0000-4000-8000-000000000001', 'advanced', 'a0000000-0000-4000-8000-000000000002', 'intermediate',
+    'a0000000-0000-4000-8000-000000000003', 'intermediate', 'a0000000-0000-4000-8000-000000000004', 'basic',
     '[]'::json,
     player_names => '{"a0000000-0000-4000-8000-000000000001":"Lena","a0000000-0000-4000-8000-000000000002":"Ben","a0000000-0000-4000-8000-000000000003":"Cleo","a0000000-0000-4000-8000-000000000004":"Dave"}'::json,
     player_genders => '{"a0000000-0000-4000-8000-000000000001":"w","a0000000-0000-4000-8000-000000000003":"w"}'::json
@@ -24,10 +24,11 @@ $$, 'a holder of constellations.use creates a match of new guests with their gen
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
 SELECT results_eq(
-  $$ SELECT display_name, gender, ka_index::int FROM games.players
-     WHERE player::text LIKE 'a0000000-0000-4000-8000-00000000000%' ORDER BY display_name $$,
-  $$ VALUES ('Ben', 'm', 1205), ('Cleo', 'w', 1205), ('Dave', 'm', 1040), ('Lena', 'w', 1315) $$,
-  'new guests get the picked gender (default m) and the start index of their level'
+  $$ SELECT p.display_name, p.gender, round(s.hub_index)::int FROM games.players p
+     JOIN games.hub_index s ON s.player = p.player
+     WHERE p.player::text LIKE 'a0000000-0000-4000-8000-00000000000%' ORDER BY p.display_name $$,
+  $$ VALUES ('Ben', 'm', 1100), ('Cleo', 'w', 850), ('Dave', 'm', 1000), ('Lena', 'w', 1000) $$,
+  'new guests get the picked gender (default m) and the start index of their level (minus the women gap)'
 );
 
 SELECT is(

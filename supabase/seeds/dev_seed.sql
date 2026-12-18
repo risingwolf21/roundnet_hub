@@ -152,7 +152,7 @@ BEGIN
   UPDATE games.players SET rg_id = 'GER90002', rg_index = 1380, gender = 'w' WHERE player = p_trainer;
   UPDATE games.players SET rg_id = 'GER90003', rg_index = 1300, gender = 'm' WHERE player = p_paul;
   UPDATE games.players SET rg_id = 'GER90004', rg_index = 1250, gender = 'w' WHERE player = p_pia;
-  UPDATE games.players SET gender = 'm' WHERE player = p_max;
+  UPDATE games.players SET gender = 'm', start_level = 'intermediate' WHERE player = p_max;
   UPDATE games.players SET gender = 'w' WHERE player = p_lena;
 
   ---------------------------------------------------------------------------

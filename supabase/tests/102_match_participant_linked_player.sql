@@ -11,8 +11,8 @@ CREATE TEMP TABLE _p (k text, uid uuid, player uuid) ON COMMIT DROP;
 GRANT SELECT ON _p TO PUBLIC;
 
 -- Make sure each test user has a linked player row with an id different from the user id.
-INSERT INTO games.players (linked_user_id, ka_index, display_name, matches_played, effective_rating_cached)
-SELECT tests.get_supabase_uid(k), 1000, k, 0, 1000
+INSERT INTO games.players (linked_user_id, display_name, matches_played)
+SELECT tests.get_supabase_uid(k), k, 0
 FROM unnest(array['user_1a', 'user_1b', 'user_1c', 'user_group_empty']) AS k
 WHERE NOT EXISTS (SELECT 1 FROM games.players p WHERE p.linked_user_id = tests.get_supabase_uid(k));
 
@@ -24,10 +24,10 @@ CREATE TEMP TABLE _m (id uuid) ON COMMIT DROP;
 GRANT SELECT ON _m TO PUBLIC;
 INSERT INTO _m
 SELECT games.add_match_with_sets(
-  (SELECT player FROM _p WHERE k = 'user_1a'), 1000,
-  (SELECT player FROM _p WHERE k = 'user_1b'), 1000,
-  (SELECT player FROM _p WHERE k = 'user_1c'), 1000,
-  (SELECT player FROM _p WHERE k = 'user_group_empty'), 1000,
+  (SELECT player FROM _p WHERE k = 'user_1a'), NULL,
+  (SELECT player FROM _p WHERE k = 'user_1b'), NULL,
+  (SELECT player FROM _p WHERE k = 'user_1c'), NULL,
+  (SELECT player FROM _p WHERE k = 'user_group_empty'), NULL,
   '[{"team_a_score": 21, "team_b_score": 17}]'::json
 );
 
