@@ -29,6 +29,8 @@ export type RosterPlayer = {
   name: string;
   /** The Hub index (named like the generator's input; also kept in sessions stored on the device). */
   rating: number;
+  /** The real Hub index, when the player has one; `rating` differs from it once changed for this session. */
+  hubIndex?: number;
   gender: string;
   /** No player data yet (starts at DEFAULT_START_INDEX); for a new guest, `rating` becomes their start index. */
   missing: boolean;
@@ -74,6 +76,16 @@ export const parseIndex = (text: string) => {
   return text.trim() !== '' && Number.isInteger(n) && n >= 0 && n <= MAX_INDEX ? n : null;
 };
 const firstName = (name: string) => name.split(' ')[0];
+/** Full name; over 16 characters first name + initial of the last name ("Lena van der Berg" → "Lena v."). */
+export const displayName = (name: string) => {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  return name.length > 16 && rest.length ? `${first} ${rest[0][0]}.` : name;
+};
+/** A pair can be fixed opponents unless both are in fixed teams (teammates included). */
+export const canBeOpponents = (a: string, b: string, fixedTeams: Team[]) => {
+  const teamed = new Set(fixedTeams.flat());
+  return a !== b && !(teamed.has(a) && teamed.has(b));
+};
 
 type ConstellationsBoardProps = {
   roster: RosterPlayer[];
@@ -126,7 +138,8 @@ export const ConstellationsBoard = ({
   const [saving, setSaving] = useState(false);
 
   const stats = useMemo(() => historyStats(history), [history]);
-  const nameOf = (id: string) => firstName(roster.find((p) => p.id === id)?.name ?? names?.get(id) ?? '?');
+  const fullNameOf = (id: string) => roster.find((p) => p.id === id)?.name ?? names?.get(id) ?? '?';
+  const nameOf = (id: string) => displayName(fullNameOf(id));
   const ratingOf = (id: string) => roster.find((p) => p.id === id)?.rating ?? 1000;
 
   /** Draws a new round from the given state; pinned matches stay as long as their players still play. */
@@ -226,9 +239,11 @@ export const ConstellationsBoard = ({
   const draftNumber = history.length + 1;
   const shown = viewedRound === null ? draw : { matches: history[viewedRound] ?? [], bench: [] };
   const isDraft = viewedRound === null;
-  // A player is in at most one fixed team or opponent pair.
+  // A player is in at most one fixed team and has at most one fixed opponent; fixed teams are made from players without either.
   const pairedIds = new Set([...settings.fixedTeams, ...settings.opponents].flat());
   const pairCandidates = active.filter((p) => !pairedIds.has(p.id));
+  const opponentIds = new Set(settings.opponents.flat());
+  const opponentCandidates = active.filter((p) => !opponentIds.has(p.id));
 
   return (
     <>
@@ -300,7 +315,7 @@ export const ConstellationsBoard = ({
                       {isPinned && <Badge variant='warning'>{t('events.constellations.pinned')}</Badge>}
                       {repeats.map((team) => (
                         <Badge key={pairKey(...team)} variant='warning' className='truncate'>
-                          {t('events.constellations.againTogether', { names: team.map(nameOf).join(' + ') })}
+                          {t('events.constellations.againTogether', { names: team.map((id) => firstName(fullNameOf(id))).join(' + ') })}
                         </Badge>
                       ))}
                       <span className='ml-auto shrink-0 tabular-nums'>{t('events.constellations.matchStats', { average, delta })}</span>
@@ -430,7 +445,8 @@ export const ConstellationsBoard = ({
                 >
                   <PairPicker
                     pairs={settings.opponents}
-                    candidates={pairCandidates}
+                    candidates={opponentCandidates}
+                    canPair={(a, b) => canBeOpponents(a, b, settings.fixedTeams)}
                     nameOf={nameOf}
                     labels={{ player: 'events.constellations.opponentPlayer', add: 'events.constellations.addOpponents', remove: 'events.constellations.removeOpponents' }}
                     onChange={(opponents) => patchSettings({ opponents })}
@@ -467,6 +483,9 @@ export const ConstellationsBoard = ({
                         </ItemDescription>
                       </ItemContent>
                       <ItemActions className='gap-2'>
+                        {p.hubIndex !== undefined && Math.round(p.rating) !== p.hubIndex && (
+                          <del className='text-sm text-muted-foreground tabular-nums'>{p.hubIndex}</del>
+                        )}
                         <IndexInput
                           value={p.rating}
                           label={t('events.constellations.indexOf', { name: p.name })}
@@ -566,11 +585,14 @@ const PairPicker = ({
   candidates,
   nameOf,
   labels,
+  canPair = () => true,
   onChange,
 }: {
   pairs: Team[];
   candidates: RosterPlayer[];
   nameOf: (id: string) => string;
+  /** Whether two players may form a pair; the other picker only offers those who may. */
+  canPair?: (a: string, b: string) => boolean;
   labels: { player: string; add: string; remove: string };
   onChange: (pairs: Team[]) => void;
 }) => {
@@ -604,7 +626,10 @@ const PairPicker = ({
             </SelectTrigger>
             <SelectContent>
               {candidates
-                .filter((p) => p.id !== pick[slot === 0 ? 1 : 0])
+                .filter((p) => {
+                  const other = pick[slot === 0 ? 1 : 0];
+                  return p.id !== other && (!other || canPair(p.id, other));
+                })
                 .map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -673,6 +698,7 @@ export const guestToRoster = (
   id: g.player,
   name: g.display_name ?? '',
   rating: hubIndexes.get(g.player) ?? DEFAULT_START_INDEX,
+  hubIndex: hubIndexes.get(g.player),
   gender: g.gender ?? 'm',
   missing: false,
   guest: true,
@@ -691,6 +717,7 @@ export async function fetchRoster(users: { id: string; name: string }[]): Promis
         id: p?.player ?? u.id,
         name: u.name,
         rating: (p && hubIndexes.get(p.player)) ?? DEFAULT_START_INDEX,
+        hubIndex: p && hubIndexes.get(p.player),
         gender: p?.gender ?? 'm',
         missing: !p,
         active: true,

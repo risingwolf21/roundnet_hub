@@ -24,7 +24,10 @@ export interface GenerateOptions {
   /** Players who must not sit out this round. */
   mustPlay?: string[];
   fixedTeams?: Team[];
-  /** Pairs who play against each other (same match, opposite teams) and never sit out. Ignored for players of a fixed team. */
+  /**
+   * Pairs who play against each other (same match, opposite teams) and never sit out. One of them may be in a
+   * fixed team (that team then plays against the other); a pair inside one or across two fixed teams is ignored.
+   */
   opponents?: Team[];
   /** Matches kept as they are. */
   pinned?: Match[];
@@ -64,7 +67,7 @@ export function historyStats(history: Match[][]) {
   return { partners, opponents, games, lastPartners };
 }
 
-/** One player, a fixed team or an opponent pair, placed into a group of four together. */
+/** One player, a fixed team (with its players' fixed opponents) or an opponent pair, placed into a group of four together. */
 type Unit = { ids: string[]; key: number; women: number; kind: 'single' | 'fixed' | 'opponents' };
 
 export function generateRound(options: GenerateOptions): Draw {
@@ -92,11 +95,27 @@ export function generateRound(options: GenerateOptions): Draw {
   fixedTeams.forEach((t) => t.forEach((p) => fixedOf.set(p, t)));
   const opponents: Team[] = [];
   const opponentOf = new Map<string, Team>();
+  // Players who go into a group together: a fixed team plus its players' opponents, or an opponent pair.
+  const groupOf = new Map<string, string[]>();
+  const fixedGroups: string[][] = fixedTeams.map((t) => [...t]);
+  fixedGroups.forEach((g) => g.forEach((p) => groupOf.set(p, g)));
+  const opponentGroups: string[][] = [];
   for (const pair of options.opponents ?? []) {
     const [a, b] = pair;
-    if (a === b || !freeSet.has(a) || !freeSet.has(b) || [a, b].some((p) => fixedOf.has(p) || opponentOf.has(p))) continue;
+    if (a === b || !freeSet.has(a) || !freeSet.has(b) || [a, b].some((p) => opponentOf.has(p))) continue;
+    if (fixedOf.has(a) && fixedOf.has(b)) continue;
     opponents.push(pair);
     pair.forEach((p) => opponentOf.set(p, pair));
+    const host = groupOf.get(a) ?? groupOf.get(b);
+    if (host) {
+      const other = host.includes(a) ? b : a;
+      host.push(other);
+      groupOf.set(other, host);
+    } else {
+      const g = [a, b];
+      opponentGroups.push(g);
+      g.forEach((p) => groupOf.set(p, g));
+    }
   }
 
   // --- who sits out: players with the most games today first, never someone who must play if avoidable
@@ -107,11 +126,13 @@ export function generateRound(options: GenerateOptions): Draw {
       .map((id) => ({ id, k: [must.has(id) ? 0 : 1, stats.games.get(id) ?? 0, random()] }))
       .sort((x, y) => y.k[0] - x.k[0] || y.k[1] - x.k[1] || y.k[2] - x.k[2])
       .map((x) => x.id);
-  const bench = order(free.filter((id) => !fixedOf.has(id) && !opponentOf.has(id))).slice(0, benchCount);
-  // Opponent pairs only sit out when there is no other way.
-  for (const pair of [...[...fixedTeams].sort(() => random() - 0.5), ...[...opponents].sort(() => random() - 0.5)]) {
-    if (bench.length + 2 > benchCount) break;
-    bench.push(...pair);
+  const bench = order(free.filter((id) => !groupOf.has(id))).slice(0, benchCount);
+  // Fixed teams sit out together; opponent pairs only when there is no other way.
+  const shuffled = (gs: string[][]) => [...gs].sort(() => random() - 0.5);
+  const fixedTeamsOnly = fixedGroups.filter((g) => g.length === 2);
+  const withOpponents = fixedGroups.filter((g) => g.length > 2);
+  for (const g of [...shuffled(fixedTeamsOnly), ...shuffled(opponentGroups), ...shuffled(withOpponents)]) {
+    if (bench.length + g.length <= benchCount) bench.push(...g);
   }
   const benchSet = new Set(bench);
   const playing = free.filter((id) => !benchSet.has(id));
@@ -166,7 +187,7 @@ export function generateRound(options: GenerateOptions): Draw {
     const noise = level === 'homogeneous' ? random() * 0.9 * sd : 0;
     const keyOf = (ids: string[]) => (level === 'homogeneous' ? avg(ids) + (random() * 2 - 1) * noise : random());
     const singles: Unit[] = playing
-      .filter((id) => !fixedOf.has(id) && !opponentOf.has(id))
+      .filter((id) => !groupOf.has(id))
       .map((id) => ({ ids: [id], key: keyOf([id]), women: isWoman(id) ? 1 : 0, kind: 'single' as const }))
       .sort((x, y) => y.key - x.key);
 
@@ -183,10 +204,10 @@ export function generateRound(options: GenerateOptions): Draw {
         while (men.length || women.length) seq.push(...men.splice(0, 2), ...women.splice(0, 2));
       }
     }
-    // Fixed teams and opponent pairs go into one group of four as a unit.
+    // Fixed teams (with their opponents) and opponent pairs go into one group of four as a unit.
     const pairs = [
-      ...playingFixed.map((team) => ({ team, kind: 'fixed' as const })),
-      ...playingOpponents.map((team) => ({ team, kind: 'opponents' as const })),
+      ...fixedGroups.filter(([a]) => !benchSet.has(a)).map((team) => ({ team, kind: 'fixed' as const })),
+      ...opponentGroups.filter(([a]) => !benchSet.has(a)).map((team) => ({ team, kind: 'opponents' as const })),
     ];
     for (const { team, kind } of pairs) {
       const unit: Unit = { ids: [...team], key: keyOf(team), women: team.filter(isWoman).length, kind };
