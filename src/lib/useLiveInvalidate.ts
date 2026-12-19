@@ -10,6 +10,15 @@ import { useEffect, useId } from 'react';
  */
 export type LiveTable = { schema?: 'public' | 'games'; table: string; filter?: string; allDeletes?: boolean };
 
+/** Realtime accepts at most 100 values in an `in` filter. */
+export const MAX_IN_FILTER_VALUES = 100;
+
+/** Live updates for the sets (scores) of the given matches only; none when there are no matches. */
+export const liveSetsOf = (matchIds: string[]): LiveTable[] =>
+  matchIds.length === 0
+    ? []
+    : [{ schema: 'games', table: 'sets', filter: `match=in.(${matchIds.slice(0, MAX_IN_FILTER_VALUES).join(',')})`, allDeletes: true }];
+
 /**
  * Keeps queries live: any change to the given tables (Supabase Realtime, Postgres Changes) invalidates
  * the given query keys, so they refetch in the background. Payloads are never rendered, because
