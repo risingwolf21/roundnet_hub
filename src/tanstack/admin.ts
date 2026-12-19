@@ -49,7 +49,7 @@ export const useAdminAnalytics = (
   }
 });
 
-export const useAnalyticsTableOptions = (table: string, labelField: string = 'name') =>
+export const useAnalyticsTableOptions = (table: Parameters<typeof AdminUsersRepository.fetchTableOptions>[0], labelField: string = 'name') =>
   useQuery({
     queryKey: adminKeys.tableOptions(table),
     queryFn: () => AdminUsersRepository.fetchTableOptions(table, labelField),

@@ -3,7 +3,13 @@ import { Database, Tables } from '@/types/supabase-generated.types';
 import { FullPayment, UserWithGroups } from '@/types/supabaseTypes';
 import { FunctionsHttpError, PostgrestSingleResponse } from '@supabase/supabase-js';
 
-export type RpcName = keyof Database['public']['Functions'];
+/** The admin analytics reports (see AdminAnalytics.tsx). */
+export type RpcName =
+  | 'admin_analytics_attendance_ranking'
+  | 'admin_analytics_drinks_ranking'
+  | 'admin_analytics_trainer_ranking'
+  | 'admin_analytics_trainings_without_trainer'
+  | 'admin_challenge_zero_points_candidates';
 export type PushDevice = Database['public']['Functions']['admin_user_push_devices']['Returns'][number];
 export type AuditEntry = Database['public']['Functions']['admin_audit_log']['Returns'][number];
 export type AuditFilter = { importantOnly: boolean; person?: string; personRole: 'subject' | 'actor' };
@@ -144,13 +150,13 @@ export const AdminUsersRepository = {
     const cleanParams = Object.fromEntries(
       Object.entries(params).filter(([_, v]) => v !== null && v !== undefined && v !== '')
     );
-    const { data, error } = await supabase.rpc(rpc as any, cleanParams as any);
+    const { data, error } = await supabase.rpc(rpc, cleanParams as Database['public']['Functions'][RpcName]['Args']);
     if (error) throw error;
     return data as any[];
   },
 
-  async fetchTableOptions(table: string, labelField: string = 'name') {
-    const { data, error } = await supabase.from(table as any).select(`id, ${labelField}`).limit(100);
+  async fetchTableOptions(table: keyof Database['public']['Tables'], labelField: string = 'name') {
+    const { data, error } = await supabase.from(table).select(`id, ${labelField}`).limit(100);
     if (error) throw error;
     return (data as any) || [];
   },
