@@ -15,7 +15,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { errorReason } from '@/lib/userError';
-import { StartLevel } from "@/features/games/startLevels";
+import { StartLevel } from "@/lib/startLevels";
 import { StartLevelSelect } from "@/features/games/StartLevelSelect";
 import { useCanSeeRanking } from "@/features/games/rankingAccess";
 

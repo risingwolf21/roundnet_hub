@@ -13,7 +13,7 @@ import { captureException } from '@sentry/react';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { StartLevel } from '@/features/games/startLevels';
+import { StartLevel } from '@/lib/startLevels';
 import { StartLevelSelect } from '@/features/games/StartLevelSelect';
 import { Has } from '@/hooks/useGrants';
 import { errorReason } from '@/lib/userError';

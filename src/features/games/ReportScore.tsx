@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
 import { userErrorMessage } from '@/lib/userError';
-import { StartLevel } from './startLevels';
+import { StartLevel } from '@/lib/startLevels';
 import { StartLevelSelect } from './StartLevelSelect';
 
 type Props = {

@@ -1,4 +1,4 @@
-import type { StartLevel } from '@/features/games/startLevels';
+import type { StartLevel } from '@/lib/startLevels';
 import { supabase } from '@/lib/supabase';
 import { GamesTable } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';

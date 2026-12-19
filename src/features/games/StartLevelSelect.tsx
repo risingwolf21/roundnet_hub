@@ -1,6 +1,6 @@
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTranslation } from 'react-i18next';
-import { START_LEVELS, StartLevel } from './startLevels';
+import { START_LEVELS, StartLevel } from '@/lib/startLevels';
 
 /** RG division picker with a "no division" option (null). Used at sign-up, in the profile, by admins and for guests. */
 export const StartLevelSelect = ({

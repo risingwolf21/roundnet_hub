@@ -1,6 +1,6 @@
 import { queryClient } from '@/lib/queryClient';
 import { liveSetsOf, MAX_IN_FILTER_VALUES, useLiveInvalidate } from '@/lib/useLiveInvalidate';
-import { StartLevel } from '@/features/games/startLevels';
+import { StartLevel } from '@/lib/startLevels';
 import { GamesRepository, MatchTeam } from '@/repository/GamesRepository';
 import { GamesTable, UserWithGroups } from '@/types/supabaseTypes';
 import { formatDateToDatabase } from '@/utils';
