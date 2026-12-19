@@ -12,9 +12,8 @@ import { GamesRepository } from '@/repository/GamesRepository';
 import { Tables, TablesInsert, TablesUpdate } from '@/types/supabase-generated.types';
 import { EventsUserView, FullAttendance, FullComment } from '@/types/supabaseTypes';
 import { formatDateFromDatabaseNotNull, formatDateToDatabase } from '@/utils';
-import { captureException } from '@sentry/react';
 import { onlineManager, queryOptions, useMutation, useQuery } from '@tanstack/react-query';
-import { format, isBefore } from 'date-fns';
+import { isBefore } from 'date-fns';
 
 export const eventKeys = {
   all: ['events'] as const,
@@ -307,14 +306,7 @@ export const useUpsetBringPledges = () => {
       }
       return { previousBringOverview, previousFullPledges };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpsertBringPledges', scope: 'events' },
-      });
+    onError: (_error, variables, context) => {
       if (context?.previousBringOverview) {
         queryClient.setQueryData(eventKeys.eventBringOverview(variables.event), context.previousBringOverview);
       }
@@ -384,16 +376,6 @@ export const useUpdateAttendanceMutation = () => {
       // A trial member's limit or a closed event is a rule, not a bug: explain it, don't report it.
       const trialError = trialAttendanceError(error);
       if (trialError) toast.error(trialError);
-      else captureException(error, {
-        extra: {
-          event: variables.event.id,
-          eventDate: format(variables.event.startingDateTime, 'dd.MM.yyyy HH:mm'),
-          error,
-          userId: variables.user.id,
-          userName: variables.user.name,
-        },
-        tags: { type: 'UpdateEventAttendance', scope: 'events' },
-      });
       if (!context) return;
       restoreEventLists(context.previousLists);
       if (context.previousEvent !== undefined) {
@@ -463,18 +445,7 @@ export const useAddCommentMutation = (user: User) => {
 
       return { previousComments, eventId: event.id };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          event: variables.event.id,
-          eventDate: format(variables.event.startingDateTime, 'dd.MM.yyyy HH:mm'),
-          error,
-          comment: variables.comment,
-          userId: user.id,
-          userName: user.name,
-        },
-        tags: { type: 'AddEventComment', scope: 'events' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousComments) {
         queryClient.setQueryData(eventKeys.eventComments(context.eventId), context.previousComments);
       }
@@ -504,15 +475,7 @@ export const useCancelTrainingMutation = () => {
 
       return { previousLists, previousEvent, event };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          event: variables.event.id,
-          eventDate: format(variables.event.startingDateTime, 'dd.MM.yyyy HH:mm'),
-          error,
-        },
-        tags: { type: 'CancelEvent', scope: 'events' },
-      });
+    onError: (_error, _variables, context) => {
       if (!context) return;
       restoreEventLists(context.previousLists);
       if (context.previousEvent !== undefined) {
@@ -550,17 +513,7 @@ export const useDeleteTrainingMutation = () => {
 
       return { previousLists, event };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          event: variables.event.id,
-          eventDate: format(variables.event.startingDateTime, 'dd.MM.yyyy HH:mm'),
-          userId: variables.currentUser.id,
-          userName: variables.currentUser.name,
-          error,
-        },
-        tags: { type: 'DeleteEvent', scope: 'events' },
-      });
+    onError: (_error, _variables, context) => {
       if (context) restoreEventLists(context.previousLists);
     },
 
@@ -585,15 +538,6 @@ export const useInsertEventMutation = () => {
     },
     // No optimistic insert: the server assigns the id and decides visibility (RLS), so wait for the
     // refetch instead of showing (and persisting) a placeholder that may disappear later.
-    onError: (err, _vars) => {
-      captureException(err, {
-        extra: {
-          ..._vars,
-          error: err,
-        },
-        tags: { type: 'InsertEvent', scope: 'events' },
-      });
-    },
     onSettled: () => invalidateEvents(),
   });
 };
@@ -637,14 +581,7 @@ export const useUpdateSingleMutation = () => {
 
       return { previousLists, previousEvent };
     },
-    onError: (err, _vars, context) => {
-      captureException(err, {
-        extra: {
-          ..._vars,
-          error: err,
-        },
-        tags: { type: 'UpdateSingleEvent', scope: 'events' },
-      });
+    onError: (_err, _vars, context) => {
       if (!context) return;
       restoreEventLists(context.previousLists);
       if (context.previousEvent !== undefined) {
@@ -699,14 +636,7 @@ export const useUpdateRecurrenceMutation = () => {
 
       return { previousLists };
     },
-    onError: (err, _vars, context) => {
-      captureException(err, {
-        extra: {
-          ..._vars,
-          error: err,
-        },
-        tags: { type: 'UpdateEventRecurrence', scope: 'events' },
-      });
+    onError: (_err, _vars, context) => {
       if (context) restoreEventLists(context.previousLists);
     },
     onSettled: () => invalidateEvents(),

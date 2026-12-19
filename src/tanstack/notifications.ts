@@ -2,7 +2,6 @@ import { queryClient } from '@/lib/queryClient';
 import { NotificationsRepository } from '@/repository/NotificationsRepository';
 import { Tables } from '@/types/helpers';
 import { formatDateToDatabase } from '@/utils';
-import { captureException } from '@sentry/react';
 import { queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 import { Notification } from 'types/supabase';
 
@@ -89,14 +88,7 @@ export const useDismissNotification = () =>
 
       return snapshot;
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'DismissNotification', scope: 'notifications' },
-      });
+    onError: (_error, _variables, context) => {
       restoreSnapshot(context);
     },
     onSettled: () => {
@@ -116,8 +108,7 @@ export const useMarkAllNotificationsRead = (user: User) =>
       queryClient.setQueryData(notificationKeys.unreadCount(), 0);
       return snapshot;
     },
-    onError: (error, _vars, context) => {
-      captureException(error, { tags: { type: 'MarkAllNotificationsRead', scope: 'notifications' } });
+    onError: (_error, _vars, context) => {
       restoreSnapshot(context);
     },
     onSettled: () => {
@@ -137,15 +128,7 @@ export const useMarkNotificationsAsRead = (user: User) =>
 
       return snapshot;
     },
-    onError: (error, _vars, context) => {
-      captureException(error, {
-        extra: {
-          userName: user.name,
-          userId: user.id,
-          ...error,
-        },
-        tags: { type: 'MarkNotficiationsRead', scope: 'notifications' },
-      });
+    onError: (_error, _vars, context) => {
       restoreSnapshot(context);
     },
     onSettled: () => {
@@ -206,16 +189,7 @@ export const useUpdateNotificationPreferences = (user: User) =>
 
       return { previousNotificationTags };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          userName: user.name,
-          userId: user.id,
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpdateNotificationPerferences', scope: 'notifications' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousNotificationTags) {
         queryClient.setQueryData(notificationKeys.preferences(user.id), context.previousNotificationTags);
       }

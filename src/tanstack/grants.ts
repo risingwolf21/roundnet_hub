@@ -1,6 +1,5 @@
 import { queryClient } from '@/lib/queryClient';
 import { GrantsRepository } from '@/repository/GrantsRepository';
-import { captureException } from '@sentry/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const grantKeys = {
@@ -124,14 +123,7 @@ export const useGrantUserPermissions = () =>
 
       return { previousGroupPermissions, previousGroupFeatures };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'GrantUserPermissions', scope: 'grants' },
-      });
+    onError: (_error, variables, context) => {
       if (context?.previousGroupPermissions) {
         queryClient.setQueryData(grantKeys.userPermissions(variables.user), context.previousGroupPermissions);
       }
@@ -172,14 +164,7 @@ export const useRevokeUserPermissions = () =>
 
       return { previousGroupPermissions, previousGroupFeatures };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'RevokeUserPermissions', scope: 'grants' },
-      });
+    onError: (_error, variables, context) => {
       if (context?.previousGroupPermissions) {
         queryClient.setQueryData(grantKeys.userPermissions(variables.user), context.previousGroupPermissions);
       }
@@ -220,14 +205,7 @@ export const useGrantGroupPermissions = () =>
 
       return { previousGroupPermissions, previousGroupFeatures };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'GrantGroupPermissions', scope: 'grants' },
-      });
+    onError: (_error, variables, context) => {
       if (context?.previousGroupPermissions) {
         queryClient.setQueryData(grantKeys.groupPermissions(variables.group), context.previousGroupPermissions);
       }
@@ -266,14 +244,7 @@ export const useRevokeGroupPermissions = () =>
 
       return { previousGroupPermissions, previousGroupFeatures };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'RevokeGroupPermissions', scope: 'grants' },
-      });
+    onError: (_error, variables, context) => {
       if (context?.previousGroupPermissions) {
         queryClient.setQueryData(grantKeys.groupPermissions(variables.group), context.previousGroupPermissions);
       }

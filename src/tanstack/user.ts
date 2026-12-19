@@ -2,7 +2,6 @@ import { queryClient } from "@/lib/queryClient";
 import { UserRepository } from "@/repository/UserRepository";
 import { UserWithGroups } from "@/types/supabaseTypes";
 import { dataURLtoFile, readFile } from "@/utils";
-import { captureException } from "@sentry/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { t } from "i18next";
 import { v4 as uuid } from 'uuid';
@@ -125,16 +124,7 @@ export const useUpdateUserProfile = (user: User) =>
 
       return { previousUser };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          userName: user.name,
-          userId: user.id,
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpdatePlayer', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousUser) {
         queryClient.setQueryData(authKeys.currentUser(user.id), context.previousUser);
       }
@@ -162,11 +152,5 @@ export const useUpdateAvatarFromPlayerMutation = (user: User) =>
       }
 
       return UserRepository.updateProfile(user.id, { avatarUrl: avatarUrl ?? null });
-    },
-    onError: (error) => {
-      captureException(error, {
-        extra: { userId: user.id, userName: user.name },
-        tags: { type: 'UpdateAvatarFromPlayer', scope: 'user' },
-      });
     },
   });
