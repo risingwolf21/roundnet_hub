@@ -166,7 +166,7 @@ const BundesligaPlannerPage = () => {
     opponents.map((o) => [o.id, validateEncounter(getLineup(o.id), myPlayerMap)])
   );
 
-  const [selectedOpp, setActiveOpp] = useState<string | null>(null);
+  const [selectedOpp, setSelectedOpp] = useState<string | null>(null);
   // Falls back to the first opponent when none is picked yet or the picked one was removed.
   const activeOpp = opponents.some((o) => o.id === selectedOpp) ? selectedOpp : opponents[0]?.id ?? null;
 
@@ -417,7 +417,7 @@ const BundesligaPlannerPage = () => {
 
         {/* Per-opponent lineup editors */}
         {myPlayers.length > 0 && opponents.length > 0 && activeOpp && (
-          <Tabs value={activeOpp} onValueChange={setActiveOpp} className="w-full">
+          <Tabs value={activeOpp} onValueChange={setSelectedOpp} className="w-full">
             <TabsList className="w-full">
               {opponents.map((o) => (
                 <TabsTrigger key={o.id} value={o.id} className="flex-1">

@@ -7,7 +7,6 @@ import { localized } from '../_shared/lang.ts';
 import { Database } from '../_shared/supabase-generated.types.ts';
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
 const supabase = createAdminClient();
@@ -84,8 +83,7 @@ Deno.serve(withSentry(Sentry, async (req) => {
     }
 
     // 3) Admin-Client mit Service Role für Passwort-Update
-    const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-    const { error: updErr } = await admin.auth.admin.updateUserById(userId, {
+    const { error: updErr } = await supabase.auth.admin.updateUserById(userId, {
       password: newPassword,
     });
     if (updErr) throw updErr;

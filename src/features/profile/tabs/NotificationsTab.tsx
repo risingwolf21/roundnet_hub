@@ -68,14 +68,12 @@ async function revokeOnServer(endpoint?: string | null) {
   if (endpoint) await NotificationsRepository.revokeWebPushSubscription(endpoint);
 }
 
-const isActiveOnServer = NotificationsRepository.isWebPushSubscriptionActive;
-
 /** Whether this device has a push subscription the server still delivers to. */
 export async function isPushActiveOnThisDevice() {
   try {
     const reg = await getSW();
     const sub = await getCurrentSubscription(reg);
-    return !!sub && (await isActiveOnServer(sub.endpoint));
+    return !!sub && (await NotificationsRepository.isWebPushSubscriptionActive(sub.endpoint));
   } catch {
     // SW not supported or not ready
     return false;
