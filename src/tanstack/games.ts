@@ -1,4 +1,5 @@
 import { queryClient } from '@/lib/queryClient';
+import { useLiveInvalidate } from '@/lib/useLiveInvalidate';
 import { StartLevel } from '@/features/games/startLevels';
 import { GamesRepository, MatchTeam } from '@/repository/GamesRepository';
 import { GamesTable, UserWithGroups } from '@/types/supabaseTypes';
@@ -49,18 +50,32 @@ export const useAdminSetStartLevel = () =>
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['player_data'] }),
   });
 
-export const useMatch = (matchId?: string) =>
-  useQuery({
+/** Live: score changes by someone else show up without a reload. */
+export const useMatch = (matchId?: string) => {
+  useLiveInvalidate(
+    'match',
+    [
+      { schema: 'games', table: 'match', filter: `id=eq.${matchId}` },
+      { schema: 'games', table: 'sets', filter: `match=eq.${matchId}` },
+    ],
+    [gamesKeys.match(matchId)],
+    !!matchId
+  );
+  return useQuery({
     queryKey: gamesKeys.match(matchId),
     queryFn: () => (matchId ? GamesRepository.fetchMatchWithDetails(matchId) : null),
     enabled: !!matchId,
   });
+};
 
-export const useMatches = () =>
-  useQuery<UserMatchesView[]>({
+/** Live: new matches (e.g. a published constellations round) and scores show up without a reload. */
+export const useMatches = () => {
+  useLiveInvalidate('matches', [{ schema: 'games', table: 'match' }, { schema: 'games', table: 'sets' }], [gamesKeys.matches()]);
+  return useQuery<UserMatchesView[]>({
     queryKey: gamesKeys.matches(),
     queryFn: () => GamesRepository.fetchUserMatches(),
   });
+};
 
 export const usePlayerMatches = (player_id: string) => useQuery({
   queryKey: gamesKeys.playerMatches(player_id),

@@ -1,9 +1,8 @@
 // src/features/grants/useUserGrantsQuery.ts
 import { Feature, Permission } from '@/generated/supabase-types';
-import { queryClient } from '@/lib/queryClient';
-import { supabase } from '@/lib/supabase';
+import { useLiveInvalidate } from '@/lib/useLiveInvalidate';
 import { authKeys, useCurrentUserGrants } from '@/tanstack/auth';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 
 export type GrantsState = { perm: string[]; feat: string[] };
 export type Mode = 'all' | 'any';
@@ -13,63 +12,18 @@ const empty: GrantsState = { perm: [], feat: [] };
 export function useUserGrantsQuery(userId: string | undefined | null) {
   const q = useCurrentUserGrants(userId);
 
-  const timerRef = useRef<number | null>(null);
-  const invalidateSoon = useCallback(() => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => {
-      queryClient.invalidateQueries({ queryKey: authKeys.currentUserGrants(userId) });
-      timerRef.current = null;
-    }, 150);
-  }, [userId]);
-
-  useEffect(() => {
-    const subs: ReturnType<typeof supabase.channel>[] = [];
-    // The user id comes from the session; no extra /auth/v1/user request is needed.
-    const uid = userId;
-    if (!uid) return;
-
-    subs.push(
-      supabase
-        .channel(`rt:udg:${uid}`)
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'user_direct_grants', filter: `user=eq.${uid}` },
-          invalidateSoon
-        )
-        .subscribe()
-    );
-    subs.push(
-      supabase
-        .channel(`rt:gum:${uid}`)
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'group_user_mapping', filter: `user=eq.${uid}` },
-          invalidateSoon
-        )
-        .subscribe()
-    );
-
-    subs.push(
-      supabase
-        .channel(`rt:gp`)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'group_permissions' }, invalidateSoon)
-        .subscribe()
-    );
-    subs.push(
-      supabase
-        .channel(`rt:gf`)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'group_features' }, invalidateSoon)
-        .subscribe()
-    );
-
-    return () => {
-      subs.forEach((c) => supabase.removeChannel(c));
-      if (timerRef.current) {
-        window.clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, [userId]);
+  // Live and as accurate as possible: a permission change shows up (or locks a page) right away.
+  useLiveInvalidate(
+    'grants',
+    [
+      { table: 'user_direct_grants', filter: `user=eq.${userId}` },
+      { table: 'group_user_mapping', filter: `user=eq.${userId}` },
+      { table: 'group_permissions' },
+      { table: 'group_features' },
+    ],
+    [authKeys.currentUserGrants(userId)],
+    !!userId
+  );
 
   const toArray = (v?: Permission | Permission[] | Feature | Feature[]) => (v == null ? [] : Array.isArray(v) ? v : [v]);
   const ensureArray = (list: any): string[] => Array.isArray(list) ? list : [];
