@@ -7,7 +7,7 @@ import { t } from 'i18next';
 import { TransformationTrigger } from '@/features/events/dialogs/TransformEventDialog';
 import { DeleteEventType } from '@/features/events/types';
 import { attendanceMutationKey, AttendanceVariables, queryClient } from '@/lib/queryClient';
-import { useLiveInvalidate } from '@/lib/useLiveInvalidate';
+import { liveSetsOf, useLiveInvalidate } from '@/lib/useLiveInvalidate';
 import { EventRepository } from '@/repository/EventRepository';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { Tables, TablesInsert, TablesUpdate } from '@/types/supabase-generated.types';
@@ -186,16 +186,20 @@ export const useUpdateSeriesMutation = () => useMutation({
 
 /** Live: published constellation rounds and score changes show up without a reload. */
 export const useEventMatches = (eventId: string) => {
-  useLiveInvalidate(
-    'event-matches',
-    // Sets have no event column, so any set change reloads; matches are filtered by event.
-    [{ schema: 'games', table: 'match', filter: `event=eq.${eventId}`, allDeletes: true }, { schema: 'games', table: 'sets' }],
-    [eventKeys.eventMatches(eventId)]
-  );
-  return useQuery<FullMatch[]>({
+  const query = useQuery<FullMatch[]>({
     queryKey: eventKeys.eventMatches(eventId),
     queryFn: () => GamesRepository.fetchGamesForEvent(eventId),
   });
+  useLiveInvalidate(
+    'event-matches',
+    // Sets have no event column, so they are filtered by the event's matches.
+    [
+      { schema: 'games', table: 'match', filter: `event=eq.${eventId}`, allDeletes: true },
+      ...liveSetsOf((query.data ?? []).map((x) => x.id)),
+    ],
+    [eventKeys.eventMatches(eventId)]
+  );
+  return query;
 };
 
 export function useComments(eventId: string) {
