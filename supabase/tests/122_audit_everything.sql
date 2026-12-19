@@ -8,7 +8,8 @@ SELECT set_config('request.jwt.claims', NULL, true);
 
 -- Tables that are deliberately not audited. A new table goes here or gets
 -- `select audit.attach_trigger_for_table(...)` in its migration.
-\set skip '{public.calendar_feed_tokens,public.challenge_stats_meta,games.players,games.hub_index,games.elo_history,notifications.notification_outbox,notifications.notification_outbox_targets,notifications.notification_retention,notifications.notifications,notifications.web_push_subscriptions}'
+-- user_grants_changed is only a live-update signal; the grant changes behind it are audited.
+\set skip '{public.calendar_feed_tokens,public.user_grants_changed,public.challenge_stats_meta,games.players,games.hub_index,games.elo_history,notifications.notification_outbox,notifications.notification_outbox_targets,notifications.notification_retention,notifications.notifications,notifications.web_push_subscriptions}'
 
 SELECT is(
   (SELECT array_agg(t.schemaname || '.' || t.tablename ORDER BY 1)
