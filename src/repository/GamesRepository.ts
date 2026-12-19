@@ -29,6 +29,11 @@ export const playersOfUsersFilter = (userIds: string[]) =>
   `linked_user_id.in.(${userIds.join(',')}),player.in.(${userIds.join(',')})`;
 
 export const GamesRepository = {
+  /** Moves a guest player's matches to a user's own player (admin). */
+  mergeGuestPlayer(guestPlayerId: string, targetUserId: string) {
+    return supabase.schema('games').rpc('merge_guest_player', { guest_player_id: guestPlayerId, target_user_id: targetUserId });
+  },
+
 
   async fetchPlayersOfUsers(userIds: string[]) {
     const result = await supabase.schema('games').from('players').select('*').or(playersOfUsersFilter(userIds)).throwOnError();

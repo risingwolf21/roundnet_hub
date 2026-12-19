@@ -7,6 +7,12 @@ import { t } from "i18next";
 import { v4 as uuid } from 'uuid';
 import { authKeys } from "./auth";
 
+export const useSelectableUsers = (usersToFilter: string[], onlyUsers?: string[]) =>
+  useQuery<User[]>({
+    queryKey: ['users', 'searchAndSelectDialog', ...usersToFilter, 'only', ...(onlyUsers ?? [])],
+    queryFn: () => UserRepository.fetchUsers(onlyUsers, usersToFilter.filter(Boolean)),
+  });
+
 export const useCalendarFeedToken = () =>
   useQuery({
     queryKey: ['calendar-feed-token'],

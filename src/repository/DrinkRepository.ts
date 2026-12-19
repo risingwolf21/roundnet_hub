@@ -7,6 +7,15 @@ export type HistoryWithPayment = FullHistory & { payments?: { paymentState: stri
 export const fetchFullHistory = () => supabase.from('history').select('*, drinkId: drink, drink(*), user(*)');
 
 export const DrinkRepository = {
+  /** Uploads a drink picture; returns its public URL, or null when the upload failed. */
+  async uploadDrinkImage(file: File): Promise<string | null> {
+    const { data, error } = await supabase.storage
+      .from('drink')
+      .upload(`avatars/${file.name}`, file, { cacheControl: '3600', upsert: true });
+    if (error || !data?.path) return null;
+    return supabase.storage.from('drink').getPublicUrl(data.path).data.publicUrl;
+  },
+
   async insertHistoryItems(drinks: DrinkCounter[]): Promise<PostgrestSingleResponse<undefined>> {
     const drinksToAdd = drinks.map((x) => ({ id: x.id, count: x.count, price: x.price }));
     return supabase.rpc('add_drinks_history', { items: drinksToAdd }).throwOnError();

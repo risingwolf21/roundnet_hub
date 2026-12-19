@@ -7,6 +7,16 @@ export const fetchGroups = () => supabase.schema('public').from('group_user_mapp
 export const fetchSimpleUser = () => supabase.from('user').select('id, name, avatarUrl');
 
 export const UserRepository = {
+  /** Users for a picker: only `onlyUsers` when given, never the `excluded` ones. */
+  async fetchUsers(onlyUsers: string[] | undefined, excluded: string[]): Promise<User[]> {
+    if (onlyUsers?.length === 0) return [];
+    let query = supabase.schema('public').from('user').select('*');
+    if (onlyUsers) query = query.in('id', onlyUsers);
+    if (excluded.length > 0) query = query.not('id', 'in', `(${excluded.join(',')})`);
+    const result = await query.throwOnError();
+    return result.data ?? [];
+  },
+
   async fetchUser(userId: string): Promise<PostgrestSingleResponse<User>> {
     return supabase.from('user').select('*').eq('id', userId).single().throwOnError();
   },

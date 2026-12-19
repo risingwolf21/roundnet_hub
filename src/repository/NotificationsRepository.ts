@@ -1,11 +1,37 @@
 import { supabase } from '@/lib/supabase';
 import { Tables } from '@/types/helpers';
+import { Database } from '@/types/supabase-generated.types';
 import { formatDateToDatabase } from '@/utils';
 import { Notification } from 'types/supabase';
 
 export const NOTIFICATIONS_LIMIT = 100;
 
 export const NotificationsRepository = {
+  /** Saves this browser's push subscription (or revives a revoked one). Returns the query, so callers decide on errors. */
+  upsertWebPushSubscription(args: Database['notifications']['Functions']['upsert_webpush_subscription']['Args']) {
+    return supabase.schema('notifications').rpc('upsert_webpush_subscription', args);
+  },
+
+  async revokeWebPushSubscription(endpoint: string) {
+    await supabase
+      .schema('notifications')
+      .from('web_push_subscriptions')
+      .update({ revoked_at: new Date().toISOString() })
+      .eq('endpoint', endpoint);
+  },
+
+  /** The browser can still hold a subscription the server has revoked; only an active server row receives pushes. */
+  async isWebPushSubscriptionActive(endpoint: string) {
+    const { data } = await supabase
+      .schema('notifications')
+      .from('web_push_subscriptions')
+      .select('id')
+      .eq('endpoint', endpoint)
+      .is('revoked_at', null)
+      .maybeSingle();
+    return !!data;
+  },
+
   /** The newest notifications of the user (all of them could be several hundred KB). */
   async fetchNotifications(userId: string): Promise<Notification[]> {
     const result = await supabase
