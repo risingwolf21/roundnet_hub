@@ -8,10 +8,8 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { DialogProps } from '@/contexts/DialogsProvider';
-import { PushDevice } from '@/repository/AdminUsersRepository';
-import { supabase } from '@/lib/supabase';
+import { AdminUsersRepository, PushDevice, UserEdited } from '@/repository/AdminUsersRepository';
 import { captureException } from '@sentry/react';
-import i18n from 'i18next';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -26,34 +24,6 @@ type EditUserDialogProps = {
   user: UserWithGroups;
   pushDevices?: PushDevice[];
 };
-
-export type UserEdited = {
-  displayName: string;
-  verified: boolean;
-  userId: string;
-  role: UserRole;
-};
-
-async function resetUserPassword(userId: string, newPassword: string) {
-  const { data: session } = await supabase.auth.getSession();
-  const accessToken = session?.session?.access_token;
-  if (!accessToken) throw new Error(i18n.t('admin.users.notAuthenticated'));
-
-  const resp = await fetch(
-    `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.functions.supabase.co/reset-user-password`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
-        'Accept-Language': i18n.resolvedLanguage ?? 'de', // the function answers errors in this language
-      },
-      body: JSON.stringify({ userId, newPassword }),
-    }
-  );
-  if (!resp.ok) throw new Error(await resp.text());
-  return await resp.json();
-}
 
 /** games.admin corrects the start level a player without an RG index starts from (replays their matches). */
 const StartLevelField = ({ user }: { user: UserWithGroups }) => {
@@ -82,10 +52,8 @@ const StartLevelField = ({ user }: { user: UserWithGroups }) => {
 
 /** The edit form: inside the dialog on phones, in the side panel of the user list on wide screens. */
 export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps & { onSave: (result: UserEdited) => void }) => {
-  const { t } = useTranslation();
-  const [verified, setVerified] = useState(user.verified);
+  const { t, i18n } = useTranslation();
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState(user.role);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -94,8 +62,6 @@ export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps 
     onSave({
       userId: user.id,
       displayName: data.get('displayName'),
-      verified,
-      role: role,
     } as UserEdited);
   };
 
@@ -142,7 +108,7 @@ export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps 
             />
             <Button className={"flex-shrink"} variant={"outline"} onClick={async () => {
               try {
-                await resetUserPassword(user.id, password);
+                await AdminUsersRepository.resetUserPassword(user.id, password, i18n.resolvedLanguage ?? 'de');
                 toast.success(t('admin.users.passwordResetSuccess'));
                 setPassword('');
               } catch (error: any) {

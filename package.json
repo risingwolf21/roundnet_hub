@@ -58,6 +58,7 @@
     "start:rk:prod": "vite --mode karlsruhe --host",
     "start:mrc:prod": "vite --mode munich",
     "start:staging": "vite --mode staging",
+    "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:db": "supabase test db",
     "seed:personas": "vite-node scripts/seed-test-personas.ts --",

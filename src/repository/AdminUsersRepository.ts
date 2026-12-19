@@ -1,13 +1,14 @@
-import { UserEdited } from '@/features/admin/dialogs/EditUserDialog';
 import { supabase } from '@/lib/supabase';
 import { Database, Tables } from '@/types/supabase-generated.types';
 import { FullPayment, UserWithGroups } from '@/types/supabaseTypes';
-import { PostgrestSingleResponse } from '@supabase/supabase-js';
+import { FunctionsHttpError, PostgrestSingleResponse } from '@supabase/supabase-js';
 
 export type RpcName = keyof Database['public']['Functions'];
 export type PushDevice = Database['public']['Functions']['admin_user_push_devices']['Returns'][number];
 export type AuditEntry = Database['public']['Functions']['admin_audit_log']['Returns'][number];
 export type AuditFilter = { importantOnly: boolean; person?: string; personRole: 'subject' | 'actor' };
+
+export type UserEdited = { userId: string; displayName: string };
 
 const AUDIT_PAGE_SIZE = 50;
 
@@ -39,11 +40,22 @@ export const AdminUsersRepository = {
   async updateUser(user: UserEdited): Promise<User | null> {
     const result = await supabase
       .from('user')
-      .update({ displayName: user.displayName, verified: user.verified })
+      .update({ displayName: user.displayName })
       .eq('id', user.userId)
       .select('*')
-      .single();
-    return result.data ?? null;
+      .single()
+      .throwOnError();
+    return result.data;
+  },
+
+  /** Sets another user's password (reset-user-password edge function); errors come back in `language`. */
+  async resetUserPassword(userId: string, newPassword: string, language: string) {
+    const { error } = await supabase.functions.invoke('reset-user-password', {
+      body: { userId, newPassword },
+      headers: { 'Accept-Language': language },
+    });
+    if (error instanceof FunctionsHttpError) throw new Error(await error.context.text());
+    if (error) throw error;
   },
 
   async fetchNotVerifiedUsers(): Promise<PostgrestSingleResponse<User[]>> {

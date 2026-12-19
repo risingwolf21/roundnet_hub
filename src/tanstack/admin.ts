@@ -1,7 +1,6 @@
-import { UserEdited } from '@/features/admin/dialogs/EditUserDialog';
 import { queryClient } from '@/lib/queryClient';
 import { AdminDrinksRepository } from '@/repository/AdminDrinksRepository';
-import { AdminUsersRepository, AuditFilter, RpcName } from '@/repository/AdminUsersRepository';
+import { AdminUsersRepository, AuditFilter, RpcName, UserEdited } from '@/repository/AdminUsersRepository';
 import { FullPayment, UserWithGroups } from '@/types/supabaseTypes';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
@@ -135,8 +134,6 @@ export const useUpdateUserMutation = () =>
             return {
               ...x,
               displayName: update.displayName,
-              verified: update.verified,
-              role: update.role,
             };
           }
           return x;

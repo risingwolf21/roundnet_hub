@@ -93,6 +93,7 @@ the full tech stack and folder layout.
 yarn install --frozen-lockfile   # Node 24, Yarn 1
 yarn start                       # dev server on http://localhost:5173
 yarn build                       # production build (CI builds with this)
+yarn typecheck                   # tsc --noEmit (CI runs it; Vite itself does not type-check)
 yarn test --run                  # unit tests (Vitest, src/tests/*.test.ts(x))
 npx vitest run src/tests/<file>  # a single unit test file
 yarn format                      # Prettier
@@ -138,8 +139,8 @@ If Docker or `supabase start` is not available (e.g. cloud agent sessions), run
 the suite in CI instead: Actions → "Playwright tests" → Run workflow on your
 branch (`gh workflow run playwright.yml --ref <branch>`).
 
-**Important:** Playwright does NOT run on PR checks. PR checks only run unit
-tests, build, DB tests and Deno tests. Playwright runs after a merge into
+**Important:** Playwright does NOT run on PR checks. PR checks only run the
+type check, unit tests, build, DB tests and Deno tests. Playwright runs after a merge into
 `production`, and a failure there blocks the deploy for everyone. So before
 asking for a merge, dispatch the Playwright workflow on your branch and link the
 green run in the PR.
