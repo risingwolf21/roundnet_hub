@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ergebnisse eines Formulars</title>
+</head>
+<body>
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#0a7a5f}a:hover{color:#065c47}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.bar{height:56px;display:flex;align-items:center;gap:8px;padding:0 4px;border-bottom:1px solid #eee;background:#fff;flex-shrink:0;font-size:17px;font-weight:700}
+.ib{width:44px;height:44px;border-radius:10px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#1a1a1a}
+.ib .i{width:20px;height:20px}
+.card{border:1px solid #e7e7e5;border-radius:12px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:600;flex-shrink:0}
+.pill .i{width:12px;height:12px}
+.seg{display:flex;background:#f2f2f1;padding:3px;border-radius:10px}
+.seg button{flex:1;height:36px;border-radius:8px;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:600;color:#555}
+.seg button.on{background:#fff;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.q{font-size:14px;font-weight:600}
+.h{font-size:12px;color:#5f5f5f}
+.br{display:grid;grid-template-columns:84px minmax(0, 1fr) 34px;align-items:center;gap:8px;font-size:13px}
+.br .tr{height:10px;border-radius:5px;background:#eeeeec}
+.br .f{height:10px;border-radius:5px;background:#0a7a5f}
+.br b{text-align:right;font-weight:600}
+.txt{font-size:13px;padding:9px 11px;border-radius:9px;background:#f6f6f5;line-height:1.4}
+</style>
+<div style="width:390px;height:844px;font-family:Inter,system-ui,sans-serif;color:#1a1a1a;background:#f6f6f5;display:flex;flex-direction:column;overflow:hidden">
+  <header class="bar">
+    <button class="ib" aria-label="Zurück"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <span style="flex:1">Ergebnisse</span>
+    <button class="ib" aria-label="Formular bearbeiten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>
+  </header>
+  <div style="flex:1;overflow:hidden;padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+    <section class="card" style="gap:8px">
+      <div style="display:flex;gap:6px"><span class="pill" style="background:#e3f1ec;color:#0a6b53">Offen</span><span class="pill" style="background:#ecebf8;color:#4b3fa6"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Anonym</span></div>
+      <div style="font-size:18px;font-weight:700;line-height:1.25">Feedback zum Training im November</div>
+      <div class="h">Kojoten Aktive · Frist Fr., 5. Dez., 23:59</div>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px"><b style="font-size:22px">12</b><span style="font-size:13px;color:#444">von 18 haben geantwortet</span></div>
+      <div style="height:8px;border-radius:4px;background:#eeeeec"><div style="width:67%;height:8px;border-radius:4px;background:#0a7a5f"></div></div>
+    </section>
+
+    <div class="seg" role="radiogroup" aria-label="Ansicht">
+      <button class="on" role="radio" aria-checked="true">Übersicht</button>
+      <button role="radio" aria-checked="false">Einzelne Antworten</button>
+    </div>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="q">Wie zufrieden warst du?</span><span class="h">12 Antworten</span></div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="font-size:28px;font-weight:700;color:#0a6b53">4,1</div>
+        <div style="flex:1;display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:4px;align-items:end;height:44px">
+          <div style="height:4px;background:#cfe6dd;border-radius:3px"></div>
+          <div style="height:4px;background:#cfe6dd;border-radius:3px"></div>
+          <div style="height:14px;background:#8cc7b2;border-radius:3px"></div>
+          <div style="height:44px;background:#0a7a5f;border-radius:3px"></div>
+          <div style="height:30px;background:#2e9a7a;border-radius:3px"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:4px;margin-left:52px;font-size:11px;color:#5f5f5f;text-align:center"><span>1 · 0</span><span>2 · 0</span><span>3 · 2</span><span>4 · 6</span><span>5 · 4</span></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="q">Welcher Trainingstag passt dir?</span><span class="h">12</span></div>
+      <div class="br"><span>Dienstag</span><div class="tr"><div class="f" style="width:58%"></div></div><b>7</b></div>
+      <div class="br"><span>Donnerstag</span><div class="tr"><div class="f" style="width:42%"></div></div><b>5</b></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="q">Was sollen wir besser machen?</span><span class="h">5 Antworten</span></div>
+      <div class="txt">Mehr Zeit für Spielformen am Ende.</div>
+      <div class="txt">Pünktlich anfangen, die ersten 15 Minuten fehlen oft.</div>
+      <button style="height:36px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:#0a6b53;text-align:left;padding:0">Alle 5 anzeigen</button>
+    </section>
+  </div>
+</div>
+</body>
+</html>
