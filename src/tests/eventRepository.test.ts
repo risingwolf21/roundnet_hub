@@ -112,3 +112,22 @@ describe('EventRepository.updateEventAndAllRecurrences', () => {
     ).rejects.toThrow();
   });
 });
+
+describe('EventRepository.syncEventBringItems', () => {
+  test('sends an id for every row, so a mix of existing and new items does not upsert id = null', async () => {
+    state.respond = () => ({ data: null, error: null });
+
+    await EventRepository.syncEventBringItems('event-1', [
+      { id: 'item-1', name: 'Netz', required_qty: 1, unit: 'Stk.', notes: null, sort_order: 0 },
+      // New rows from the editor carry id: '' (see PledgesDialog).
+      { id: '', name: 'Bälle', required_qty: 3, unit: 'Stk.', notes: null, sort_order: 1 },
+    ]);
+
+    const upsert = state.queries.find((q) => op(q, 'upsert'));
+    const rows = op(upsert!, 'upsert')?.[0] as Array<Record<string, unknown>>;
+    expect(rows).toHaveLength(2);
+    expect(rows[0].id).toBe('item-1');
+    expect(rows[1].id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(Object.keys(rows[1]).sort()).toEqual(Object.keys(rows[0]).sort());
+  });
+});

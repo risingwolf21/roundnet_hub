@@ -151,6 +151,22 @@ test.describe('Mitbringliste', () => {
       await expect.poll(() => pledgeOf(ids.MEMBER)).toBe(0);
     });
 
+  // Sentry ROUNDNET-KARLSRUHE-214: saving an existing item together with a new one upserted id = null.
+  test('an editor adds a second item next to an existing one', { annotation: flow('items.add') }, async ({ page }) => {
+    const second = `Netz ${stamp}`;
+    await signIn(page, EDITOR.email);
+    await openEditSingle(page);
+    await bringItemsButton(page).click();
+    await page.getByRole('button', { name: 'Hinzufügen' }).click();
+    await page.getByPlaceholder('Gegenstand').last().fill(second);
+    await page.getByPlaceholder('Anzahl').last().fill('1');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByText('Event wurde gespeichert')).toBeVisible();
+    await expect.poll(async () => (await items()).map((i) => i.name).sort()).toEqual([ITEM, second].sort());
+    await admin.from('event_bring_items').delete().eq('event', EVENT).eq('name', second).throwOnError();
+  });
+
   test('an editor removes the item again', { annotation: flow('items.remove') }, async ({ page }) => {
     await signIn(page, EDITOR.email);
     await openEditSingle(page);
