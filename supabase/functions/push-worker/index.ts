@@ -1,5 +1,5 @@
 import * as Sentry from 'sentry';
-import { withSentry } from '../_shared/sentry.ts';
+import { initSentry, withSentry } from '../_shared/sentry.ts';
 import { createAdminClient } from '../_shared/supabaseAdmin.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import webpush from "web-push";
@@ -10,16 +10,7 @@ type NotificationOutbox = Database['notifications']['Tables']['notification_outb
 
 const supabase = createAdminClient();
 
-Sentry.init({
-  dsn: 'https://a06f63fae5ab4ce4ac291d0d6fb4e989@o4505379650666496.ingest.sentry.io/4505379651649536',
-  defaultIntegrations: false,
-  tracesSampleRate: 1.0,
-  sendDefaultPii: true,
-  integrations: [Sentry.supabaseIntegration({ supabaseClient: supabase })],
-});
-
-Sentry.setTag('region', Deno.env.get('SB_REGION'))
-Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'))
+initSentry(Sentry, [Sentry.supabaseIntegration({ supabaseClient: supabase })]);
 
 type TargetRow = {
   outbox_id: number;
