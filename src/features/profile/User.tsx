@@ -143,7 +143,7 @@ const User = () => {
           {openKey === 'account' && <AccountTab user={user} />}
           {openKey === 'password' && <ChangePasswordTab />}
           {openKey === 'playerzone' && <PlayerzoneTab user={user} player_data={player_data} />}
-          {openKey === 'calendar' && <CalendarTab user={user} userAttendance={userAttendance} />}
+          {openKey === 'calendar' && <CalendarTab userAttendance={userAttendance} />}
           {openKey === 'notifications' && <NotificationsTab user={user} />}
           {openKey === 'testlab' && <TestLabTab />}
         </div>

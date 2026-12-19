@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { useDialogs } from "@/contexts/DialogsProvider";
 import { queryClient } from "@/lib/queryClient";
-import { supabase } from "@/lib/supabase";
+import { GamesRepository } from "@/repository/GamesRepository";
 import { adminKeys, useUnlinkedPlayers } from "@/tanstack/admin";
 import { gamesKeys } from "@/tanstack/games";
 import { playerDataKeys } from "@/tanstack/player_data";
@@ -56,10 +56,7 @@ const UserPlayerMapping = () => {
                           return;
                         }
 
-                        const { error } = await supabase.schema("games").rpc("merge_guest_player", {
-                          guest_player_id: x.player,
-                          target_user_id: result.id
-                        });
+                        const { error } = await GamesRepository.mergeGuestPlayer(x.player, result.id);
                         if (error) {
                           toast.error(error.message);
                         } else {

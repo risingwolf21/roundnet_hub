@@ -5,7 +5,6 @@ import {
   TournamentCostRow,
   TournamentCostUpdate,
 } from '@/repository/TournamentCostRepository';
-import { captureException } from '@sentry/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const costKeys = {
@@ -39,8 +38,7 @@ export const useAddCostMutation = (userId: string) =>
       ]);
       return { previous };
     },
-    onError: (error, _vars, context) => {
-      captureException(error, { tags: { type: 'AddTournamentCost', scope: 'costs' } });
+    onError: (_error, _vars, context) => {
       if (context?.previous) {
         queryClient.setQueryData(costKeys.byUser(userId), context.previous);
       }
@@ -62,8 +60,7 @@ export const useUpdateCostMutation = (userId: string) =>
       );
       return { previous };
     },
-    onError: (error, _vars, context) => {
-      captureException(error, { tags: { type: 'UpdateTournamentCost', scope: 'costs' } });
+    onError: (_error, _vars, context) => {
       if (context?.previous) {
         queryClient.setQueryData(costKeys.byUser(userId), context.previous);
       }
@@ -84,8 +81,7 @@ export const useDeleteCostMutation = (userId: string) =>
       );
       return { previous };
     },
-    onError: (error, _vars, context) => {
-      captureException(error, { tags: { type: 'DeleteTournamentCost', scope: 'costs' } });
+    onError: (_error, _vars, context) => {
       if (context?.previous) {
         queryClient.setQueryData(costKeys.byUser(userId), context.previous);
       }

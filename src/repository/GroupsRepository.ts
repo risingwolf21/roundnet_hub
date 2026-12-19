@@ -26,7 +26,7 @@ export const GroupsRepository = {
     if (!groupId) return null;
 
     const [{ data: group }, { data }] = await Promise.all([
-      supabase.from('event_groups_view').select('*').eq('id', groupId).single(),
+      supabase.from('event_groups_view').select('*').eq('id', groupId).maybeSingle().throwOnError(),
       fetchGroupWithUsers().eq('id', groupId).maybeSingle().throwOnError(),
     ]);
 
@@ -52,8 +52,6 @@ export const GroupsRepository = {
 
 
     const result = await query;
-
-    if (result.error) throw result.error;
     return result.data as unknown as GroupUsers[];
   },
 
@@ -62,8 +60,28 @@ export const GroupsRepository = {
       .from('group_user_mapping')
       .select('*')
       .eq('role', 'joinRequested')
-      .neq('user', excludeUserId);
+      .neq('user', excludeUserId)
+      .throwOnError();
     return result.data ?? [];
+  },
+
+  async addUsersToGroup(groupId: string, userIds: string[]) {
+    const result = await supabase
+      .from('group_user_mapping')
+      .upsert(userIds.map((user) => ({ user, group: groupId, role: 'user' as GroupRole })))
+      .select('*')
+      .throwOnError();
+    return result.data ?? [];
+  },
+
+  async declineJoinRequest(groupId: string, userId: string) {
+    await supabase
+      .from('group_user_mapping')
+      .delete()
+      .eq('group', groupId)
+      .eq('user', userId)
+      .eq('role', 'joinRequested')
+      .throwOnError();
   },
 
   async removeUserFromGroup(groupId: string, userId: string) {

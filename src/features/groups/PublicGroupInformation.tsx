@@ -15,7 +15,7 @@ import { useDialogs } from "@/contexts/DialogsProvider";
 import { useIsWide } from "@/hooks/use-mobile";
 import { Has } from "@/hooks/useGrants";
 import { cn } from "@/lib/utils";
-import { useChangeUserRoleMutation, useGroup, useGroupAllUsers, useGroups, useJoinGroup, useLeaveGroupMutation } from "@/tanstack/groups";
+import { useAddUsersMutation, useChangeUserRoleMutation, useDeclineRequestMutation, useGroup, useGroupAllUsers, useGroups, useJoinGroup, useLeaveGroupMutation, useRemoveUsersMutation } from "@/tanstack/groups";
 import { captureException } from "@sentry/react";
 import { differenceInDays } from "date-fns";
 import { AlertCircle, CalendarCheck, CheckCircle2, ChevronRight, CircleFadingArrowUp, Clock, EyeOff, Lock, LogOut, MoreVertical, Pencil, Plus, Search, ShieldCheck, ShieldOff, UserMinus, UserPlus, Users, XCircle } from "lucide-react";
@@ -29,9 +29,6 @@ import { GuestInvitesCard } from "../trials/GuestInvitesCard";
 import { TrialLimitDialog, TrialMemberBadges } from "../trials/TrialMemberParts";
 import { trialDaysLeft } from "../trials/trialPeriod";
 import { CreateOrUpdateGroupDialog } from "./dialogs/CreateOrUpdateGroupDialog";
-import { useAddUsersMutation } from "./query/addUsersMutation";
-import { useDeclineRequestMutation } from "./query/declineRequestMutation";
-import { useRemoveUsersMutation } from "./query/removeUsersMutation";
 import { errorReason } from '@/lib/userError';
 
 type MemberView = "all" | "admin" | "user" | "trial" | "joinRequested";

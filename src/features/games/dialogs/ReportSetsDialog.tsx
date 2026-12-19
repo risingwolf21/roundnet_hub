@@ -43,7 +43,7 @@ export const ReportSetsDialog = ({ payload, open, onClose }: DialogProps<ReportS
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
-      <DialogContent variant={"drawer"} showCloseButton={false}>
+      <DialogContent variant={"drawer"}>
         <DialogHeader className='p-4'>
           <DialogTitle className={"font-semibold "}>{t('games.editSets')}</DialogTitle>
         </DialogHeader>

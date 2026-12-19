@@ -11,7 +11,7 @@ import { useGrants } from '../auth/GrantsContext';
 
 const AdminHistoryScreen = () => {
   const { t } = useTranslation();
-  const { data: history, refetch, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteDrinkHistory();
+  const { data: history, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteDrinkHistory();
   const { user } = useGrants();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 

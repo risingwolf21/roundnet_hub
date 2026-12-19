@@ -28,7 +28,7 @@ import { toast } from 'sonner';
 import { EventTable } from 'types/supabase';
 import { GroupWithUserRole } from '@/types/supabaseTypes';
 import { Json, Tables, TablesInsert, TablesUpdate } from '../../../types/supabase-generated.types';
-import { CreateEventOption, PlaceType } from '../types';
+import { CreateEventOption, EVENT_DATE_FIELDS, PlaceType } from '../types';
 import { FieldHint, FormSection, Stepper, ToggleRow } from './EventFormParts';
 import { RequiredItemsField, RequiredItemsPickerSheet } from './RequiredItemsPicker';
 import { errorReason } from '@/lib/userError';
@@ -61,8 +61,6 @@ const createEmptyEvent = () => ({
   ),
   place: null,
 }) as EventTable;
-
-const EVENT_DATE_FIELDS = ['startingDateTime', 'endDateTime', 'meetingDateTime', 'answerDeadline', 'answerStart'] as const;
 
 // Derive a recurring-series template from the edited event. Used both when creating a recurring
 // event and when editing "this and all following" (which redefines the series going forward).

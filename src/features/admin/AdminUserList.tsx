@@ -18,7 +18,8 @@ import { useAdminPushDevices, useAllUsersAsAdmin, useUpdateUserMutation } from '
 import { Bell, BellOff, ChevronRight, UserPen, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
-import EditUserDialog, { EditUserForm, UserEdited } from './dialogs/EditUserDialog';
+import { UserEdited } from '@/repository/AdminUsersRepository';
+import EditUserDialog, { EditUserForm } from './dialogs/EditUserDialog';
 
 type UserView = 'all' | 'noGroup' | 'noPush';
 

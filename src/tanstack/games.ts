@@ -1,10 +1,9 @@
 import { queryClient } from '@/lib/queryClient';
 import { liveSetsOf, MAX_IN_FILTER_VALUES, useLiveInvalidate } from '@/lib/useLiveInvalidate';
-import { StartLevel } from '@/features/games/startLevels';
+import { StartLevel } from '@/lib/startLevels';
 import { GamesRepository, MatchTeam } from '@/repository/GamesRepository';
 import { GamesTable, UserWithGroups } from '@/types/supabaseTypes';
 import { formatDateToDatabase } from '@/utils';
-import { captureException } from '@sentry/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const gamesKeys = {
@@ -172,14 +171,7 @@ export const useCreateMatch = () =>
 
       return { previousMatches };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'CreateMatch', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousMatches) {
         queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
       }
@@ -214,14 +206,7 @@ export const useUpsertSetsToMatch = (matchId: string) =>
 
       return { previousMatches };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'UpsertSetsToMatch', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousMatches) {
         queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
       }
@@ -251,13 +236,7 @@ export const useDeleteMatch = (matchId?: string) =>
 
       return { previousMatches };
     },
-    onError: (error, _variables, context) => {
-      captureException(error, {
-        extra: {
-          ...error,
-        },
-        tags: { type: 'DeleteMatch', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousMatches) {
         queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
       }

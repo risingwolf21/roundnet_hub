@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { DrinkRepository } from '@/repository/DrinkRepository';
 import { FormEvent, lazy, useRef, useState } from 'react';
 import { v4 as uuid } from 'uuid';
 import { dataURLtoFile, readFile } from '../../../utils';
@@ -52,17 +52,8 @@ const EditDrinkDialog = ({ payload: { drink }, open, onClose }: DialogProps<Edit
       if (croppedImage) {
         const fileName = uuid() + '.jpg';
 
-        const { data: uploadData, error } = await supabase.storage
-          .from('drink')
-          .upload(`avatars/${fileName}`, dataURLtoFile(croppedImage, fileName), {
-            cacheControl: '3600',
-            upsert: true,
-          });
-
-        if (!error && uploadData && uploadData.path) {
-          const { data } = supabase.storage.from('drink').getPublicUrl(uploadData.path);
-          newDrink.imageUrl = data.publicUrl;
-        }
+        const publicUrl = await DrinkRepository.uploadDrinkImage(dataURLtoFile(croppedImage, fileName));
+        if (publicUrl) newDrink.imageUrl = publicUrl;
       }
 
       setCroppedImage(null);

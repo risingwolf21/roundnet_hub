@@ -17,7 +17,7 @@ const PaymentsPendingAdmin = () => {
   const [searchString, setSearchString] = useState('');
   const dialogs = useDialogs();
 
-  const { data: payments = [], isLoading, refetch } = useAllPayments();
+  const { data: payments = [], refetch } = useAllPayments();
   const confirmPayment = useConfirmPaymentMutation();
 
 

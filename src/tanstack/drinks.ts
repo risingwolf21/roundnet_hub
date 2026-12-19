@@ -1,9 +1,7 @@
 import { queryClient } from '@/lib/queryClient';
 import { DrinkRepository } from '@/repository/DrinkRepository';
 import { DrinkCounter } from '@/types/supabaseTypes';
-import { captureException } from '@sentry/react';
 import { InfiniteData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
-
 
 export const drinkKeys = {
   all: ['drink'] as const,
@@ -16,23 +14,10 @@ export const drinkKeys = {
   userHistory: (userId: string) => [...drinkKeys.all, 'history', userId] as const,
 };
 
-export const useAllDrinksAsAdmin = () =>
-  useQuery<Drink[]>({
-    queryKey: drinkKeys.listAdmin(),
-    queryFn: () => DrinkRepository.fetchAllDrinks(),
-    staleTime: 5 * 60 * 1000,
-  });
-
 export const usePaymentHistory = (userId: string) =>
   useQuery({
     queryKey: drinkKeys.paymentHistory(userId),
     queryFn: () => DrinkRepository.fetchPaymentHistory(userId),
-  });
-
-export const useVouchers = () =>
-  useQuery({
-    queryKey: drinkKeys.vouchers(),
-    queryFn: () => DrinkRepository.fetchVouchers(),
   });
 
 export const useDrinks = () =>
@@ -55,17 +40,6 @@ export const useInsertHistoryEntryMutation = (user: User) => {
     meta: { suppressErrorToast: true },
     mutationFn: async ({ drinks }: { drinks: DrinkCounter[] }) => {
       return DrinkRepository.insertHistoryItems(drinks);
-    },
-    onError: (error, variables) => {
-      captureException(error, {
-        extra: {
-          ...error,
-          userId: user.id,
-          userName: user.name,
-          drinks: variables.drinks,
-        },
-        tags: { type: 'InsertHistoryError', scope: 'drinks' },
-      });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: drinkKeys.userHistory(user.id) });
@@ -99,14 +73,7 @@ export const useDeleteDrinkMutation = () => useMutation({
 
     return { previousDrinkList, previousAdminDrinkList }
   },
-  onError: (error, variables, context) => {
-    captureException(error, {
-      extra: {
-        ...error,
-        drink: variables,
-      },
-      tags: { type: 'DeleteDrink', scope: 'drinks' },
-    });
+  onError: (_error, _variables, context) => {
     if (context?.previousDrinkList) {
       queryClient.setQueryData(drinkKeys.drinks(), context.previousDrinkList);
     }
@@ -143,14 +110,7 @@ export const useInsertDrinkMutation = () => useMutation({
 
     return { previousDrinkList, previousAdminDrinkList }
   },
-  onError: (error, variables, context) => {
-    captureException(error, {
-      extra: {
-        ...error,
-        drink: variables,
-      },
-      tags: { type: 'UpdateDrink', scope: 'drinks' },
-    });
+  onError: (_error, _variables, context) => {
     if (context?.previousDrinkList) {
       queryClient.setQueryData(drinkKeys.drinks(), context.previousDrinkList);
     }
@@ -199,14 +159,7 @@ export const useUpdateDrinkMutation = () => useMutation({
 
     return { previousDrinkList, previousAdminDrinkList }
   },
-  onError: (error, variables, context) => {
-    captureException(error, {
-      extra: {
-        ...error,
-        drink: variables,
-      },
-      tags: { type: 'UpdateDrink', scope: 'drinks' },
-    });
+  onError: (_error, _variables, context) => {
     if (context?.previousDrinkList) {
       queryClient.setQueryData(drinkKeys.drinks(), context.previousDrinkList);
     }
@@ -254,16 +207,7 @@ export const useUpdateHistoryEntryMutation = (user: User) =>
       }
       return { previousHistory };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...error,
-          userId: user.id,
-          userName: user.name,
-          drinks: variables,
-        },
-        tags: { type: 'UpdateHistoryEntry', scope: 'drinks' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousHistory) {
         queryClient.setQueryData(drinkKeys.userHistory(user.id), context.previousHistory);
       }

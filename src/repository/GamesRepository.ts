@@ -1,4 +1,4 @@
-import type { StartLevel } from '@/features/games/startLevels';
+import type { StartLevel } from '@/lib/startLevels';
 import { supabase } from '@/lib/supabase';
 import { GamesTable } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
@@ -29,6 +29,11 @@ export const playersOfUsersFilter = (userIds: string[]) =>
   `linked_user_id.in.(${userIds.join(',')}),player.in.(${userIds.join(',')})`;
 
 export const GamesRepository = {
+  /** Moves a guest player's matches to a user's own player (admin). */
+  mergeGuestPlayer(guestPlayerId: string, targetUserId: string) {
+    return supabase.schema('games').rpc('merge_guest_player', { guest_player_id: guestPlayerId, target_user_id: targetUserId });
+  },
+
 
   async fetchPlayersOfUsers(userIds: string[]) {
     const result = await supabase.schema('games').from('players').select('*').or(playersOfUsersFilter(userIds)).throwOnError();
@@ -147,7 +152,7 @@ export const GamesRepository = {
 
   async fetchMatchWithDetails(matchId: string) {
     // Single query: embed player rows via FK aliases to avoid a separate players fetch
-    const { data: match, error } = await supabase
+    const { data: match } = await supabase
       .schema('games')
       .from('match')
       .select(`
@@ -160,9 +165,9 @@ export const GamesRepository = {
         b_player_2_info: players!b_player_2(*)
       `)
       .eq('id', matchId)
-      .maybeSingle();
+      .maybeSingle()
+      .throwOnError();
 
-    if (error) throw error;
     if (!match) return null;
 
     const playerInfos = [
@@ -177,7 +182,7 @@ export const GamesRepository = {
       .filter((id): id is string => Boolean(id));
 
     const { data: users } = userIds.length > 0
-      ? await supabase.from('user').select('*').in('id', userIds)
+      ? await supabase.from('user').select('*').in('id', userIds).throwOnError()
       : { data: [] as any[] };
 
     const getUser = (playerId: string | null) => {

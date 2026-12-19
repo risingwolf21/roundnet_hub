@@ -51,7 +51,7 @@ export const queryClient = new QueryClient({
   }),
   queryCache: new QueryCache({
     onError: (err, query) => {
-      toast.error(userErrorMessage(err, 'errors.query'));
+      if (!query.meta?.suppressErrorToast) toast.error(userErrorMessage(err, 'errors.query'));
       captureException(err, (scope) => {
         scope.setContext('query', { queryHash: query.queryHash });
         return scope;

@@ -1,8 +1,6 @@
-import { UserEdited } from '@/features/admin/dialogs/EditUserDialog';
 import { queryClient } from '@/lib/queryClient';
 import { AdminDrinksRepository } from '@/repository/AdminDrinksRepository';
-import { AdminUsersRepository, AuditFilter, RpcName } from '@/repository/AdminUsersRepository';
-import { UserRepository } from '@/repository/UserRepository';
+import { AdminUsersRepository, AuditFilter, RpcName, UserEdited } from '@/repository/AdminUsersRepository';
 import { FullPayment, UserWithGroups } from '@/types/supabaseTypes';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
@@ -38,12 +36,6 @@ export const useUnlinkedPlayers = () =>
     queryFn: () => AdminUsersRepository.fetchUnlinkedPlayers(),
   });
 
-export const useUsers = () =>
-  useQuery({
-    queryKey: adminKeys.simpleUsers(),
-    queryFn: () => UserRepository.fetchSimpleUsers(),
-  });
-
 export const useAdminAnalytics = (
   rpc: RpcName | undefined,
   params: Record<string, any>,
@@ -57,7 +49,7 @@ export const useAdminAnalytics = (
   }
 });
 
-export const useAnalyticsTableOptions = (table: string, labelField: string = 'name') =>
+export const useAnalyticsTableOptions = (table: Parameters<typeof AdminUsersRepository.fetchTableOptions>[0], labelField: string = 'name') =>
   useQuery({
     queryKey: adminKeys.tableOptions(table),
     queryFn: () => AdminUsersRepository.fetchTableOptions(table, labelField),
@@ -142,8 +134,6 @@ export const useUpdateUserMutation = () =>
             return {
               ...x,
               displayName: update.displayName,
-              verified: update.verified,
-              role: update.role,
             };
           }
           return x;

@@ -18,7 +18,6 @@ vi.mock('@/lib/queryClient', () => ({
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/repository/EventRepository', () => ({ EventRepository: repo }));
 vi.mock('@/repository/GamesRepository', () => ({ GamesRepository: {} }));
-vi.mock('@/features/events/dialogs/TransformEventDialog', () => ({}));
 
 import { trialUsageDelta } from '@/features/trials/trialUsage';
 import { useUpdateAttendanceMutation } from '@/tanstack/events';

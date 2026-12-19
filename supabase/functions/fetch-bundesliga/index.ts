@@ -14,7 +14,8 @@
 //                               a call that does more runs out of CPU time
 // "admin" = permission `bundesliga.admin` (or `supabase.admin`), checked with the caller's JWT.
 import * as Sentry from 'sentry';
-import { withSentry } from '../_shared/sentry.ts';
+import { initSentry, withSentry } from '../_shared/sentry.ts';
+import { corsHeaders } from '../_shared/cors.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 import { localized } from '../_shared/lang.ts';
@@ -31,14 +32,7 @@ const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
   db: { schema: 'bundesliga' },
 });
 
-Sentry.init({
-  dsn: 'https://a06f63fae5ab4ce4ac291d0d6fb4e989@o4505379650666496.ingest.sentry.io/4505379651649536',
-  defaultIntegrations: false,
-  tracesSampleRate: 1.0,
-  sendDefaultPii: true,
-});
-Sentry.setTag('region', Deno.env.get('SB_REGION'));
-Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'));
+initSentry(Sentry);
 
 // Supabase's edge runtime keeps a request's background work running after the response.
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
@@ -48,12 +42,6 @@ const get = livePlayerzone(250);
 const NIGHTLY_MIN_AGE_MS = 6 * 60 * 60 * 1000;
 // Edge functions are stopped after 150 s: games are fetched for at most this long per call.
 const GAMES_BUDGET_MS = 100_000;
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, accept-language, app_version', // app_version: sent by the app's supabase client
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
