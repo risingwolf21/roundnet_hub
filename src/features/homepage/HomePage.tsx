@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { useDrinks, useInsertHistoryEntryMutation } from '@/tanstack/drinks';
 import { useEvents, useUpdateAttendanceMutation } from '@/tanstack/events';
 import { useAllItems } from '@/tanstack/items';
-import { useAllNotifications } from '@/tanstack/notifications';
+import { useUnreadNotificationCount } from '@/tanstack/notifications';
 import { answerDeadlineExpired, answerNotOpenYet, eventHasStarted, eventInThePast, EventsUserView } from '@/types/supabaseTypes';
 import { withProfiler } from '@sentry/react';
 import { differenceInCalendarDays, format } from 'date-fns';
@@ -351,7 +351,7 @@ const HomePage = () => {
 
   // The home page always shows what is coming up, whatever the events list is set to.
   const { data: events = [], isLoading: isEventsLoading, error: eventsError, refetch: refetchEvents } = useEvents('upcoming');
-  const { data: notifications = [] } = useAllNotifications(user);
+  const { data: unreadNotifications = 0 } = useUnreadNotificationCount(user);
   const updateAttendance = useUpdateAttendanceMutation();
 
   const upcoming = events
@@ -366,7 +366,6 @@ const HomePage = () => {
       x.user_state === null && !x.isCancelled && !answerNotOpenYet(x) && !answerDeadlineExpired(x) && !eventHasStarted(x) &&
       new Date(x.startingDateTime).getTime() <= weekAhead
   ).length;
-  const unreadNotifications = notifications.filter((x) => !x.dismissed_at).length;
 
   const language = i18n.resolvedLanguage;
   const hour = now.getHours();

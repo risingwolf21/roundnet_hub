@@ -7,15 +7,14 @@ import { t } from 'i18next';
 import { TransformationTrigger } from '@/features/events/dialogs/TransformEventDialog';
 import { DeleteEventType } from '@/features/events/types';
 import { attendanceMutationKey, AttendanceVariables, queryClient } from '@/lib/queryClient';
-import { supabase } from '@/lib/supabase';
+import { liveSetsOf, useLiveInvalidate } from '@/lib/useLiveInvalidate';
 import { EventRepository } from '@/repository/EventRepository';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { Tables, TablesInsert, TablesUpdate } from '@/types/supabase-generated.types';
 import { EventsUserView, FullAttendance, FullComment } from '@/types/supabaseTypes';
 import { durationToPostgresInterval, formatDateFromDatabaseNotNull, formatDateToDatabase } from '@/utils';
 import { captureException } from '@sentry/react';
-import { onlineManager, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { onlineManager, queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 import { Duration, format, isBefore } from 'date-fns';
 
 export const eventKeys = {
@@ -99,11 +98,16 @@ const toOptimisticChanges = (
   return rest as Partial<EventsUserView>;
 };
 
-export const useEvents = (filter: 'past' | 'upcoming', limit?: number) => {
-  return useQuery<EventsUserView[]>({
+/** Shared by useEvents and the start-up prefetch (AuthGate). */
+export const eventsQueryOptions = (filter: 'past' | 'upcoming') =>
+  queryOptions<EventsUserView[]>({
     queryKey: eventKeys.list(filter),
     queryFn: () => EventRepository.fetchUserEvents(filter),
+    refetchOnWindowFocus: true,
   });
+
+export const useEvents = (filter: 'past' | 'upcoming', limit?: number) => {
+  return useQuery(eventsQueryOptions(filter));
 };
 
 /** Events of visible subgroups of the user's groups, view only. */
@@ -134,6 +138,7 @@ export const useEvent = (eventId?: string) =>
     queryKey: eventKeys.event(eventId),
     enabled: !!eventId,
     queryFn: () => EventRepository.fetchUserEvent(eventId!),
+    refetchOnWindowFocus: true,
   });
 
 /** Lives under the event's key, so joining the group (which invalidates all events) refetches it. */
@@ -179,29 +184,34 @@ export const useUpdateSeriesMutation = () => useMutation({
   onSettled: () => invalidateEvents(),
 });
 
-export const useEventMatches = (eventId: string) =>
-  useQuery<FullMatch[]>({
+/** Live: published constellation rounds and score changes show up without a reload. */
+export const useEventMatches = (eventId: string) => {
+  const query = useQuery<FullMatch[]>({
     queryKey: eventKeys.eventMatches(eventId),
     queryFn: () => GamesRepository.fetchGamesForEvent(eventId),
   });
+  useLiveInvalidate(
+    'event-matches',
+    // Sets have no event column, so they are filtered by the event's matches.
+    [
+      { schema: 'games', table: 'match', filter: `event=eq.${eventId}`, allDeletes: true },
+      ...liveSetsOf((query.data ?? []).map((x) => x.id)),
+    ],
+    [eventKeys.eventMatches(eventId)]
+  );
+  return query;
+};
 
 export function useComments(eventId: string) {
-  const qc = useQueryClient();
-
-  useEffect(() => {
-    const channel = supabase
-      .channel(`comments-${eventId}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'event_comments', filter: `event=eq.${eventId}` },
-        () => qc.invalidateQueries({ queryKey: eventKeys.eventComments(eventId) })
-      )
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [eventId, qc]);
+  useLiveInvalidate(
+    'comments',
+    [{ table: 'event_comments', filter: `event=eq.${eventId}`, allDeletes: true }],
+    [eventKeys.eventComments(eventId)]
+  );
 
   return useQuery({
     queryKey: eventKeys.eventComments(eventId),
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       const comments = await EventRepository.fetchComments(eventId);
 
@@ -255,6 +265,7 @@ export const useAttendance = (eventId: string) =>
   useQuery({
     queryKey: eventKeys.eventAttendance(eventId),
     queryFn: () => EventRepository.fetchAttendance(eventId),
+    refetchOnWindowFocus: true,
   });
 
 export const useEventTransformation = (eventKey: string, open: boolean) =>
