@@ -1,17 +1,12 @@
 /// <reference lib="deno.ns" />
 
-import { createClient } from 'supabase';
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
+import { createAdminClient } from '../_shared/supabaseAdmin.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
-import { Database } from '../_shared/supabase-generated.types.ts';
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { persistSession: false },
-});
+const supabase = createAdminClient();
 
 Sentry.init({
   dsn: 'https://a06f63fae5ab4ce4ac291d0d6fb4e989@o4505379650666496.ingest.sentry.io/4505379651649536',

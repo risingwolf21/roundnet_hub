@@ -1,5 +1,7 @@
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
+import { corsHeaders } from '../_shared/cors.ts';
+import { createAdminClient } from '../_shared/supabaseAdmin.ts';
 import { createClient } from 'supabase';
 import { localized } from '../_shared/lang.ts';
 import { Database } from '../_shared/supabase-generated.types.ts';
@@ -8,9 +10,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { persistSession: false },
-});
+const supabase = createAdminClient();
 
 Sentry.init({
   dsn: 'https://a06f63fae5ab4ce4ac291d0d6fb4e989@o4505379650666496.ingest.sentry.io/4505379651649536',
@@ -22,14 +22,6 @@ Sentry.init({
 
 Sentry.setTag('region', Deno.env.get('SB_REGION'))
 Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'))
-
-const corsHeaders = {
-  // Im Dev: '*' oder 'http://localhost:5173'
-  // Im Prod: konkret deine Domain(en) eintragen
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-};
 
 class UnauthorizedError extends Error {
   constructor(msg: string) {

@@ -1,16 +1,14 @@
 import * as Sentry from 'sentry';
 import { parseProfile, playerIdFromRgId, PLAYERZONE } from './parse.ts';
 import { withSentry } from '../_shared/sentry.ts';
+import { corsHeaders } from '../_shared/cors.ts';
+import { createAdminClient } from '../_shared/supabaseAdmin.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
-import { Database } from '../_shared/supabase-generated.types.ts';
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { persistSession: false },
-});
+const supabase = createAdminClient();
 
 Sentry.init({
   dsn: 'https://a06f63fae5ab4ce4ac291d0d6fb4e989@o4505379650666496.ingest.sentry.io/4505379651649536',
@@ -57,18 +55,11 @@ class RgUrlFetchError extends Error {
   }
 }
 
-
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 
 // Refresh-all mode: players per call and pause between playerzone requests (to be gentle on playerzone).
 const BATCH_SIZE = 20;
 const PAUSE_MS = 250;
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, app_version', // app_version: sent by the app's supabase client
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {

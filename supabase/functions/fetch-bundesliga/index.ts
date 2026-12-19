@@ -15,6 +15,7 @@
 // "admin" = permission `bundesliga.admin` (or `supabase.admin`), checked with the caller's JWT.
 import * as Sentry from 'sentry';
 import { withSentry } from '../_shared/sentry.ts';
+import { corsHeaders } from '../_shared/cors.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 import { localized } from '../_shared/lang.ts';
@@ -48,12 +49,6 @@ const get = livePlayerzone(250);
 const NIGHTLY_MIN_AGE_MS = 6 * 60 * 60 * 1000;
 // Edge functions are stopped after 150 s: games are fetched for at most this long per call.
 const GAMES_BUDGET_MS = 100_000;
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, accept-language, app_version', // app_version: sent by the app's supabase client
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
