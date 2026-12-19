@@ -56,3 +56,12 @@ export const TournamentCostsPage = lazyWithRetry(() => import('@/features/costs/
 export const BundesligaPlannerPage = lazyWithRetry(() => import('@/features/bundesliga/BundesligaPlannerPage'));
 export const BundesligaTeamPage = lazyWithRetry(() => import('@/features/bundesliga/BundesligaTeamPage'));
 export const BundesligaAdminScreen = lazyWithRetry(() => import('@/features/admin/BundesligaAdminScreen'));
+
+/** Downloads the code of the first signed-in screen while the user and grants still load (errors surface on render). */
+export const preloadStartupPages = () => {
+  Promise.all([
+    import('@/components/layout/MainLayout'),
+    import('@/contexts/DialogsProvider'),
+    import('@/features/homepage/HomePage'),
+  ]).catch(() => undefined);
+};

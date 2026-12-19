@@ -3,15 +3,14 @@ import { de, enGB } from 'date-fns/locale';
 import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
-import translationDE from './locales/translation.de.json';
-import translationEN from './locales/translation.en.json';
 
-const resources = {
-  en: {
-    translation: translationEN,
-  },
-  de: {
-    translation: translationDE,
+// Only the language in use is downloaded (German is also loaded for English as the fallback for missing texts).
+const lazyTranslations = {
+  type: 'backend' as const,
+  init: () => undefined,
+  read: (lng: string, _ns: string, callback: (error: unknown, data: Record<string, unknown> | null) => void) => {
+    const load = lng === 'en' ? import('./locales/translation.en.json') : import('./locales/translation.de.json');
+    load.then((module) => callback(null, module.default), (error) => callback(error, null));
   },
 };
 
@@ -66,12 +65,13 @@ const dateFormatter = {
   },
 };
 
-i18n
+/** Resolves once the texts of the current language are loaded. */
+export const i18nReady = i18n
+  .use(lazyTranslations)
   .use(LanguageDetector)
   .use(dateFormatter)
   .use(initReactI18next) // passes i18n down to react-i18next
   .init({
-    resources,
     // German unless the user picked English (profile switcher; remembered on the device and in user.language).
     fallbackLng: 'de',
     supportedLngs: ['de', 'en'],

@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import '@/translation/i18n'; // components render real (German) texts in tests
+import { i18nReady } from '@/translation/i18n';
 import { cleanup } from '@testing-library/react';
 import { v4 as uuid } from 'uuid';
 import { afterEach } from 'vitest';
+
+// Components render real (German) texts in tests.
+await i18nReady;
 
 export const GROUP_A_ID = uuid();
 export const PUBLIC_MAIN_GROUP_ID = uuid();
