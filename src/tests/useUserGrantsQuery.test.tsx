@@ -99,16 +99,25 @@ describe('useUserGrantsQuery', () => {
     expect(supabaseMock.queries.filter((q) => q.table === 'user_grants_view')).toHaveLength(0);
   });
 
-  test('subscribes to realtime grant changes and removes the channels on unmount', async () => {
+  test('subscribes to realtime grant changes (incl. removals) and removes the channel on unmount', async () => {
     supabaseMock.authUserId = 'user-1';
     supabaseMock.respond = () => ({ data: [], error: null });
 
     const { unmount } = renderHook(() => useUserGrantsQuery('user-1'), { wrapper });
 
-    await waitFor(() => expect(supabaseMock.channels).toHaveLength(4));
-    expect(supabaseMock.channels.every((c) => c.subscribed)).toBe(true);
+    await waitFor(() => expect(supabaseMock.channels).toHaveLength(1));
+    const [ch] = supabaseMock.channels;
+    expect(ch.subscribed).toBe(true);
+    expect(ch.on.map((args) => args[1])).toEqual([
+      { event: '*', schema: 'public', table: 'user_direct_grants', filter: 'user=eq.user-1' },
+      { event: 'DELETE', schema: 'public', table: 'user_direct_grants' },
+      { event: '*', schema: 'public', table: 'group_user_mapping', filter: 'user=eq.user-1' },
+      { event: 'DELETE', schema: 'public', table: 'group_user_mapping' },
+      { event: '*', schema: 'public', table: 'group_permissions' },
+      { event: '*', schema: 'public', table: 'group_features' },
+    ]);
 
     unmount();
-    expect(supabaseMock.removedChannels).toHaveLength(4);
+    expect(supabaseMock.removedChannels).toEqual([ch]);
   });
 });

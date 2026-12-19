@@ -38,7 +38,10 @@ const GameList = ({ selectedId }: { selectedId?: string }) => {
   const { user } = useGrants();
   const [view, setView] = useState<GameView>('all');
 
-  const { data: matches = [], error, isLoading, refetch } = useMatches();
+  const { data, error: loadError, isLoading, refetch } = useMatches();
+  const matches = data ?? [];
+  // A failed live background reload keeps the list; only show the error when nothing is loaded.
+  const error = data === undefined ? loadError : null;
 
   const rows = useMemo(
     () =>

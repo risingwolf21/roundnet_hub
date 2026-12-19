@@ -68,5 +68,7 @@ export const useCurrentUserGrants = (userId?: string | null) =>
         { perm: [] as string[], feat: [] as string[] }
       );
     },
-    refetchOnWindowFocus: false,
+    // Permissions should be as accurate as possible: reload on every return to the app, since live
+    // changes missed while the phone was locked are not replayed.
+    refetchOnWindowFocus: 'always',
   });

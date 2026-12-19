@@ -87,7 +87,8 @@ export const ConstellationCreationDialog = ({
           </div>
           <DialogClose />
         </DialogHeader>
-        {roster && games.isSuccess ? (
+        {/* Keep the board (and the round being built) when a live background reload fails. */}
+        {roster && games.data !== undefined ? (
           <ConstellationsBoard
             roster={roster}
             onRosterChange={setRoster}

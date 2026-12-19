@@ -24,6 +24,7 @@ export type RecordedChannel = {
   name: string;
   on: Array<unknown[]>;
   subscribed: boolean;
+  statusCallback?: (status: string, err?: Error) => void;
 };
 
 const defaultRespond = (): MockResponse => ({ data: null, error: null });
@@ -90,8 +91,9 @@ const channel = (name: string) => {
       recorded.on.push(args);
       return api;
     },
-    subscribe: () => {
+    subscribe: (callback?: (status: string, err?: Error) => void) => {
       recorded.subscribed = true;
+      recorded.statusCallback = callback;
       return api;
     },
     unsubscribe: () => Promise.resolve('ok'),
