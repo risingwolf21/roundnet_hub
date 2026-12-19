@@ -22,12 +22,18 @@ export const AuthGate = () => {
   const { data: currentUser = null, isFetching } = useCurrentUser(session);
 
   // Start everything a signed-in start needs at once instead of one after the other: grants and tenant settings only
-  // need the session's user id, and the layout and home page code can download meanwhile.
+  // need the session's user id, and the layout and home page code and data can download meanwhile.
   const signedInUserId = session?.user.id;
   useCurrentUserGrants(signedInUserId);
   useAppConfig(!!signedInUserId);
   useEffect(() => {
-    if (signedInUserId) preloadStartupPages();
+    if (!signedInUserId) return;
+    preloadStartupPages();
+    // Loaded on demand: importing them here would pull their code into the start bundle.
+    import('@/tanstack/events').then((m) => queryClient.prefetchQuery(m.eventsQueryOptions('upcoming'))).catch(() => undefined);
+    import('@/tanstack/notifications')
+      .then((m) => queryClient.prefetchQuery(m.unreadCountQueryOptions(signedInUserId)))
+      .catch(() => undefined);
   }, [signedInUserId]);
 
   // The saved language of the account wins over what the device remembered.

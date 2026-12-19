@@ -3,18 +3,23 @@ import { captureException } from '@sentry/react';
 import { QueryKey, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId } from 'react';
 
-export type LiveTable = { schema?: 'public' | 'games'; table: string; filter?: string };
+/**
+ * `allDeletes`: filtered DELETEs never arrive (needs replica identity full), so the table also listens to every
+ * DELETE of the table. Every subscriber then receives the deleted primary keys, so only use it where those keys
+ * reveal nothing (plain ids).
+ */
+export type LiveTable = { schema?: 'public' | 'games'; table: string; filter?: string; allDeletes?: boolean };
 
 /**
  * Keeps queries live: any change to the given tables (Supabase Realtime, Postgres Changes) invalidates
  * the given query keys, so they refetch in the background. Payloads are never rendered, because
  * Realtime skips RLS on DELETE and sends only the primary key there.
  *
- * - Filtered DELETEs never arrive (needs replica identity full), so a filtered table also listens to
- *   all DELETEs of that table.
+ * - Filtered DELETEs never arrive; see `allDeletes`.
  * - Events missed while the socket was down are not replayed: every re-subscribe reloads.
- * - A channel that fails before it ever subscribed (e.g. table missing from the publication) is
- *   reported to Sentry; later drops (network, background) are normal and only reconnect.
+ * - A channel the server refuses (join error before it ever subscribed, or the Postgres Changes part
+ *   failing, e.g. table missing from the publication) is reported to Sentry once. Timeouts and later drops
+ *   (offline, background) are normal and only reconnect.
  * The tables must be in the `supabase_realtime` publication (see migration 20261219110000_realtime_publication).
  */
 export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: QueryKey[], enabled = true) {
@@ -33,20 +38,30 @@ export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: 
     };
 
     const channel = supabase.channel(`live:${name}:${id}`);
-    for (const { schema = 'public', table, filter } of JSON.parse(tablesKey) as LiveTable[]) {
+    for (const { schema = 'public', table, filter, allDeletes } of JSON.parse(tablesKey) as LiveTable[]) {
       channel.on('postgres_changes', { event: '*', schema, table, ...(filter ? { filter } : {}) }, invalidate);
-      if (filter) channel.on('postgres_changes', { event: 'DELETE', schema, table }, invalidate);
+      if (filter && allDeletes) channel.on('postgres_changes', { event: 'DELETE', schema, table }, invalidate);
     }
 
     let subscribedBefore = false;
     let reported = false;
+    const report = (err: unknown) => {
+      if (reported) return;
+      reported = true;
+      captureException(err, { tags: { realtime_channel: name } });
+    };
+    // The join can succeed while the Postgres Changes part fails; the server says so in a system message.
+    channel.on('system', {}, (payload: { extension?: string; status?: string; message?: string }) => {
+      if (payload.extension === 'postgres_changes' && payload.status === 'error') {
+        report(new Error(`Realtime postgres_changes error (${name}): ${payload.message}`));
+      }
+    });
     channel.subscribe((status, err) => {
       if (status === 'SUBSCRIBED') {
         if (subscribedBefore) invalidate();
         subscribedBefore = true;
-      } else if (status === 'CHANNEL_ERROR' && !subscribedBefore && !reported) {
-        reported = true;
-        captureException(err ?? new Error(`Realtime channel error: ${name}`), { tags: { realtime_channel: name } });
+      } else if (status === 'CHANNEL_ERROR' && !subscribedBefore) {
+        report(err ?? new Error(`Realtime channel error: ${name}`));
       }
     });
 

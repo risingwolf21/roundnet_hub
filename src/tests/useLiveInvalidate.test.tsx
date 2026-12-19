@@ -29,7 +29,8 @@ const render = (enabled = true) =>
       useLiveInvalidate(
         'test',
         [
-          { table: 'event_comments', filter: 'event=eq.e1' },
+          { table: 'event_comments', filter: 'event=eq.e1', allDeletes: true },
+          { table: 'user_grants_changed', filter: 'user=eq.u1' },
           { schema: 'games', table: 'sets' },
         ],
         [['a'], ['b', 1]],
@@ -39,14 +40,15 @@ const render = (enabled = true) =>
   );
 
 describe('useLiveInvalidate', () => {
-  test('subscribes one channel; a filtered table also gets an unfiltered DELETE binding', () => {
+  test('subscribes one channel; only a filtered table with allDeletes gets an unfiltered DELETE binding', () => {
     const { unmount } = render();
     expect(supabaseMock.channels).toHaveLength(1);
     const [ch] = supabaseMock.channels;
     expect(ch.subscribed).toBe(true);
-    expect(ch.on.map((args) => args[1])).toEqual([
+    expect(ch.on.filter((args) => args[0] === 'postgres_changes').map((args) => args[1])).toEqual([
       { event: '*', schema: 'public', table: 'event_comments', filter: 'event=eq.e1' },
       { event: 'DELETE', schema: 'public', table: 'event_comments' },
+      { event: '*', schema: 'public', table: 'user_grants_changed', filter: 'user=eq.u1' },
       { event: '*', schema: 'games', table: 'sets' },
     ]);
     unmount();
@@ -102,6 +104,22 @@ describe('useLiveInvalidate', () => {
       status('SUBSCRIBED');
       status('CHANNEL_ERROR', new Error('socket closed'));
       status('TIMED_OUT');
+    });
+    expect(captureException).toHaveBeenCalledTimes(1);
+  });
+
+  test('reports a failed Postgres Changes subscription after a successful join, once', () => {
+    render();
+    const ch = supabaseMock.channels[0];
+    const system = ch.on.find((args) => args[0] === 'system')![2] as (p: object) => void;
+    act(() => {
+      ch.statusCallback!('SUBSCRIBED');
+      system({ extension: 'postgres_changes', status: 'ok', message: 'Subscribed to PostgreSQL' });
+    });
+    expect(captureException).not.toHaveBeenCalled();
+    act(() => {
+      system({ extension: 'postgres_changes', status: 'error', message: 'Unable to subscribe to changes with given parameters' });
+      system({ extension: 'postgres_changes', status: 'error', message: 'Unable to subscribe to changes with given parameters' });
     });
     expect(captureException).toHaveBeenCalledTimes(1);
   });

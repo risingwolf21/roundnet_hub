@@ -29,8 +29,21 @@ function liveReady(page: Page, name: string) {
   return new Promise<void>((resolve) => {
     page.on('websocket', (ws) => {
       ws.on('framereceived', ({ payload }) => {
-        const text = typeof payload === 'string' ? payload : payload.toString();
-        if (text.includes(`realtime:live:${name}:`) && text.includes('Subscribed to PostgreSQL')) resolve();
+        // Phoenix frames are JSON objects (vsn 1) or arrays [join_ref, ref, topic, event, payload] (vsn 2).
+        let msg: unknown;
+        try {
+          msg = JSON.parse(typeof payload === 'string' ? payload : payload.toString());
+        } catch {
+          return;
+        }
+        const [topic, event, body] = Array.isArray(msg)
+          ? [msg[2], msg[3], msg[4]]
+          : [(msg as any)?.topic, (msg as any)?.event, (msg as any)?.payload];
+        // The server confirms the Postgres Changes part with a system message once it listens.
+        if (
+          typeof topic === 'string' && topic.startsWith(`realtime:live:${name}:`) &&
+          event === 'system' && body?.extension === 'postgres_changes' && body?.status === 'ok'
+        ) resolve();
       });
     });
   });
@@ -82,6 +95,19 @@ test.describe('Live-Aktualisierung', () => {
 
     await grantUser(admin, ids.ME, { feats: ['drinks'] });
     await expect(page.getByText('Feature nicht freigeschaltet')).toHaveCount(0);
+  });
+
+  test('a feature removed from the group locks the open page right away', { annotation: flow('grants.live') }, async ({ page }) => {
+    await admin.from('user_direct_grants').delete().eq('user', ids.ME).eq('kind', 'feat').eq('key', 'drinks').throwOnError();
+    await grantGroup(admin, GROUP, { feats: ['drinks'] });
+    const ready = liveReady(page, 'grants');
+    await signIn(page, P.ME.email);
+    await page.goto('/drinks/list');
+    await ready;
+    await expect(page.getByText('Feature nicht freigeschaltet')).toHaveCount(0);
+
+    await admin.from('group_features').delete().eq('group', GROUP).eq('feature', 'drinks').throwOnError();
+    await expect(page.getByText('Feature nicht freigeschaltet')).toBeVisible();
   });
 
   test('a match published for the event shows up in the open games tab', { annotation: flow('games.live') }, async ({ page }) => {

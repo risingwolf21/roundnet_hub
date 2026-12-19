@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { queryClient } from "@/lib/queryClient";
 import { authKeys } from "@/tanstack/auth";
 import { useGroups, useJoinGroup, useRequestedUsersPerGroup } from "@/tanstack/groups";
-import { useAllNotifications } from "@/tanstack/notifications";
+import { useExpiredTrialGroupIds } from "@/tanstack/notifications";
 import { GroupWithUserMappings } from "@/types/supabaseTypes";
 import { captureException } from "@sentry/react";
 import { Clock, CornerDownRight, EyeOff, Info, Lock, Plus, SearchX, ShieldCheck, UserPlus, Users } from "lucide-react";
@@ -66,17 +66,14 @@ const PublicGroupList = ({ selectedId }: { selectedId?: string }) => {
 
   const { data: groups = [], error, isLoading, refetch } = useGroups();
   const { data: requested_group_joins = [], refetch: refetchRequested } = useRequestedUsersPerGroup(user);
-  const { data: notifications = [] } = useAllNotifications(user);
+  const { data: expiredTrialGroupIds = [] } = useExpiredTrialGroupIds(user);
 
   const [joinRequestedGroup, setJoinRequestedGroup] = useState<Group | null>(null);
   const [search, setSearch] = useState('');
 
   const isPlatformAdmin = hasPerm(['supabase.admin', 'groups.manage.admin'], 'any');
 
-  const hasTrialExpiredFor = (groupId: string) =>
-    notifications.some(
-      (n) => n.topic === 'group.trial.expired' && (n.data as { group?: string })?.group === groupId
-    );
+  const hasTrialExpiredFor = (groupId: string) => expiredTrialGroupIds.includes(groupId);
 
   const pendingRequests = (groupId: string) => requested_group_joins.filter((y) => y.group === groupId).length;
 

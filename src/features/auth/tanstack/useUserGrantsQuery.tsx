@@ -13,14 +13,11 @@ export function useUserGrantsQuery(userId: string | undefined | null) {
   const q = useCurrentUserGrants(userId);
 
   // Live and as accurate as possible: a permission change shows up (or locks a page) right away.
+  // Triggers bump the user's row in user_grants_changed on any change to their direct grants, memberships or
+  // their groups' permissions/features (see migration 20261219120000_grants_live_signal).
   useLiveInvalidate(
     'grants',
-    [
-      { table: 'user_direct_grants', filter: `user=eq.${userId}` },
-      { table: 'group_user_mapping', filter: `user=eq.${userId}` },
-      { table: 'group_permissions' },
-      { table: 'group_features' },
-    ],
+    [{ table: 'user_grants_changed', filter: `user=eq.${userId}` }],
     [authKeys.currentUserGrants(userId)],
     !!userId
   );
