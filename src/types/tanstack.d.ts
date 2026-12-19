@@ -5,5 +5,9 @@ declare module '@tanstack/react-query' {
     mutationMeta: {
       suppressErrorToast?: boolean;
     };
+    queryMeta: {
+      /** The screen shows its own error state (ListError) for this query. */
+      suppressErrorToast?: boolean;
+    };
   }
 }

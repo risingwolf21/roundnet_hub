@@ -122,6 +122,13 @@ describe('ConstellationCreationDialog', () => {
     expect(new Set([team_a.player_1, team_a.player_2, team_b.player_1, team_b.player_2]).size).toBe(4);
   });
 
+  test('loads the games of the event only once', async () => {
+    renderDialog();
+    expect(await screen.findByText('Netz 1')).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(repo.fetchGamesForEvent).toHaveBeenCalledTimes(1);
+  });
+
   test('a failed live reload keeps the round being built on screen', async () => {
     renderDialog();
     expect(await screen.findByText('Netz 1')).toBeInTheDocument();

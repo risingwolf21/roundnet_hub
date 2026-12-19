@@ -1,7 +1,7 @@
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { captureException } from '@sentry/react';
 import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
 
 import { ListError, ListSkeleton } from '@/components/list/ListParts';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -30,26 +30,23 @@ export const ConstellationCreationDialog = ({
   const { t } = useTranslation();
   const games = useEventMatches(payload.event.id);
 
-  const [roster, setRoster] = useState<RosterPlayer[] | null>(null);
-  const [loadError, setLoadError] = useState(false);
-
-  const loadRoster = async () => {
-    setLoadError(false);
-    try {
-      const [attendees, eventGames] = await Promise.all([fetchRoster(payload.users), GamesRepository.fetchGamesForEvent(payload.event.id)]);
-      const guests = guestsOfGames(eventGames, attendees);
+  // The roster is built once from the attendees and the guests of the loaded games; edits (guests, indexes) stay local.
+  const initialRoster = useQuery({
+    queryKey: ['constellations', 'roster', payload.event.id, ...payload.users.map((u) => u.id)],
+    enabled: games.data !== undefined,
+    staleTime: Infinity,
+    gcTime: 0,
+    meta: { suppressErrorToast: true },
+    queryFn: async () => {
+      const attendees = await fetchRoster(payload.users);
+      const guests = guestsOfGames(games.data ?? [], attendees);
       const hubIndexes = await GamesRepository.fetchHubIndexes(guests.map((g) => g.player));
-      setRoster([...attendees, ...guests.map((g) => guestToRoster(g, hubIndexes))]);
-    } catch (error) {
-      captureException(error);
-      setLoadError(true);
-    }
-  };
-
-  useEffect(() => {
-    loadRoster();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payload.users]);
+      return [...attendees, ...guests.map((g) => guestToRoster(g, hubIndexes))];
+    },
+  });
+  const [editedRoster, setRoster] = useState<RosterPlayer[] | null>(null);
+  const roster = editedRoster ?? initialRoster.data ?? null;
+  const loadError = initialRoster.isError;
 
   const history = useMemo(() => roundsFromGames(gamesToRounds(games.data ?? [])), [games.data]);
 
@@ -107,7 +104,7 @@ export const ConstellationCreationDialog = ({
                 <ListError
                   title={t('events.constellations.loadPlayersFailed')}
                   retryLabel={t('common.retry')}
-                  onRetry={() => (loadError ? loadRoster() : games.refetch())}
+                  onRetry={() => (loadError ? initialRoster.refetch() : games.refetch())}
                 />
               )}
             </div>

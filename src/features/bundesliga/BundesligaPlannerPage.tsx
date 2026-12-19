@@ -166,12 +166,9 @@ const BundesligaPlannerPage = () => {
     opponents.map((o) => [o.id, validateEncounter(getLineup(o.id), myPlayerMap)])
   );
 
-  const [activeOpp, setActiveOpp] = useState<string | null>(null);
-  useEffect(() => {
-    if (opponents.length && !opponents.some((o) => o.id === activeOpp)) {
-      setActiveOpp(opponents[0].id);
-    }
-  }, [opponents, activeOpp]);
+  const [selectedOpp, setActiveOpp] = useState<string | null>(null);
+  // Falls back to the first opponent when none is picked yet or the picked one was removed.
+  const activeOpp = opponents.some((o) => o.id === selectedOpp) ? selectedOpp : opponents[0]?.id ?? null;
 
   const selectLeague = (leagueId: string) =>
     patch({ leagueId, ownTeamId: null, matchDayId: null, matchDayName: null, opponentIds: [] });
