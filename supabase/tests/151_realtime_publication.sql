@@ -1,4 +1,4 @@
--- 20261219100000_realtime_publication: the tables the app listens to live are in the
+-- 20261219110000_realtime_publication: the tables the app listens to live are in the
 -- supabase_realtime publication, so subscriptions receive changes (tenants can't drift apart).
 BEGIN;
 SELECT plan(1);

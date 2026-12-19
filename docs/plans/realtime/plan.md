@@ -10,4 +10,4 @@ Research: [research.md](research.md). Decided with Karl on 2026-12-19.
 - **Dropped connection:** quiet. Reconnect, then reload what the channel covers. Only a channel that never subscribed (e.g. table not published) goes to Sentry.
 - **One PR.**
 
-How it works: `src/lib/useLiveInvalidate.ts` subscribes to Postgres Changes and invalidates TanStack queries (no payload rendering). Migration `20261219100000_realtime_publication` puts the tables into `supabase_realtime` in both tenants (before this, Karlsruhe published nothing). Cost stays on the Free plan (see research).
+How it works: `src/lib/useLiveInvalidate.ts` subscribes to Postgres Changes and invalidates TanStack queries (no payload rendering). Migration `20261219110000_realtime_publication` puts the tables into `supabase_realtime` in both tenants (before this, Karlsruhe published nothing). Cost stays on the Free plan (see research).

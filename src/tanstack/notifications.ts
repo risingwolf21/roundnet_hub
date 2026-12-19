@@ -8,6 +8,7 @@ import { Notification } from 'types/supabase';
 
 export const notificationKeys = {
   all: ['notifications'] as const,
+  unreadCount: () => [...notificationKeys.all, 'unread-count'] as const,
   byUser: (userId: string) => [...notificationKeys.all, 'byUser', userId] as const,
   topics: () => [...notificationKeys.all, 'topics'] as const,
   preferences: (userId: string) => [...notificationKeys.byUser(userId), 'preferences'] as const,
@@ -21,6 +22,14 @@ export const useAllNotifications = (user: User | null) =>
     queryFn: () => NotificationsRepository.fetchNotifications(user!.id),
   });
 
+/** Number of unread notifications, for badges; cheaper than loading the list. */
+export const useUnreadNotificationCount = (user: User | null) =>
+  useQuery<number>({
+    queryKey: notificationKeys.unreadCount(),
+    enabled: !!user,
+    queryFn: () => NotificationsRepository.fetchUnreadCount(user!.id),
+  });
+
 export const useDismissNotification = () =>
   useMutation({
     mutationFn: async ({ notficationId }: { notficationId: string }) => {
@@ -29,6 +38,11 @@ export const useDismissNotification = () =>
     onMutate: async ({ notficationId }) => {
       await queryClient.cancelQueries({ queryKey: notificationKeys.all });
       const previousNotifications = queryClient.getQueryData<Notification[]>(notificationKeys.all);
+      const previousCount = queryClient.getQueryData<number>(notificationKeys.unreadCount());
+      const wasUnread = previousNotifications?.some((x) => x.id === notficationId && !x.dismissed_at);
+      if (previousCount !== undefined && wasUnread) {
+        queryClient.setQueryData(notificationKeys.unreadCount(), Math.max(0, previousCount - 1));
+      }
 
       if (previousNotifications) {
         const newNotifications = previousNotifications.map((x) => {
@@ -40,10 +54,10 @@ export const useDismissNotification = () =>
           }
           return x;
         });
-        queryClient.setQueriesData({ queryKey: notificationKeys.all }, newNotifications);
+        queryClient.setQueryData(notificationKeys.all, newNotifications);
       }
 
-      return { previousNotifications };
+      return { previousNotifications, previousCount };
     },
     onError: (error, variables, context) => {
       captureException(error, {
@@ -55,6 +69,9 @@ export const useDismissNotification = () =>
       });
       if (context?.previousNotifications) {
         queryClient.setQueryData(notificationKeys.all, context.previousNotifications);
+      }
+      if (context?.previousCount !== undefined) {
+        queryClient.setQueryData(notificationKeys.unreadCount(), context.previousCount);
       }
     },
     onSettled: () => {
@@ -68,16 +85,21 @@ export const useMarkAllNotificationsRead = (user: User) =>
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: notificationKeys.all });
       const previousNotifications = queryClient.getQueryData<Notification[]>(notificationKeys.all);
+      const previousCount = queryClient.getQueryData<number>(notificationKeys.unreadCount());
       const now = formatDateToDatabase(new Date());
-      queryClient.setQueriesData<Notification[]>({ queryKey: notificationKeys.all }, (old) =>
+      queryClient.setQueryData<Notification[]>(notificationKeys.all, (old) =>
         old?.map((x) => (x.dismissed_at ? x : { ...x, dismissed_at: now }))
       );
-      return { previousNotifications };
+      queryClient.setQueryData(notificationKeys.unreadCount(), 0);
+      return { previousNotifications, previousCount };
     },
     onError: (error, _vars, context) => {
       captureException(error, { tags: { type: 'MarkAllNotificationsRead', scope: 'notifications' } });
       if (context?.previousNotifications) {
         queryClient.setQueryData(notificationKeys.all, context.previousNotifications);
+      }
+      if (context?.previousCount !== undefined) {
+        queryClient.setQueryData(notificationKeys.unreadCount(), context.previousCount);
       }
     },
     onSettled: () => {
@@ -94,9 +116,12 @@ export const useMarkNotificationsAsRead = (user: User) =>
       await queryClient.cancelQueries({ queryKey: notificationKeys.all });
       const previousNotifications = queryClient.getQueryData<Notification[]>(notificationKeys.all);
 
-      queryClient.setQueriesData({ queryKey: notificationKeys.all }, []);
+      const previousCount = queryClient.getQueryData<number>(notificationKeys.unreadCount());
 
-      return { previousNotifications };
+      queryClient.setQueryData(notificationKeys.all, []);
+      queryClient.setQueryData(notificationKeys.unreadCount(), 0);
+
+      return { previousNotifications, previousCount };
     },
     onError: (error, _vars, context) => {
       captureException(error, {
@@ -109,6 +134,9 @@ export const useMarkNotificationsAsRead = (user: User) =>
       });
       if (context?.previousNotifications) {
         queryClient.setQueryData(notificationKeys.all, context.previousNotifications);
+      }
+      if (context?.previousCount !== undefined) {
+        queryClient.setQueryData(notificationKeys.unreadCount(), context.previousCount);
       }
     },
     onSettled: () => {

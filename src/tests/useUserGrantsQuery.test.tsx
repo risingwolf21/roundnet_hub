@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { MockResponse, supabaseMock } from './helpers/supabaseMock';
+import { MockResponse, supabaseClientMock, supabaseMock } from './helpers/supabaseMock';
 
 const { testQueryClient } = vi.hoisted(() => ({
   testQueryClient: { current: null as unknown as QueryClient },
@@ -119,5 +119,16 @@ describe('useUserGrantsQuery', () => {
 
     unmount();
     expect(supabaseMock.removedChannels).toEqual([ch]);
+  });
+
+  test('subscribes with the given user id without asking the auth server for the user', async () => {
+    supabaseMock.authUserId = 'user-1';
+    supabaseMock.respond = () => ({ data: [], error: null });
+    const getUser = vi.spyOn(supabaseClientMock.auth, 'getUser');
+
+    renderHook(() => useUserGrantsQuery('user-1'), { wrapper });
+
+    await waitFor(() => expect(supabaseMock.channels).toHaveLength(1));
+    expect(getUser).not.toHaveBeenCalled();
   });
 });

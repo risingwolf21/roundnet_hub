@@ -15,7 +15,7 @@ export type LiveTable = { schema?: 'public' | 'games'; table: string; filter?: s
  * - Events missed while the socket was down are not replayed: every re-subscribe reloads.
  * - A channel that fails before it ever subscribed (e.g. table missing from the publication) is
  *   reported to Sentry; later drops (network, background) are normal and only reconnect.
- * The tables must be in the `supabase_realtime` publication (see migration 20261219100000_realtime_publication).
+ * The tables must be in the `supabase_realtime` publication (see migration 20261219110000_realtime_publication).
  */
 export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: QueryKey[], enabled = true) {
   const qc = useQueryClient();

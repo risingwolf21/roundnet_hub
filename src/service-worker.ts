@@ -1,6 +1,7 @@
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { addPlugins, cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from 'workbox-precaching';
+import { enable as enableNavigationPreload } from 'workbox-navigation-preload';
 import { registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies';
 
@@ -65,6 +66,9 @@ precacheAndRoute(manifest);
 
 // SPA navigation: NetworkFirst so the app loads even when the precache is
 // incomplete (falls back to the cached response when offline).
+// On a slow or hanging connection the app shell is used after 3 s instead of waiting for the network, and
+// navigation preload starts the request while the service worker is still starting up.
+enableNavigationPreload();
 const fileExtensionRegexp = new RegExp('/[^/?]+\\.[^/]+$');
 
 registerRoute(
@@ -76,9 +80,13 @@ registerRoute(
   },
   new NetworkFirst({
     cacheName: 'navigations',
+    networkTimeoutSeconds: 3,
     plugins: [
       new CacheableResponsePlugin({ statuses: [200] }),
       new ExpirationPlugin({ maxEntries: 5 }),
+      // Without the network, open the app shell of this service worker's own version: its files are all precached,
+      // while a page cached by an older version may point to files that are gone after a deploy.
+      { cachedResponseWillBeUsed: async ({ cachedResponse }) => (await matchPrecache('index.html')) ?? cachedResponse },
     ],
   })
 );

@@ -3,7 +3,10 @@ import { Tables } from '@/types/helpers';
 import { formatDateToDatabase } from '@/utils';
 import { Notification } from 'types/supabase';
 
+export const NOTIFICATIONS_LIMIT = 100;
+
 export const NotificationsRepository = {
+  /** The newest notifications of the user (all of them could be several hundred KB). */
   async fetchNotifications(userId: string): Promise<Notification[]> {
     const result = await supabase
       .schema('notifications')
@@ -11,8 +14,21 @@ export const NotificationsRepository = {
       .select('*')
       .eq('user', userId)
       .order('created_at', { ascending: false })
+      .limit(NOTIFICATIONS_LIMIT)
       .throwOnError();
     return result.data ?? [];
+  },
+
+  /** Counts the unread notifications without loading them. */
+  async fetchUnreadCount(userId: string): Promise<number> {
+    const result = await supabase
+      .schema('notifications')
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('user', userId)
+      .is('dismissed_at', null)
+      .throwOnError();
+    return result.count ?? 0;
   },
 
   async dismissNotification(notificationId: string) {
