@@ -59,13 +59,6 @@ export const GrantsRepository = {
     return result.data ?? [];
   },
 
-  async fetchUsersWithDirectGrants(): Promise<User[]> {
-    const result = await supabase.from('user_direct_grants').select('user:user(*)').throwOnError();
-    const users = new Map<string, User>();
-    result.data?.forEach((x) => !users.has(x.user.id) && users.set(x.user.id, x.user));
-    return [...users.values()];
-  },
-
   async fetchUserPermissionGrants(userId: string): Promise<string[]> {
     const { data, error } = await supabase
       .from('user_direct_grants')

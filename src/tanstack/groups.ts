@@ -1,4 +1,5 @@
 import { queryClient } from '@/lib/queryClient';
+import { AdminUsersRepository } from '@/repository/AdminUsersRepository';
 import { GroupsRepository } from '@/repository/GroupsRepository';
 import { TablesUpdate } from '@/types/supabase-generated.types';
 import { FullUserMapping, GroupWithUserMappings } from '@/types/supabaseTypes';
@@ -45,13 +46,6 @@ export const useGroupAllUsers = (groupId?: string) =>
     queryKey: groupKeys.users(groupId!),
     enabled: !!groupId,
     queryFn: () => GroupsRepository.fetchGroupUsers(groupId!),
-  });
-
-export const useGroupUsers = (role: GroupRole, groupId?: string) =>
-  useQuery({
-    queryKey: groupKeys.singleForRole(groupId!, role),
-    enabled: !!groupId,
-    queryFn: () => GroupsRepository.fetchGroupUsers(groupId!, role),
   });
 
 export const useJoinGroup = (groupId: string, user: User, role: 'user' | 'admin' | 'joinRequested') =>
@@ -316,5 +310,120 @@ export const useUpdateGroupMutation = (groupId?: string) =>
     onSuccess: () => {
       if (groupId) queryClient.invalidateQueries({ queryKey: groupKeys.single(groupId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.all });
+    },
+  });
+
+export const useAddUsersMutation = (group: Group | null) =>
+  useMutation({
+    mutationFn: async ({ newUsers }: { newUsers: User[] }) => {
+      if (!group) return [];
+      return GroupsRepository.addUsersToGroup(group.id, newUsers.map((x) => x.id));
+    },
+    onMutate: async ({ newUsers }) => {
+      if (!group) return null;
+
+      await queryClient.cancelQueries({ queryKey: groupKeys.single(group.id) });
+
+      const previousGroup = queryClient.getQueryData<GroupWithUserMappings>(groupKeys.single(group.id));
+
+      if (previousGroup) {
+        queryClient.setQueryData<GroupWithUserMappings>(groupKeys.single(group.id), {
+          ...previousGroup,
+          users: [
+            ...previousGroup.users,
+            ...newUsers.map((user) => ({
+              user,
+              map: { group: group.id, user: user.id, role: 'user' } as GroupUserMapping,
+            })),
+          ],
+        });
+      }
+
+      return { previousGroup };
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previousGroup && group) {
+        queryClient.setQueryData(groupKeys.single(group.id), context.previousGroup);
+      }
+    },
+    onSettled: () => {
+      if (group) queryClient.invalidateQueries({ queryKey: groupKeys.single(group.id) });
+    },
+  });
+
+export const useRemoveUsersMutation = (group: Group | null) =>
+  useMutation({
+    mutationFn: ({ users }: { users: User[] }) => {
+      if (!group) return Promise.resolve(null);
+      return AdminUsersRepository.removeUsersFromGroup(group, users);
+    },
+    onMutate: async ({ users }) => {
+      if (!group) return null;
+
+      await queryClient.cancelQueries({ queryKey: groupKeys.single(group.id) });
+
+      const previousGroup = queryClient.getQueryData<GroupWithUserMappings>(groupKeys.single(group.id));
+
+      if (previousGroup) {
+        const removedIds = users.map((x) => x.id);
+        queryClient.setQueryData<GroupWithUserMappings>(groupKeys.single(group.id), {
+          ...previousGroup,
+          users: previousGroup.users.filter((x) => !removedIds.includes(x.user.id)),
+        });
+      }
+
+      return { previousGroup };
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previousGroup && group) {
+        queryClient.setQueryData(groupKeys.single(group.id), context.previousGroup);
+      }
+    },
+    onSettled: () => {
+      if (group) queryClient.invalidateQueries({ queryKey: groupKeys.single(group.id) });
+    },
+  });
+
+export const useDeclineRequestMutation = (group: Group | null) =>
+  useMutation({
+    mutationFn: async (user: User) => {
+      if (!group) return;
+      await GroupsRepository.declineJoinRequest(group.id, user.id);
+    },
+    onMutate: async (user: User) => {
+      if (!group) return null;
+
+      await queryClient.cancelQueries({ queryKey: groupKeys.single(group.id) });
+      await queryClient.cancelQueries({ queryKey: groupKeys.joinRequested() });
+
+      const previousGroup = queryClient.getQueryData<GroupWithUserMappings>(groupKeys.single(group.id));
+      const previousRequested = queryClient.getQueryData<GroupUserMapping[]>(groupKeys.joinRequested());
+      if (previousGroup) {
+        queryClient.setQueryData<GroupWithUserMappings>(groupKeys.single(group.id), {
+          ...previousGroup,
+          users: previousGroup.users.filter((x: FullUserMapping) => x.user.id !== user.id),
+        });
+      }
+
+      if (previousRequested) {
+        queryClient.setQueryData<GroupUserMapping[]>(
+          groupKeys.joinRequested(),
+          previousRequested.filter((x) => !(x.user === user.id && x.group === group.id))
+        );
+      }
+
+      return { previousGroup, previousRequested };
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previousGroup && group) {
+        queryClient.setQueryData(groupKeys.single(group.id), context.previousGroup);
+      }
+      if (context?.previousRequested) {
+        queryClient.setQueryData(groupKeys.joinRequested(), context.previousRequested);
+      }
+    },
+    onSettled: () => {
+      if (group) queryClient.invalidateQueries({ queryKey: groupKeys.single(group.id) });
+      queryClient.invalidateQueries({ queryKey: groupKeys.joinRequested() });
     },
   });

@@ -12,7 +12,6 @@ const { repo, toastInfo } = vi.hoisted(() => ({
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/repository/EventRepository', () => ({ EventRepository: repo }));
 vi.mock('@/repository/GamesRepository', () => ({ GamesRepository: {} }));
-vi.mock('@/features/events/dialogs/TransformEventDialog', () => ({}));
 vi.mock('sonner', () => ({ toast: { info: toastInfo, error: vi.fn(), success: vi.fn() } }));
 
 import { attendanceMutationKey, queryClient } from '@/lib/queryClient';

@@ -92,7 +92,6 @@ export const CalendarTab = ({ userAttendance }: { userAttendance: Date[] }) => {
             months: "w-full",
             month_grid: "w-full",
             month: "w-full",
-            table: "w-full",
             weekdays: "flex w-full",
             weekday: "flex-1 text-center text-xs font-medium text-muted-foreground",
             week: "flex w-full mt-2",

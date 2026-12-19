@@ -68,12 +68,6 @@ export const useUserEffectiveGrants = (userId?: string) =>
     queryFn: () => GrantsRepository.fetchUserEffectiveGrants(userId!),
   });
 
-export const useDirectUserGrants = () =>
-  useQuery({
-    queryKey: grantKeys.user(),
-    queryFn: () => GrantsRepository.fetchUsersWithDirectGrants(),
-  });
-
 export const useUserPermissions = (userId?: string) => {
   return useQuery({
     queryKey: grantKeys.userPermissions(userId ?? ''),

@@ -21,7 +21,7 @@ export const KeyHandOverDialog = ({
 }: DialogProps<KeyHandOverDialogProps, boolean>) => {
 
   return <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(false)}>
-    <DialogContent variant={"drawer"} showCloseButton={false}>
+    <DialogContent variant={"drawer"}>
       <DialogHeader className='my-2 mx-4'>
         <DialogTitle className={"font-bold text-lg"}>
           {t('keyHandOver')}

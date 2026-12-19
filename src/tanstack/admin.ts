@@ -2,7 +2,6 @@ import { UserEdited } from '@/features/admin/dialogs/EditUserDialog';
 import { queryClient } from '@/lib/queryClient';
 import { AdminDrinksRepository } from '@/repository/AdminDrinksRepository';
 import { AdminUsersRepository, AuditFilter, RpcName } from '@/repository/AdminUsersRepository';
-import { UserRepository } from '@/repository/UserRepository';
 import { FullPayment, UserWithGroups } from '@/types/supabaseTypes';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
@@ -36,12 +35,6 @@ export const useUnlinkedPlayers = () =>
   useQuery({
     queryKey: adminKeys.unlinkedPlayers(),
     queryFn: () => AdminUsersRepository.fetchUnlinkedPlayers(),
-  });
-
-export const useUsers = () =>
-  useQuery({
-    queryKey: adminKeys.simpleUsers(),
-    queryFn: () => UserRepository.fetchSimpleUsers(),
   });
 
 export const useAdminAnalytics = (

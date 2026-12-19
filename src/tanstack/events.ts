@@ -4,18 +4,17 @@ import { trialKeys } from './trialKeys';
 import { trialAttendanceError } from '@/features/trials/trialErrors';
 import { toast } from 'sonner';
 import { t } from 'i18next';
-import { TransformationTrigger } from '@/features/events/dialogs/TransformEventDialog';
-import { DeleteEventType } from '@/features/events/types';
+import { DeleteEventType, EVENT_DATE_FIELDS } from '@/features/events/types';
 import { attendanceMutationKey, AttendanceVariables, queryClient } from '@/lib/queryClient';
 import { liveSetsOf, useLiveInvalidate } from '@/lib/useLiveInvalidate';
 import { EventRepository } from '@/repository/EventRepository';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { Tables, TablesInsert, TablesUpdate } from '@/types/supabase-generated.types';
 import { EventsUserView, FullAttendance, FullComment } from '@/types/supabaseTypes';
-import { durationToPostgresInterval, formatDateFromDatabaseNotNull, formatDateToDatabase } from '@/utils';
+import { formatDateFromDatabaseNotNull, formatDateToDatabase } from '@/utils';
 import { captureException } from '@sentry/react';
 import { onlineManager, queryOptions, useMutation, useQuery } from '@tanstack/react-query';
-import { Duration, format, isBefore } from 'date-fns';
+import { format, isBefore } from 'date-fns';
 
 export const eventKeys = {
   all: ['events'] as const,
@@ -32,8 +31,6 @@ export const eventKeys = {
   eventUserAttendanceInMonth: (userId: string, month: number) => [...eventKeys.all, 'userAttendance', userId, "month", month] as const,
   eventMatches: (id?: string) => [...eventKeys.event(id), 'matches'] as const,
   recurring: () => [...eventKeys.all, 'recurring'] as const,
-  eventTranformation: (eventKey: string) => [...eventKeys.all, 'transformation', eventKey] as const,
-  eventTranformationApplication: (event: string) => [...eventKeys.all, 'transformation-application', event] as const,
 };
 
 const EVENT_LIST_MODES = ['past', 'upcoming'] as const;
@@ -82,8 +79,6 @@ const updateEventEverywhere = (eventId: string, updater: (event: EventsUserView)
   queryClient.setQueryData<EventsUserView | null>(eventKeys.event(eventId), (old) => (old ? updater(old) : old));
 };
 
-const EVENT_DATE_FIELDS = ['startingDateTime', 'endDateTime', 'meetingDateTime', 'answerDeadline', 'answerStart'] as const;
-
 /**
  * Converts a table update into a shape that is safe to merge into `EventsUserView` cache entries:
  * `group` is a uuid in the table but a joined object in the view, so it is left to the refetch.
@@ -106,7 +101,7 @@ export const eventsQueryOptions = (filter: 'past' | 'upcoming') =>
     refetchOnWindowFocus: true,
   });
 
-export const useEvents = (filter: 'past' | 'upcoming', limit?: number) => {
+export const useEvents = (filter: 'past' | 'upcoming') => {
   return useQuery(eventsQueryOptions(filter));
 };
 
@@ -155,12 +150,6 @@ export const useSeriesOverview = (from: Date, to: Date) =>
     queryKey: [...eventKeys.recurring(), from.toISOString()] as const,
     queryFn: () => EventRepository.fetchSeriesOverview(from, to),
   });
-
-export const useCreateNextOccurences = () => useMutation({
-  meta: { suppressErrorToast: true },
-  mutationFn: () => EventRepository.createNextOccurrences(),
-  onSuccess: () => invalidateEvents(),
-});
 
 // Recurring Events v2 — series templates. Occurrences are expanded in the browser
 // (src/lib/recurrence-expander) and applied via the expand_series RPC; create/edit of a
@@ -266,117 +255,6 @@ export const useAttendance = (eventId: string) =>
     queryKey: eventKeys.eventAttendance(eventId),
     queryFn: () => EventRepository.fetchAttendance(eventId),
     refetchOnWindowFocus: true,
-  });
-
-export const useEventTransformation = (eventKey: string, open: boolean) =>
-  useQuery<EventTransformation | null>({
-    queryKey: eventKeys.eventTranformation(eventKey),
-    enabled: open,
-    queryFn: () => EventRepository.fetchEventTransformation(eventKey),
-  });
-
-export const useEventTransformationApplication = (event: string) =>
-  useQuery({
-    queryKey: eventKeys.eventTranformationApplication(event),
-    queryFn: () => EventRepository.fetchEventTransformationApplication(event),
-  });
-
-export const useDeleteEventTransformation = () =>
-  useMutation({
-    mutationFn: async (payload: { eventKey: string }) => {
-      return EventRepository.deleteEventTransformation(payload.eventKey);
-    },
-    onMutate: async (payload) => {
-      await queryClient.cancelQueries({ queryKey: eventKeys.eventTranformation(payload.eventKey) });
-
-      const previousTransformation = queryClient.getQueryData<EventTransformation | null>(
-        eventKeys.eventTranformation(payload.eventKey)
-      );
-
-      queryClient.removeQueries({ queryKey: eventKeys.eventTranformation(payload.eventKey) });
-      return { previousTransformation };
-    },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpsertEventTransformation', scope: 'events' },
-      });
-      if (context?.previousTransformation) {
-        queryClient.setQueryData(eventKeys.eventTranformation(variables.eventKey), context.previousTransformation);
-      }
-    }
-  });
-
-export const useUpsertEventTransformation = () =>
-  useMutation({
-    mutationFn: async (payload: {
-      eventKey: string;
-      userId: string;
-      leadTime: Duration;
-      newTitle: string;
-      newDescription: string;
-      newGroupId: string | null;
-      disableAnswerDeadline: boolean;
-      trigger: TransformationTrigger;
-      oneTime: boolean;
-    }) => {
-      return EventRepository.upsertEventTransformation({
-        eventKey: payload.eventKey,
-        userId: payload.userId,
-        leadTime: durationToPostgresInterval(payload.leadTime),
-        newTitle: payload.newTitle,
-        newDescription: payload.newDescription,
-        newGroupId: payload.newGroupId,
-        disableAnswerDeadline: payload.disableAnswerDeadline,
-        trigger: payload.trigger,
-        oneTime: payload.oneTime,
-      });
-    },
-    onMutate: async (payload) => {
-      await queryClient.cancelQueries({ queryKey: eventKeys.eventTranformation(payload.eventKey) });
-
-      const previousTransformation = queryClient.getQueryData<EventTransformation | null>(
-        eventKeys.eventTranformation(payload.eventKey)
-      );
-
-      if (previousTransformation) {
-        const updatedTransformation = {
-          ...previousTransformation,
-          lead_time: durationToPostgresInterval(payload.leadTime),
-          next: {
-            title: payload.newTitle,
-            description: payload.newDescription,
-            group: payload.newGroupId,
-            disableAnswerDeadline: payload.disableAnswerDeadline,
-          },
-          one_time: payload.oneTime,
-          active: true,
-          trigger: payload.trigger,
-        };
-
-        queryClient.setQueryData(eventKeys.eventTranformation(payload.eventKey), updatedTransformation);
-      }
-      return { previousTransformation };
-    },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpsertEventTransformation', scope: 'events' },
-      });
-      if (context?.previousTransformation) {
-        queryClient.setQueryData(eventKeys.eventTranformation(variables.eventKey), context.previousTransformation);
-      }
-    },
-
-    onSettled: (_data, _error, variables) => {
-      queryClient.invalidateQueries({ queryKey: eventKeys.eventTranformation(variables.eventKey) });
-    },
   });
 
 export const useUpsetBringPledges = () => {

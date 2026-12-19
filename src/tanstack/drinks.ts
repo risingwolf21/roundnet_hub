@@ -4,7 +4,6 @@ import { DrinkCounter } from '@/types/supabaseTypes';
 import { captureException } from '@sentry/react';
 import { InfiniteData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
-
 export const drinkKeys = {
   all: ['drink'] as const,
   allAdmin: ['admin', 'drink'] as const,
@@ -16,23 +15,10 @@ export const drinkKeys = {
   userHistory: (userId: string) => [...drinkKeys.all, 'history', userId] as const,
 };
 
-export const useAllDrinksAsAdmin = () =>
-  useQuery<Drink[]>({
-    queryKey: drinkKeys.listAdmin(),
-    queryFn: () => DrinkRepository.fetchAllDrinks(),
-    staleTime: 5 * 60 * 1000,
-  });
-
 export const usePaymentHistory = (userId: string) =>
   useQuery({
     queryKey: drinkKeys.paymentHistory(userId),
     queryFn: () => DrinkRepository.fetchPaymentHistory(userId),
-  });
-
-export const useVouchers = () =>
-  useQuery({
-    queryKey: drinkKeys.vouchers(),
-    queryFn: () => DrinkRepository.fetchVouchers(),
   });
 
 export const useDrinks = () =>

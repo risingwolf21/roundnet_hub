@@ -6,9 +6,6 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 const { members, myRole } = vi.hoisted(() => ({ members: { current: [] as unknown[] }, myRole: { current: 'user' } }));
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
-vi.mock('@/features/groups/query/addUsersMutation', () => ({ useAddUsersMutation: () => ({ mutate: vi.fn() }) }));
-vi.mock('@/features/groups/query/removeUsersMutation', () => ({ useRemoveUsersMutation: () => ({ mutate: vi.fn() }) }));
-vi.mock('@/features/groups/query/declineRequestMutation', () => ({ useDeclineRequestMutation: () => ({ mutate: vi.fn() }) }));
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ open: vi.fn(), confirm: vi.fn() }) }));
@@ -49,6 +46,9 @@ vi.mock('@/tanstack/groups', () => ({
   useJoinGroup: () => ({ mutate: vi.fn(), isPending: false }),
   useLeaveGroupMutation: () => ({ mutate: vi.fn(), isPending: false }),
   useChangeUserRoleMutation: () => ({ mutate: vi.fn() }),
+  useAddUsersMutation: () => ({ mutate: vi.fn() }),
+  useRemoveUsersMutation: () => ({ mutate: vi.fn() }),
+  useDeclineRequestMutation: () => ({ mutate: vi.fn() }),
 }));
 
 import PublicGroupInformation from '@/features/groups/PublicGroupInformation';

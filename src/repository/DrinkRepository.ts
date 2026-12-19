@@ -12,11 +12,6 @@ export const DrinkRepository = {
     return supabase.rpc('add_drinks_history', { items: drinksToAdd }).throwOnError();
   },
 
-  async fetchAllDrinks(): Promise<Drink[]> {
-    const result = await supabase.from('drink').select('*').throwOnError();
-    return result.data ?? [];
-  },
-
   async fetchPaymentHistory(userId: string): Promise<PaymentHistory[]> {
     const result = await supabase
       .from('history')
@@ -26,11 +21,6 @@ export const DrinkRepository = {
       .eq('user', userId)
       .returns<PaymentHistory[]>()
       .throwOnError();
-    return result.data ?? [];
-  },
-
-  async fetchVouchers() {
-    const result = await supabase.from('user_vouchers').select('*').throwOnError();
     return result.data ?? [];
   },
 

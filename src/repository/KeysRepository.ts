@@ -11,19 +11,6 @@ export const fetchItemHistory = () =>
     );
 
 export const KeysRepository = {
-  async loadKeyHistory(keyId: number): Promise<FullItemHistory[]> {
-    const result = await fetchItemHistory()
-      .eq('key.id', keyId)
-      .not('key', 'is', null)
-      .not('past_user', 'is', null)
-      .not('current_user', 'is', null)
-      .order('created_at', { ascending: false })
-      .returns<FullItemHistory[]>()
-      .throwOnError();
-
-    return result.data ?? [];
-  },
-
   async getItems(): Promise<FullItemHolder[]> {
     const result = await fetchItems().throwOnError();
     return result.data ?? [];

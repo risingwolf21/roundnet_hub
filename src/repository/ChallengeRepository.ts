@@ -62,19 +62,6 @@ export const ChallengeRepository = {
     }));
   },
 
-  async fetchArchivedChallenges(pageParam: number, count: number = 20) {
-    const { data } = await supabase
-      .from('challenge')
-      .select('*')
-      .not('end_date', 'is', null)
-      .lt('end_date', formatDateToDatabase(new Date()))
-      .order('end_date', { ascending: false })
-      .range(pageParam * count, pageParam * count + count - 1)
-      .throwOnError();
-    const hasMore = (data?.length ?? 0) === count;
-    return { data: data ?? [], nextPage: hasMore ? pageParam + 1 : undefined };
-  },
-
   async fetchStatsForUser(challengeId: string, userId: string): Promise<ChallengeStats[]> {
     const result = await supabase
       .from('challenge_stats')

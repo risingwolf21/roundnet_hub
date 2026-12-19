@@ -69,15 +69,6 @@ export const useUserTrophies = (userId: string) =>
     enabled: !!userId,
   });
 
-export const useArchivedChallenges = () =>
-  useInfiniteQuery({
-    queryKey: challengeKeys.archivedList(),
-    queryFn: ({ pageParam = 0 }: { pageParam?: number }) =>
-      ChallengeRepository.fetchArchivedChallenges(pageParam),
-    getNextPageParam: (lastPage) => lastPage.nextPage,
-    initialPageParam: 0,
-  });
-
 export const useChallengeStatsForUser = (challengeId: string, user: User) =>
   useQuery<ChallengeStats[]>({
     queryKey: challengeKeys.challengeStatsForUser(challengeId, user.id),

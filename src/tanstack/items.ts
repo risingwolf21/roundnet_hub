@@ -18,12 +18,6 @@ export const useAllItems = () =>
     queryFn: () => KeysRepository.getItems(),
   });
 
-export const useItemHistory = (id: number) =>
-  useQuery<FullItemHistory[]>({
-    queryKey: itemKeys.history(id),
-    queryFn: () => KeysRepository.loadKeyHistory(id),
-  });
-
 export const useHandoverKeyMutation = () =>
   useMutation({
     meta: { suppressErrorToast: true },

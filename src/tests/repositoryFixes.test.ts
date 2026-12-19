@@ -117,16 +117,6 @@ describe('PlayerDataRepository', () => {
 });
 
 describe('DrinkRepository', () => {
-  test('fetchAllDrinks rejects on error instead of returning an empty list', async () => {
-    supabaseMock.respond = () => ({ data: null, error: dbError });
-    await expect(DrinkRepository.fetchAllDrinks()).rejects.toEqual(dbError);
-  });
-
-  test('fetchAllDrinks returns the drinks', async () => {
-    supabaseMock.respond = () => ({ data: [{ id: 'd1' }], error: null });
-    await expect(DrinkRepository.fetchAllDrinks()).resolves.toEqual([{ id: 'd1' }]);
-  });
-
   test('deleteDrink deletes by uuid string', async () => {
     const id = '2f1d0b8e-6b55-4c8e-9f1f-3c9d6c1c1a11';
     await DrinkRepository.deleteDrink(id);
