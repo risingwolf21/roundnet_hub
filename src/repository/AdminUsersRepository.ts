@@ -114,8 +114,7 @@ export const AdminUsersRepository = {
   },
 
   async fetchUnlinkedPlayers() {
-    const result = await supabase.schema('games').from('players').select('*').is('linked_user_id', null);
-    if (result.error) throw result.error;
+    const result = await supabase.schema('games').from('players').select('*').is('linked_user_id', null).throwOnError();
     return result.data ?? [];
   },
 
@@ -125,8 +124,8 @@ export const AdminUsersRepository = {
       .select('id, created_at, paymentState, amountToPay, userId: user, user (id, displayName, name, email), history (*)')
       .eq('paymentState', 'Open' as PaymentState)
       .order('displayName', { referencedTable: 'user', ascending: true })
-      .returns<FullPayment[]>();
-    if (response.error) throw response.error;
+      .returns<FullPayment[]>()
+      .throwOnError();
     return response.data ?? [];
   },
 
@@ -146,14 +145,12 @@ export const AdminUsersRepository = {
     const cleanParams = Object.fromEntries(
       Object.entries(params).filter(([_, v]) => v !== null && v !== undefined && v !== '')
     );
-    const { data, error } = await supabase.rpc(rpc, cleanParams as Database['public']['Functions'][RpcName]['Args']);
-    if (error) throw error;
+    const { data } = await supabase.rpc(rpc, cleanParams as Database['public']['Functions'][RpcName]['Args']).throwOnError();
     return data as any[];
   },
 
   async fetchTableOptions(table: keyof Database['public']['Tables'], labelField: string = 'name') {
-    const { data, error } = await supabase.from(table).select(`id, ${labelField}`).limit(100);
-    if (error) throw error;
+    const { data } = await supabase.from(table).select(`id, ${labelField}`).limit(100).throwOnError();
     return (data as any) || [];
   },
 };

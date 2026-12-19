@@ -32,15 +32,15 @@ export const EventRepository = {
    * so every following occurrence keeps its own day while getting the new time-of-day / offsets.
    */
   async updateEventAndAllRecurrences(updates: TablesUpdate<'events'>, key: string, oldStartTime: string) {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('events')
       .select('*')
       .eq('key', key)
       .gte('startingDateTime', oldStartTime)
       .order('startingDateTime', { ascending: true })
-      .returns<EventTable[]>();
+      .returns<EventTable[]>()
+      .throwOnError();
 
-    if (error) throw error;
     if (!data || data.length === 0) {
       throw new Error(t('events.repositoryErrors.seriesNotFound'));
     }
@@ -116,8 +116,8 @@ export const EventRepository = {
         .update(changes)
         .eq('id', id)
         .select('*')
-        .maybeSingle();
-      if (result.error) throw result.error;
+        .maybeSingle()
+        .throwOnError();
       if (!result.data) {
         throw new Error(t('events.repositoryErrors.saveFailed'));
       }

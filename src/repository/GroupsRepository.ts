@@ -52,8 +52,6 @@ export const GroupsRepository = {
 
 
     const result = await query;
-
-    if (result.error) throw result.error;
     return result.data as unknown as GroupUsers[];
   },
 

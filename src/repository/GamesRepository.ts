@@ -152,7 +152,7 @@ export const GamesRepository = {
 
   async fetchMatchWithDetails(matchId: string) {
     // Single query: embed player rows via FK aliases to avoid a separate players fetch
-    const { data: match, error } = await supabase
+    const { data: match } = await supabase
       .schema('games')
       .from('match')
       .select(`
@@ -165,9 +165,9 @@ export const GamesRepository = {
         b_player_2_info: players!b_player_2(*)
       `)
       .eq('id', matchId)
-      .maybeSingle();
+      .maybeSingle()
+      .throwOnError();
 
-    if (error) throw error;
     if (!match) return null;
 
     const playerInfos = [

@@ -7,14 +7,12 @@ export const GrantsRepository = {
   },
 
   async fetchPermissions(): Promise<string[]> {
-    const { data, error } = await supabase.from('permissions').select('name').order('name');
-    if (error) throw error;
+    const { data } = await supabase.from('permissions').select('name').order('name').throwOnError();
     return data?.map((x) => x.name) ?? [];
   },
 
   async fetchFeatures(): Promise<string[]> {
-    const { data, error } = await supabase.from('features').select('name').order('name');
-    if (error) throw error;
+    const { data } = await supabase.from('features').select('name').order('name').throwOnError();
     return data?.map((x) => x.name) ?? [];
   },
 
@@ -60,31 +58,31 @@ export const GrantsRepository = {
   },
 
   async fetchUserPermissionGrants(userId: string): Promise<string[]> {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('user_direct_grants')
       .select('*')
       .eq('kind', 'perm')
-      .eq('user', userId);
-    if (error) throw error;
+      .eq('user', userId)
+      .throwOnError();
     return data?.map((x) => x.key) ?? [];
   },
 
   async fetchUserFeatureGrants(userId: string): Promise<string[]> {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('user_direct_grants')
       .select('*')
       .eq('kind', 'feat')
-      .eq('user', userId);
-    if (error) throw error;
+      .eq('user', userId)
+      .throwOnError();
     return data?.map((x) => x.key) ?? [];
   },
 
   async fetchGroupPermissions(groupId: string): Promise<string[]> {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('group_permissions')
       .select('group, permission')
-      .eq('group', groupId);
-    if (error) throw error;
+      .eq('group', groupId)
+      .throwOnError();
     return data?.map((x) => x.permission) ?? [];
   },
 
@@ -127,8 +125,7 @@ export const GrantsRepository = {
   },
 
   async fetchUserGrants(userId: string) {
-    const { data, error } = await supabase.from('user_grants_view').select('kind,key').eq('user', userId);
-    if (error) throw error;
+    const { data } = await supabase.from('user_grants_view').select('kind,key').eq('user', userId).throwOnError();
     return data;
   },
 };

@@ -22,8 +22,7 @@ export const UserRepository = {
   },
 
   async fetchGroupsForUser(userId: string): Promise<GroupWithUserRole[]> {
-    const { data, error } = await fetchGroups().eq('user', userId);
-    if (error) throw error;
+    const { data } = await fetchGroups().eq('user', userId).throwOnError();
     if (!data) return [];
     return data.map(
       (x) =>
