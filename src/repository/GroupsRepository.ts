@@ -26,7 +26,7 @@ export const GroupsRepository = {
     if (!groupId) return null;
 
     const [{ data: group }, { data }] = await Promise.all([
-      supabase.from('event_groups_view').select('*').eq('id', groupId).single(),
+      supabase.from('event_groups_view').select('*').eq('id', groupId).maybeSingle().throwOnError(),
       fetchGroupWithUsers().eq('id', groupId).maybeSingle().throwOnError(),
     ]);
 
@@ -62,7 +62,8 @@ export const GroupsRepository = {
       .from('group_user_mapping')
       .select('*')
       .eq('role', 'joinRequested')
-      .neq('user', excludeUserId);
+      .neq('user', excludeUserId)
+      .throwOnError();
     return result.data ?? [];
   },
 

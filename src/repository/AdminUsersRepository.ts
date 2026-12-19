@@ -38,11 +38,6 @@ export const AdminUsersRepository = {
     return fetchGroupWithUsers().eq('id', groupId).single().throwOnError();
   },
 
-  async deactivateUser(user: User): Promise<void> {
-    await supabase.from('payments').update({ paymentState: 'Fulfilled' }).eq('user', user.id);
-    await supabase.from('user').update({ verified: false }).eq('id', user.id);
-  },
-
   async updateUser(user: UserEdited): Promise<User | null> {
     const result = await supabase
       .from('user')
@@ -142,7 +137,8 @@ export const AdminUsersRepository = {
       .eq('user', userId)
       .eq('paymentState', 'Open' as PaymentState)
       .select('*')
-      .single();
+      .single()
+      .throwOnError();
     return result.data;
   },
 

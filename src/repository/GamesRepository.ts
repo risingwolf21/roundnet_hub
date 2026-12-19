@@ -182,7 +182,7 @@ export const GamesRepository = {
       .filter((id): id is string => Boolean(id));
 
     const { data: users } = userIds.length > 0
-      ? await supabase.from('user').select('*').in('id', userIds)
+      ? await supabase.from('user').select('*').in('id', userIds).throwOnError()
       : { data: [] as any[] };
 
     const getUser = (playerId: string | null) => {

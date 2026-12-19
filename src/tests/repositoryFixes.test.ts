@@ -2,12 +2,13 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { op, opNames, opsNamed, supabaseMock } from './helpers/supabaseMock';
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
-vi.mock('@/features/admin/dialogs/EditUserDialog', () => ({}));
 
 import { AdminDrinksRepository } from '@/repository/AdminDrinksRepository';
+import { AdminUsersRepository } from '@/repository/AdminUsersRepository';
 import { DrinkRepository } from '@/repository/DrinkRepository';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { GrantsRepository } from '@/repository/GrantsRepository';
+import { GroupsRepository } from '@/repository/GroupsRepository';
 import { PlayerDataRepository } from '@/repository/PlayerDataRepository';
 import type { GamesTable } from '@/types/supabaseTypes';
 
@@ -214,5 +215,28 @@ describe('AdminDrinksRepository.addDrink', () => {
     await AdminDrinksRepository.addDrink({ id: 'd1', name: 'Mate', price: 2 } as never);
 
     expect(op(supabaseMock.queries[0], 'insert')).toEqual([{ name: 'Mate', price: 2 }]);
+  });
+});
+
+// These used to swallow the error: the group page then said "not found" and a failed payment confirmation said "saved".
+describe('errors are not swallowed', () => {
+  test('GroupsRepository.fetchSingleGroupWithUsers rejects when the group view fails', async () => {
+    supabaseMock.respond = (q) => (q.table === 'event_groups_view' ? { data: null, error: dbError } : { data: { mapping: [] }, error: null });
+    await expect(GroupsRepository.fetchSingleGroupWithUsers('group-1')).rejects.toEqual(dbError);
+  });
+
+  test('GroupsRepository.fetchSingleGroupWithUsers returns null for a group the user cannot see', async () => {
+    supabaseMock.respond = (q) => (q.table === 'event_groups_view' ? { data: null, error: null } : { data: null, error: null });
+    await expect(GroupsRepository.fetchSingleGroupWithUsers('group-1')).resolves.toBeNull();
+  });
+
+  test('GroupsRepository.fetchRequestedUsers rejects on error', async () => {
+    supabaseMock.respond = () => ({ data: null, error: dbError });
+    await expect(GroupsRepository.fetchRequestedUsers('user-1')).rejects.toEqual(dbError);
+  });
+
+  test('AdminUsersRepository.confirmPayment rejects on error', async () => {
+    supabaseMock.respond = () => ({ data: null, error: dbError });
+    await expect(AdminUsersRepository.confirmPayment('user-1')).rejects.toEqual(dbError);
   });
 });

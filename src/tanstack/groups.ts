@@ -57,9 +57,6 @@ export const useJoinGroup = (groupId: string, user: User, role: 'user' | 'admin'
         throw error;
       });
 
-      if (result.error) {
-        throw result.error;
-      }
       return result.data;
     },
     onMutate: async () => {
