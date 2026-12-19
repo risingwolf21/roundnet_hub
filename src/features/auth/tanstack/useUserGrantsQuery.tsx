@@ -24,50 +24,45 @@ export function useUserGrantsQuery(userId: string | undefined | null) {
 
   useEffect(() => {
     const subs: ReturnType<typeof supabase.channel>[] = [];
-    let mounted = true;
+    // The user id comes from the session; no extra /auth/v1/user request is needed.
+    const uid = userId;
+    if (!uid) return;
 
-    (async () => {
-      const { data: me } = await supabase.auth.getUser();
-      const uid = me?.user?.id ?? null;
-      if (!mounted || !uid) return;
+    subs.push(
+      supabase
+        .channel(`rt:udg:${uid}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'user_direct_grants', filter: `user=eq.${uid}` },
+          invalidateSoon
+        )
+        .subscribe()
+    );
+    subs.push(
+      supabase
+        .channel(`rt:gum:${uid}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'group_user_mapping', filter: `user=eq.${uid}` },
+          invalidateSoon
+        )
+        .subscribe()
+    );
 
-      subs.push(
-        supabase
-          .channel(`rt:udg:${uid}`)
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'user_direct_grants', filter: `user=eq.${uid}` },
-            invalidateSoon
-          )
-          .subscribe()
-      );
-      subs.push(
-        supabase
-          .channel(`rt:gum:${uid}`)
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'group_user_mapping', filter: `user=eq.${uid}` },
-            invalidateSoon
-          )
-          .subscribe()
-      );
-
-      subs.push(
-        supabase
-          .channel(`rt:gp`)
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'group_permissions' }, invalidateSoon)
-          .subscribe()
-      );
-      subs.push(
-        supabase
-          .channel(`rt:gf`)
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'group_features' }, invalidateSoon)
-          .subscribe()
-      );
-    })();
+    subs.push(
+      supabase
+        .channel(`rt:gp`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'group_permissions' }, invalidateSoon)
+        .subscribe()
+    );
+    subs.push(
+      supabase
+        .channel(`rt:gf`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'group_features' }, invalidateSoon)
+        .subscribe()
+    );
 
     return () => {
-      mounted = false;
       subs.forEach((c) => supabase.removeChannel(c));
       if (timerRef.current) {
         window.clearTimeout(timerRef.current);

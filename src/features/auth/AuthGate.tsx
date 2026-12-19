@@ -3,14 +3,15 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { getDeviceId } from '@/hooks/useDeviceId';
 import { queryClient } from '@/lib/queryClient';
 import { supabase } from '@/lib/supabase';
-import { useCurrentUser } from '@/tanstack/auth';
+import { useCurrentUser, useCurrentUserGrants } from '@/tanstack/auth';
+import { useAppConfig } from '@/tanstack/appConfig';
+import { preloadStartupPages } from '@/routes/lazy-components';
 import { Session } from '@supabase/supabase-js';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import WebPushKeeper from '../push/WebPushKeeper';
 import { ApplicationContext } from './ApplicationContext';
 import { signOut } from './signOut';
-import { useUserGrantsQuery } from './tanstack/useUserGrantsQuery';
 
 export const AuthGate = () => {
   const deviceId = getDeviceId();
@@ -20,7 +21,14 @@ export const AuthGate = () => {
 
   const { data: currentUser = null, isFetching } = useCurrentUser(session);
 
-  useUserGrantsQuery(currentUser?.id);
+  // Start everything a signed-in start needs at once instead of one after the other: grants and tenant settings only
+  // need the session's user id, and the layout and home page code can download meanwhile.
+  const signedInUserId = session?.user.id;
+  useCurrentUserGrants(signedInUserId);
+  useAppConfig(!!signedInUserId);
+  useEffect(() => {
+    if (signedInUserId) preloadStartupPages();
+  }, [signedInUserId]);
 
   // The saved language of the account wins over what the device remembered.
   const { i18n } = useTranslation();

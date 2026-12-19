@@ -53,4 +53,21 @@ describe('useMarkAllNotificationsRead', () => {
 
     await act(async () => finish());
   });
+
+  test('sets the unread count to 0 at once and restores it when saving fails', async () => {
+    let fail!: () => void;
+    repo.markAllNotificationsRead.mockReturnValue(new Promise<null>((_, reject) => (fail = () => reject(new Error('offline')))));
+    testQueryClient.current.setQueryData(notificationKeys.all, [notification('a', null), notification('b', null)]);
+    testQueryClient.current.setQueryData(notificationKeys.unreadCount(), 2);
+
+    const { result } = renderHook(() => useMarkAllNotificationsRead(user), { wrapper });
+    act(() => result.current.mutate());
+
+    await vi.waitFor(() => expect(testQueryClient.current.getQueryData(notificationKeys.unreadCount())).toBe(0));
+    // The list keeps its own data: it is not overwritten with the count (and vice versa).
+    expect(testQueryClient.current.getQueryData<Notification[]>(notificationKeys.all)).toHaveLength(2);
+
+    await act(async () => fail());
+    await vi.waitFor(() => expect(testQueryClient.current.getQueryData(notificationKeys.unreadCount())).toBe(2));
+  });
 });

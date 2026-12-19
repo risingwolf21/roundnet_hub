@@ -64,7 +64,8 @@ Sentry.init({
       ],
     }),
   ],
-  tracesSampleRate: 1.0,
+  // One in ten page loads is traced: plenty for ~130 players, and the other loads skip the tracing work and uploads.
+  tracesSampleRate: 0.1,
   tracePropagationTargets: [
     'https://roundnet-karlsruhe.web.app',
     'https://staging-roundnet-karlsruhe.web.app',
