@@ -99,7 +99,7 @@ describe('useUserGrantsQuery', () => {
     expect(supabaseMock.queries.filter((q) => q.table === 'user_grants_view')).toHaveLength(0);
   });
 
-  test('subscribes to realtime grant changes (incl. removals) and removes the channel on unmount', async () => {
+  test('subscribes only to its own grants signal row and removes the channel on unmount', async () => {
     supabaseMock.authUserId = 'user-1';
     supabaseMock.respond = () => ({ data: [], error: null });
 
@@ -108,13 +108,9 @@ describe('useUserGrantsQuery', () => {
     await waitFor(() => expect(supabaseMock.channels).toHaveLength(1));
     const [ch] = supabaseMock.channels;
     expect(ch.subscribed).toBe(true);
-    expect(ch.on.map((args) => args[1])).toEqual([
-      { event: '*', schema: 'public', table: 'user_direct_grants', filter: 'user=eq.user-1' },
-      { event: 'DELETE', schema: 'public', table: 'user_direct_grants' },
-      { event: '*', schema: 'public', table: 'group_user_mapping', filter: 'user=eq.user-1' },
-      { event: 'DELETE', schema: 'public', table: 'group_user_mapping' },
-      { event: '*', schema: 'public', table: 'group_permissions' },
-      { event: '*', schema: 'public', table: 'group_features' },
+    // No unfiltered binding: those would deliver other users' changes to this browser.
+    expect(ch.on.filter((args) => args[0] === 'postgres_changes').map((args) => args[1])).toEqual([
+      { event: '*', schema: 'public', table: 'user_grants_changed', filter: 'user=eq.user-1' },
     ]);
 
     unmount();

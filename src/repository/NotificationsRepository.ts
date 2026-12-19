@@ -19,6 +19,18 @@ export const NotificationsRepository = {
     return result.data ?? [];
   },
 
+  /** Groups whose trial expired for the user (looked up on their own, as the list holds only the newest ones). */
+  async fetchExpiredTrialGroupIds(userId: string): Promise<string[]> {
+    const result = await supabase
+      .schema('notifications')
+      .from('notifications')
+      .select('data')
+      .eq('user', userId)
+      .eq('topic', 'group.trial.expired')
+      .throwOnError();
+    return (result.data ?? []).map((n) => (n.data as { group?: string } | null)?.group).filter((g): g is string => !!g);
+  },
+
   /** Counts the unread notifications without loading them. */
   async fetchUnreadCount(userId: string): Promise<number> {
     const result = await supabase

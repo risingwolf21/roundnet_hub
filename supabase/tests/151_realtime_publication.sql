@@ -5,11 +5,10 @@ SELECT plan(1);
 
 SELECT set_eq(
   $$ SELECT format('%s.%s', schemaname, tablename) FROM pg_publication_tables WHERE pubname = 'supabase_realtime' $$,
+  -- Grant tables are left out on purpose (20261219120000_grants_live_signal): Realtime sends DELETEs of a published
+  -- table to every listener without RLS, which would tell everyone who lost which grant.
   ARRAY[
-    'public.user_direct_grants',
-    'public.group_user_mapping',
-    'public.group_permissions',
-    'public.group_features',
+    'public.user_grants_changed',
     'public.event_comments',
     'games.match',
     'games.sets'

@@ -249,7 +249,8 @@ SELECT set_eq(
     'public.shop_submit_round_order',
     'public.my_member_group_ids',
     'public.my_event_group_ids',
-    'public.my_event_ids'
+    'public.my_event_ids',
+    'public.my_full_member_group_ids'
   ],
   'only allow-listed SECURITY DEFINER functions are executable by authenticated'
 );

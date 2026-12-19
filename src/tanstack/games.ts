@@ -55,8 +55,8 @@ export const useMatch = (matchId?: string) => {
   useLiveInvalidate(
     'match',
     [
-      { schema: 'games', table: 'match', filter: `id=eq.${matchId}` },
-      { schema: 'games', table: 'sets', filter: `match=eq.${matchId}` },
+      { schema: 'games', table: 'match', filter: `id=eq.${matchId}`, allDeletes: true },
+      { schema: 'games', table: 'sets', filter: `match=eq.${matchId}`, allDeletes: true },
     ],
     [gamesKeys.match(matchId)],
     !!matchId

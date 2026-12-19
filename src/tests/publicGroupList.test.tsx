@@ -35,7 +35,7 @@ vi.mock('@/tanstack/groups', () => ({
   useJoinGroup: () => ({ mutate: vi.fn(), isPending: false }),
   useRequestedUsersPerGroup: () => ({ data: [], refetch: vi.fn() }),
 }));
-vi.mock('@/tanstack/notifications', () => ({ useAllNotifications: () => ({ data: [] }) }));
+vi.mock('@/tanstack/notifications', () => ({ useExpiredTrialGroupIds: () => ({ data: [] }) }));
 
 import { GrantsProvider } from '@/features/auth/GrantsContext';
 import PublicGroupList from '@/features/groups/PublicGroupList';

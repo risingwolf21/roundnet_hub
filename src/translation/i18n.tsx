@@ -4,7 +4,7 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
-// Only the language in use is downloaded (German is also loaded for English as the fallback for missing texts).
+// Only the language in use is downloaded.
 const lazyTranslations = {
   type: 'backend' as const,
   init: () => undefined,
@@ -73,7 +73,8 @@ export const i18nReady = i18n
   .use(initReactI18next) // passes i18n down to react-i18next
   .init({
     // German unless the user picked English (profile switcher; remembered on the device and in user.language).
-    fallbackLng: 'de',
+    // English has every text (src/tests/translations.test.ts checks), so it needs no German fallback download.
+    fallbackLng: (code: string) => (code === 'en' ? ['en'] : ['de']),
     supportedLngs: ['de', 'en'],
     detection: { order: ['localStorage'], caches: ['localStorage'] },
     interpolation: {

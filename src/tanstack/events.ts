@@ -14,7 +14,7 @@ import { Tables, TablesInsert, TablesUpdate } from '@/types/supabase-generated.t
 import { EventsUserView, FullAttendance, FullComment } from '@/types/supabaseTypes';
 import { durationToPostgresInterval, formatDateFromDatabaseNotNull, formatDateToDatabase } from '@/utils';
 import { captureException } from '@sentry/react';
-import { onlineManager, useMutation, useQuery } from '@tanstack/react-query';
+import { onlineManager, queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 import { Duration, format, isBefore } from 'date-fns';
 
 export const eventKeys = {
@@ -98,12 +98,16 @@ const toOptimisticChanges = (
   return rest as Partial<EventsUserView>;
 };
 
-export const useEvents = (filter: 'past' | 'upcoming', limit?: number) => {
-  return useQuery<EventsUserView[]>({
+/** Shared by useEvents and the start-up prefetch (AuthGate). */
+export const eventsQueryOptions = (filter: 'past' | 'upcoming') =>
+  queryOptions<EventsUserView[]>({
     queryKey: eventKeys.list(filter),
     queryFn: () => EventRepository.fetchUserEvents(filter),
     refetchOnWindowFocus: true,
   });
+
+export const useEvents = (filter: 'past' | 'upcoming', limit?: number) => {
+  return useQuery(eventsQueryOptions(filter));
 };
 
 /** Events of visible subgroups of the user's groups, view only. */
@@ -185,7 +189,7 @@ export const useEventMatches = (eventId: string) => {
   useLiveInvalidate(
     'event-matches',
     // Sets have no event column, so any set change reloads; matches are filtered by event.
-    [{ schema: 'games', table: 'match', filter: `event=eq.${eventId}` }, { schema: 'games', table: 'sets' }],
+    [{ schema: 'games', table: 'match', filter: `event=eq.${eventId}`, allDeletes: true }, { schema: 'games', table: 'sets' }],
     [eventKeys.eventMatches(eventId)]
   );
   return useQuery<FullMatch[]>({
@@ -197,7 +201,7 @@ export const useEventMatches = (eventId: string) => {
 export function useComments(eventId: string) {
   useLiveInvalidate(
     'comments',
-    [{ table: 'event_comments', filter: `event=eq.${eventId}` }],
+    [{ table: 'event_comments', filter: `event=eq.${eventId}`, allDeletes: true }],
     [eventKeys.eventComments(eventId)]
   );
 

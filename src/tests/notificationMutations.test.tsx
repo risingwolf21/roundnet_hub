@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const { testQueryClient, repo } = vi.hoisted(() => ({
   testQueryClient: { current: null as unknown as QueryClient },
-  repo: { markAllNotificationsRead: vi.fn() },
+  repo: { markAllNotificationsRead: vi.fn(), dismissNotification: vi.fn() },
 }));
 
 vi.mock('@/lib/queryClient', () => ({
@@ -17,7 +17,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/repository/NotificationsRepository', () => ({ NotificationsRepository: repo }));
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
 
-import { notificationKeys, useMarkAllNotificationsRead } from '@/tanstack/notifications';
+import { notificationKeys, useDismissNotification, useMarkAllNotificationsRead } from '@/tanstack/notifications';
 import { Notification } from 'types/supabase';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -69,5 +69,29 @@ describe('useMarkAllNotificationsRead', () => {
 
     await act(async () => fail());
     await vi.waitFor(() => expect(testQueryClient.current.getQueryData(notificationKeys.unreadCount())).toBe(2));
+  });
+});
+
+describe('useDismissNotification', () => {
+  beforeEach(() => {
+    testQueryClient.current = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    repo.dismissNotification.mockReset();
+  });
+
+  test('counts an unread notification down at once and restores list and count when saving fails', async () => {
+    let fail!: () => void;
+    repo.dismissNotification.mockReturnValue(new Promise<null>((_, reject) => (fail = () => reject(new Error('offline')))));
+    testQueryClient.current.setQueryData(notificationKeys.all, [notification('a', null), notification('b', null)]);
+    testQueryClient.current.setQueryData(notificationKeys.unreadCount(), 2);
+
+    const { result } = renderHook(() => useDismissNotification(), { wrapper });
+    act(() => result.current.mutate({ notficationId: 'a' }));
+
+    await vi.waitFor(() => expect(testQueryClient.current.getQueryData(notificationKeys.unreadCount())).toBe(1));
+    expect(testQueryClient.current.getQueryData<Notification[]>(notificationKeys.all)![0].dismissed_at).toBeTruthy();
+
+    await act(async () => fail());
+    await vi.waitFor(() => expect(testQueryClient.current.getQueryData(notificationKeys.unreadCount())).toBe(2));
+    expect(testQueryClient.current.getQueryData<Notification[]>(notificationKeys.all)![0].dismissed_at).toBeNull();
   });
 });
