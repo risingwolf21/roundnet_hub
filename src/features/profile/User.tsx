@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { useUserAttendanceInMonth } from "@/tanstack/events";
 import { usePlayer } from "@/tanstack/player_data";
 import { getInitials } from "@/utils";
-import { Bell, CalendarIcon, ChevronRight, FlaskConical, LogOut, RectangleEllipsis, User as UserIcon, Volleyball } from "lucide-react";
+import { Bell, CalendarIcon, ChevronRight, FlaskConical, LogOut, PanelBottom, RectangleEllipsis, User as UserIcon, Volleyball } from "lucide-react";
 import { getMonth } from "date-fns";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,7 +21,9 @@ import { CalendarTab } from "./tabs/CalendarTab";
 import { ChangePasswordTab } from "./tabs/ChangePasswordTab";
 import { isPushActiveOnThisDevice, NotificationsTab } from "./tabs/NotificationsTab";
 import { PlayerzoneTab } from "./tabs/PlayerzoneTab";
+import { TabBarTab } from "./tabs/TabBarTab";
 import { TestLabTab } from "./tabs/TestLabTab";
+import { useTabBar } from "@/components/layout/useTabBar";
 
 export type SectionItem = {
   title: string;
@@ -47,6 +49,11 @@ const sections = {
     icon: <CalendarIcon />,
     disabled: false,
     feat: "events",
+  },
+  "tab-bar": {
+    title: "profile.tabBar.title",
+    icon: <PanelBottom />,
+    disabled: false,
   },
   playerzone: {
     title: "profile.tabs.playerzone",
@@ -76,7 +83,7 @@ type SectionKey = keyof typeof sections;
 
 // Settings people come for first, then the account itself.
 const SECTION_GROUPS: SectionKey[][] = [
-  ['notifications', 'calendar', 'playerzone'],
+  ['notifications', 'calendar', 'tab-bar', 'playerzone'],
   ['account', 'password', 'testlab'],
 ];
 
@@ -121,6 +128,7 @@ const User = () => {
   const { user, signOut, hasFeat } = useGrants();
   const isWide = useIsWide();
   const { data: player_data = null } = usePlayer(user);
+  const tabBar = useTabBar();
 
   const now = getMonth(new Date()) + 1;
   const { data: userAttendance = [] } = useUserAttendanceInMonth(user.id, now);
@@ -145,6 +153,7 @@ const User = () => {
           {openKey === 'playerzone' && <PlayerzoneTab user={user} player_data={player_data} />}
           {openKey === 'calendar' && <CalendarTab userAttendance={userAttendance} />}
           {openKey === 'notifications' && <NotificationsTab user={user} />}
+          {openKey === 'tab-bar' && <TabBarTab user={user} />}
           {openKey === 'testlab' && <TestLabTab />}
         </div>
       </main>
@@ -158,6 +167,9 @@ const User = () => {
         return t(player_data.rg_fetch_error === 'invalid_rg_id' || player_data.rg_fetch_error === 'not_found' ? 'profile.sections.rgIdNotFound' : 'profile.sections.rgDataUnreadable', { rgId: player_data.rg_id });
       }
       return player_data?.rg_id ? t('profile.sections.rgId', { rgId: player_data.rg_id }) : t('profile.sections.playerzoneNotLinked');
+    }
+    if (key === 'tab-bar') {
+      return tabBar.slots.flatMap((slot) => (slot ? [tabBar.pages.get(slot)!.label] : [])).join(' · ');
     }
     const description: string | undefined = (sections[key] as SectionItem).description;
     return description && t(description);

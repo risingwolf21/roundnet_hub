@@ -6,7 +6,7 @@ import { queryClient } from '@/lib/queryClient';
 import { useGroups, useRequestedUsersPerGroup } from '@/tanstack/groups';
 import { useNewAnnouncements } from '@/tanstack/announcements';
 import { useUnreadNotificationCount } from '@/tanstack/notifications';
-import { Bell, ClipboardCheck, ClipboardList, Euro, HelpCircle, History, Home, LayoutDashboard, Megaphone, Package, Receipt, RefreshCcw, Shuffle, ShoppingBag, Swords, Trophy, User, Users, Volleyball, Wine } from "lucide-react";
+import { Bell, ClipboardCheck, ClipboardList, Euro, HelpCircle, History, Home, LayoutDashboard, Medal, Megaphone, Package, Receipt, RefreshCcw, Shuffle, ShoppingBag, Swords, Trophy, User, Users, Volleyball, Wine } from "lucide-react";
 import React, { useState } from 'react';
 import { useTranslation } from "react-i18next";
 import { Spinner } from '../ui/spinner';
@@ -198,7 +198,7 @@ export function useNavCategories(): NavCategory[] {
         },
         ...(canSeeRanking ? [{
           title: t('navigation.leaderboard'),
-          icon: <Trophy />,
+          icon: <Medal />,
           path: 'matches/leaderboard',
           permission: {
             feat: 'games'

@@ -695,7 +695,11 @@
       "account": "Konto",
       "more": "Mehr",
       "moreAttention": "Offene Aufgaben",
-      "moreDescription": "Alle weiteren Bereiche der App"
+      "moreDescription": "Alle weiteren Bereiche der App",
+      "announcements": "News",
+      "costs": "Kosten",
+      "constellations": "Teams",
+      "coaching": "Trainer"
     },
     "constellations": "Konstellationen",
     "announcements": "Ankündigungen",
@@ -1622,7 +1626,19 @@
       "uploadFailed": "Fehler beim Hochladen des Bildes",
       "listFailed": "Avatar-Dateien konnten nicht aufgelistet werden"
     },
-    "unknownPlayer": "Unbekannter Spieler"
+    "unknownPlayer": "Unbekannter Spieler",
+    "tabBar": {
+      "title": "Tab-Leiste",
+      "preview": "Vorschau",
+      "previewHint": "Start und Mehr bleiben immer. Was nicht in der Leiste ist, findest du unter Mehr.",
+      "slot": "Platz {{number}}",
+      "empty": "Nicht belegt",
+      "pick": "Platz {{number}} wählen",
+      "pickHint": "Eine Seite, die schon in der Leiste ist, tauscht den Platz.",
+      "onSlot": "Auf Platz {{number}}",
+      "reset": "Standard wiederherstellen",
+      "synced": "Gilt auf all deinen Geräten."
+    }
   },
   "admin": {
     "bundesliga": {
