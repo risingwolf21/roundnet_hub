@@ -69,6 +69,16 @@ Before creating or changing any screen, dialog or form, read
 `docs/DESIGN_PHILOSOPHY.md` and follow it (topic cards, optional settings behind
 switches, inline validation, danger zones, de/en translations, 360 px first).
 
+- **Design first:** for a change Karl will _see_ (new screen, new component,
+  rearranged layout), show a 360 px mockup and iterate on his comments before
+  writing code. Bug fixes and wording changes can be built directly.
+- **iPhone is WebKit:** every iPhone browser, Chrome included, runs Safari's
+  engine, and the `mobile` Playwright project is Chromium with an iPhone
+  viewport. Touch, swipe, animation, scroll, keyboard and native-input fixes
+  verified only in Chromium are unverified on iPhone: test them in WebKit
+  (`npx playwright install webkit`) or say so and ask Karl to check on his
+  phone.
+
 ## 6. Project Overview
 
 Roundnet Hub: React 19 + TypeScript + Vite PWA (also a Capacitor store app) on
@@ -135,15 +145,24 @@ npx playwright install chromium                     # once
 npx playwright test e2e/playwright/<file>.spec.ts   # starts `yarn start` itself
 ```
 
-If Docker or `supabase start` is not available (e.g. cloud agent sessions), run
-the suite in CI instead: Actions → "Playwright tests" → Run workflow on your
-branch (`gh workflow run playwright.yml --ref <branch>`).
+Cloud agent sessions can run the local stack too: start Docker with
+`sudo -n dockerd &` and skip unneeded services with
+`npx supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime,mailpit`.
+`yarn test:db` fails there (its helpers need a blocked host); CI runs it. If
+the stack still can't start, run the suite in CI: Actions → "Playwright tests"
+→ Run workflow on your branch (`gh workflow run playwright.yml --ref <branch>`).
 
 **Important:** Playwright does NOT run on PR checks. PR checks only run the
 type check, unit tests, build, DB tests and Deno tests. Playwright runs after a merge into
 `production`, and a failure there blocks the deploy for everyone. So before
 asking for a merge, dispatch the Playwright workflow on your branch and link the
-green run in the PR.
+green run in the PR. Reading the specs is not a check: "e2e checked" means a
+green run on the PR's current head, so run it again after merging `master` into
+the branch.
+
+A DB-test job that fails with "port is already allocated" or "failed to set up
+container networking" never reached the tests: re-run it once before
+investigating.
 
 ## 8. Tests Are Part of Every Change
 
@@ -176,7 +195,15 @@ Known e2e pitfalls:
 
 ## 9. Branches, PRs and Releases
 
-- Branch from `master` and open PRs into `master`. Only Karl merges.
+- Branch from a freshly fetched `master` and open PRs into `master`. Only Karl
+  merges. Before planning or reviewing a plan, check the latest merges for
+  work that already covers part of it.
+- Keep the PR description in step with the branch when the scope grows. List
+  what Karl has to do after the release (grant a new right, turn on a feature
+  for a group, set an `app_config` value, run a one-off replay).
+- Never open a PR with `production` as its head: the repo auto-deletes merged
+  head branches, and that once deleted `production`. Sync `production` →
+  `master` through a short-lived branch.
 - `production` is only updated by release PRs `master` → `production`, merged
   with a **merge commit** (never squash or rebase), so both branches stay in
   sync. A hotfix merged into `production` must be merged back into `master`
@@ -203,6 +230,24 @@ Known e2e pitfalls:
   need (e.g. a training moved to another hall). Keep the volume low so nobody
   turns notifications off: only the people affected, one push per action, no
   duplicate from another trigger, and a topic they can mute in the profile.
+
+Known DB and data pitfalls:
+
+- A new table or callable function must be added to the pgTAP tests that list
+  every one of them (`085_security_hardening`, `110_guest_trials`,
+  `122_audit_everything`), or the DB tests fail.
+- Name a new migration with a timestamp after the newest one on `master`, and
+  check again after merging `master`: two migrations with the same timestamp
+  block every deploy.
+- Supabase returns at most 1000 rows per request: filter, count and aggregate in
+  SQL (a view or function), not over a full fetch in the app.
+- Realtime skips RLS for DELETE events and sends the old primary key to every
+  subscriber: never publish a table whose key reveals other users' data.
+- The React Query cache persists in IndexedDB for 7 days and survives deploys,
+  so screens first render data in the old shape. Treat new fields as possibly
+  missing, or bump `buster` in `src/lib/queryClient.tsx`.
+- A setting that lives in `app_config` is read from there in the app too, never
+  copied as a hard-coded number in the UI.
 
 ## 11. Plans, Mockups and Screenshots for Review
 
