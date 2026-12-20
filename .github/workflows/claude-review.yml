@@ -22,20 +22,42 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 1
+          # Full history so the review can diff against the merge-base with the base branch.
+          fetch-depth: 0
+      # Matt Pocock's skills (MIT), pinned to a commit so upstream changes don't run here unreviewed.
+      # Bump the ref by hand to update.
+      - uses: actions/checkout@v6
+        with:
+          repository: mattpocock/skills
+          ref: 6634aff3416b6cd9cc6ac825ab68349096ff35eb
+          path: .review-skills
+          persist-credentials: false
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: ${{ github.workspace }}/.review-skills
+          plugins: mattpocock-skills@mattpocock
           claude_args: |
-            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Read,Grep,Glob"
+            --allowedTools "Skill,Task,Agent,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git ls-files:*),Read,Grep,Glob"
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
 
+            BASE: origin/${{ github.event.pull_request.base.ref }}
+
             Review this pull request. Read CLAUDE.md first; its rules are the review checklist.
             Get the change with `gh pr view` and `gh pr diff`, and read surrounding code as needed.
 
-            Look for:
+            Step 1: run the mattpocock-skills:code-review skill (Standards + Spec axes). This runs
+            unattended, so never ask questions; use these answers instead:
+            - Fixed point: BASE above.
+            - Spec: the PR title and description (`gh pr view`), plus any docs/plans/<feature>/
+              files the PR adds or links. If there is none, skip the Spec axis.
+            - Standards sources: CLAUDE.md and docs/DESIGN_PHILOSOPHY.md. There is no
+              issue-tracker setup; ignore that and never suggest /setup-matt-pocock-skills.
+            Don't print its report; turn its findings into comments as described below.
+
+            Step 2: also check, on top of the skill's two axes:
             - Bugs, broken edge cases and security problems (Supabase RLS, policies, edge functions).
             - Tests (CLAUDE.md section 8): does the PR update the unit, DB, Deno and Playwright tests
               its change affects? Does a new user-facing feature have a Playwright test and an
@@ -52,9 +74,13 @@ jobs:
             How to comment:
             - Only report real problems you are confident about. No praise, no PR summary, no style
               nitpicks that Prettier would fix, no speculative "consider ..." remarks.
+            - Hard Standards violations, Spec gaps and step-2 problems go inline. The skill's code
+              smells are judgement calls: never inline; list at most three in the verdict comment
+              under "Smells (judgement calls)".
             - Put each problem as an inline comment on the line with
               mcp__github_inline_comment__create_inline_comment (confirmed: true). When the fix is
               small and certain, include it as a GitHub suggestion block (```suggestion) so it can
               be applied with one click.
             - Finish with exactly one `gh pr comment` that gives a short verdict: either
-              "No issues found." or the number of problems and the most important one in one line.
+              "No issues found." or the number of problems per axis (Standards, Spec, Bugs/tests)
+              and the most important one in one line, then the smells list if any.
