@@ -2,19 +2,15 @@ import { queryClient } from "@/lib/queryClient";
 import { UserRepository } from "@/repository/UserRepository";
 import { UserWithGroups } from "@/types/supabaseTypes";
 import { dataURLtoFile, readFile } from "@/utils";
-import { captureException } from "@sentry/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { t } from "i18next";
 import { v4 as uuid } from 'uuid';
 import { authKeys } from "./auth";
 
-
-export const useSharedGroupMembers = (currentUserId: string | undefined) =>
-  useQuery({
-    queryKey: ['users', 'shared-group-members', currentUserId],
-    enabled: !!currentUserId,
-    queryFn: () => UserRepository.fetchSharedGroupMembers(currentUserId!),
-    staleTime: 5 * 60 * 1000,
+export const useSelectableUsers = (usersToFilter: string[], onlyUsers?: string[]) =>
+  useQuery<User[]>({
+    queryKey: ['users', 'searchAndSelectDialog', ...usersToFilter, 'only', ...(onlyUsers ?? [])],
+    queryFn: () => UserRepository.fetchUsers(onlyUsers, usersToFilter.filter(Boolean)),
   });
 
 export const useCalendarFeedToken = () =>
@@ -134,16 +130,7 @@ export const useUpdateUserProfile = (user: User) =>
 
       return { previousUser };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          userName: user.name,
-          userId: user.id,
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpdatePlayer', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousUser) {
         queryClient.setQueryData(authKeys.currentUser(user.id), context.previousUser);
       }
@@ -159,6 +146,26 @@ export const useUpdateLanguage = (user: User) =>
       ),
   });
 
+/** Saves the picked middle tabs (null = default). The bar changes at once and goes back if saving fails. */
+export const useUpdateTabBar = (user: User) =>
+  useMutation({
+    // Quick picks are saved one after another, so the last pick is the one that stays.
+    scope: { id: `tab-bar-${user.id}` },
+    mutationFn: (tab_bar: string[] | null) => UserRepository.updateProfile(user.id, { tab_bar }),
+    onMutate: async (tab_bar) => {
+      await queryClient.cancelQueries({ queryKey: authKeys.currentUser(user.id) });
+      const previous = queryClient.getQueryData<UserWithGroups | null>(authKeys.currentUser(user.id));
+      queryClient.setQueryData<UserWithGroups | null>(authKeys.currentUser(user.id), (prev) =>
+        prev ? { ...prev, tab_bar } : prev
+      );
+      return { previous };
+    },
+    onError: (_error, _tab_bar, context) => {
+      if (context?.previous) queryClient.setQueryData(authKeys.currentUser(user.id), context.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: authKeys.currentUser(user.id) }),
+  });
+
 export const useUpdateAvatarFromPlayerMutation = (user: User) =>
   useMutation({
     mutationFn: async ({ avatarUrl }: { avatarUrl: string | null | undefined }) => {
@@ -171,11 +178,5 @@ export const useUpdateAvatarFromPlayerMutation = (user: User) =>
       }
 
       return UserRepository.updateProfile(user.id, { avatarUrl: avatarUrl ?? null });
-    },
-    onError: (error) => {
-      captureException(error, {
-        extra: { userId: user.id, userName: user.name },
-        tags: { type: 'UpdateAvatarFromPlayer', scope: 'user' },
-      });
     },
   });

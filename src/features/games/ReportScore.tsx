@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
 import { userErrorMessage } from '@/lib/userError';
-import { StartLevel } from './startLevels';
+import { StartLevel } from '@/lib/startLevels';
 import { StartLevelSelect } from './StartLevelSelect';
 
 type Props = {
@@ -114,7 +114,7 @@ const ReportScore = ({ open, onClose, payload }: DialogProps<{ eventId?: string 
   const [player1b, setPlayer1b] = useState<PlayerSelection>(null);
   const [player2b, setPlayer2b] = useState<PlayerSelection>(null);
 
-  const { data, error, isLoading, refetch } = usePlayers(user);
+  const { data, isLoading } = usePlayers(user);
 
   if (data?.me && !player1a) {
     setPlayer1a(data.me);

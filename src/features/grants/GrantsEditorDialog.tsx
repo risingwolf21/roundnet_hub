@@ -33,9 +33,15 @@ export type GrantsEditorProps = {
 type Entry = { key: string; description: string };
 type Via = Map<string, string[]>;
 
-const toggled = (set: Set<string>, keys: string[], on: boolean) => {
-  const next = new Set(set);
-  keys.forEach((k) => (on ? next.add(k) : next.delete(k)));
+const toggled = (changes: Map<string, boolean>, keys: string[], on: boolean) => {
+  const next = new Map(changes);
+  keys.forEach((k) => next.set(k, on));
+  return next;
+};
+
+const withChanges = (original: Set<string>, changes: Map<string, boolean>) => {
+  const next = new Set(original);
+  changes.forEach((on, k) => (on ? next.add(k) : next.delete(k)));
   return next;
 };
 
@@ -147,22 +153,14 @@ export const GrantsEditor = ({ payload, onSave, onCancel }: { payload: GrantsEdi
   const originalPerms = React.useMemo(() => new Set(currentPerms), [currentPerms]);
   const originalFeats = React.useMemo(() => new Set(currentFeats), [currentFeats]);
 
-  const [selectedPerms, setSelectedPerms] = React.useState<Set<string>>(new Set());
-  const [selectedFeats, setSelectedFeats] = React.useState<Set<string>>(new Set());
+  // Only the user's changes are state; the selection is the saved grants with those changes applied.
+  // (The wide layout passes key={payload.id}, so another user or group starts with no changes.)
+  const [permChanges, setPermChanges] = React.useState<Map<string, boolean>>(new Map());
+  const [featChanges, setFeatChanges] = React.useState<Map<string, boolean>>(new Map());
+  const selectedPerms = React.useMemo(() => withChanges(originalPerms, permChanges), [originalPerms, permChanges]);
+  const selectedFeats = React.useMemo(() => withChanges(originalFeats, featChanges), [originalFeats, featChanges]);
   const [search, setSearch] = React.useState('');
   const [onlyActive, setOnlyActive] = React.useState(false);
-
-  const initializedForId = React.useRef<string | null>(null);
-
-  React.useEffect(() => {
-    if (isPermsSuccess && isFeatsSuccess && initializedForId.current !== payload.id) {
-      // eslint-disable-next-line @eslint-react/hooks-extra/no-direct-set-state-in-use-effect
-      setSelectedPerms(new Set(currentPerms));
-      // eslint-disable-next-line @eslint-react/hooks-extra/no-direct-set-state-in-use-effect
-      setSelectedFeats(new Set(currentFeats));
-      initializedForId.current = payload.id;
-    }
-  }, [isPermsSuccess, isFeatsSuccess, currentPerms, currentFeats, payload.id]);
 
   const { permVia, featVia, groups } = React.useMemo(() => {
     const permVia: Via = new Map();
@@ -256,8 +254,8 @@ export const GrantsEditor = ({ payload, onSave, onCancel }: { payload: GrantsEdi
               original={originalFeats}
               via={featVia}
               forceOpen={!!needle}
-              onSet={(keys, on) => setSelectedFeats((prev) => toggled(prev, keys, on))}
-              onToggle={(key, on) => setSelectedFeats((prev) => toggled(prev, [key], on))}
+              onSet={(keys, on) => setFeatChanges((prev) => toggled(prev, keys, on))}
+              onToggle={(key, on) => setFeatChanges((prev) => toggled(prev, [key], on))}
             />
           )}
           {!loading &&
@@ -270,8 +268,8 @@ export const GrantsEditor = ({ payload, onSave, onCancel }: { payload: GrantsEdi
                 original={originalPerms}
                 via={permVia}
                 forceOpen={!!needle}
-                onSet={(keys, on) => setSelectedPerms((prev) => toggled(prev, keys, on))}
-                onToggle={(key, on) => setSelectedPerms((prev) => toggled(prev, [key], on))}
+                onSet={(keys, on) => setPermChanges((prev) => toggled(prev, keys, on))}
+                onToggle={(key, on) => setPermChanges((prev) => toggled(prev, [key], on))}
               />
             ))}
           {!loading && !visibleFeatures.length && !sections.length && (

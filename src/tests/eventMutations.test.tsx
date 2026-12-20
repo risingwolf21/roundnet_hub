@@ -22,7 +22,6 @@ vi.mock('@/lib/queryClient', () => ({
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/repository/EventRepository', () => ({ EventRepository: repo }));
 vi.mock('@/repository/GamesRepository', () => ({ GamesRepository: {} }));
-vi.mock('@/features/events/dialogs/TransformEventDialog', () => ({}));
 
 import {
   eventKeys,
@@ -84,7 +83,7 @@ describe('useInsertEventMutation', () => {
     let mutation!: Promise<unknown>;
     act(() => {
       mutation = result.current.mutateAsync({
-        event: { title: 'New training', startingDateTime: '2026-10-20T18:00:00+02:00' },
+        event: { title: 'New training', startingDateTime: '2026-10-20T18:00:00+02:00', endDateTime: '2026-10-20T20:00:00+02:00', group: 'group-1' },
         items: [],
         currentUser: user,
       });

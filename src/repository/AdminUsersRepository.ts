@@ -1,13 +1,20 @@
-import { UserEdited } from '@/features/admin/dialogs/EditUserDialog';
 import { supabase } from '@/lib/supabase';
 import { Database, Tables } from '@/types/supabase-generated.types';
 import { FullPayment, UserWithGroups } from '@/types/supabaseTypes';
-import { PostgrestSingleResponse } from '@supabase/supabase-js';
+import { FunctionsHttpError, PostgrestSingleResponse } from '@supabase/supabase-js';
 
-export type RpcName = keyof Database['public']['Functions'];
+/** The admin analytics reports (see AdminAnalytics.tsx). */
+export type RpcName =
+  | 'admin_analytics_attendance_ranking'
+  | 'admin_analytics_drinks_ranking'
+  | 'admin_analytics_trainer_ranking'
+  | 'admin_analytics_trainings_without_trainer'
+  | 'admin_challenge_zero_points_candidates';
 export type PushDevice = Database['public']['Functions']['admin_user_push_devices']['Returns'][number];
 export type AuditEntry = Database['public']['Functions']['admin_audit_log']['Returns'][number];
 export type AuditFilter = { importantOnly: boolean; person?: string; personRole: 'subject' | 'actor' };
+
+export type UserEdited = { userId: string; displayName: string };
 
 const AUDIT_PAGE_SIZE = 50;
 
@@ -31,19 +38,25 @@ export const AdminUsersRepository = {
     return fetchGroupWithUsers().eq('id', groupId).single().throwOnError();
   },
 
-  async deactivateUser(user: User): Promise<void> {
-    await supabase.from('payments').update({ paymentState: 'Fulfilled' }).eq('user', user.id);
-    await supabase.from('user').update({ verified: false }).eq('id', user.id);
-  },
-
   async updateUser(user: UserEdited): Promise<User | null> {
     const result = await supabase
       .from('user')
-      .update({ displayName: user.displayName, verified: user.verified })
+      .update({ displayName: user.displayName })
       .eq('id', user.userId)
       .select('*')
-      .single();
-    return result.data ?? null;
+      .single()
+      .throwOnError();
+    return result.data;
+  },
+
+  /** Sets another user's password (reset-user-password edge function); errors come back in `language`. */
+  async resetUserPassword(userId: string, newPassword: string, language: string) {
+    const { error } = await supabase.functions.invoke('reset-user-password', {
+      body: { userId, newPassword },
+      headers: { 'Accept-Language': language },
+    });
+    if (error instanceof FunctionsHttpError) throw new Error(await error.context.text());
+    if (error) throw error;
   },
 
   async fetchNotVerifiedUsers(): Promise<PostgrestSingleResponse<User[]>> {
@@ -101,8 +114,7 @@ export const AdminUsersRepository = {
   },
 
   async fetchUnlinkedPlayers() {
-    const result = await supabase.schema('games').from('players').select('*').is('linked_user_id', null);
-    if (result.error) throw result.error;
+    const result = await supabase.schema('games').from('players').select('*').is('linked_user_id', null).throwOnError();
     return result.data ?? [];
   },
 
@@ -112,8 +124,8 @@ export const AdminUsersRepository = {
       .select('id, created_at, paymentState, amountToPay, userId: user, user (id, displayName, name, email), history (*)')
       .eq('paymentState', 'Open' as PaymentState)
       .order('displayName', { referencedTable: 'user', ascending: true })
-      .returns<FullPayment[]>();
-    if (response.error) throw response.error;
+      .returns<FullPayment[]>()
+      .throwOnError();
     return response.data ?? [];
   },
 
@@ -124,7 +136,8 @@ export const AdminUsersRepository = {
       .eq('user', userId)
       .eq('paymentState', 'Open' as PaymentState)
       .select('*')
-      .single();
+      .single()
+      .throwOnError();
     return result.data;
   },
 
@@ -132,14 +145,12 @@ export const AdminUsersRepository = {
     const cleanParams = Object.fromEntries(
       Object.entries(params).filter(([_, v]) => v !== null && v !== undefined && v !== '')
     );
-    const { data, error } = await supabase.rpc(rpc as any, cleanParams as any);
-    if (error) throw error;
+    const { data } = await supabase.rpc(rpc, cleanParams as Database['public']['Functions'][RpcName]['Args']).throwOnError();
     return data as any[];
   },
 
-  async fetchTableOptions(table: string, labelField: string = 'name') {
-    const { data, error } = await supabase.from(table as any).select(`id, ${labelField}`).limit(100);
-    if (error) throw error;
+  async fetchTableOptions(table: keyof Database['public']['Tables'], labelField: string = 'name') {
+    const { data } = await supabase.from(table).select(`id, ${labelField}`).limit(100).throwOnError();
     return (data as any) || [];
   },
 };

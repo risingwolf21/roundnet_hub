@@ -1,21 +1,11 @@
 import { supabase } from '@/lib/supabase';
+import { Tables } from '@/types/supabase-generated.types';
 
-export type TournamentCostRow = {
-  id: string;
-  user_id: string;
-  tournament: string;
-  category: string;
-  description: string | null;
-  amount: number;
-  date: string;
-  created_at: string;
-};
-
+export type TournamentCostRow = Tables<'tournament_costs'>;
 export type TournamentCostInsert = Omit<TournamentCostRow, 'id' | 'user_id' | 'created_at'>;
 export type TournamentCostUpdate = Partial<TournamentCostInsert>;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = () => (supabase as any).from('tournament_costs');
+const db = () => supabase.from('tournament_costs');
 
 export const TournamentCostRepository = {
   async fetchAll(userId: string): Promise<TournamentCostRow[]> {
@@ -25,7 +15,7 @@ export const TournamentCostRepository = {
       .order('date', { ascending: false })
       .order('created_at', { ascending: false })
       .throwOnError();
-    return (data ?? []) as TournamentCostRow[];
+    return data ?? [];
   },
 
   async insert(userId: string, row: TournamentCostInsert): Promise<TournamentCostRow> {
@@ -34,7 +24,7 @@ export const TournamentCostRepository = {
       .select()
       .single()
       .throwOnError();
-    return data as TournamentCostRow;
+    return data;
   },
 
   async update(id: string, patch: TournamentCostUpdate): Promise<void> {

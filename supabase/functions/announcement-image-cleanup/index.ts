@@ -2,7 +2,7 @@
 // announcement_images row names any more and that are older than a day. The database lists them;
 // the files are deleted through the Storage API, which removes the stored file as well as its row.
 import * as Sentry from 'sentry';
-import { withSentry } from '../_shared/sentry.ts';
+import { initSentry, withSentry } from '../_shared/sentry.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 
@@ -10,15 +10,7 @@ const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPAB
   auth: { persistSession: false },
 });
 
-Sentry.init({
-  dsn: Deno.env.get('SENTRY_DSN') ?? '',
-  defaultIntegrations: false,
-  tracesSampleRate: 1.0,
-  sendDefaultPii: true,
-});
-
-Sentry.setTag('region', Deno.env.get('SB_REGION'));
-Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'));
+initSentry(Sentry);
 
 Deno.serve(withSentry(Sentry, async (req) => {
   if (!(await isWorkerCall(req))) return notAWorkerCall();

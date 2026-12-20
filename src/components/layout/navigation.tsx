@@ -5,8 +5,8 @@ import { useCanSeeRanking } from '@/features/games/rankingAccess';
 import { queryClient } from '@/lib/queryClient';
 import { useGroups, useRequestedUsersPerGroup } from '@/tanstack/groups';
 import { useNewAnnouncements } from '@/tanstack/announcements';
-import { useAllNotifications } from '@/tanstack/notifications';
-import { Bell, ClipboardCheck, ClipboardList, Euro, HelpCircle, History, Home, LayoutDashboard, Megaphone, Package, Receipt, RefreshCcw, Shuffle, ShoppingBag, Swords, Trophy, User, Users, Volleyball, Wine } from "lucide-react";
+import { useUnreadNotificationCount } from '@/tanstack/notifications';
+import { Bell, ClipboardCheck, ClipboardList, Euro, HelpCircle, History, Home, LayoutDashboard, Medal, Megaphone, Package, Receipt, RefreshCcw, Shuffle, ShoppingBag, Swords, Trophy, User, Users, Volleyball, Wine } from "lucide-react";
 import React, { useState } from 'react';
 import { useTranslation } from "react-i18next";
 import { Spinner } from '../ui/spinner';
@@ -53,8 +53,8 @@ export function useOpenJoinRequests() {
 
 export function useUnreadNotifications() {
   const { user } = useGrants();
-  const { data: notifications = [] } = useAllNotifications(user);
-  return notifications.filter((x) => !x.dismissed_at).length;
+  const { data: unread = 0 } = useUnreadNotificationCount(user);
+  return unread;
 }
 
 const updateServiceWorkerWithTimeout = async (timeoutMs: number) => {
@@ -198,7 +198,7 @@ export function useNavCategories(): NavCategory[] {
         },
         ...(canSeeRanking ? [{
           title: t('navigation.leaderboard'),
-          icon: <Trophy />,
+          icon: <Medal />,
           path: 'matches/leaderboard',
           permission: {
             feat: 'games'

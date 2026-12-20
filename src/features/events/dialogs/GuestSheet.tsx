@@ -12,7 +12,7 @@ import { DialogProps } from '@/contexts/DialogsProvider';
 import { useWomenGap } from '@/tanstack/games';
 import { FieldHint } from './EventFormParts';
 import { parseIndex, type RosterPlayer } from './ConstellationsBoard';
-import { DEFAULT_START_INDEX } from '@/features/games/startLevels';
+import { DEFAULT_START_INDEX } from '@/lib/startLevels';
 
 export type GuestSheetPayload = {
   /** Guests who already played, to take over instead of creating the same person again. */

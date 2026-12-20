@@ -52,6 +52,8 @@ package-lock.json
 !.claude/skills/
 !.claude/skills/**
 !SKILL.md
+# Shared hooks (SessionStart loads the ponytail skill); settings.local.json stays local
+!.claude/settings.json
 
 # Database dumps / backups (contain production user data — never commit)
 supabase/backup/

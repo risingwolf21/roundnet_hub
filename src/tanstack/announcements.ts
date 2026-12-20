@@ -21,6 +21,7 @@ export const useAnnouncements = (enabled = true) =>
     queryKey: announcementKeys.list(),
     queryFn: () => AnnouncementRepository.fetchAll(),
     enabled,
+    refetchOnWindowFocus: true,
   });
 
 /** Unread announcements of the last 14 days, for the sidebar badge and the home page. */
@@ -34,6 +35,7 @@ export const useAnnouncement = (id: string) =>
   useQuery({
     queryKey: announcementKeys.detail(id),
     queryFn: () => AnnouncementRepository.fetchOne(id),
+    refetchOnWindowFocus: true,
     // Show the row from the list right away while the detail loads.
     placeholderData: () => queryClient.getQueryData<Announcement[]>(announcementKeys.list())?.find((x) => x.id === id),
   });

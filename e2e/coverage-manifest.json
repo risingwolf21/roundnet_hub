@@ -350,6 +350,10 @@
         {
           "id": "grants.unauthorized",
           "title": "Admin-Route ohne Recht verweigert"
+        },
+        {
+          "id": "grants.live",
+          "title": "Entzogenes Feature sperrt die offene Seite sofort (live)"
         }
       ]
     },
@@ -442,6 +446,10 @@
         {
           "id": "games.detail",
           "title": "Spieldetails"
+        },
+        {
+          "id": "games.live",
+          "title": "Neue Spiele und Ergebnisse erscheinen live"
         },
         {
           "id": "games.report",
@@ -575,6 +583,10 @@
         {
           "id": "profile.playerzoneError",
           "title": "Nicht gefundene RG-ID im Profil sehen und korrigieren"
+        },
+        {
+          "id": "profile.tabBar",
+          "title": "Tabs der Tab-Leiste auf dem Handy wählen"
         }
       ]
     },

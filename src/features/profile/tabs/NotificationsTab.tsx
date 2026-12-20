@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { supabase } from "@/lib/supabase";
+import { NotificationsRepository } from "@/repository/NotificationsRepository";
 import { useNotificationTags, useNotificationTopics, useUpdateNotificationPreferences } from "@/tanstack/notifications";
 import { UserWithGroups } from "@/types/supabaseTypes";
 import { iOS } from "@/utils";
@@ -54,7 +54,7 @@ async function getCurrentSubscription(reg: ServiceWorkerRegistration) {
 }
 
 async function registerOnServer(sub: PushSubscription) {
-  await supabase.schema('notifications').rpc('upsert_webpush_subscription', {
+  await NotificationsRepository.upsertWebPushSubscription({
     p_endpoint: sub.endpoint,
     p_p256dh: bufferToBase64Url(sub.getKey('p256dh')!),
     p_auth: bufferToBase64Url(sub.getKey('auth')!),
@@ -65,24 +65,7 @@ async function registerOnServer(sub: PushSubscription) {
 }
 
 async function revokeOnServer(endpoint?: string | null) {
-  if (endpoint)
-    await supabase
-      .schema('notifications')
-      .from('web_push_subscriptions')
-      .update({ revoked_at: new Date().toISOString() })
-      .eq('endpoint', endpoint);
-}
-
-// The browser can still hold a subscription the server has revoked; only an active server row receives pushes.
-async function isActiveOnServer(endpoint: string) {
-  const { data } = await supabase
-    .schema('notifications')
-    .from('web_push_subscriptions')
-    .select('id')
-    .eq('endpoint', endpoint)
-    .is('revoked_at', null)
-    .maybeSingle();
-  return !!data;
+  if (endpoint) await NotificationsRepository.revokeWebPushSubscription(endpoint);
 }
 
 /** Whether this device has a push subscription the server still delivers to. */
@@ -90,7 +73,7 @@ export async function isPushActiveOnThisDevice() {
   try {
     const reg = await getSW();
     const sub = await getCurrentSubscription(reg);
-    return !!sub && (await isActiveOnServer(sub.endpoint));
+    return !!sub && (await NotificationsRepository.isWebPushSubscriptionActive(sub.endpoint));
   } catch {
     // SW not supported or not ready
     return false;

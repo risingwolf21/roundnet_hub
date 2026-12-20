@@ -51,7 +51,7 @@ export const CreateOrUpdateChallengeDialog = ({
   const dialogs = useDialogs();
   const [data, setData] = useState<Challenge>(payload.challenge ?? EMPTY_CHALLENGE);
 
-  const { data: groups = [], isLoading } = useGroups();
+  const { data: groups = [] } = useGroups();
 
   const selectedGroup = useMemo(() => {
     return groups.find((g) => g.id === data.group) ?? null;

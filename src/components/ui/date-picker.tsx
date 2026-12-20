@@ -15,7 +15,6 @@ import { useTranslation } from "react-i18next"
 
 type Props = {
   id?: string;
-  name?: string;
   value: Date | undefined;
   onValueChange: (date: Date | undefined) => void;
   placeholder?: string;
@@ -23,7 +22,7 @@ type Props = {
   className?: string;
 }
 
-export const DatePicker = ({ value, onValueChange, placeholder, dateFormat, id, name, className }: Props) => {
+export const DatePicker = ({ value, onValueChange, placeholder, dateFormat, id, className }: Props) => {
   const { t } = useTranslation()
 
   return (

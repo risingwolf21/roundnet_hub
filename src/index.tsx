@@ -9,7 +9,7 @@ import { ThemeProvider } from './components/ui/theme-provider';
 import { FeatureToggleProvider } from './contexts/FeatureToggleContext';
 import './instrument';
 import './styles/global.css';
-import './translation/i18n';
+import { i18nReady } from './translation/i18n';
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement, {
   onUncaughtError: Sentry.reactErrorHandler((error, errorInfo) => {
@@ -33,7 +33,8 @@ const SplashReady = () => {
   return null;
 };
 
-root.render(
+// The splash stays until the texts of the user's language are loaded (they are no longer part of the start-up code).
+i18nReady.finally(() => root.render(
   <>
     <SplashReady />
     <Sentry.ErrorBoundary fallback={Fallback}>
@@ -47,4 +48,4 @@ root.render(
       </Suspense>
     </Sentry.ErrorBoundary>
   </>
-);
+));

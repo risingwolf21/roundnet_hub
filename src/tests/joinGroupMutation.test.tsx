@@ -3,10 +3,9 @@ import { act, renderHook } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { testQueryClient, repo, captureException } = vi.hoisted(() => ({
+const { testQueryClient, repo } = vi.hoisted(() => ({
   testQueryClient: { current: null as unknown as QueryClient },
   repo: { addUserToGroup: vi.fn() },
-  captureException: vi.fn(),
 }));
 
 vi.mock('@/lib/queryClient', () => ({
@@ -16,7 +15,6 @@ vi.mock('@/lib/queryClient', () => ({
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/repository/GroupsRepository', () => ({ GroupsRepository: repo }));
-vi.mock('@sentry/react', () => ({ captureException }));
 
 import { useJoinGroup } from '@/tanstack/groups';
 
@@ -30,7 +28,6 @@ describe('useJoinGroup', () => {
   beforeEach(() => {
     testQueryClient.current = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     repo.addUserToGroup.mockReset();
-    captureException.mockReset();
   });
 
   test('treats an existing membership (23505 duplicate key) as success', async () => {
@@ -38,20 +35,17 @@ describe('useJoinGroup', () => {
     const { result } = renderHook(() => useJoinGroup('group-1', user, 'joinRequested'), { wrapper });
 
     await act(async () => {
-      await result.current.mutateAsync();
+      await expect(result.current.mutateAsync()).resolves.toBeNull();
     });
-
-    expect(captureException).not.toHaveBeenCalled();
   });
 
-  test('still reports other errors', async () => {
+  // The rejection reaches the global MutationCache handler, which reports it to Sentry.
+  test('still fails on other errors', async () => {
     repo.addUserToGroup.mockRejectedValue({ code: '42501', message: 'permission denied' });
     const { result } = renderHook(() => useJoinGroup('group-1', user, 'user'), { wrapper });
 
     await act(async () => {
       await expect(result.current.mutateAsync()).rejects.toMatchObject({ code: '42501' });
     });
-
-    expect(captureException).toHaveBeenCalledTimes(1);
   });
 });

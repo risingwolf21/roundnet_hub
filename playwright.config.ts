@@ -47,7 +47,7 @@ export default defineConfig({
       E2E_COVERAGE: process.env.E2E_COVERAGE ?? 'false',
       // Ensure the server is aware of the base URL
       BASE_URL: process.env.BASE_URL ?? 'http://localhost:5173',
-    },
+    } as Record<string, string>,
   },
   projects: [
     {

@@ -7,13 +7,22 @@ export const fetchGroups = () => supabase.schema('public').from('group_user_mapp
 export const fetchSimpleUser = () => supabase.from('user').select('id, name, avatarUrl');
 
 export const UserRepository = {
+  /** Users for a picker: only `onlyUsers` when given, never the `excluded` ones. */
+  async fetchUsers(onlyUsers: string[] | undefined, excluded: string[]): Promise<User[]> {
+    if (onlyUsers?.length === 0) return [];
+    let query = supabase.schema('public').from('user').select('*');
+    if (onlyUsers) query = query.in('id', onlyUsers);
+    if (excluded.length > 0) query = query.not('id', 'in', `(${excluded.join(',')})`);
+    const result = await query.throwOnError();
+    return result.data ?? [];
+  },
+
   async fetchUser(userId: string): Promise<PostgrestSingleResponse<User>> {
     return supabase.from('user').select('*').eq('id', userId).single().throwOnError();
   },
 
   async fetchGroupsForUser(userId: string): Promise<GroupWithUserRole[]> {
-    const { data, error } = await fetchGroups().eq('user', userId);
-    if (error) throw error;
+    const { data } = await fetchGroups().eq('user', userId).throwOnError();
     if (!data) return [];
     return data.map(
       (x) =>
@@ -22,11 +31,6 @@ export const UserRepository = {
           user_role: x.role,
         }) as GroupWithUserRole
     );
-  },
-
-  async fetchSimpleUsers() {
-    const result = await fetchSimpleUser().throwOnError();
-    return result.data ?? [];
   },
 
   async fetchProfile(userId: string) {
@@ -67,32 +71,4 @@ export const UserRepository = {
     return data;
   },
 
-  async fetchSharedGroupMembers(currentUserId: string): Promise<User[]> {
-    const { data: myMappings } = await supabase
-      .from('group_user_mapping')
-      .select('group')
-      .eq('user', currentUserId)
-      .throwOnError();
-
-    const groupIds = (myMappings ?? []).map((m) => m.group);
-    if (groupIds.length === 0) return [];
-
-    const result = await supabase
-      .from('group_user_mapping')
-      .select('user:user(id, displayName, name, avatarUrl, last_seen_at)')
-      .in('group', groupIds)
-      .neq('user', currentUserId)
-      .throwOnError();
-
-    const seen = new Set<string>();
-    const users: User[] = [];
-    for (const m of result.data ?? []) {
-      const u = (m as any).user as User;
-      if (u && !seen.has(u.id)) {
-        seen.add(u.id);
-        users.push(u);
-      }
-    }
-    return users;
-  },
 };

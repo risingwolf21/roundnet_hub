@@ -187,7 +187,9 @@ SELECT is(
      AND NOT (n.nspname = 'public' AND c.relname = ANY (ARRAY[
        'event_attendance_user_mapping','event_bring_pledges','event_comments','notifications','notification_token',
        'user_notification_preferences','user_notification_settings','web_push_subscriptions','object_subscriptions',
-       'user_activity','user_calender_settings','user_calendar_event_mapping']))),
+       'user_activity','user_calender_settings','user_calendar_event_mapping',
+       -- Own row only (its select policy), so guests' grants stay live too.
+       'user_grants_changed']))),
   NULL,
   'no table with RLS is open to guests by accident (add new tables to the guest block)');
 

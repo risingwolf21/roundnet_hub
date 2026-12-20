@@ -23,7 +23,6 @@ const CropImageDialog = ({ open, payload: { imageUrl }, onClose }: DialogProps<C
   const { t } = useTranslation();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
-  const rotation = 0;
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area>({ width: 0, height: 0, x: 0, y: 0 });
 
   const onCropComplete = useCallback((_croppedArea: Area, croppedAreaPixelsParam: Area) => {

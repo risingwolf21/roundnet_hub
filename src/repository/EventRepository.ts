@@ -32,15 +32,15 @@ export const EventRepository = {
    * so every following occurrence keeps its own day while getting the new time-of-day / offsets.
    */
   async updateEventAndAllRecurrences(updates: TablesUpdate<'events'>, key: string, oldStartTime: string) {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('events')
       .select('*')
       .eq('key', key)
       .gte('startingDateTime', oldStartTime)
       .order('startingDateTime', { ascending: true })
-      .returns<EventTable[]>();
+      .returns<EventTable[]>()
+      .throwOnError();
 
-    if (error) throw error;
     if (!data || data.length === 0) {
       throw new Error(t('events.repositoryErrors.seriesNotFound'));
     }
@@ -116,8 +116,8 @@ export const EventRepository = {
         .update(changes)
         .eq('id', id)
         .select('*')
-        .maybeSingle();
-      if (result.error) throw result.error;
+        .maybeSingle()
+        .throwOnError();
       if (!result.data) {
         throw new Error(t('events.repositoryErrors.saveFailed'));
       }
@@ -373,73 +373,6 @@ export const EventRepository = {
     return result.data ?? [];
   },
 
-  async fetchEventTransformation(eventKey: string) {
-    const result = await supabase
-      .schema('public')
-      .from('event_transformations')
-      .select('*')
-      .eq('event_key', eventKey)
-      .maybeSingle()
-      .throwOnError();
-    return result.data;
-  },
-
-  async fetchEventTransformationApplication(event: string) {
-    const result = await supabase
-      .schema('public')
-      .from('event_transformation_applications')
-      .select('*')
-      .eq('event', event)
-      .maybeSingle()
-      .throwOnError();
-    return result.data;
-  },
-
-  async deleteEventTransformation(eventKey: string) {
-    const result = await supabase
-      .schema('public')
-      .from('event_transformations')
-      .delete()
-      .eq('event_key', eventKey);
-    if (result.error) throw result.error;
-    return result.data;
-  },
-
-  async upsertEventTransformation(payload: {
-    eventKey: string;
-    userId: string;
-    leadTime: string;
-    newTitle: string;
-    newDescription: string;
-    newGroupId: string | null;
-    disableAnswerDeadline: boolean;
-    trigger: { attending_lt?: number };
-    oneTime: boolean;
-  }) {
-    const result = await supabase
-      .schema('public')
-      .from('event_transformations')
-      .upsert({
-        event_key: payload.eventKey,
-        created_by: payload.userId,
-        lead_time: payload.leadTime,
-        next: {
-          title: payload.newTitle,
-          description: payload.newDescription,
-          group: payload.newGroupId,
-          disableAnswerDeadline: payload.disableAnswerDeadline,
-        },
-        one_time: payload.oneTime,
-        active: true,
-        trigger: { attending_lt: payload.trigger.attending_lt },
-      })
-      .eq('event_key', payload.eventKey)
-      .select('*')
-      .single();
-    if (result.error) throw result.error;
-    return result.data;
-  },
-
   async upsertBringPledges(event: string, user: string, items: { item_id: string; quantity: number; status: string }[]) {
     const removed = items.filter((x) => x.quantity <= 0).map((x) => x.item_id);
     const pledged = items
@@ -501,14 +434,6 @@ export const EventRepository = {
     // RLS silently filters rows instead of raising an error, so 0 updated rows means nothing was saved.
     assertRowsAffected(result.data, t('events.repositoryErrors.saveFailed'));
     return result.data;
-  },
-
-  async createNextOccurrences() {
-    const result = await supabase.rpc('create_next_occurrences', {
-      p_horizon: '30 days',
-      p_run_at: formatDateToDatabase(new Date()),
-    }).throwOnError();
-    return result.data ?? [];
   },
 
   /**

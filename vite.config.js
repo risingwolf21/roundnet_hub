@@ -27,7 +27,30 @@ function loadedOnStartup(id, getModuleInfo, seen = new Set()) {
   seen.add(id);
   const info = getModuleInfo(id);
   if (!info) return false;
-  return info.isEntry || info.importers.some((importer) => loadedOnStartup(importer, getModuleInfo, seen));
+  return (
+    info.isEntry ||
+    info.importers.some(
+      (importer) => !isReexportBarrel(getModuleInfo(importer)) && loadedOnStartup(importer, getModuleInfo, seen)
+    )
+  );
+}
+
+/**
+ * The index files of these libraries only re-export hundreds of icons, date functions and UI parts. Rollup links an
+ * import from such a file straight to the module that is used, so being imported by a start-up index file says
+ * nothing: without this check every icon, date function and UI part used by any lazy page would land in the start-up
+ * `vendor` chunk. (Other libraries' index files are left alone, so their start-up code stays in `vendor`.)
+ */
+const BARREL_LIBRARIES = /\/node_modules\/(lucide-react|date-fns|@base-ui\/react)\//;
+const barrelCache = new Map();
+function isReexportBarrel(info) {
+  if (!info || !BARREL_LIBRARIES.test(info.id) || info.code == null) return false;
+  if (!barrelCache.has(info.id)) {
+    const code = info.code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const statements = code.split(';').map((x) => x.trim()).filter(Boolean);
+    barrelCache.set(info.id, statements.length > 0 && statements.every((x) => /^(export|import)\b|^['"]use strict['"]$/.test(x)));
+  }
+  return barrelCache.get(info.id);
 }
 
 export default defineConfig(async ({ mode }) => {
@@ -148,9 +171,14 @@ export default defineConfig(async ({ mode }) => {
           // lazy page imports must not live in a chunk that names the lazy pages. Libraries go to `vendor` (changes
           // only on dependency updates), shared app code to `app`, translations to `i18n`, and only `routes` (plus the
           // tiny entry) lists the pages. A change in one page then renames ~4 files instead of ~150 (see PR).
+          // Modules that are not assigned below are placed by Rollup where they are really used, instead of being pulled
+          // into the chunk of the first manual-chunk module that imports them.
+          onlyExplicitManualChunks: true,
           manualChunks(id, { getModuleInfo }) {
             if (id.includes('vite/preload-helper')) return 'vendor';
             if (id.includes('/node_modules/') && loadedOnStartup(id, getModuleInfo)) return 'vendor';
+            // Each language file stays its own chunk, loaded only when that language is used.
+            if (id.includes('/src/translation/locales/')) return;
             if (id.includes('/src/translation/')) return 'i18n';
             if (/\/src\/(AppRoutes\.tsx|routes\/|features\/auth\/AuthGate\.tsx)/.test(id)) return 'routes';
             if (id.includes('/src/') && !/\/src\/(index|App)\.tsx$/.test(id) && loadedOnStartup(id, getModuleInfo)) return 'app';

@@ -1,6 +1,5 @@
 import { queryClient } from '@/lib/queryClient';
 import { PlayerDataRepository } from '@/repository/PlayerDataRepository';
-import { captureException } from '@sentry/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { GamesTableUpdate } from '../types/supabaseTypes';
 
@@ -39,16 +38,7 @@ export const useUpdatePlayer = (user: User) =>
 
       return { previousPlayer };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          userName: user.name,
-          userId: user.id,
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpdatePlayer', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousPlayer) {
         queryClient.setQueryData(playerDataKeys.player(user.id), context.previousPlayer);
       }
@@ -84,16 +74,7 @@ export const useUpdateIndexHidden = (user: User) =>
 
       return { previousPlayer };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          userName: user.name,
-          userId: user.id,
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpdateIndexHidden', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousPlayer) {
         queryClient.setQueryData(['player_data', user.id], context.previousPlayer);
       }

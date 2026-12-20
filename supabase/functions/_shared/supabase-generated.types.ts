@@ -2228,6 +2228,7 @@ export type Database = {
           rrule: string
           timezone: string
           title: string
+          needs_trainer: boolean
           trials_open: boolean
           until: string | null
         }
@@ -2256,6 +2257,7 @@ export type Database = {
           rrule: string
           timezone?: string
           title?: string
+          needs_trainer?: boolean
           trials_open?: boolean
           until?: string | null
         }
@@ -2284,6 +2286,7 @@ export type Database = {
           rrule?: string
           timezone?: string
           title?: string
+          needs_trainer?: boolean
           trials_open?: boolean
           until?: string | null
         }
@@ -2439,6 +2442,7 @@ export type Database = {
           series_id: string | null
           startingDateTime: string
           title: string
+          needs_trainer: boolean
           trials_open: boolean
         }
         Insert: {
@@ -2467,6 +2471,7 @@ export type Database = {
           series_id?: string | null
           startingDateTime: string
           title?: string
+          needs_trainer?: boolean
           trials_open?: boolean
         }
         Update: {
@@ -2495,6 +2500,7 @@ export type Database = {
           series_id?: string | null
           startingDateTime?: string
           title?: string
+          needs_trainer?: boolean
           trials_open?: boolean
         }
         Relationships: [
@@ -2776,6 +2782,7 @@ export type Database = {
           color: string
           created_at: string
           current_holder: string | null
+          icon: string | null
           id: number
           id_uuid: string
           lastUpdate: string
@@ -2785,6 +2792,7 @@ export type Database = {
           color?: string
           created_at?: string
           current_holder?: string | null
+          icon?: string | null
           id?: number
           id_uuid?: string
           lastUpdate?: string
@@ -2794,6 +2802,7 @@ export type Database = {
           color?: string
           created_at?: string
           current_holder?: string | null
+          icon?: string | null
           id?: number
           id_uuid?: string
           lastUpdate?: string
@@ -2858,6 +2867,367 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      shop_item_fields: {
+        Row: {
+          id: string
+          item: string
+          kind: string
+          label: string
+          max_length: number | null
+          max_value: number | null
+          min_value: number | null
+          options: string[]
+          position: number
+          price_cents: number
+          required: boolean
+        }
+        Insert: {
+          id?: string
+          item: string
+          kind: string
+          label: string
+          max_length?: number | null
+          max_value?: number | null
+          min_value?: number | null
+          options?: string[]
+          position?: number
+          price_cents?: number
+          required?: boolean
+        }
+        Update: {
+          id?: string
+          item?: string
+          kind?: string
+          label?: string
+          max_length?: number | null
+          max_value?: number | null
+          min_value?: number | null
+          options?: string[]
+          position?: number
+          price_cents?: number
+          required?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_item_fields_item_fkey"
+            columns: ["item"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_item_images: {
+        Row: {
+          id: string
+          item: string
+          path: string
+          position: number
+        }
+        Insert: {
+          id?: string
+          item: string
+          path: string
+          position?: number
+        }
+        Update: {
+          id?: string
+          item?: string
+          path?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_item_images_item_fkey"
+            columns: ["item"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_item_variants: {
+        Row: {
+          id: string
+          item: string
+          position: number
+          price_cents: number | null
+          stock: number
+          value1: string
+          value2: string
+        }
+        Insert: {
+          id?: string
+          item: string
+          position?: number
+          price_cents?: number | null
+          stock?: number
+          value1?: string
+          value2?: string
+        }
+        Update: {
+          id?: string
+          item?: string
+          position?: number
+          price_cents?: number | null
+          stock?: number
+          value1?: string
+          value2?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_item_variants_item_fkey"
+            columns: ["item"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_items: {
+        Row: {
+          archived_at: string | null
+          axis1: string | null
+          axis2: string | null
+          created_at: string
+          description: string
+          group: string
+          id: string
+          name: string
+          price_cents: number
+          round: string | null
+          size_chart_path: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          axis1?: string | null
+          axis2?: string | null
+          created_at?: string
+          description?: string
+          group: string
+          id?: string
+          name: string
+          price_cents: number
+          round?: string | null
+          size_chart_path?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          axis1?: string | null
+          axis2?: string | null
+          created_at?: string
+          description?: string
+          group?: string
+          id?: string
+          name?: string
+          price_cents?: number
+          round?: string | null
+          size_chart_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_items_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_group"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_items_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_groups_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_order_lines: {
+        Row: {
+          fields: Json
+          id: string
+          item: string | null
+          item_name: string
+          order: string
+          quantity: number
+          unit_price_cents: number
+          variant: string | null
+          variant_label: string
+        }
+        Insert: {
+          fields?: Json
+          id?: string
+          item?: string | null
+          item_name: string
+          order: string
+          quantity: number
+          unit_price_cents: number
+          variant?: string | null
+          variant_label?: string
+        }
+        Update: {
+          fields?: Json
+          id?: string
+          item?: string | null
+          item_name?: string
+          order?: string
+          quantity?: number
+          unit_price_cents?: number
+          variant?: string | null
+          variant_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_order_lines_item_fkey"
+            columns: ["item"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_order_lines_order_fkey"
+            columns: ["order"]
+            isOneToOne: false
+            referencedRelation: "shop_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_order_lines_variant_fkey"
+            columns: ["variant"]
+            isOneToOne: false
+            referencedRelation: "shop_item_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_orders: {
+        Row: {
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          group: string
+          handed_out_at: string | null
+          handed_out_by: string | null
+          id: string
+          paid_at: string | null
+          paid_by: string | null
+          round: string | null
+          user: string | null
+        }
+        Insert: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          group: string
+          handed_out_at?: string | null
+          handed_out_by?: string | null
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          round?: string | null
+          user?: string | null
+        }
+        Update: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          group?: string
+          handed_out_at?: string | null
+          handed_out_by?: string | null
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          round?: string | null
+          user?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_orders_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_group"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_groups_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_handed_out_by_fkey"
+            columns: ["handed_out_by"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_paid_by_fkey"
+            columns: ["paid_by"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_orders_user_fkey"
+            columns: ["user"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_rounds: {
+        Row: {
+          arrived_at: string | null
+          closed_at: string | null
+          closes_at: string
+          created_at: string
+          group: string
+          id: string
+          name: string
+          opened_at: string | null
+          reminder_sent_at: string | null
+        }
+        Insert: {
+          arrived_at?: string | null
+          closed_at?: string | null
+          closes_at: string
+          created_at?: string
+          group: string
+          id?: string
+          name: string
+          opened_at?: string | null
+          reminder_sent_at?: string | null
+        }
+        Update: {
+          arrived_at?: string | null
+          closed_at?: string | null
+          closes_at?: string
+          created_at?: string
+          group?: string
+          id?: string
+          name?: string
+          opened_at?: string | null
+          reminder_sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_rounds_group_fkey"
+            columns: ["group"]
+            isOneToOne: false
+            referencedRelation: "event_group"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tournament_costs: {
         Row: {
@@ -2958,6 +3328,7 @@ export type Database = {
           last_seen_at: string | null
           name: string
           role: Database["public"]["Enums"]["UserRole"]
+          tab_bar: string[] | null
           verified: boolean
         }
         Insert: {
@@ -2971,6 +3342,7 @@ export type Database = {
           last_seen_at?: string | null
           name?: string
           role?: Database["public"]["Enums"]["UserRole"]
+          tab_bar?: string[] | null
           verified?: boolean
         }
         Update: {
@@ -2984,6 +3356,7 @@ export type Database = {
           last_seen_at?: string | null
           name?: string
           role?: Database["public"]["Enums"]["UserRole"]
+          tab_bar?: string[] | null
           verified?: boolean
         }
         Relationships: []
@@ -3332,6 +3705,7 @@ export type Database = {
           series_id: string | null
           startingDateTime: string | null
           title: string | null
+          needs_trainer: boolean | null
           trials_open: boolean | null
           user_group_role: Database["public"]["Enums"]["GroupRole"] | null
           user_state: Database["public"]["Enums"]["EventAttendance"] | null
@@ -3418,6 +3792,27 @@ export type Database = {
           total_spend: number
         }[]
       }
+      admin_analytics_trainer_ranking: {
+        Args: {
+          p_start: string
+          p_end: string
+          p_group?: string
+        }
+        Returns: {
+          user_id: string
+          user_name: string
+          trainer_count: number
+          last_trained: string
+        }[]
+      }
+      admin_analytics_trainings_without_trainer: {
+        Args: {
+          p_start: string
+          p_end: string
+          p_group?: string
+        }
+        Returns: number
+      }
       admin_challenge_zero_points_candidates: {
         Args: {
           p_challenge_id: string
@@ -3443,6 +3838,37 @@ export type Database = {
           source: string
           group_id: string
           group_name: string
+        }[]
+      }
+      admin_audit_log: {
+        Args: {
+          p_before_id?: number
+          p_important_only?: boolean
+          p_person?: string
+          p_person_role?: string
+          p_limit?: number
+        }
+        Returns: {
+          id: number
+          at: string
+          actor_id: string
+          actor_name: string | null
+          subject_id: string | null
+          subject_name: string | null
+          table_name: string
+          op: string
+          changed_cols: string[]
+          old_data: Json | null
+          new_data: Json | null
+          names: Json
+        }[]
+      }
+      admin_user_push_devices: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user: string
+          platform: string | null
+          last_seen: string
         }[]
       }
       announcement_orphan_images: {
@@ -3509,10 +3935,12 @@ export type Database = {
         Args: { p_announcement: string }
         Returns: boolean
       }
+      can_manage_shop: { Args: { p_group: string }; Returns: boolean }
       can_see_announcement: {
         Args: { p_announcement: string }
         Returns: boolean
       }
+      can_see_shop: { Args: { p_group: string }; Returns: boolean }
       check_reply_to: {
         Args: {
           value: string
@@ -3683,11 +4111,13 @@ export type Database = {
           p_id: number
           p_name?: string
           p_color?: string
+          p_icon?: string
         }
         Returns: {
           color: string
           created_at: string
           current_holder: string | null
+          icon: string | null
           id: number
           id_uuid: string
           lastUpdate: string
@@ -3700,6 +4130,19 @@ export type Database = {
           p_group: string
         }
         Returns: boolean
+      }
+      event_access_info: {
+        Args: { p_event: string }
+        Returns: {
+          can_join_directly: boolean
+          end_date_time: string
+          event_title: string
+          findable: boolean
+          group_id: string
+          group_name: string
+          my_role: Database["public"]["Enums"]["GroupRole"] | null
+          starting_date_time: string
+        }[]
       }
       expand_all_due_series: {
         Args: {
@@ -3939,6 +4382,29 @@ export type Database = {
           duration_s: number
           until: string
         }[]
+      }
+      shop_cancel_order: { Args: { p_order: string }; Returns: undefined }
+      shop_item_group: { Args: { p_item: string }; Returns: string }
+      shop_my_groups: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          can_manage: boolean
+          color: string
+          group: string
+          name: string
+        }[]
+      }
+      shop_place_order: {
+        Args: { p_fields?: Json; p_quantity: number; p_variant: string }
+        Returns: string
+      }
+      shop_set_order_status: {
+        Args: { p_handed_out?: boolean; p_order: string; p_paid?: boolean }
+        Returns: undefined
+      }
+      shop_submit_round_order: {
+        Args: { p_lines: Json; p_round: string }
+        Returns: string
       }
       trial_events_used: {
         Args: {

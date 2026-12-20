@@ -2,7 +2,6 @@ import { queryClient } from '@/lib/queryClient';
 import { KeysRepository } from '@/repository/KeysRepository';
 import { TablesInsert, TablesUpdate } from '@/types/supabase-generated.types';
 import { formatDateToDatabase } from '@/utils';
-import { captureException } from '@sentry/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const itemKeys = {
@@ -16,12 +15,6 @@ export const useAllItems = () =>
   useQuery<FullItemHolder[]>({
     queryKey: itemKeys.list(),
     queryFn: () => KeysRepository.getItems(),
-  });
-
-export const useItemHistory = (id: number) =>
-  useQuery<FullItemHistory[]>({
-    queryKey: itemKeys.history(id),
-    queryFn: () => KeysRepository.loadKeyHistory(id),
   });
 
 export const useHandoverKeyMutation = () =>
@@ -69,14 +62,7 @@ export const useHandoverKeyMutation = () =>
 
       return { previousItemHolders, previousItemHistory, itemId: keyHolder.id };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'HandoverKey', scope: 'items' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousItemHolders) {
         queryClient.setQueryData(itemKeys.list(), context.previousItemHolders);
       }
@@ -119,14 +105,7 @@ export const useUpdateItemMutation = () =>
 
       return { previousItemHolders };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'UpdateItem', scope: 'items' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousItemHolders) {
         queryClient.setQueryData(itemKeys.list(), context.previousItemHolders);
       }
@@ -160,14 +139,7 @@ export const useInsertItemMutation = () =>
 
       return { previousItemHolders };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'InsertItem', scope: 'items' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousItemHolders) {
         queryClient.setQueryData(itemKeys.list(), context.previousItemHolders);
       }

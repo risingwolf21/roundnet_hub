@@ -5,19 +5,11 @@
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import * as Sentry from 'sentry';
-import { withSentry } from '../_shared/sentry.ts';
+import { initSentry, withSentry } from '../_shared/sentry.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { Json } from "../_shared/supabase-generated.types.ts";
 
-Sentry.init({
-  dsn: 'https://a06f63fae5ab4ce4ac291d0d6fb4e989@o4505379650666496.ingest.sentry.io/4505379651649536',
-  defaultIntegrations: false,
-  tracesSampleRate: 1.0,
-  sendDefaultPii: true,
-});
-
-Sentry.setTag('region', Deno.env.get('SB_REGION'))
-Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'))
+initSentry(Sentry);
 
 
 interface BackgroundErrorRow {

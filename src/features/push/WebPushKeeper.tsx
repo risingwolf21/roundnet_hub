@@ -1,6 +1,6 @@
 // @/push/WebPushKeeper.tsx
 import { getDeviceId } from '@/hooks/useDeviceId';
-import { supabase } from '@/lib/supabase';
+import { NotificationsRepository } from '@/repository/NotificationsRepository';
 import { captureException } from '@sentry/react';
 import { type Session } from '@supabase/supabase-js';
 import { PropsWithChildren, useEffect } from 'react';
@@ -38,21 +38,18 @@ export default function WebPushKeeper({ children, session, vapidPublicKey }: Pro
     if (!p_p256dh || !p_auth) {
       throw new Error('missing_keys');
     }
-    const { data } = await supabase
-      .schema('notifications')
-      .rpc('upsert_webpush_subscription', {
-        p_endpoint: sub.endpoint,
-        p_p256dh,
-        p_auth,
-        p_device_id: deviceId,
-        p_user_agent: navigator.userAgent,
-        p_platform: /Android/i.test(navigator.userAgent)
-          ? 'android'
-          : /iPhone|iPad|iPod/i.test(navigator.userAgent)
-            ? 'ios'
-            : 'desktop',
-      })
-      .throwOnError();
+    const { data } = await NotificationsRepository.upsertWebPushSubscription({
+      p_endpoint: sub.endpoint,
+      p_p256dh,
+      p_auth,
+      p_device_id: deviceId,
+      p_user_agent: navigator.userAgent,
+      p_platform: /Android/i.test(navigator.userAgent)
+        ? 'android'
+        : /iPhone|iPad|iPod/i.test(navigator.userAgent)
+          ? 'ios'
+          : 'desktop',
+    }).throwOnError();
     return data;
   }
 

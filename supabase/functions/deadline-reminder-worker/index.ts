@@ -1,5 +1,5 @@
 import * as Sentry from 'sentry';
-import { withSentry } from '../_shared/sentry.ts';
+import { initSentry, withSentry } from '../_shared/sentry.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 
@@ -10,15 +10,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
   auth: { persistSession: false },
 });
 
-Sentry.init({
-  dsn: Deno.env.get('SENTRY_DSN') ?? '',
-  defaultIntegrations: false,
-  tracesSampleRate: 1.0,
-  sendDefaultPii: true,
-});
-
-Sentry.setTag('region', Deno.env.get('SB_REGION'));
-Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'));
+initSentry(Sentry);
 
 Deno.serve(withSentry(Sentry, async (req) => {
   if (!(await isWorkerCall(req))) return notAWorkerCall();

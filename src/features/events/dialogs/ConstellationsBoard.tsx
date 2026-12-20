@@ -21,7 +21,7 @@ import { GamesRepository, userIdOfPlayer } from '@/repository/GamesRepository';
 import { FormSection, Stepper, ToggleRow } from './EventFormParts';
 import { Draw, generateRound, historyStats, Level, Match, matchStats, pairKey, Team } from './constellationGenerator';
 import { GuestSheet } from './GuestSheet';
-import { DEFAULT_START_INDEX } from '@/features/games/startLevels';
+import { DEFAULT_START_INDEX } from '@/lib/startLevels';
 
 export type RosterPlayer = {
   /** Player id; for users without a player yet their user id, for typed-in guests a new id (the match RPC then creates the player). */

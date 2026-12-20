@@ -3,7 +3,6 @@ import { ChallengeRepository } from '@/repository/ChallengeRepository';
 import { TablesInsert, TablesUpdate } from '@/types/supabase-generated.types';
 import { ChallengePointsView, ChallengeStatWithUser } from '@/types/supabaseTypes';
 import { dataURLtoFile, formatSafeDateToDatabase } from '@/utils';
-import { captureException } from '@sentry/react';
 import { InfiniteData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
 export const challengeKeys = {
@@ -67,15 +66,6 @@ export const useUserTrophies = (userId: string) =>
         })
         .sort((a, b) => a.rank - b.rank),
     enabled: !!userId,
-  });
-
-export const useArchivedChallenges = () =>
-  useInfiniteQuery({
-    queryKey: challengeKeys.archivedList(),
-    queryFn: ({ pageParam = 0 }: { pageParam?: number }) =>
-      ChallengeRepository.fetchArchivedChallenges(pageParam),
-    getNextPageParam: (lastPage) => lastPage.nextPage,
-    initialPageParam: 0,
   });
 
 export const useChallengeStatsForUser = (challengeId: string, user: User) =>
@@ -212,16 +202,7 @@ export const useIncreasePointForUserMutation = (challengeId: string) =>
 
       return { previousLeaderboard, previousStats, previousStatsForUser, tempId: challengeStatId };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...error,
-          userId: variables.user.id,
-          userName: variables.user.name,
-          challengeId: variables.challenge,
-        },
-        tags: { type: 'IncreaseChallengePoint', scope: 'challenge' },
-      });
+    onError: (_error, variables, context) => {
       if (context?.previousLeaderboard) {
         queryClient.setQueryData(challengeKeys.challengeLeaderboard(challengeId), context.previousLeaderboard);
       }
@@ -261,14 +242,7 @@ export const useUpdateChallengeMutation = () =>
 
       return { previousChallenge };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpdateChallenge', scope: 'challenge' },
-      });
+    onError: (_error, variables, context) => {
       if (context?.previousChallenge && variables.challenge.id) {
         queryClient.setQueryData(challengeKeys.challengeInformation(variables.challenge.id), context.previousChallenge);
       }
@@ -287,15 +261,6 @@ export const useInsertChallengeMutation = () =>
     meta: { suppressErrorToast: true },
     mutationFn: async (challenge: TablesInsert<'challenge'>) => {
       return ChallengeRepository.insertChallenge(challenge);
-    },
-    onError: (error, variables) => {
-      captureException(error, {
-        extra: {
-          ...error,
-          ...variables,
-        },
-        tags: { type: 'UpsertChallenge', scope: 'challenge' },
-      });
     },
     onSettled: (_data, _error, variables) => {
       if (variables.id) {

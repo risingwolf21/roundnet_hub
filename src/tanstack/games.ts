@@ -1,9 +1,9 @@
 import { queryClient } from '@/lib/queryClient';
-import { StartLevel } from '@/features/games/startLevels';
+import { liveSetsOf, MAX_IN_FILTER_VALUES, useLiveInvalidate } from '@/lib/useLiveInvalidate';
+import { StartLevel } from '@/lib/startLevels';
 import { GamesRepository, MatchTeam } from '@/repository/GamesRepository';
 import { GamesTable, UserWithGroups } from '@/types/supabaseTypes';
 import { formatDateToDatabase } from '@/utils';
-import { captureException } from '@sentry/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const gamesKeys = {
@@ -49,18 +49,41 @@ export const useAdminSetStartLevel = () =>
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['player_data'] }),
   });
 
-export const useMatch = (matchId?: string) =>
-  useQuery({
+/** Live: score changes by someone else show up without a reload. */
+export const useMatch = (matchId?: string) => {
+  useLiveInvalidate(
+    'match',
+    [
+      { schema: 'games', table: 'match', filter: `id=eq.${matchId}`, allDeletes: true },
+      { schema: 'games', table: 'sets', filter: `match=eq.${matchId}`, allDeletes: true },
+    ],
+    [gamesKeys.match(matchId)],
+    !!matchId
+  );
+  return useQuery({
     queryKey: gamesKeys.match(matchId),
     queryFn: () => (matchId ? GamesRepository.fetchMatchWithDetails(matchId) : null),
     enabled: !!matchId,
   });
+};
 
-export const useMatches = () =>
-  useQuery<UserMatchesView[]>({
+/**
+ * Live: new matches (e.g. a published constellations round) show up without a reload; scores only for the
+ * newest matches, so a saved score doesn't reload every open games list.
+ */
+export const useMatches = () => {
+  const query = useQuery<UserMatchesView[]>({
     queryKey: gamesKeys.matches(),
     queryFn: () => GamesRepository.fetchUserMatches(),
   });
+  const newestIds = (query.data ?? [])
+    .flatMap((x) => (x.match_id ? [{ id: x.match_id, createdAt: x.created_at ?? '' }] : []))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, MAX_IN_FILTER_VALUES)
+    .map((x) => x.id);
+  useLiveInvalidate('matches', [{ schema: 'games', table: 'match' }, ...liveSetsOf(newestIds)], [gamesKeys.matches()]);
+  return query;
+};
 
 export const usePlayerMatches = (player_id: string) => useQuery({
   queryKey: gamesKeys.playerMatches(player_id),
@@ -148,14 +171,7 @@ export const useCreateMatch = () =>
 
       return { previousMatches };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'CreateMatch', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousMatches) {
         queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
       }
@@ -190,14 +206,7 @@ export const useUpsertSetsToMatch = (matchId: string) =>
 
       return { previousMatches };
     },
-    onError: (error, variables, context) => {
-      captureException(error, {
-        extra: {
-          ...variables,
-          ...error,
-        },
-        tags: { type: 'UpsertSetsToMatch', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousMatches) {
         queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
       }
@@ -227,13 +236,7 @@ export const useDeleteMatch = (matchId?: string) =>
 
       return { previousMatches };
     },
-    onError: (error, _variables, context) => {
-      captureException(error, {
-        extra: {
-          ...error,
-        },
-        tags: { type: 'DeleteMatch', scope: 'games' },
-      });
+    onError: (_error, _variables, context) => {
       if (context?.previousMatches) {
         queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
       }

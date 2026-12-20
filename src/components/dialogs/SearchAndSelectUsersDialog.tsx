@@ -8,10 +8,9 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { DialogProps } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
-import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import { getInitials } from '@/utils';
-import { useQuery } from '@tanstack/react-query';
+import { useSelectableUsers } from '@/tanstack/user';
 import { Search, SearchX, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -41,19 +40,7 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [search, setSearch] = useState('');
 
-  const { data: users = [], isLoading, isError, refetch } = useQuery<User[]>({
-    queryKey: ['users', 'searchAndSelectDialog', ...usersToFilter, 'only', ...(onlyUsers ?? [])],
-    queryFn: async () => {
-      if (onlyUsers?.length === 0) return [];
-      let query = supabase.schema('public').from('user').select('*');
-      if (onlyUsers) query = query.in('id', onlyUsers);
-      const excluded = usersToFilter.filter(Boolean);
-      if (excluded.length > 0) query = query.not('id', 'in', `(${excluded.join(',')})`);
-      const result = await query.throwOnError();
-
-      return result.data ?? [];
-    },
-  });
+  const { data: users = [], isLoading, isError, refetch } = useSelectableUsers(usersToFilter, onlyUsers);
 
   const sections = useMemo(() => {
     const q = search.trim().toLowerCase();

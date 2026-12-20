@@ -54,6 +54,12 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Type check
+        run: yarn typecheck
+
+      - name: Edge function types match the app types
+        run: cmp src/types/supabase-generated.types.ts supabase/functions/_shared/supabase-generated.types.ts
+
       - name: Unit tests (vitest)
         run: yarn test --run
 

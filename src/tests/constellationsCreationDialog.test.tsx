@@ -122,6 +122,28 @@ describe('ConstellationCreationDialog', () => {
     expect(new Set([team_a.player_1, team_a.player_2, team_b.player_1, team_b.player_2]).size).toBe(4);
   });
 
+  test('loads the games of the event only once', async () => {
+    renderDialog();
+    expect(await screen.findByText('Netz 1')).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(repo.fetchGamesForEvent).toHaveBeenCalledTimes(1);
+  });
+
+  test('a failed live reload keeps the round being built on screen', async () => {
+    renderDialog();
+    expect(await screen.findByText('Netz 1')).toBeInTheDocument();
+
+    const calls = repo.fetchGamesForEvent.mock.calls.length;
+    repo.fetchGamesForEvent.mockRejectedValueOnce(new Error('offline'));
+    const live = supabaseMock.channels.find((c) => c.name.startsWith('live:event-matches'))!;
+    (live.on[0][2] as () => void)();
+
+    await waitFor(() => expect(repo.fetchGamesForEvent).toHaveBeenCalledTimes(calls + 1));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByText('Spielerdaten konnten nicht geladen werden')).toBeNull();
+    expect(screen.getByText('Netz 1')).toBeInTheDocument();
+  });
+
   test('loads saved games as a round, and who sat out plays in the next one', async () => {
     const p = (id: string) => ({ player: id, display_name: null });
     repo.fetchGamesForEvent.mockResolvedValue([

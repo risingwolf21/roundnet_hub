@@ -8,6 +8,24 @@ type SentryLike = {
   flush: (timeout?: number) => PromiseLike<boolean>;
 };
 
+const DEFAULT_DSN = 'https://a06f63fae5ab4ce4ac291d0d6fb4e989@o4505379650666496.ingest.sentry.io/4505379651649536';
+
+/** The same Sentry setup for every function; pass e.g. `[Sentry.supabaseIntegration({ supabaseClient })]`. */
+export const initSentry = (
+  sentry: { init(options: Record<string, unknown>): unknown; setTag(key: string, value: string | undefined): void },
+  integrations: unknown[] = []
+) => {
+  sentry.init({
+    dsn: Deno.env.get('SENTRY_DSN') || DEFAULT_DSN,
+    defaultIntegrations: false,
+    tracesSampleRate: 1.0,
+    sendDefaultPii: true,
+    integrations,
+  });
+  sentry.setTag('region', Deno.env.get('SB_REGION'));
+  sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'));
+};
+
 const projectRef = new URL(Deno.env.get('SUPABASE_URL') ?? 'http://unknown').hostname.split('.')[0];
 
 export const withSentry =
