@@ -222,5 +222,5 @@ docs/plans/<feature>/
   `docs/plans/<feature>/` (or drag them into the PR description).
 - Show screenshots inline in `plan.md` / the PR description with relative links
   (`![event page](docs/plans/<feature>/event.png)`), so they render on GitHub.
-- Keep the folder after merging; it documents why the feature looks the way it
-  does.
+- Delete the folder once the feature has shipped (merged into `master`); the
+  merged PR and git history keep it. Mockups in the project files folder go too.
