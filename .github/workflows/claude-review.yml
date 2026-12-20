@@ -1,17 +1,25 @@
 name: Claude PR review
 # Reviews every non-draft PR once when it is opened or marked ready (not on every push, to keep
 # noise and usage low). Release PRs into production are skipped: their changes were already
-# reviewed on the way into master.
+# reviewed on the way into master. Commenting `/review` on a PR runs it again on demand (only
+# for the repo owner, members and collaborators, so strangers can't use up the subscription).
 on:
   pull_request:
     types: [opened, ready_for_review, reopened]
     branches-ignore:
       - production
+  issue_comment:
+    types: [created]
 
 jobs:
   review:
     # Dependabot and other bots are rejected by the action anyway; skip them instead of failing.
-    if: github.event.pull_request.draft == false && github.event.pull_request.user.type != 'Bot'
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+      github.event.pull_request.user.type != 'Bot') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/review') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -22,6 +30,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          # A comment event would check out master; review the PR instead.
+          ref: refs/pull/${{ github.event.pull_request.number || github.event.issue.number }}/merge
           # Full history so the review can diff against the merge-base with the base branch.
           fetch-depth: 0
       # Matt Pocock's skills (MIT), pinned to a commit so upstream changes don't run here unreviewed.
@@ -32,6 +42,12 @@ jobs:
           ref: 6634aff3416b6cd9cc6ac825ab68349096ff35eb
           path: .review-skills
           persist-credentials: false
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          echo "base=$(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number ||
+          github.event.issue.number }} --jq .base.ref)" >> "$GITHUB_OUTPUT"
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -41,9 +57,9 @@ jobs:
             --allowedTools "Skill,Task,Agent,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git ls-files:*),Read,Grep,Glob"
           prompt: |
             REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.pull_request.number }}
+            PR NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
 
-            BASE: origin/${{ github.event.pull_request.base.ref }}
+            BASE: origin/${{ steps.pr.outputs.base }}
 
             Review this pull request. Read CLAUDE.md first; its rules are the review checklist.
             Get the change with `gh pr view` and `gh pr diff`, and read surrounding code as needed.
