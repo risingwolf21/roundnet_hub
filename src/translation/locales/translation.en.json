@@ -695,7 +695,11 @@
       "account": "Account",
       "more": "More",
       "moreAttention": "Open tasks",
-      "moreDescription": "All other sections of the app"
+      "moreDescription": "All other sections of the app",
+      "announcements": "News",
+      "costs": "Costs",
+      "constellations": "Teams",
+      "coaching": "Coaching"
     },
     "constellations": "Constellations",
     "announcements": "Announcements",
@@ -1622,7 +1626,19 @@
       "uploadFailed": "Error uploading the image",
       "listFailed": "Failed to list avatar files"
     },
-    "unknownPlayer": "Unknown player"
+    "unknownPlayer": "Unknown player",
+    "tabBar": {
+      "title": "Tab bar",
+      "preview": "Preview",
+      "previewHint": "Home and More always stay. Whatever is not in the bar is under More.",
+      "slot": "Slot {{number}}",
+      "empty": "Empty",
+      "pick": "Choose slot {{number}}",
+      "pickHint": "Picking a page that is already in the bar swaps the slots.",
+      "onSlot": "In slot {{number}}",
+      "reset": "Restore default",
+      "synced": "Applies on all your devices."
+    }
   },
   "admin": {
     "bundesliga": {

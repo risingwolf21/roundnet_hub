@@ -28,6 +28,13 @@ vi.mock('@/features/profile/tabs/AccountTab', () => ({ AccountTab: () => <div>ac
 vi.mock('@/features/profile/tabs/CalendarTab', () => ({ CalendarTab: () => <div>calendar section</div> }));
 vi.mock('@/features/profile/tabs/ChangePasswordTab', () => ({ ChangePasswordTab: () => <div>password section</div> }));
 vi.mock('@/features/profile/tabs/PlayerzoneTab', () => ({ PlayerzoneTab: () => <div>playerzone section</div> }));
+vi.mock('@/features/profile/tabs/TabBarTab', () => ({ TabBarTab: () => <div>tab bar section</div> }));
+vi.mock('@/components/layout/useTabBar', () => ({
+  useTabBar: () => ({
+    slots: ['events', 'shop', null],
+    pages: new Map([['events', { label: 'Termine' }], ['shop', { label: 'Shop' }]]),
+  }),
+}));
 vi.mock('@/features/profile/tabs/TestLabTab', () => ({ TestLabTab: () => <div>testlab section</div> }));
 
 import User from '@/features/profile/User';
@@ -57,6 +64,9 @@ describe('Profile overview', () => {
     expect(screen.getByRole('link', { name: /navigation.notifications/ })).toHaveAttribute('href', '/user/notifications');
     expect(screen.getByRole('link', { name: /profile.calendar.title/ })).toHaveAttribute('href', '/user/calendar');
     expect(screen.getByRole('link', { name: /profile.tabs.account/ })).toHaveAttribute('href', '/user/account');
+    // The tab bar row names the tabs that are on the bar right now.
+    expect(screen.getByRole('link', { name: /profile.tabBar.title/ })).toHaveAttribute('href', '/user/tab-bar');
+    expect(screen.getByText('Termine · Shop')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /profile.password.title/ })).toHaveAttribute('href', '/user/password');
     expect(screen.getByText('profile.sections.rgId {"rgId":"KAR123"}')).toBeInTheDocument();
     expect(await screen.findByText('profile.sections.pushOn')).toBeInTheDocument();

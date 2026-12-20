@@ -3328,6 +3328,7 @@ export type Database = {
           last_seen_at: string | null
           name: string
           role: Database["public"]["Enums"]["UserRole"]
+          tab_bar: string[] | null
           verified: boolean
         }
         Insert: {
@@ -3341,6 +3342,7 @@ export type Database = {
           last_seen_at?: string | null
           name?: string
           role?: Database["public"]["Enums"]["UserRole"]
+          tab_bar?: string[] | null
           verified?: boolean
         }
         Update: {
@@ -3354,6 +3356,7 @@ export type Database = {
           last_seen_at?: string | null
           name?: string
           role?: Database["public"]["Enums"]["UserRole"]
+          tab_bar?: string[] | null
           verified?: boolean
         }
         Relationships: []

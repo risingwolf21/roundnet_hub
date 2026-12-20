@@ -1,17 +1,15 @@
 import { useAdminAttention } from '@/features/admin/useAdminAttention';
 import { useAdminTools } from '@/features/admin/useAdminTools';
-import { Has } from '@/hooks/useGrants';
 import { useSwipeToClose } from '@/hooks/useSwipeToClose';
 import { cn } from '@/lib/utils';
-import { Bell, CalendarDays, ChevronRight, Home, Menu, User } from 'lucide-react';
+import { ChevronRight, Home, Menu } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { appVersion, formatBadge, NavGate, NavItem, useNavCategories, useOpenJoinRequests, useUnreadNotifications } from './navigation';
-
-// Pages that have their own tab, so the "Mehr" panel leaves them out.
-const TAB_PATHS = ['home', 'training/list', 'notifications', 'user'];
+import { activeTabPath, TabKey } from './tabBarChoice';
+import { useTabBar } from './useTabBar';
 
 const isOn = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
@@ -53,11 +51,14 @@ export function BottomTabBar() {
   const joinRequests = useOpenJoinRequests();
   const { payments } = useAdminAttention();
   const [moreOpen, setMoreOpen] = useState(false);
+  const { slots, pages } = useTabBar();
+  const tabs = slots.flatMap((key) => (key ? [pages.get(key)!] : []));
+  const onBar = (key: TabKey) => slots.includes(key);
 
   const onHome = isOn(pathname, '/home');
-  const onEvents = isOn(pathname, '/training');
-  const onNotifications = isOn(pathname, '/notifications');
-  const onAccount = isOn(pathname, '/user');
+  const activeTab = activeTabPath(pathname, tabs.map((tab) => tab.path));
+  // Counts of pages without a tab show up as a dot on "Mehr".
+  const moreAttention = payments > 0 || (!onBar('groups') && joinRequests > 0) || (!onBar('notifications') && unread > 0);
 
   return (
     <>
@@ -66,33 +67,32 @@ export function BottomTabBar() {
         className='bg-header/80 fixed inset-x-0 bottom-0 z-40 flex border-t pb-safe-bottom pl-safe-left pr-safe-right backdrop-blur-md md:hidden'
       >
         <Tab to='/home' label={t('navigation.tabs.home')} icon={<Home />} active={onHome && !moreOpen} />
-        <Has feat='events'>
-          <Tab to='/training/list' label={t('navigation.tabs.events')} icon={<CalendarDays />} active={onEvents && !moreOpen} />
-        </Has>
-        <Tab
-          to='/notifications'
-          label={t('navigation.tabs.notifications')}
-          icon={<Bell />}
-          active={onNotifications && !moreOpen}
-          badge={unread > 0 && <CountBadge count={unread} className='-top-1 left-8' />}
-        />
-        <Tab to='/user' label={t('navigation.tabs.account')} icon={<User />} active={onAccount && !moreOpen} />
+        {tabs.map((tab) => (
+          <Tab
+            key={tab.key}
+            to={`/${tab.path}`}
+            label={tab.label}
+            icon={tab.icon}
+            active={activeTab === tab.path && !moreOpen}
+            badge={!!tab.badge && <CountBadge count={tab.badge} className='-top-1 left-8' />}
+          />
+        ))}
         <Tab
           onClick={() => setMoreOpen(true)}
           label={t('navigation.tabs.more')}
           icon={<Menu />}
           // Pages without a tab of their own (drinks, groups, admin, …) belong to "Mehr".
-          active={moreOpen || !(onHome || onEvents || onNotifications || onAccount)}
-          badge={joinRequests + payments > 0 && <span aria-label={t('navigation.tabs.moreAttention')} className='bg-destructive ring-background absolute top-0.5 left-9 size-2.5 rounded-full ring-2' />}
+          active={moreOpen || !(onHome || activeTab)}
+          badge={moreAttention && <span aria-label={t('navigation.tabs.moreAttention')} className='bg-destructive ring-background absolute top-0.5 left-9 size-2.5 rounded-full ring-2' />}
         />
       </nav>
-      <MorePanel open={moreOpen} onOpenChange={setMoreOpen} />
+      <MorePanel open={moreOpen} onOpenChange={setMoreOpen} tabPaths={tabs.map((tab) => tab.path)} />
     </>
   );
 }
 
 /** Everything without a tab, as a panel that slides up from the bottom. Drag it down to close it. */
-function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function MorePanel({ open, onOpenChange, tabPaths }: { open: boolean; onOpenChange: (open: boolean) => void; tabPaths: string[] }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -100,7 +100,9 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
   const swipe = useSwipeToClose(() => onOpenChange(false));
 
   const byKey = (key: string) => categories.find((c) => c.key === key)!;
-  const features = ['drinksList', 'mainList'].map(byKey);
+  // Konto (from the header list) and every feature page that has no tab right now.
+  const features = ['headerList', 'drinksList', 'mainList'].map(byKey);
+  const withoutTab = (item: NavItem) => item.path !== 'home' && !tabPaths.includes(item.path ?? '');
   const adminOverview = byKey('adminList').children[0];
   const adminTools = useAdminTools().flatMap((group) => group.items);
   const [help, refresh] = byKey('infoList').children;
@@ -136,7 +138,7 @@ function MorePanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
           <div className='grid grid-cols-4 gap-x-1 gap-y-4'>
             {features.map((category) => (
               <NavGate key={category.key} permission={category.permission}>
-                {category.children.filter((item) => !TAB_PATHS.includes(item.path ?? '')).map((item) => (
+                {category.children.filter(withoutTab).map((item) => (
                   <NavGate key={item.path} permission={item.permission}>
                     <button
                       type='button'

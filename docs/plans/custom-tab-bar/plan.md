@@ -44,7 +44,7 @@ Today the bar is **Start · Termine · Mitteilungen · Konto · Mehr** for every
 4. **Result:** the real bar changes right away. The swapped-out page moves into
    Mehr with its badge.
 
-## Proposed details (please confirm in review)
+## Details built as proposed (not confirmed yet, easy to change)
 
 - **Unread count when Mitteilungen is not on the bar:** the Mitteilungen tile in Mehr
   shows the count, and the Mehr tab gets the red dot (like open join requests today).
@@ -58,6 +58,10 @@ Today the bar is **Start · Termine · Mitteilungen · Konto · Mehr** for every
   Mitteilungen, Konto. Not pickable: admin tools, Hilfe, App aktualisieren.
 - Spiele and Rangliste share the trophy icon today. On the bar that looks like two
   equal tabs; Rangliste could get `Medal` or `ChartNoAxesColumn`.
+
+## Built (360 px, local demo data)
+
+![Built screens](built.png)
 
 ## Build steps
 
