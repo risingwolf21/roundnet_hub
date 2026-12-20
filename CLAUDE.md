@@ -94,8 +94,10 @@ the full tech stack and folder layout.
   `src/translation/locales/translation.de.json` and `translation.en.json`.
 - DB migrations: `supabase/migrations/`, pgTAP tests: `supabase/tests/`, edge
   functions: `supabase/functions/`.
-- Shared Claude Code skills are committed in `.claude/skills/` (the rest of
-  `.claude/` is git-ignored, so personal settings stay local).
+- Shared Claude Code skills are committed in `.claude/skills/`, and
+  `.claude/settings.json` holds a SessionStart hook that loads the `ponytail`
+  skill into every session. The rest of `.claude/` (e.g. `settings.local.json`)
+  is git-ignored, so personal settings stay local.
 
 ## 7. Build, Run and Test
 

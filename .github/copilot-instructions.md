@@ -7,7 +7,7 @@ The full and binding rules (tests in every PR incl. Playwright, branch flow, dat
 ---
 
 ## Build, test, and lint (commands)
-- Install: `yarn install`
+- Install: `yarn install --frozen-lockfile` (Node 24, Yarn 1)
 - Dev server: `yarn start`  (alias: `yarn start:staging`)
 - Start for tenant (local prod-mode): `yarn start:rk:prod` (Karlsruhe), `yarn start:mrc:prod` (Munich)
 - Build: `yarn build` / per-tenant: `yarn build:karlsruhe` / `yarn build:munich`
@@ -44,7 +44,7 @@ The full and binding rules (tests in every PR incl. Playwright, branch flow, dat
 - Data access layer: `src/repository/*` contains Repositories that wrap Supabase queries/mutations.
 - Client state/fetching: TanStack (React Query) code lives under `src/tanstack/` (queries, persistence). Repositories are used by features/queries.
 - Types: Supabase-generated types are in `src/types/supabase-generated.types.ts` (regenerate after migrations).
-- Multi-tenant theming: tenant-specific modes and themes (Karlsruhe vs Munich) — see `environments/` and `src/theme/*`.
+- Multi-tenant: one app per tenant (Karlsruhe vs Munich), selected by Vite mode and `environments/.env.<tenant>`.
 - Backend: Supabase (Postgres + Edge Functions in `supabase/functions/` using Deno). CI/hosting via GitHub Actions + Firebase Hosting.
 - PWA: service worker + workbox plugin present (`src/service-worker.ts`, `vite` PWA plugin).
 
@@ -54,7 +54,7 @@ The full and binding rules (tests in every PR incl. Playwright, branch flow, dat
 - Repository pattern: files named `*Repository.ts` under `src/repository/` encapsulate direct DB/HTTP calls. Avoid duplicating low-level Supabase logic elsewhere.
 - TanStack organization: domain-specific queries live in `src/tanstack/*` and are the source-of-truth for cache keys and hooks consumed in features.
 - Generated types: keep `src/types/supabase-generated.types.ts` in sync. Use `yarn gen-types:*` when schema changes.
-- Component naming: components built with the shadcn toolkit often carry suffix `.shadcn.tsx` (search for `.shadcn.tsx` files).
+- Shared UI: shadcn/ui components live in `src/components/ui` (lucide icons). Reuse them before writing new ones.
 - Feature modules: self-contained under `src/features/<feature>/` with pages, dialogs, and subcomponents. Prefer adding UI only inside that folder for that feature.
 - Env & modes: Vite modes are used to select tenants (`--mode karlsruhe`, `--mode munich`, `--mode staging`). Use `environments/*.env*` files to mirror production/staging credentials (do not commit `.local` files).
 - Tests:
