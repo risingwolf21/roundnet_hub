@@ -12,7 +12,7 @@ import { DialogProps } from '@/contexts/DialogsProvider';
 import { useWomenGap } from '@/tanstack/games';
 import { FieldHint } from './EventFormParts';
 import { parseIndex, type RosterPlayer } from './ConstellationsBoard';
-import { DEFAULT_START_INDEX } from '@/lib/startLevels';
+import { DEFAULT_START_INDEX, womenDefaultStartIndex } from '@/lib/startLevels';
 
 export type GuestSheetPayload = {
   /** Guests who already played, to take over instead of creating the same person again. */
@@ -31,7 +31,7 @@ export const GuestSheet = ({
   const [gender, setGender] = useState<'m' | 'w'>('m');
   // Follows the gender until the trainer types a number.
   const [typedIndex, setTypedIndex] = useState<string | null>(null);
-  const indexText = typedIndex ?? String(DEFAULT_START_INDEX - (gender === 'w' ? womenGap : 0));
+  const indexText = typedIndex ?? String(gender === 'w' ? womenDefaultStartIndex(womenGap) : DEFAULT_START_INDEX);
   const index = parseIndex(indexText);
 
   const query = name.trim().toLowerCase();

@@ -1373,12 +1373,13 @@
     },
     "startLevel": {
       "none": "Keine Angabe",
+      "beginner": "Anfänger",
       "basic": "Basic",
       "intermediate": "Intermediate",
       "advanced": "Advanced",
       "contender": "Contender",
       "label": "Spielstärke",
-      "description": "Wie die RG-Divisionen. Damit startet die Wertung von Spielern ohne RG-Index."
+      "description": "Wie die RG-Divisionen, Anfänger heißt noch kein Turnier. Damit startet die Wertung von Spielern ohne RG-Index."
     }
   },
   "keys": {
@@ -1486,7 +1487,7 @@
       "rankingCategory": "Ranglisten-Kategorie",
       "rankingCategoryDescription": "In welcher Rangliste du stehst. Die Wertung selbst ist für alle gleich.",
       "startLevel": "Spielstärke",
-      "startLevelDescription": "Nur ohne RG-Index: damit startet deine Wertung. Eine Änderung rechnet deine Spiele neu."
+      "startLevelDescription": "Nur ohne RG-Index: damit startet deine Wertung. Anfänger heißt noch kein Turnier. Eine Änderung rechnet deine Spiele neu."
     },
     "calendar": {
       "title": "Kalender",
@@ -1710,9 +1711,9 @@
         "internal": "Interner Fehler"
       },
       "womenGap": "Abstand Frauen-Index",
-      "womenGapLabel": "Abstand in Punkten",
+      "womenGapLabel": "Abstand in Punkten bei Index 1350",
       "womenGapInvalid": "Bitte eine ganze Zahl von 0 bis 1000 eingeben.",
-      "womenGapDescription": "Frauen starten in der Hub-Wertung mit ihrem Frauen-Index minus diesem Abstand, Frauen ohne RG-Index mit ihrer Spielstärke minus diesem Abstand. Gemessen am 17.12.2026: 246 (7 Spielerinnen mit beiden Indizes).",
+      "womenGapDescription": "Frauen starten in der Hub-Wertung mit ihrem Frauen-Index minus einem Abstand, Frauen ohne RG-Index mit ihrer Spielstärke minus einem Abstand. Der Wert gilt bei 1350. Pro 100 Punkte darüber wird der Abstand 40 größer, darunter 40 kleiner. Gemessen am 21.12.2026 an 73 Spielerinnen mit beiden Indizes.",
       "womenGapConfirm": "Abstand auf {{gap}} setzen? Alle Spiele werden danach neu gewertet.",
       "womenGapSaved": "Abstand gespeichert, alle Spiele sind neu gewertet.",
       "womenGapError": "Abstand konnte nicht gespeichert werden: {{error}}",
@@ -1845,7 +1846,7 @@
       "columnName": "Name",
       "columnActivity": "Aktivität",
       "startLevel": "Spielstärke (Start der Hub-Wertung)",
-      "startLevelHint": "Zählt nur ohne RG-Index. Eine Änderung rechnet die Spiele neu.",
+      "startLevelHint": "Zählt nur, wenn es keinen RG-Index gibt, auch keinen früheren. Anfänger heißt noch kein Turnier. Eine Änderung rechnet die Spiele neu.",
       "startLevelSaved": "Spielstärke gespeichert.",
       "startLevelError": "Spielstärke konnte nicht gespeichert werden: {{error}}"
     },
@@ -2044,7 +2045,7 @@
       "rgIdLabel": "RG-ID (optional)",
       "rgIdHint": "Für deine Bundesliga- und Playerzone-Daten. Die ersten drei Buchstaben deines Vornamens und deine Playerzone-Nummer.",
       "startLevelLabel": "Spielstärke (optional)",
-      "startLevelHint": "Nur ohne RG-ID: deine Wertung startet bei dieser RG-Division. Du kannst sie später im Profil ändern."
+      "startLevelHint": "Nur ohne RG-ID: deine Wertung startet bei dieser RG-Division. Anfänger heißt noch kein Turnier. Du kannst sie später im Profil ändern."
     },
     "forgot": {
       "failed": "Zurücksetzen des Passworts fehlgeschlagen. Versuche es erneut!",

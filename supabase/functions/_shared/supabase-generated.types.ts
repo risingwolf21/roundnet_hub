@@ -375,6 +375,7 @@ export type Database = {
           display_name: string | null
           gender: string
           hide_rating: boolean
+          last_rg_index: number | null
           linked_user_id: string | null
           matches_played: number | null
           player: string
@@ -393,6 +394,7 @@ export type Database = {
           display_name?: string | null
           gender?: string
           hide_rating?: boolean
+          last_rg_index?: number | null
           linked_user_id?: string | null
           matches_played?: number | null
           player?: string
@@ -411,6 +413,7 @@ export type Database = {
           display_name?: string | null
           gender?: string
           hide_rating?: boolean
+          last_rg_index?: number | null
           linked_user_id?: string | null
           matches_played?: number | null
           player?: string
@@ -480,6 +483,7 @@ export type Database = {
         Row: {
           gender: string | null
           hide_rating: boolean | null
+          last_rg_index: number | null
           linked_user_id: string | null
           player: string | null
           pro_status: boolean | null
@@ -495,6 +499,7 @@ export type Database = {
         Insert: {
           gender?: string | null
           hide_rating?: boolean | null
+          last_rg_index?: number | null
           linked_user_id?: string | null
           player?: string | null
           pro_status?: boolean | null
@@ -510,6 +515,7 @@ export type Database = {
         Update: {
           gender?: string | null
           hide_rating?: boolean | null
+          last_rg_index?: number | null
           linked_user_id?: string | null
           player?: string | null
           pro_status?: boolean | null
@@ -713,6 +719,10 @@ export type Database = {
           p_match: string
         }
         Returns: boolean
+      }
+      known_rg_index: {
+        Args: { p_last_rg_index: number; p_rg_index: number }
+        Returns: number
       }
       lock_ratings: {
         Args: Record<PropertyKey, never>

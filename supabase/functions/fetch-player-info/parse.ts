@@ -16,6 +16,19 @@ export interface ScrapedProfile {
 export const playerIdFromRgId = (rgId: string): string | null => /^[A-Za-z]{3}(\d+)$/.exec(rgId.trim())?.[1] ?? null;
 
 /**
+ * The last RG index before RG reset it (18 months without a tournament), from the `html` of Playerzone's
+ * rating history. Rows are newest first with the points before the entry and its change; the reset is a row
+ * like "1162, -1162". Null for a player who never had an index.
+ */
+export const parseLastRgIndex = (html: string): number | null => {
+  const row = load(html)('.elo-history-row').first();
+  const toNumber = (text: string) => Number(text.replace(/\s/g, ''));
+  const before = toNumber(row.find('.elo-history-points').text());
+  const after = before + toNumber(row.find('.elo-history-diff-negative, .elo-history-diff-positive').text());
+  return (after > 0 ? after : before) || null;
+};
+
+/**
  * Reads RG-Index, avatar and Pro status from a profile page. Returns null when the profile block is missing,
  * i.e. playerzone changed its layout; the caller must then keep the stored values instead of writing blanks.
  */

@@ -9,22 +9,26 @@ A player's official strength from Roundnet Germany's Playerzone, fetched via the
 _Avoid_: RG rating, Playerzone index
 
 **Women gap**:
-The typical difference between a woman's women RG index and her open RG index, measured once from the community's members and adjustable by an admin.
+The typical difference between a woman's women RG index and her open RG index, measured once from the community's members and adjustable by an admin. It grows with the women RG index: the admin sets it for an index of 1350, and it is 40 larger or smaller per 100 points above or below, never below 0.
+
+**Last RG index**:
+The RG index a player had before Roundnet Germany reset it (after 18 months without a tournament). It keeps counting as their RG index for the Hub index until a new one appears.
+_Avoid_: old index, expired index
 
 **Hub index**:
-The single hidden number the app uses for a player's strength, on the open RG scale for everyone. Moved by every rated match, mixed ones included; used for balancing teams and for ranking. Players never see the number itself. The people who build constellations see and can override it there for one session.
+The single hidden number the app uses for a player's strength, on the open RG scale for everyone. Moved by every rated match (on Roundnet Germany's Elo scale; newcomers without an RG index move twice as fast in their first 10 matches), mixed ones included; used for balancing teams and for ranking. Players never see the number itself. The people who build constellations see and can override it there for one session.
 _Avoid_: KA index, internal index, effective rating, Elo
 
 **Start index**:
-The Hub index a player has before their first rated match: the RG index on their Playerzone profile (for a woman her women RG index, minus the women gap; her open RG index is never used); without an RG index, the number typed in for a new guest in constellations, or else the value of their start level.
+The Hub index a player has before their first rated match: the RG index on their Playerzone profile or, after a reset, their last RG index (for a woman her women RG index, minus the women gap; her open RG index is never used); without an RG index, the number typed in for a new guest in constellations, or else the value of their start level.
 _Avoid_: seed, initial rating
 
 **Start level**:
-One of Roundnet Germany's divisions (Basic, Intermediate, Advanced, Contender), picked by the player or an admin, that gives a player or guest without an RG index their start index (RG's start value for that division, minus the women gap for women). Without a pick: RG's "no division" value.
+Beginner (no tournament yet) or one of Roundnet Germany's divisions (Basic, Intermediate, Advanced, Contender), picked by the player or an admin, that gives a player or guest without an RG index their start index (RG's start value for that division, our own estimate of 800 for Beginner, minus the women gap for women). Without a pick: RG's "no division" value.
 _Avoid_: start rating, manual index
 
 **RG shift**:
-When the RG index a player's start index comes from changes, their Hub index moves by the same amount, so official results count and app results are kept.
+When the RG index a player's start index comes from changes, their Hub index moves with it (for a woman a little less, because the women gap moves too), so official results count and app results are kept.
 
 **Rated match**:
 A match whose result changes the Hub index of its four players. Unrated matches are stored but don't change anyone's index.
