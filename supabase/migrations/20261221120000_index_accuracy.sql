@@ -4,8 +4,9 @@
 -- 3. RG's Elo scale (275 on the team average instead of 400), K 20 from the start for RG players.
 -- 4. The women gap grows with the women index instead of being 250 for everyone.
 --
--- Existing matches are NOT replayed here: run `select games.recompute_all_elo_from_scratch();` per
--- tenant after the release (Karl's go).
+-- This migration does not replay existing matches: run `select games.recompute_all_elo_from_scratch();`
+-- per tenant after the release (Karl's go). Any later full replay uses the new formula too, e.g. when the
+-- daily refresh finds the last RG index of a player who already has matches.
 
 -- ---------------------------------------------------------------------------------------------
 -- 1. Last RG index
@@ -398,3 +399,21 @@ drop trigger trg_hub_index_start_change on games.players;
 create trigger trg_hub_index_start_change
   after update of rg_index, last_rg_index, start_level, start_hub_index, gender on games.players
   for each row execute function games.trg_hub_index_start_change();
+
+-- The daily refresh updates many players at the same time and several of them may replay. Take the rating
+-- lock before the row lock (statement trigger), or a replay waits for a row whose update waits for the replay.
+create or replace function games.trg_players_lock_ratings()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform games.lock_ratings();
+  return null;
+end;
+$$;
+revoke execute on function games.trg_players_lock_ratings() from public, anon, authenticated;
+create trigger trg_players_lock_ratings
+  before update of rg_index, last_rg_index, start_level, start_hub_index, gender on games.players
+  for each statement execute function games.trg_players_lock_ratings();

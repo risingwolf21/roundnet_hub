@@ -9,7 +9,7 @@ A player's official strength from Roundnet Germany's Playerzone, fetched via the
 _Avoid_: RG rating, Playerzone index
 
 **Women gap**:
-The typical difference between a woman's women RG index and her open RG index, measured once from the community's members and adjustable by an admin. It grows with the women RG index: the admin sets it for an index of 1350, and it is 40 larger or smaller per 100 points above or below, never below 0.
+The typical difference between a woman's women RG index and her open RG index, measured on 73 women who have both and adjustable by an admin. It grows with the women RG index: the admin sets it for an index of 1350, and it is 40 larger or smaller per 100 points above or below, never below 0.
 
 **Last RG index**:
 The RG index a player had before Roundnet Germany reset it (after 18 months without a tournament). It keeps counting as their RG index for the Hub index until a new one appears.

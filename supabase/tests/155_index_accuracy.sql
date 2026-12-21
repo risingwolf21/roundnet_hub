@@ -3,7 +3,7 @@
 -- scale, K 20 from the first match for players with an RG index, sliding women gap.
 -- Expected values are worked examples: by hand from RG's formula and from the measured women gap.
 BEGIN;
-SELECT plan(33);
+SELECT plan(34);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
@@ -30,6 +30,12 @@ BEGIN
   INSERT INTO games.sets (match, set_number, team_a_score, team_b_score) VALUES (m, 1, 21, 15);
   RETURN m;
 END $$;
+
+-- Parallel refreshes deadlocked: a replay waited for a row whose update waited for the replay. An update
+-- without any row shows that the rating lock is taken before the first row lock.
+UPDATE games.players SET rg_index = 1 WHERE false;
+SELECT ok(EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid() AND granted),
+  'an RG update takes the rating lock before any player row');
 
 -------------------------------------------------------------------------------
 -- Start levels and the sliding women gap
