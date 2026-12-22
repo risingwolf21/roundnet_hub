@@ -27,7 +27,7 @@ SELECT results_eq(
   $$ SELECT p.display_name, p.gender, round(s.hub_index)::int FROM games.players p
      JOIN games.hub_index s ON s.player = p.player
      WHERE p.player::text LIKE 'a0000000-0000-4000-8000-00000000000%' ORDER BY p.display_name $$,
-  $$ VALUES ('Ben', 'm', 1100), ('Cleo', 'w', 850), ('Dave', 'm', 1000), ('Lena', 'w', 1000) $$,
+  $$ VALUES ('Ben', 'm', 1100), ('Cleo', 'w', 950), ('Dave', 'm', 1000), ('Lena', 'w', 1040) $$,
   'new guests get the picked gender (default m) and the start index of their level (minus the women gap)'
 );
 

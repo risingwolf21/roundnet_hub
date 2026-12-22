@@ -98,7 +98,8 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
     { label: t('games.ranking.open'), value: 'open' },
     { label: t('games.ranking.women'), value: 'women' },
   ];
-  const hasRgIndex = (player_data?.rg_index ?? 0) > 0;
+  // After RG's 18-month reset the last RG index still counts, so a start level would do nothing.
+  const hasRgIndex = (player_data?.rg_index || player_data?.last_rg_index || 0) > 0;
 
   const genders = [
     { label: t('profile.playerzone.genderOpen'), value: "m" },

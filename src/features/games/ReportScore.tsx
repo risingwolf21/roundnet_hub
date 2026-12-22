@@ -584,6 +584,7 @@ const CreatePlayerDialog = ({ open, onClose }: DialogProps<null, Player | null>)
       rg_link: null,
       rg_id: null,
       rg_index: null,
+      last_rg_index: null,
       hide_rating: false,
       matches_played: 0,
       player: v4(),
