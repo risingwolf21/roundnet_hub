@@ -57,6 +57,9 @@ jobs:
       - name: Type check
         run: yarn typecheck
 
+      - name: Lint
+        run: yarn lint
+
       - name: Edge function types match the app types
         run: cmp src/types/supabase-generated.types.ts supabase/functions/_shared/supabase-generated.types.ts
 

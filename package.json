@@ -59,6 +59,7 @@
     "start:mrc:prod": "vite --mode munich",
     "start:staging": "vite --mode staging",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint src e2e supabase/functions scripts --quiet",
     "test": "vitest",
     "test:db": "supabase test db",
     "seed:personas": "vite-node scripts/seed-test-personas.ts --",

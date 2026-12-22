@@ -13,16 +13,36 @@ Before implementing:
 
 ## 2. Simplicity First
 
-**Minimum code that solves the problem. Nothing speculative.**
+**The simplest code that solves the problem, easy to read. Nothing speculative.**
 
 - No features beyond what was asked.
 - No abstractions for single-use code.
 - No "flexibility" or "configurability" that wasn't requested.
 - No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+- If a simpler design does the same job, rewrite it. Fewer lines are not the goal:
+  readable beats short.
 
 Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes,
 simplify.
+
+### Readable Code
+
+Karl reads, reviews and edits this code, so write it for a human reader:
+
+- **Main steps first.** A file reads top to bottom: what happens, then the details.
+- **No `?:` inside another `?:`.** Use `if` with early returns, or a small named
+  function. `yarn lint` (CI) blocks new ones. Old ones are listed in
+  `eslint-suppressions.json`, which may only shrink: never add to it, and run
+  `yarn lint --prune-suppressions` after fixing one.
+- **One job per function.** Split screens into named parts, even if each is used once
+  (that is not an "abstraction" as meant above). There is no line limit: a long
+  function is fine when splitting it would make it harder to follow.
+- **Names say what the thing is:** `(event) =>`, not `(x) =>`.
+- **A number that isn't obvious gets a name and a reason.**
+- **Each rule lives in one place,** e.g. a form's hints and its submit check use the
+  same function.
+- **A complicated file starts with a short comment** on how it works. Keep it true
+  when you change the file.
 
 ## 3. Surgical Changes
 
@@ -106,6 +126,7 @@ yarn install --frozen-lockfile   # Node 24, Yarn 1
 yarn start                       # dev server on http://localhost:5173
 yarn build                       # production build (CI builds with this)
 yarn typecheck                   # tsc --noEmit (CI runs it; Vite itself does not type-check)
+yarn lint                        # ESLint errors (CI runs it)
 yarn test --run                  # unit tests (Vitest, src/tests/*.test.ts(x))
 npx vitest run src/tests/<file>  # a single unit test file
 yarn format                      # Prettier
@@ -155,7 +176,7 @@ the stack still can't start, run the suite in CI: Actions → "Playwright tests"
 → Run workflow on your branch (`gh workflow run playwright.yml --ref <branch>`).
 
 **Important:** Playwright does NOT run on PR checks. PR checks only run the
-type check, unit tests, build, DB tests and Deno tests. Playwright runs after a merge into
+type check, lint, unit tests, build, DB tests and Deno tests. Playwright runs after a merge into
 `production`, and a failure there blocks the deploy for everyone. So before
 asking for a merge, dispatch the Playwright workflow on your branch and link the
 green run in the PR. Reading the specs is not a check: "e2e checked" means a
