@@ -22,8 +22,8 @@ DECLARE n int; BEGIN EXECUTE q; GET DIAGNOSTICS n = ROW_COUNT; RETURN n; END $$;
 -- seed data may insert explicit ids without advancing the identity sequence
 SELECT setval(pg_get_serial_sequence('public.history', 'id'), (SELECT coalesce(max(id), 0) + 1 FROM public.history), false);
 
-INSERT INTO public.event_group(id, name, visible, is_public, need_request_to_join)
-VALUES ('a1000000-0000-0000-0000-000000000001', 'SM G', true, true, false);
+INSERT INTO public.event_group(id, name, access)
+VALUES ('a1000000-0000-0000-0000-000000000001', 'SM G', 'open');
 
 INSERT INTO public.permissions(name)
 SELECT unnest(ARRAY['event.comment','event.manage.attendees','drinks.confirm.payments','users.manage','supabase.admin'])

@@ -1,8 +1,7 @@
 import { supabase } from '@/lib/supabase';
-import { GroupWithUserMappings } from '@/types/supabaseTypes';
+import { GroupWithMyRole } from '@/types/supabaseTypes';
 import { PostgrestSingleResponse } from '@supabase/supabase-js';
 import { Tables, TablesInsert, TablesUpdate } from '../types/supabase-generated.types';
-import { fetchGroupWithUsers } from './AdminUsersRepository';
 
 export const fetchGroupUsers = (groupId: string) =>
   supabase
@@ -22,28 +21,16 @@ export const GroupsRepository = {
     return supabase.from('group_user_mapping').insert({ group, user, role }).throwOnError();
   },
 
-  async fetchSingleGroupWithUsers(groupId?: string): Promise<GroupWithUserMappings | null> {
+  async fetchGroup(groupId?: string): Promise<GroupWithMyRole | null> {
     if (!groupId) return null;
 
-    const [{ data: group }, { data }] = await Promise.all([
-      supabase.from('event_groups_view').select('*').eq('id', groupId).maybeSingle().throwOnError(),
-      fetchGroupWithUsers().eq('id', groupId).maybeSingle().throwOnError(),
-    ]);
-
-    if (!group || !data) return null;
-
-    return {
-      ...data,
-      user_group_role: group.role,
-      users: data.mapping.map((x) => ({ user: x.user, map: { group: x.group, role: x.role, user: x.user.id, trial_started_at: x.trial_started_at, trial_event_limit: x.trial_event_limit } })),
-    };
+    const { data } = await supabase.from('event_groups_view').select('*').eq('id', groupId).maybeSingle().throwOnError();
+    return data && ({ ...data, user_group_role: data.role } as GroupWithMyRole);
   },
 
-  async fetchGroups(): Promise<GroupWithUserMappings[]> {
+  async fetchGroups(): Promise<GroupWithMyRole[]> {
     const response = await supabase.from('event_groups_view').select('*').throwOnError();
-    return (response.data ?? []).map((x) => {
-      return { ...x, user_group_role: x.role, users: [] } as GroupWithUserMappings;
-    });
+    return (response.data ?? []).map((x) => ({ ...x, user_group_role: x.role }) as GroupWithMyRole);
   },
 
   async fetchGroupUsers(groupId: string, role?: GroupRole): Promise<GroupUsers[]> {
@@ -109,11 +96,10 @@ export const GroupsRepository = {
   async createGroupWithUser(group: Omit<Group, 'id'>, userId: string) {
     const result = await supabase
       .rpc('create_group_with_user', {
+        group_access: group.access,
         group_color: group.color,
         group_description: group.description,
         group_name: group.name,
-        is_public: group.is_public,
-        need_request: group.need_request_to_join,
         parent: group.parent_group ?? undefined,
         role: 'admin',
         user_id: userId,
@@ -130,10 +116,8 @@ export const GroupsRepository = {
         name: update.name,
         description: update.description,
         color: update.color,
-        is_public: update.is_public,
-        need_request_to_join: update.need_request_to_join,
+        access: update.access,
         parent_group: update.parent_group,
-        visible: update.visible,
       })
       .eq('id', groupId)
       .select('*')

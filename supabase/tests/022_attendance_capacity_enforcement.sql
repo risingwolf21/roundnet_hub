@@ -4,8 +4,8 @@ SELECT plan(7);
 
 \set grp '00000000-0000-0000-0000-000000000022'
 
-INSERT INTO public.event_group(id, name, visible, is_public)
-VALUES (:'grp','CapGrp', true, true) ON CONFLICT DO NOTHING;
+INSERT INTO public.event_group(id, name, access)
+VALUES (:'grp','CapGrp', 'open') ON CONFLICT DO NOTHING;
 
 INSERT INTO public.group_user_mapping("user","group","role") VALUES
   (tests.get_supabase_uid('user_1a'), :'grp', 'user'),

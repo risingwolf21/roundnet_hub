@@ -805,17 +805,29 @@
     "colorLabel": "Gruppen-Farbe",
     "newColor": "Neue Farbe",
     "colorHint": "Vorgeschlagen wird automatisch eine Farbe, die sich von den bestehenden Gruppen abhebt.",
-    "publicLabel": "Öffentlichkeit",
-    "publicHint": "Soll die Gruppe öffentlich sichtbar sein?",
-    "confirmLabel": "Bestätigung",
-    "confirmHint": "Sollen Benutzer bestätigt werden müssen?",
+    "access": {
+      "title": "Wer kann beitreten?",
+      "eventsHint": "Wer die Gruppe sieht, sieht auch ihre Termine.",
+      "open": {
+        "title": "Offen",
+        "hint": "Alle sehen die Gruppe und treten direkt bei.",
+        "hintSubgroup": "Alle aus „{{group}}“ sehen die Gruppe und treten direkt bei."
+      },
+      "request": {
+        "title": "Auf Anfrage",
+        "hint": "Alle sehen die Gruppe. Ein Gruppen-Admin bestätigt jede Anfrage.",
+        "hintSubgroup": "Alle aus „{{group}}“ sehen die Gruppe. Ein Gruppen-Admin bestätigt jede Anfrage."
+      },
+      "hidden": {
+        "title": "Versteckt",
+        "hint": "Nur Mitglieder sehen die Gruppe. Gruppen-Admins fügen neue Mitglieder hinzu."
+      }
+    },
+    "basics": "Allgemein",
     "nameTooShort": "Der Name der Gruppe muss aus mindestens 6 Zeichen bestehen.",
     "descriptionTooShort": "Die Beschreibung der Gruppe muss aus mindestens 6 Zeichen bestehen.",
     "loadError": "Gruppen konnten nicht geladen werden",
     "subgroupOf": "Untergruppe von {{group}}",
-    "approvalRequired": "Mit Bestätigung",
-    "hidden": "Versteckt",
-    "private": "Privat",
     "openRequests_one": "{{count}} Anfrage",
     "openRequests_other": "{{count}} Anfragen",
     "openRequestsAlert_one": "{{count}} Beitrittsanfrage wartet auf deine Entscheidung.",
@@ -1994,6 +2006,7 @@
         "trial_event_limit": "Probetrainings",
         "trial_started_at": "Probezeit seit",
         "visible": "Sichtbar",
+        "access": "Zugang",
         "is_public": "Öffentlich"
       }
     }

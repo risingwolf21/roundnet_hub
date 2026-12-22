@@ -8,7 +8,7 @@ RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
 
 \set grp '00000000-0000-0000-0000-0000000014a1'
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'grp', 'NT Group', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES (:'grp', 'NT Group', 'open');
 INSERT INTO public.group_user_mapping("user", "group", role) VALUES (tests.get_supabase_uid('user_1a'), :'grp', 'admin');
 
 INSERT INTO public.events("key","title","description","startingDateTime","endDateTime","group")

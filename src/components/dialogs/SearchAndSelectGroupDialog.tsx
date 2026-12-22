@@ -8,8 +8,8 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle }
 import { DialogProps } from '@/contexts/DialogsProvider';
 import { cn } from '@/lib/utils';
 import { useGroups } from '@/tanstack/groups';
-import { GroupWithUserMappings } from '@/types/supabaseTypes';
-import { Check, CornerDownRight, Lock, Search, SearchX, ShieldCheck, Users } from 'lucide-react';
+import { GroupWithMyRole } from '@/types/supabaseTypes';
+import { Check, CornerDownRight, EyeOff, Search, SearchX, ShieldCheck, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -37,10 +37,10 @@ const SearchAndSelectGroupDialog = ({ open, onClose, payload: { groupsToFilter, 
   const mine = matching.filter((g) => g.user_group_role && MEMBER_ROLES.includes(g.user_group_role));
   const others = matching.filter((g) => !g.user_group_role || !MEMBER_ROLES.includes(g.user_group_role));
 
-  const parentName = (group: GroupWithUserMappings) =>
+  const parentName = (group: GroupWithMyRole) =>
     group.parent_group ? groups.find((x) => x.id === group.parent_group)?.name : undefined;
 
-  const renderGroup = (group: GroupWithUserMappings) => {
+  const renderGroup = (group: GroupWithMyRole) => {
     const selected = group.id === selectedGroupId;
     const parent = parentName(group);
 
@@ -81,9 +81,9 @@ const SearchAndSelectGroupDialog = ({ open, onClose, payload: { groupsToFilter, 
             </div>
           )}
           {group.description && <ItemDescription className="line-clamp-2">{group.description}</ItemDescription>}
-          {!group.is_public && (
+          {group.access === 'hidden' && (
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              {!group.is_public && <Badge variant="outline"><Lock />{t('groups.private')}</Badge>}
+              <Badge variant="outline"><EyeOff />{t('groups.access.hidden.title')}</Badge>
             </div>
           )}
         </ItemContent>

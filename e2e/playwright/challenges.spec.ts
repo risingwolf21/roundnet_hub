@@ -27,7 +27,7 @@ test.describe('Challenges', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ HOST, ATHLETE })) ids[k] = await ensureUser(admin, u.email, u.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['challenges'], perms: ['challenges.stats.write'] });
     await grantUser(admin, ids.HOST, { perms: ['challenge.create'] });
     await admin.from('group_user_mapping').upsert([

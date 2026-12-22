@@ -12,7 +12,7 @@ FROM unnest(ARRAY['ac_author','ac_member','ac_member2','ac_admin','ac_outsider']
 
 \set ga '00000000-0000-0000-0000-0000000ac001'
 
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'ga', 'AnnC A', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES (:'ga', 'AnnC A', 'open');
 INSERT INTO public.features(name) VALUES ('announcements') ON CONFLICT DO NOTHING;
 INSERT INTO public.group_features("group", feature) VALUES (:'ga', 'announcements') ON CONFLICT DO NOTHING;
 

@@ -4,11 +4,11 @@
 
 A group has exactly one of three kinds of access:
 
-| Setting | Who sees it | How to get in |
-| --- | --- | --- |
-| **Offen** (`open`) | everyone (main group) / members of the main group (subgroup) | join directly |
-| **Auf Anfrage** (`request`) | same as above | send a request, a group admin accepts |
-| **Versteckt** (`hidden`) | members, platform admins | a group admin adds people |
+| Setting                     | Who sees it                                                  | How to get in                         |
+| --------------------------- | ------------------------------------------------------------ | ------------------------------------- |
+| **Offen** (`open`)          | everyone (main group) / members of the main group (subgroup) | join directly                         |
+| **Auf Anfrage** (`request`) | same as above                                                | send a request, a group admin accepts |
+| **Versteckt** (`hidden`)    | members, platform admins                                     | a group admin adds people             |
 
 "See but not join" is left out (Karl, 2026-12-22).
 
@@ -18,11 +18,11 @@ A group has exactly one of three kinds of access:
 
 `event_group` has three booleans, so 8 combinations for 3 meanings:
 
-| Field | What it does today | Problem |
-| --- | --- | --- |
-| `visible` | shows a main group in the list; for a subgroup only shows its events | no switch in the app |
-| `is_public` | shows a subgroup in the list; for a main group only allows joining directly | same word, two meanings; the switch says "visible" but does not hide a main group |
-| `need_request_to_join` | request instead of direct join | meaningless when the group is hidden |
+| Field                  | What it does today                                                          | Problem                                                                           |
+| ---------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `visible`              | shows a main group in the list; for a subgroup only shows its events        | no switch in the app                                                              |
+| `is_public`            | shows a subgroup in the list; for a main group only allows joining directly | same word, two meanings; the switch says "visible" but does not hide a main group |
+| `need_request_to_join` | request instead of direct join                                              | meaningless when the group is hidden                                              |
 
 What goes wrong because of that (found by reading the code and policies):
 

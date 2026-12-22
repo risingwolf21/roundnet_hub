@@ -15,11 +15,11 @@ FROM unnest(ARRAY['ro_member','ro_trial','ro_req','ro_parent','ro_out']) n;
 \set parent '00000000-0000-0000-0000-0000000015a2'
 \set sub    '00000000-0000-0000-0000-0000000015a3'
 
-INSERT INTO public.event_group(id, name, visible, is_public, parent_group) VALUES
-  (:'grp',    'RO Group',  true, true, NULL),
-  (:'parent', 'RO Parent', true, true, NULL);
-INSERT INTO public.event_group(id, name, visible, is_public, parent_group) VALUES
-  (:'sub', 'RO Sub', true, true, :'parent');
+INSERT INTO public.event_group(id, name, access, parent_group) VALUES
+  (:'grp',    'RO Group',  'open', NULL),
+  (:'parent', 'RO Parent', 'open', NULL);
+INSERT INTO public.event_group(id, name, access, parent_group) VALUES
+  (:'sub', 'RO Sub', 'open', :'parent');
 
 INSERT INTO public.group_user_mapping("user","group",role) VALUES
   (tests.get_supabase_uid('ro_member'), :'grp',    'user'),

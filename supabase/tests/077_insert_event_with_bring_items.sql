@@ -11,8 +11,8 @@ SELECT plan(13);
 -- 1) Frische Gruppe (nur service_role / Plattform-Admins dürfen Gruppen anlegen)
 SELECT tests.authenticate_as_service_role();
 WITH g AS (
-  INSERT INTO public.event_group (name, description, color, is_public, need_request_to_join)
-  VALUES ('__test_group__', 'tmp', '#000000', true, false)
+  INSERT INTO public.event_group (name, description, color, access)
+  VALUES ('__test_group__', 'tmp', '#000000', 'open')
   RETURNING id
 )
 SELECT ok((SELECT id IS NOT NULL FROM g), 'Setup: event_group erstellt');

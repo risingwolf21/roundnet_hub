@@ -32,7 +32,7 @@ test.describe.configure({ mode: 'serial' });
 test.describe('Shop', () => {
   test.beforeAll(async () => {
     admin = adminClient();
-    await admin.from('event_group').insert({ id: GROUP, name: `Shop Gruppe ${stamp}`, visible: true, is_public: false }).throwOnError();
+    await admin.from('event_group').insert({ id: GROUP, name: `Shop Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['shop'] });
     const adminId = await ensureUser(admin, adminEmail, 'Kassenwart');
     memberId = await ensureUser(admin, memberEmail, memberName);

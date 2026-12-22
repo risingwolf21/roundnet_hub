@@ -17,10 +17,10 @@ UPDATE auth.users SET is_anonymous = true WHERE id = tests.get_supabase_uid('gt_
 \set grp2  '00000000-0000-0000-0000-0000000011a2'
 \set open  '00000000-0000-0000-0000-0000000011a3'
 
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES
-  (:'grp',  'GuestGrp',  true, true),
-  (:'grp2', 'NoGuests',  true, true),
-  (:'open', 'OpenGrp',   true, true);
+INSERT INTO public.event_group(id, name, access) VALUES
+  (:'grp',  'GuestGrp',  'open'),
+  (:'grp2', 'NoGuests',  'open'),
+  (:'open', 'OpenGrp',   'open');
 
 -- Features the test needs, whatever the seed contains.
 INSERT INTO public.features(name) VALUES ('events'), ('events.trials'), ('events.trials.guests') ON CONFLICT DO NOTHING;

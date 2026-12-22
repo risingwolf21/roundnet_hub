@@ -63,6 +63,29 @@ test.describe('Gruppenverwaltung', () => {
     await expect.poll(async () => (await admin.from('event_group').select('name').eq('id', groupId).single()).data?.name).toBe(NAME_EDITED);
   });
 
+  test('the admin hides the group', { annotation: flow('groups.access') }, async ({ page }) => {
+    await signIn(page, OWNER.email);
+    await page.goto(`/groups/${groupId}`);
+    await page.locator('button:has(svg.lucide-pencil)').first().click();
+    const access = page.getByRole('radiogroup', { name: 'Wer kann beitreten?' });
+    // A new group needs a request unless the admin picks something else.
+    await expect(access.getByRole('radio', { name: /^Auf Anfrage/ })).toBeChecked();
+    await access.getByRole('radio', { name: /^Versteckt/ }).click();
+    await page.getByRole('button', { name: 'Gruppe speichern' }).click();
+
+    await expect(page.getByText('Gruppe wurde erfolgreich bearbeitet.')).toBeVisible();
+    await expect(page.locator('[data-slot="badge"]', { hasText: 'Versteckt' })).toBeVisible();
+  });
+
+  test('others neither find nor open the hidden group', { annotation: flow('groups.access') }, async ({ page }) => {
+    await signIn(page, DECLINED.email);
+    await page.goto('/groups/list');
+    await expect(page.getByText('Gruppen entdecken')).toBeVisible();
+    await expect(page.getByText(NAME_EDITED)).toBeHidden();
+    await page.goto(`/groups/${groupId}`);
+    await expect(page.getByText('Gruppe nicht gefunden')).toBeVisible();
+  });
+
   test('the admin adds a member', { annotation: flow('groups.addusers') }, async ({ page }) => {
     await signIn(page, OWNER.email);
     await page.goto(`/groups/${groupId}`);

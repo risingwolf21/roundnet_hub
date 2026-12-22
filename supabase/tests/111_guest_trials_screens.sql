@@ -14,9 +14,9 @@ UPDATE auth.users SET is_anonymous = true, email = NULL WHERE id = tests.get_sup
 \set grp  '00000000-0000-0000-0000-0000000011b1'
 \set grp2 '00000000-0000-0000-0000-0000000011b2'
 
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES
-  (:'grp', 'Basic Training', true, true),
-  (:'grp2', 'Ohne Gäste', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES
+  (:'grp', 'Basic Training', 'open'),
+  (:'grp2', 'Ohne Gäste', 'open');
 -- Features the test needs, whatever the seed contains.
 INSERT INTO public.features(name) VALUES ('events'), ('events.trials'), ('events.trials.guests') ON CONFLICT DO NOTHING;
 INSERT INTO public.group_features("group", feature) VALUES

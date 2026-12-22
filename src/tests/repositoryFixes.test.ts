@@ -220,14 +220,14 @@ describe('AdminDrinksRepository.addDrink', () => {
 
 // These used to swallow the error: the group page then said "not found" and a failed payment confirmation said "saved".
 describe('errors are not swallowed', () => {
-  test('GroupsRepository.fetchSingleGroupWithUsers rejects when the group view fails', async () => {
-    supabaseMock.respond = (q) => (q.table === 'event_groups_view' ? { data: null, error: dbError } : { data: { mapping: [] }, error: null });
-    await expect(GroupsRepository.fetchSingleGroupWithUsers('group-1')).rejects.toEqual(dbError);
+  test('GroupsRepository.fetchGroup rejects when the group view fails', async () => {
+    supabaseMock.respond = () => ({ data: null, error: dbError });
+    await expect(GroupsRepository.fetchGroup('group-1')).rejects.toEqual(dbError);
   });
 
-  test('GroupsRepository.fetchSingleGroupWithUsers returns null for a group the user cannot see', async () => {
-    supabaseMock.respond = (q) => (q.table === 'event_groups_view' ? { data: null, error: null } : { data: null, error: null });
-    await expect(GroupsRepository.fetchSingleGroupWithUsers('group-1')).resolves.toBeNull();
+  test('GroupsRepository.fetchGroup returns null for a group the user cannot see', async () => {
+    supabaseMock.respond = () => ({ data: null, error: null });
+    await expect(GroupsRepository.fetchGroup('group-1')).resolves.toBeNull();
   });
 
   test('GroupsRepository.fetchRequestedUsers rejects on error', async () => {

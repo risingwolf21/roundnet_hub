@@ -35,7 +35,7 @@ test.describe('Event waitlist', () => {
     u2 = await ensureUser(admin, U2, 'Waitlist Second');
 
     await admin.from('event_group')
-      .upsert({ id: GROUP, name: `WL Grp ${stamp}`, visible: true, is_public: true, need_request_to_join: false })
+      .upsert({ id: GROUP, name: `WL Grp ${stamp}`, access: 'open' })
       .throwOnError();
     // /training is gated on the `events` feature and the signup buttons on `event.signup`;
     // both reach members through the group.

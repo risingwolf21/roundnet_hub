@@ -158,11 +158,11 @@ BEGIN
   ---------------------------------------------------------------------------
   -- Groups, memberships and grants
   ---------------------------------------------------------------------------
-  INSERT INTO public.event_group (id, name, description, color, is_public, need_request_to_join, visible, parent_group) VALUES
-    (g_club,     'Roundnet Club',   'Hauptgruppe des Vereins (Seed)', '#2563eb', true,  true,  true, NULL),
-    (g_board,    'Vorstand',        'Admins mit allen Rechten (Seed)', '#dc2626', false, true,  true, NULL),
-    (g_trainer,  'Trainer',         'Trainerteam (Seed)',              '#16a34a', false, true,  true, g_club),
-    (g_beginner, 'Anfängertraining','Offenes Training mit Probetraining (Seed)', '#f59e0b', true, false, true, g_club);
+  INSERT INTO public.event_group (id, name, description, color, access, parent_group) VALUES
+    (g_club,     'Roundnet Club',   'Hauptgruppe des Vereins (Seed)', '#2563eb', 'request', NULL),
+    (g_board,    'Vorstand',        'Admins mit allen Rechten (Seed)', '#dc2626', 'hidden',  NULL),
+    (g_trainer,  'Trainer',         'Trainerteam (Seed)',              '#16a34a', 'hidden',  g_club),
+    (g_beginner, 'Anfängertraining','Offenes Training mit Probetraining (Seed)', '#f59e0b', 'open', g_club);
 
   INSERT INTO public.group_user_mapping ("user", "group", role) VALUES
     (u_admin, g_club, 'admin'), (u_admin, g_board, 'admin'), (u_admin, g_trainer, 'admin'), (u_admin, g_beginner, 'admin'),

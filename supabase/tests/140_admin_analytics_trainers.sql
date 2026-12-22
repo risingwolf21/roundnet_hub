@@ -19,11 +19,11 @@ VALUES (tests.get_supabase_uid('at_analyst'), 'perm', 'admin.analytics.view');
 \set parent '00000000-0000-0000-0000-0000000014a1'
 \set sub    '00000000-0000-0000-0000-0000000014a2'
 \set other  '00000000-0000-0000-0000-0000000014a3'
-INSERT INTO public.event_group(id, name, visible, is_public, parent_group) VALUES
-  (:'parent', 'AT Parent', true, true, NULL),
-  (:'other',  'AT Other',  true, true, NULL);
-INSERT INTO public.event_group(id, name, visible, is_public, parent_group) VALUES
-  (:'sub', 'AT Sub', true, true, :'parent');
+INSERT INTO public.event_group(id, name, access, parent_group) VALUES
+  (:'parent', 'AT Parent', 'open', NULL),
+  (:'other',  'AT Other',  'open', NULL);
+INSERT INTO public.event_group(id, name, access, parent_group) VALUES
+  (:'sub', 'AT Sub', 'open', :'parent');
 
 SELECT tests.authenticate_as_service_role();
 -- All in 2001 so seed data never falls into the period.

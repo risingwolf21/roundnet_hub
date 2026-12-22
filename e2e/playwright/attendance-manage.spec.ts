@@ -34,7 +34,7 @@ test.describe('Teilnehmerliste', () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ TRAINER, ATTENDEE, REQUESTER })) ids[k] = await ensureUser(admin, u.email, u.name);
 
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Att Group ${stamp}`, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Att Group ${stamp}`, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events'], perms: ['event.signup'] });
     await grantUser(admin, ids.TRAINER, { perms: ['event.manage.attendees'] });
     await admin.from('group_user_mapping').upsert(

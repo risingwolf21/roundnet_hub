@@ -35,8 +35,8 @@ test.describe('Gruppenbeitritt', () => {
     userId = await ensureUser(admin, USER_EMAIL, `E2E Joiner ${stamp}`);
 
     const { data: groups } = await admin.from('event_group').insert([
-      { name: NAME_NO_APPROVAL, visible: true, is_public: true, need_request_to_join: false },
-      { name: NAME_APPROVAL, visible: true, is_public: true, need_request_to_join: true },
+      { name: NAME_NO_APPROVAL, access: 'open' },
+      { name: NAME_APPROVAL, access: 'request' },
     ]).select('id,name').throwOnError();
     openGroupId = groups!.find((g) => g.name === NAME_NO_APPROVAL)!.id;
     approvalGroupId = groups!.find((g) => g.name === NAME_APPROVAL)!.id;

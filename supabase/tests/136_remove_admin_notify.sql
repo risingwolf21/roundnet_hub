@@ -31,7 +31,7 @@ SELECT tests.create_supabase_user(n, n || '@remove-notify.test')
 FROM unnest(ARRAY['rn_notifier','rn_poster','rn_user','rn_superadmin']) n;
 
 \set grp '00000000-0000-0000-0000-0000000b0136'
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'grp', 'RN G', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES (:'grp', 'RN G', 'open');
 
 INSERT INTO public.permissions(name) VALUES ('admin.notify_users');
 INSERT INTO public.user_direct_grants("user", kind, key) VALUES

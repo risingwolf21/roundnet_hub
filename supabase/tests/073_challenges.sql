@@ -15,8 +15,7 @@ WITH g AS (
     'Challenge Test Group',
     'ctg',
     '#ff8800',
-    true,
-    false,
+    'open',
     tests.get_supabase_uid('user_1a'),
     'admin',
     NULL
@@ -35,8 +34,7 @@ WITH g AS (
     'Challenge Managers',
     'mgr',
     '#111111',
-    true,
-    false,
+    'open',
     tests.get_supabase_uid('admin'),
     'admin',
     NULL
@@ -52,8 +50,7 @@ WITH g AS (
     'Other Group',
     'og',
     '#000000',
-    true,
-    false,
+    'open',
     tests.get_supabase_uid('admin'),
     'admin',
     NULL
