@@ -109,11 +109,6 @@
       "count": 4
     }
   },
-  "src/features/events/dialogs/ConstellationsBoard.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/games/GameList.tsx": {
     "no-nested-ternary": {
       "count": 8

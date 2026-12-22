@@ -5,7 +5,7 @@ vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).s
 vi.mock('@/tanstack/games', () => ({ useWomenGap: () => ({ data: 250 }) }));
 
 import { GuestSheet } from '@/features/events/dialogs/GuestSheet';
-import type { RosterPlayer } from '@/features/events/dialogs/ConstellationsBoard';
+import type { RosterPlayer } from '@/features/events/dialogs/constellations/roster';
 
 const TOM: RosterPlayer = {
   id: 'g-tom',

@@ -9,9 +9,11 @@ import { AppBar } from '@/components/ui/appbar';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
-import { ConstellationsBoard, RosterPlayer, saveRoundMatches } from '@/features/events/dialogs/ConstellationsBoard';
+import { RosterPlayer } from '@/features/events/dialogs/constellations/roster';
+import { saveRoundMatches } from '@/features/events/dialogs/constellations/saveRoundMatches';
+import { Match } from '@/features/events/dialogs/constellations/types';
+import { ConstellationsBoard } from '@/features/events/dialogs/ConstellationsBoard';
 import { FormSection, ToggleRow } from '@/features/events/dialogs/EventFormParts';
-import { Match } from '@/features/events/dialogs/constellationGenerator';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { useGrants } from '../auth/GrantsContext';
 

@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { DialogProps } from '@/contexts/DialogsProvider';
 import { useWomenGap } from '@/tanstack/games';
 import { FieldHint } from './EventFormParts';
-import { parseIndex, type RosterPlayer } from './ConstellationsBoard';
+import { parseIndex, type RosterPlayer } from './constellations/roster';
 import { DEFAULT_START_INDEX, womenDefaultStartIndex } from '@/lib/startLevels';
 
 export type GuestSheetPayload = {

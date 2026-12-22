@@ -1,13 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import {
-  generateRound,
-  historyStats,
-  Match,
-  matchStats,
-  pairKey,
-  roundsFromGames,
-  type GenPlayer,
-} from '@/features/events/dialogs/constellationGenerator';
+import { generateRound, type GenPlayer } from '@/features/events/dialogs/constellations/generateRound';
+import { historyStats, matchStats, pairKey, roundsFromGames } from '@/features/events/dialogs/constellations/rounds';
+import type { Match } from '@/features/events/dialogs/constellations/types';
 
 const players = (n: number, women = 0): GenPlayer[] =>
   Array.from({ length: n }, (_, i) => ({
