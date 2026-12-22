@@ -35,6 +35,7 @@ vi.mock('@/tanstack/events', () => {
 });
 
 import { CreateOrUpdateEventDialog } from '@/features/events/dialogs/CreateOrUpdateEventDialog';
+import { PledgesDialog } from '@/features/events/dialogs/eventForm/PledgesDialog';
 import type { CreateEventOption } from '@/features/events/types';
 
 const GROUP = { id: 'group-1', name: 'Montagsgruppe' } as Group;
@@ -242,5 +243,27 @@ describe('event form: things to bring', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Ändern' }).at(-1)!);
 
     expect(await screen.findByText('3x Kuchen')).toBeInTheDocument();
+  });
+
+  test('editing the list returns the changes and leaves the given items alone', () => {
+    const cake = { id: 'a', name: 'Kuchen', required_qty: 3 } as BringItems;
+    const closeList = vi.fn();
+    render(
+      <PledgesDialog
+        open
+        onClose={closeList}
+        payload={{ bringItems: [cake], eventId: 'event-1', user: { id: 'me' } as User }}
+      />
+    );
+    fireEvent.change(screen.getByPlaceholderText('Gegenstand'), { target: { value: 'Käsekuchen' } });
+    fireEvent.change(screen.getByPlaceholderText('Anzahl'), { target: { value: '-2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Hinzufügen' }));
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+    expect(closeList).toHaveBeenCalledWith([
+      expect.objectContaining({ name: 'Käsekuchen', required_qty: 0 }),
+      expect.objectContaining({ name: '', required_qty: 1, event: 'event-1', created_by: 'me' }),
+    ]);
+    expect(cake).toEqual({ id: 'a', name: 'Kuchen', required_qty: 3 });
   });
 });
