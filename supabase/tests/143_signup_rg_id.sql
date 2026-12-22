@@ -2,7 +2,7 @@
 -- The RG ID entered on the sign-up form arrives as auth metadata and lands on the new player row
 -- (20261208090000_signup_rg_id); a malformed one is ignored instead of failing the sign-up.
 BEGIN;
-SELECT plan(7);
+SELECT plan(8);
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', NULL, true);
@@ -17,7 +17,8 @@ INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES
   ('00000000-0000-0000-0000-0000000000b2', 'rg_bad@test.com', '{"name": "Rg Bad", "rg_id": "https://playerzone"}'),
   ('00000000-0000-0000-0000-0000000000b3', 'rg_none@test.com', '{"name": "Rg None"}'),
   ('00000000-0000-0000-0000-0000000000b4', 'level_ok@test.com', '{"name": "Level Ok", "start_level": "advanced"}'),
-  ('00000000-0000-0000-0000-0000000000b5', 'level_bad@test.com', '{"name": "Level Bad", "start_level": "pro"}');
+  ('00000000-0000-0000-0000-0000000000b5', 'level_bad@test.com', '{"name": "Level Bad", "start_level": "pro"}'),
+  ('00000000-0000-0000-0000-0000000000b6', 'level_new@test.com', '{"name": "Level New", "start_level": "beginner"}');
 
 SELECT is(
   (SELECT rg_id FROM games.players WHERE linked_user_id = '00000000-0000-0000-0000-0000000000b1'),
@@ -47,6 +48,9 @@ SELECT is(
 SELECT is(
   (SELECT start_level FROM games.players WHERE linked_user_id = '00000000-0000-0000-0000-0000000000b5'),
   NULL, 'an unknown start level is ignored, the account is still created');
+SELECT is(
+  (SELECT start_level FROM games.players WHERE linked_user_id = '00000000-0000-0000-0000-0000000000b6'),
+  'beginner', 'sign-up as a beginner without a tournament saves the level');
 
 SELECT * FROM finish();
 ROLLBACK;

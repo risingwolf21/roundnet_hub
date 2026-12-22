@@ -25,7 +25,7 @@ test.describe('Administration', () => {
       feats: ['games'],
       perms: ['drinks.confirm.payments', 'users.manage', 'games.admin.merge_accounts', 'admin.audit.view', 'games.admin', 'playerzone.refresh'],
     });
-    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, access: 'hidden' }).throwOnError();
     await admin.from('group_user_mapping').upsert([
       { user: ids.BOSS, group: GROUP, role: 'admin' },
       { user: ids.MEMBER, group: GROUP, role: 'user' },
@@ -73,7 +73,7 @@ test.describe('Administration', () => {
     await signIn(page, BOSS.email);
     await page.goto('/admin/playerzone');
     const form = page.locator('form', { has: page.locator('#women-gap') });
-    const field = form.getByLabel('Abstand in Punkten');
+    const field = form.getByLabel('Abstand in Punkten bei Index 1350');
     await expect(field).not.toHaveValue('');
     const before = await field.inputValue();
     await field.fill('5000');

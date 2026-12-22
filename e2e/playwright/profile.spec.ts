@@ -116,9 +116,15 @@ test.describe('Profil', () => {
       .toBe('women');
 
     await page.getByRole('combobox', { name: 'Spielstärke' }).click();
-    await page.getByRole('option', { name: 'Advanced' }).click();
+    await page.getByRole('option', { name: 'Anfänger' }).click();
     await expect.poll(async () => (await admin.schema('games').from('players').select('start_level').or(ownPlayer).single()).data?.start_level)
-      .toBe('advanced');
+      .toBe('beginner');
+
+    // After RG's reset the last RG index still counts, so there is no skill level to pick.
+    await admin.schema('games').from('players').update({ last_rg_index: 1162 }).or(ownPlayer).throwOnError();
+    await page.reload();
+    await expect(page.getByRole('combobox', { name: 'Ranglisten-Kategorie' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Spielstärke' })).toBeHidden();
   });
 
   test('a user sees that their RG ID was not found and corrects it', { annotation: flow('profile.playerzoneError') }, async ({ page }) => {

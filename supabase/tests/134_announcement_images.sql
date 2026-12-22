@@ -14,7 +14,7 @@ FROM unnest(ARRAY['ai_poster','ai_member','ai_admin','ai_outsider']) n;
 \set ann '00000000-0000-0000-0000-0000000b1001'
 \set other '00000000-0000-0000-0000-0000000b1002'
 
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'ga', 'Img A', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES (:'ga', 'Img A', 'open');
 INSERT INTO public.features(name) VALUES ('announcements') ON CONFLICT DO NOTHING;
 INSERT INTO public.group_features("group", feature) VALUES (:'ga', 'announcements') ON CONFLICT DO NOTHING;
 INSERT INTO public.group_user_mapping("user", "group", role) VALUES

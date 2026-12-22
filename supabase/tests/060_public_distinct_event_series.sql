@@ -2,7 +2,7 @@ BEGIN;
 SELECT plan(5);
 
 \set g '00000000-0000-0000-0000-000000000042'
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'g','SeriesGrp', true, true) ON CONFLICT DO NOTHING;
+INSERT INTO public.event_group(id, name, access) VALUES (:'g','SeriesGrp', 'open') ON CONFLICT DO NOTHING;
 
 -- 3 Vorkommen gleicher Serie mit steigendem Datum
 INSERT INTO public.events("key","title","description","startingDateTime","endDateTime","group","recurrence")

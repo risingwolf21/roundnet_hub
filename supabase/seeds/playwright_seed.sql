@@ -165,11 +165,11 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- Groups used by tests
-INSERT INTO public.event_group (id, name, visible, is_public, need_request_to_join)
+INSERT INTO public.event_group (id, name, access)
 VALUES
-  ('00000000-0000-0000-0000-000000000004'::uuid, 'Group No Approval', true, true, false),
-  ('00000000-0000-0000-0000-000000000005'::uuid, 'Group Approval', true, true, true),
-  ('00000000-0000-0000-0000-000000000006'::uuid, 'Admin Group', true, true, false)
+  ('00000000-0000-0000-0000-000000000004'::uuid, 'Group No Approval', 'open'),
+  ('00000000-0000-0000-0000-000000000005'::uuid, 'Group Approval', 'request'),
+  ('00000000-0000-0000-0000-000000000006'::uuid, 'Admin Group', 'open')
 ON CONFLICT (id) DO NOTHING;
 
 -- Ensure permissions/features tables have minimal entries (idempotent)

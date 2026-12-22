@@ -36,7 +36,7 @@ test.describe('Kommentare', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ WRITER, REPLIER, SILENT })) ids[k] = await ensureUser(admin, u.email, u.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Kommentar Gruppe ${stamp}`, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Kommentar Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events'], perms: ['event.signup'] });
     for (const k of ['WRITER', 'REPLIER']) await grantUser(admin, ids[k], { perms: ['event.comment'] });
     await admin.from('group_user_mapping').upsert(Object.values(ids).map((user) => ({ user, group: GROUP, role: 'user' }))).throwOnError();

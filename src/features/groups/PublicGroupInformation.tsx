@@ -15,10 +15,10 @@ import { useDialogs } from "@/contexts/DialogsProvider";
 import { useIsWide } from "@/hooks/use-mobile";
 import { Has } from "@/hooks/useGrants";
 import { cn } from "@/lib/utils";
-import { useAddUsersMutation, useChangeUserRoleMutation, useDeclineRequestMutation, useGroup, useGroupAllUsers, useGroups, useJoinGroup, useLeaveGroupMutation, useRemoveUsersMutation } from "@/tanstack/groups";
+import { useAddUsersMutation, useChangeUserRoleMutation, useDeclineRequestMutation, useGroup, useGroupAllUsers, useGroups, useLeaveGroupMutation, useRemoveUsersMutation } from "@/tanstack/groups";
 import { captureException } from "@sentry/react";
 import { differenceInDays } from "date-fns";
-import { AlertCircle, CalendarCheck, CheckCircle2, ChevronRight, CircleFadingArrowUp, Clock, EyeOff, Lock, LogOut, MoreVertical, Pencil, Plus, Search, ShieldCheck, ShieldOff, UserMinus, UserPlus, Users, XCircle } from "lucide-react";
+import { AlertCircle, CalendarCheck, CheckCircle2, ChevronRight, CircleFadingArrowUp, Clock, EyeOff, Lock, LogOut, MoreVertical, Pencil, Plus, Search, ShieldCheck, ShieldOff, UserMinus, Users, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router";
@@ -29,6 +29,7 @@ import { GuestInvitesCard } from "../trials/GuestInvitesCard";
 import { TrialLimitDialog, TrialMemberBadges } from "../trials/TrialMemberParts";
 import { trialDaysLeft } from "../trials/trialPeriod";
 import { CreateOrUpdateGroupDialog } from "./dialogs/CreateOrUpdateGroupDialog";
+import { JoinGroupButton } from "./JoinGroupButton";
 import { errorReason } from '@/lib/userError';
 
 type MemberView = "all" | "admin" | "user" | "trial" | "joinRequested";
@@ -36,31 +37,6 @@ type MemberView = "all" | "admin" | "user" | "trial" | "joinRequested";
 const SEARCH_THRESHOLD = 8;
 // Larger groups show only this many members on the overview; the rest live on the members screen.
 const PREVIEW_COUNT = 5;
-
-const JoinButton = ({ group, user }: { group: Group; user: User }) => {
-  const { t } = useTranslation();
-  const { refetchUserGrants } = useGrants();
-  const joinGroup = useJoinGroup(group.id, user, group.need_request_to_join ? "joinRequested" : "user");
-
-  return (
-    <Button
-      className="w-full"
-      disabled={joinGroup.isPending}
-      onClick={() =>
-        joinGroup.mutate(undefined, {
-          onError: (e) => {
-            captureException(e);
-            toast.error(t("groups.joinError"));
-          },
-          onSuccess: () => refetchUserGrants(),
-        })
-      }
-    >
-      <UserPlus className="size-4" />
-      {joinGroup.isPending ? t("groups.joining") : group.need_request_to_join ? t("groups.requestToJoin") : t("groups.join")}
-    </Button>
-  );
-};
 
 /** The group overview, or with `screen="members"` the full member list with filter, search and selection. */
 const PublicGroupInformation = ({ screen = "overview" }: { screen?: "overview" | "members" }) => {
@@ -436,29 +412,23 @@ const PublicGroupInformation = ({ screen = "overview" }: { screen?: "overview" |
                   {myRole === "trial" && <Badge variant="secondary">{t("groups.trial")}</Badge>}
                   {myRole === "joinRequested" && <Badge variant="warning">{t("groups.requested")}</Badge>}
                   {parentName && <Badge variant="outline">{t("groups.subgroupOf", { group: parentName })}</Badge>}
-                  {group.need_request_to_join && (
+                  {group.access === "request" && (
                     <Badge variant="secondary">
                       <Lock />
-                      {t("groups.approvalRequired")}
+                      {t("groups.access.request.title")}
                     </Badge>
                   )}
-                  {canManage && !group.visible && (
+                  {canManage && group.access === "hidden" && (
                     <Badge variant="outline">
                       <EyeOff />
-                      {t("groups.hidden")}
-                    </Badge>
-                  )}
-                  {canManage && !group.is_public && (
-                    <Badge variant="outline">
-                      <Lock />
-                      {t("groups.private")}
+                      {t("groups.access.hidden.title")}
                     </Badge>
                   )}
                   {canSeeMembers && (
                     <span className="text-xs text-muted-foreground">{t("groups.memberCount", { count: byRole.all.length })}</span>
                   )}
                 </div>
-                {!myRole && <JoinButton group={group} user={user} />}
+                {!myRole && <JoinGroupButton group={group} fullWidth />}
                 {myRole === "joinRequested" && <p className="text-sm text-muted-foreground">{t("groups.requestedHint")}</p>}
               </section>
             )}

@@ -44,8 +44,8 @@ test.describe('Event attendance', () => {
     admin = adminClient();
 
     await admin.from('event_group').upsert([
-      { id: GROUP_A, name: `Test Group A ${stamp}`, visible: true, is_public: true, need_request_to_join: false },
-      { id: GROUP_B, name: `Test Group B ${stamp}`, visible: true, is_public: true, need_request_to_join: false },
+      { id: GROUP_A, name: `Test Group A ${stamp}`, access: 'open' },
+      { id: GROUP_B, name: `Test Group B ${stamp}`, access: 'open' },
     ]).throwOnError();
     await grantGroup(admin, GROUP_A, { feats: ['events'] });
 

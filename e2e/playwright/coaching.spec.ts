@@ -34,11 +34,11 @@ test.describe('Coach page', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     await admin.from('event_group').upsert([
-      { id: PARENT, name: `Coaching Parent ${stamp}`, visible: true, is_public: true, need_request_to_join: false },
-      { id: TRAINERS, name: `Coaching Trainer ${stamp}`, visible: true, is_public: false, need_request_to_join: true },
+      { id: PARENT, name: `Coaching Parent ${stamp}`, access: 'open' },
+      { id: TRAINERS, name: `Coaching Trainer ${stamp}`, access: 'hidden' },
     ]).throwOnError();
     await admin.from('event_group').upsert([
-      { id: SUB, name: `Coaching Sub ${stamp}`, visible: true, is_public: true, need_request_to_join: false, parent_group: PARENT },
+      { id: SUB, name: `Coaching Sub ${stamp}`, access: 'open', parent_group: PARENT },
     ]).throwOnError();
     await grantGroup(admin, PARENT, { feats: ['events'] });
     await grantGroup(admin, TRAINERS, { feats: ['coaching'], perms: ['event.signup.trainer'] });

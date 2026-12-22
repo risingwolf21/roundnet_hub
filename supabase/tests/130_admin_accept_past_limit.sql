@@ -18,8 +18,8 @@ BEGIN
   RETURN (SELECT state::text FROM public.update_attendance('e3000000-0000-0000-0000-000000000001', pg_temp.u(target), s) LIMIT 1);
 END $$;
 
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES
-  ('a3000000-0000-0000-0000-000000000001', 'AA G', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES
+  ('a3000000-0000-0000-0000-000000000001', 'AA G', 'open');
 
 INSERT INTO public.group_user_mapping("user", "group", role)
 SELECT pg_temp.u(x.u), 'a3000000-0000-0000-0000-000000000001', x.r::public."GroupRole" FROM (VALUES

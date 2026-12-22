@@ -17,7 +17,7 @@ UPDATE public."user" SET last_seen_at = NULL
 WHERE id IN (tests.get_supabase_uid('cg_ended'), tests.get_supabase_uid('cg_trial'), tests.get_supabase_uid('cg_member'));
 
 \set grp '00000000-0000-0000-0000-0000000011e1'
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'grp', 'CleanupGrp', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES (:'grp', 'CleanupGrp', 'open');
 INSERT INTO public.group_user_mapping("user","group",role) VALUES
   (tests.get_supabase_uid('cg_ended'), :'grp', 'joinRequested'),
   (tests.get_supabase_uid('cg_trial'), :'grp', 'trial'),

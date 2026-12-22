@@ -13,7 +13,7 @@ CREATE FUNCTION pg_temp.u(text) RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT te
 INSERT INTO public.user_direct_grants("user", kind, key) VALUES (pg_temp.u('al_auditor'), 'perm', 'admin.audit.view');
 
 \set grp '00000000-0000-0000-0000-0000000012d1'
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'grp', 'AuditScreenGrp', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES (:'grp', 'AuditScreenGrp', 'open');
 INSERT INTO public.group_user_mapping("user", "group", role) VALUES (pg_temp.u('al_member'), :'grp', 'user');
 INSERT INTO public.events("key","title","description","startingDateTime","endDateTime","group")
 VALUES ('al-ev','Audit screen','—', now()+interval '1 day', now()+interval '1 day 2 hours', :'grp');

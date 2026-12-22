@@ -120,8 +120,8 @@ async function seed() {
   await admin
     .from('event_group')
     .upsert([
-      { id: GROUP_A, name: 'Persona Group A (closed)', description: 'Seeded by scripts/seed-test-personas.ts', is_public: false, need_request_to_join: true, visible: true },
-      { id: GROUP_B, name: 'Persona Group B (public)', description: 'Seeded by scripts/seed-test-personas.ts', is_public: true, need_request_to_join: false, visible: true },
+      { id: GROUP_A, name: 'Persona Group A (closed)', description: 'Seeded by scripts/seed-test-personas.ts', access: 'request' },
+      { id: GROUP_B, name: 'Persona Group B (public)', description: 'Seeded by scripts/seed-test-personas.ts', access: 'open' },
     ])
     .throwOnError();
 

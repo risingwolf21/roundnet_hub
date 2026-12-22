@@ -57,7 +57,7 @@ test.describe('Mitbringliste', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ EDITOR, MEMBER })) ids[k] = await ensureUser(admin, u.email, u.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Mitbring Gruppe ${stamp}`, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Mitbring Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events', 'items'], perms: ['event.signup'] });
     await grantUser(admin, ids.EDITOR, { perms: ['event.edit'] });
     await admin.from('group_user_mapping').upsert([

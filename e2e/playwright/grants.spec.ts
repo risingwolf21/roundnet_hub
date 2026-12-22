@@ -31,7 +31,7 @@ test.describe('Rechte & Features', () => {
     await grantUser(admin, ids.MANAGER, { perms: ['grants.manage'] });
     // Make sure the keys we toggle exist in the catalogue shown by the editor.
     await grantUser(admin, ids.MANAGER, { feats: ['drinks'] });
-    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: true }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, access: 'request' }).throwOnError();
     await admin.from('group_user_mapping').upsert([{ user: ids.TARGET, group: GROUP, role: 'user' }]).throwOnError();
   });
 

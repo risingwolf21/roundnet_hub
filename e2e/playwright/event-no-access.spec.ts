@@ -30,10 +30,10 @@ test.describe('Event-Link ohne Zugriff', () => {
     users.OTHER = await ensureUser(admin, OTHER.email, OTHER.name);
 
     const { data } = await admin.from('event_group').insert([
-      { name: OPEN, visible: true, is_public: true, need_request_to_join: false },
-      { name: APPROVAL, visible: true, is_public: true, need_request_to_join: true },
-      { name: HIDDEN, visible: false, is_public: false, need_request_to_join: false },
-      { name: `E2E NA Eigene ${stamp}`, visible: true, is_public: true, need_request_to_join: false },
+      { name: OPEN, access: 'open' },
+      { name: APPROVAL, access: 'request' },
+      { name: HIDDEN, access: 'hidden' },
+      { name: `E2E NA Eigene ${stamp}`, access: 'open' },
     ]).select('id,name').throwOnError();
     for (const g of data!) groups[g.name] = g.id;
     for (const id of Object.values(groups)) await grantGroup(admin, id, { feats: ['events'] });

@@ -34,7 +34,7 @@ test.describe('Korrekturen', () => {
     paymentId = (p as { id: number }).id;
     await admin.from('history').insert({ user: ids.DRINKER, drink: drinkId, count: 3, payment: paymentId, amount: 3 }).throwOnError();
 
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Korrektur Gruppe ${stamp}`, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Korrektur Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['challenges'] });
     await admin.from('group_user_mapping').upsert({ user: ids.MANAGER, group: GROUP, role: 'admin' }).throwOnError();
     const { data: c } = await admin.from('challenge').insert({ name: CHALLENGE, description: 'Vor der Änderung', group: GROUP }).select('id').single().throwOnError();

@@ -45,7 +45,7 @@ test.describe('Trial membership', () => {
     trialId = await ensureUser(admin, TRIAL_EMAIL, TRIAL_NAME);
 
     await admin.from('event_group')
-      .upsert({ id: GROUP, name: `E2E Trial Group ${stamp}`, visible: true, is_public: true, need_request_to_join: true })
+      .upsert({ id: GROUP, name: `E2E Trial Group ${stamp}`, access: 'request' })
       .throwOnError();
     // `events.trials` unlocks the "Probenutzer" action; trials get `events` + `event.signup`
     // through the group (see user_grants_view).

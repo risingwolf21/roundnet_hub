@@ -14,16 +14,16 @@ select tests.create_supabase_user('admin', 'pgtap_admin@test.com');
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.event_group WHERE id='00000000-0000-0000-0000-000000000042') THEN
-    INSERT INTO public.event_group(id,name,visible,is_public,need_request_to_join)
-    VALUES ('00000000-0000-0000-0000-000000000042','Testgruppe', true, true, false);
+    INSERT INTO public.event_group(id,name,access)
+    VALUES ('00000000-0000-0000-0000-000000000042','Testgruppe', 'open');
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.event_group WHERE id='00000000-0000-0000-0000-000000000043') THEN
-    INSERT INTO public.event_group(id,name,visible,is_public,need_request_to_join)
-    VALUES ('00000000-0000-0000-0000-000000000043','Gruppe ohne Permissions', true, true, false);
+    INSERT INTO public.event_group(id,name,access)
+    VALUES ('00000000-0000-0000-0000-000000000043','Gruppe ohne Permissions', 'open');
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.event_group WHERE id='00000000-0000-0000-0000-000000000044') THEN
-    INSERT INTO public.event_group(id,name,visible,is_public,need_request_to_join)
-    VALUES ('00000000-0000-0000-0000-000000000044','Admin Gruppe', true, true, false);
+    INSERT INTO public.event_group(id,name,access)
+    VALUES ('00000000-0000-0000-0000-000000000044','Admin Gruppe', 'open');
   END IF;
 END $$;
 

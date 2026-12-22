@@ -21,7 +21,7 @@ test.describe('Breite Bildschirme @wide', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ BOSS, MEMBER })) ids[k] = await ensureUser(admin, u.email, u.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: true }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, access: 'request' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events'] });
     await grantUser(admin, ids.BOSS, { perms: ['users.manage', 'grants.manage'] });
     await admin.from('group_user_mapping').upsert([

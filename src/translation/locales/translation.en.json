@@ -735,7 +735,7 @@
     "trialExpiring": "expiring today",
     "trialExpiredSheet": {
       "title": "Trial period ended",
-      "body": "Your trial at {{group}} has ended. Please contact a group admin to let them know whether you'd like to join as a registered club member or as an external player."
+      "body": "Your trial at {{group}} has ended. Please contact a group admin if you'd like to stay."
     },
     "joinRequestedSheet": {
       "title": "Join request pending",
@@ -805,17 +805,29 @@
     "colorLabel": "Group color",
     "newColor": "New color",
     "colorHint": "A color that stands out from the existing groups is suggested automatically.",
-    "publicLabel": "Visibility",
-    "publicHint": "Should the group be publicly visible?",
-    "confirmLabel": "Approval",
-    "confirmHint": "Do users need to be approved?",
+    "access": {
+      "title": "Who can join?",
+      "eventsHint": "Whoever sees the group also sees its events.",
+      "open": {
+        "title": "Open",
+        "hint": "Everyone sees the group and joins directly.",
+        "hintSubgroup": "Everyone in “{{group}}” sees the group and joins directly."
+      },
+      "request": {
+        "title": "On request",
+        "hint": "Everyone sees the group. A group admin approves each request.",
+        "hintSubgroup": "Everyone in “{{group}}” sees the group. A group admin approves each request."
+      },
+      "hidden": {
+        "title": "Hidden",
+        "hint": "Only members see the group. Group admins add new members."
+      }
+    },
+    "basics": "General",
     "nameTooShort": "The group name must be at least 6 characters long.",
     "descriptionTooShort": "The group description must be at least 6 characters long.",
     "loadError": "Groups could not be loaded",
     "subgroupOf": "Subgroup of {{group}}",
-    "approvalRequired": "Approval required",
-    "hidden": "Hidden",
-    "private": "Private",
     "openRequests_one": "{{count}} request",
     "openRequests_other": "{{count}} requests",
     "openRequestsAlert_one": "{{count}} join request is waiting for your decision.",
@@ -1373,12 +1385,13 @@
     },
     "startLevel": {
       "none": "Not set",
+      "beginner": "Beginner",
       "basic": "Basic",
       "intermediate": "Intermediate",
       "advanced": "Advanced",
       "contender": "Contender",
       "label": "Skill level",
-      "description": "Like the RG divisions. Players without an RG index start their rating from it."
+      "description": "Like the RG divisions, Beginner means no tournament yet. Players without an RG index start their rating from it."
     }
   },
   "keys": {
@@ -1486,7 +1499,7 @@
       "rankingCategory": "Ranking category",
       "rankingCategoryDescription": "Which ranking you appear in. The rating itself is the same for everyone.",
       "startLevel": "Skill level",
-      "startLevelDescription": "Only without an RG index: your rating starts from it. Changing it recalculates your matches."
+      "startLevelDescription": "Only without an RG index: your rating starts from it. Beginner means no tournament yet. Changing it recalculates your matches."
     },
     "calendar": {
       "title": "Calendar",
@@ -1710,9 +1723,9 @@
         "internal": "Internal error"
       },
       "womenGap": "Women index gap",
-      "womenGapLabel": "Gap in points",
+      "womenGapLabel": "Gap in points at index 1350",
       "womenGapInvalid": "Enter a whole number from 0 to 1000.",
-      "womenGapDescription": "Women start the Hub rating at their women index minus this gap, women without an RG index at their skill level minus this gap. Measured on 17 Dec 2026: 246 (7 players with both indexes).",
+      "womenGapDescription": "Women start the Hub rating at their women index minus a gap, women without an RG index at their skill level minus a gap. This value applies at 1350. The gap grows by 40 per 100 points above and shrinks by 40 per 100 points below. Measured on 21 Dec 2026 on 73 players with both indexes.",
       "womenGapConfirm": "Set the gap to {{gap}}? All matches are rated again afterwards.",
       "womenGapSaved": "Gap saved, all matches are rated again.",
       "womenGapError": "Could not save the gap: {{error}}",
@@ -1845,7 +1858,7 @@
       "columnName": "Name",
       "columnActivity": "Activity",
       "startLevel": "Skill level (start of the Hub rating)",
-      "startLevelHint": "Only counts without an RG index. Changing it recalculates the matches.",
+      "startLevelHint": "Only counts if there is no RG index, not even an earlier one. Beginner means no tournament yet. Changing it recalculates the matches.",
       "startLevelSaved": "Skill level saved.",
       "startLevelError": "Could not save the skill level: {{error}}"
     },
@@ -1993,6 +2006,7 @@
         "trial_event_limit": "Trial trainings",
         "trial_started_at": "Trial since",
         "visible": "Visible",
+        "access": "Access",
         "is_public": "Public"
       }
     }
@@ -2044,7 +2058,7 @@
       "rgIdLabel": "RG ID (optional)",
       "rgIdHint": "For your Bundesliga and Playerzone data. The first three letters of your first name and your Playerzone number.",
       "startLevelLabel": "Skill level (optional)",
-      "startLevelHint": "Only without an RG ID: your rating starts at this RG division. You can change it later in your profile."
+      "startLevelHint": "Only without an RG ID: your rating starts at this RG division. Beginner means no tournament yet. You can change it later in your profile."
     },
     "forgot": {
       "failed": "Password reset failed. Try again!",

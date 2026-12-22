@@ -37,17 +37,17 @@ SELECT setval(pg_get_serial_sequence('public.items', 'id'), (SELECT coalesce(max
 SELECT setval(pg_get_serial_sequence('public.item_history', 'id'), (SELECT coalesce(max(id), 0) + 1 FROM public.item_history), false);
 SELECT setval(pg_get_serial_sequence('public.challenge_stats', 'id'), (SELECT coalesce(max(id), 0) + 1 FROM public.challenge_stats), false);
 
-INSERT INTO public.event_group(id, name, visible, is_public, need_request_to_join, parent_group) VALUES
-  ('a1000000-0000-0000-0000-000000000001', 'SM G',  true,  true,  false, NULL),
-  ('a1000000-0000-0000-0000-000000000002', 'SM H',  true,  true,  false, NULL),
-  ('a1000000-0000-0000-0000-000000000005', 'SM J',  true,  true,  false, NULL),
-  ('a1000000-0000-0000-0000-000000000006', 'SM P',  true,  false, true,  NULL),
-  ('a1000000-0000-0000-0000-000000000007', 'SM Q',  true,  true,  false, NULL),
-  ('a1000000-0000-0000-0000-00000000000c', 'SM Q2', true,  true,  false, NULL),
-  ('a1000000-0000-0000-0000-000000000008', 'SM I',  false, false, false, NULL),
-  ('a1000000-0000-0000-0000-000000000009', 'SM S',  true,  true,  false, 'a1000000-0000-0000-0000-000000000001'),
-  ('a1000000-0000-0000-0000-00000000000a', 'SM S2', true,  false, false, 'a1000000-0000-0000-0000-000000000001'),
-  ('a1000000-0000-0000-0000-00000000000b', 'SM Z',  true,  true,  false, NULL);
+INSERT INTO public.event_group(id, name, access, parent_group) VALUES
+  ('a1000000-0000-0000-0000-000000000001', 'SM G',  'open', NULL),
+  ('a1000000-0000-0000-0000-000000000002', 'SM H',  'open', NULL),
+  ('a1000000-0000-0000-0000-000000000005', 'SM J',  'open', NULL),
+  ('a1000000-0000-0000-0000-000000000006', 'SM P',  'request', NULL),
+  ('a1000000-0000-0000-0000-000000000007', 'SM Q',  'open', NULL),
+  ('a1000000-0000-0000-0000-00000000000c', 'SM Q2', 'open', NULL),
+  ('a1000000-0000-0000-0000-000000000008', 'SM I',  'hidden', NULL),
+  ('a1000000-0000-0000-0000-000000000009', 'SM S',  'open', 'a1000000-0000-0000-0000-000000000001'),
+  ('a1000000-0000-0000-0000-00000000000a', 'SM S2', 'hidden', 'a1000000-0000-0000-0000-000000000001'),
+  ('a1000000-0000-0000-0000-00000000000b', 'SM Z',  'open', NULL);
 
 INSERT INTO public.permissions(name)
 SELECT unnest(ARRAY['items.manage','challenge.manage','supabase.admin','groups.manage.admin',

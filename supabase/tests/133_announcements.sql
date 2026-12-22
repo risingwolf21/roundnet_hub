@@ -14,8 +14,8 @@ FROM unnest(ARRAY['an_poster','an_member_a','an_member_ab','an_admin_b','an_plai
 \set gc '00000000-0000-0000-0000-0000000a0003'
 \set gd '00000000-0000-0000-0000-0000000a0004'
 
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES
-  (:'ga', 'Ann A', true, true), (:'gb', 'Ann B', true, true), (:'gc', 'Ann C (feature off)', true, true), (:'gd', 'Ann D', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES
+  (:'ga', 'Ann A', 'open'), (:'gb', 'Ann B', 'open'), (:'gc', 'Ann C (feature off)', 'open'), (:'gd', 'Ann D', 'open');
 
 INSERT INTO public.features(name) VALUES ('announcements') ON CONFLICT DO NOTHING;
 INSERT INTO public.group_features("group", feature) VALUES

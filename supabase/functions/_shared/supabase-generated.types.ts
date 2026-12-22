@@ -375,6 +375,7 @@ export type Database = {
           display_name: string | null
           gender: string
           hide_rating: boolean
+          last_rg_index: number | null
           linked_user_id: string | null
           matches_played: number | null
           player: string
@@ -393,6 +394,7 @@ export type Database = {
           display_name?: string | null
           gender?: string
           hide_rating?: boolean
+          last_rg_index?: number | null
           linked_user_id?: string | null
           matches_played?: number | null
           player?: string
@@ -411,6 +413,7 @@ export type Database = {
           display_name?: string | null
           gender?: string
           hide_rating?: boolean
+          last_rg_index?: number | null
           linked_user_id?: string | null
           matches_played?: number | null
           player?: string
@@ -480,6 +483,7 @@ export type Database = {
         Row: {
           gender: string | null
           hide_rating: boolean | null
+          last_rg_index: number | null
           linked_user_id: string | null
           player: string | null
           pro_status: boolean | null
@@ -495,6 +499,7 @@ export type Database = {
         Insert: {
           gender?: string | null
           hide_rating?: boolean | null
+          last_rg_index?: number | null
           linked_user_id?: string | null
           player?: string | null
           pro_status?: boolean | null
@@ -510,6 +515,7 @@ export type Database = {
         Update: {
           gender?: string | null
           hide_rating?: boolean | null
+          last_rg_index?: number | null
           linked_user_id?: string | null
           player?: string | null
           pro_status?: boolean | null
@@ -713,6 +719,10 @@ export type Database = {
           p_match: string
         }
         Returns: boolean
+      }
+      known_rg_index: {
+        Args: { p_last_rg_index: number; p_rg_index: number }
+        Returns: number
       }
       lock_ratings: {
         Args: Record<PropertyKey, never>
@@ -2153,37 +2163,31 @@ export type Database = {
       }
       event_group: {
         Row: {
+          access: Database["public"]["Enums"]["group_access"]
           color: string
           created_at: string
           description: string
           id: string
-          is_public: boolean
           name: string
-          need_request_to_join: boolean
           parent_group: string | null
-          visible: boolean
         }
         Insert: {
+          access?: Database["public"]["Enums"]["group_access"]
           color?: string
           created_at?: string
           description?: string
           id?: string
-          is_public?: boolean
           name?: string
-          need_request_to_join?: boolean
           parent_group?: string | null
-          visible?: boolean
         }
         Update: {
+          access?: Database["public"]["Enums"]["group_access"]
           color?: string
           created_at?: string
           description?: string
           id?: string
-          is_public?: boolean
           name?: string
-          need_request_to_join?: boolean
           parent_group?: string | null
-          visible?: boolean
         }
         Relationships: [
           {
@@ -3652,16 +3656,14 @@ export type Database = {
       }
       event_groups_view: {
         Row: {
+          access: Database["public"]["Enums"]["group_access"] | null
           color: string | null
           created_at: string | null
           description: string | null
           id: string | null
-          is_public: boolean | null
           name: string | null
-          need_request_to_join: boolean | null
           parent_group: string | null
           role: Database["public"]["Enums"]["GroupRole"] | null
-          visible: boolean | null
         }
         Relationships: [
           {
@@ -3985,23 +3987,20 @@ export type Database = {
         Args: {
           group_description: string
           group_color: string
-          is_public: boolean
+          group_access: Database["public"]["Enums"]["group_access"]
           group_name: string
-          need_request: boolean
           user_id: string
           role: Database["public"]["Enums"]["GroupRole"]
           parent?: string
         }
         Returns: {
+          access: Database["public"]["Enums"]["group_access"]
           color: string
           created_at: string
           description: string
           id: string
-          is_public: boolean
           name: string
-          need_request_to_join: boolean
           parent_group: string | null
-          visible: boolean
         }
       }
       create_next_occurrences: {
@@ -4265,12 +4264,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_group_public_joinable: {
-        Args: {
-          p_group: string
-        }
-        Returns: boolean
-      }
       is_guest: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -4471,6 +4464,7 @@ export type Database = {
         | "games"
         | "events.constellations"
       grant_kind: "perm" | "feat"
+      group_access: "open" | "request" | "hidden"
       GroupRole: "user" | "admin" | "joinRequested" | "trial"
       PaymentState: "Open" | "Fulfilled"
       ProductType: "Drink" | "Special" | "None"
@@ -4735,6 +4729,7 @@ export const Constants = {
         "events.constellations",
       ],
       grant_kind: ["perm", "feat"],
+      group_access: ["open", "request", "hidden"],
       GroupRole: ["user", "admin", "joinRequested", "trial"],
       PaymentState: ["Open", "Fulfilled"],
       ProductType: ["Drink", "Special", "None"],

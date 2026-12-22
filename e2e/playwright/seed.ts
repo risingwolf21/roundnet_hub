@@ -33,15 +33,15 @@ export async function seedPlaywright() {
   const noApprovalUserId = await ensureUser('user_no_approval@test.com', 'No Approval');
 
   const groups = [
-    { id: '00000000-0000-0000-0000-000000000004', name: 'Group No Approval', need_request_to_join: false },
-    { id: '00000000-0000-0000-0000-000000000005', name: 'Group Approval', need_request_to_join: true },
-    { id: '00000000-0000-0000-0000-000000000006', name: 'Admin Group', need_request_to_join: false },
+    { id: '00000000-0000-0000-0000-000000000004', name: 'Group No Approval', access: 'open' },
+    { id: '00000000-0000-0000-0000-000000000005', name: 'Group Approval', access: 'request' },
+    { id: '00000000-0000-0000-0000-000000000006', name: 'Admin Group', access: 'open' },
   ];
 
   for (const g of groups) {
     await admin
       .from('event_group')
-      .upsert({ id: g.id, name: g.name, visible: true, is_public: true, need_request_to_join: g.need_request_to_join })
+      .upsert({ id: g.id, name: g.name, access: g.access })
       .throwOnError();
   }
 

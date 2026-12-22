@@ -29,7 +29,7 @@ const authUser = { id: UID, email: 'lena@example.com', aud: 'authenticated', rol
 const user = { id: UID, email: 'lena@example.com', name: 'Lena Weber', displayName: 'Lena', avatarUrl: null, created_at: '2025-01-01T00:00:00Z', disabled: false, language: 'de', last_seen_at: null, role: 'user', verified: true };
 
 const city = isMunich ? 'München' : 'Karlsruhe';
-const group = (id, name, color) => ({ id, name, color, created_at: '2025-01-01T00:00:00Z', description: '', is_public: true, need_request_to_join: false, parent_group: null, visible: true });
+const group = (id, name, color) => ({ id, name, color, created_at: '2025-01-01T00:00:00Z', description: '', access: 'open', parent_group: null });
 const groups = [group('g1', `Training ${city}`, isMunich ? '#6d0505' : '#0e876c'), group('g2', 'Turnierteam', '#2563eb'), group('g3', 'Anfänger', '#d97706')];
 
 const at = (days, hour) => {
