@@ -2,17 +2,15 @@ import { useEvent } from '@/tanstack/events';
 import { useAllItems } from '@/tanstack/items';
 import { captureException } from '@sentry/react';
 import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { PlaceType } from './types';
 
-import { EventInformation as EventInformationComp, EventInformationSkeleton } from './EventInformation';
+import { EventInformation as EventInformationComp } from './EventInformation';
+import { EventInformationSkeleton } from './EventInformation/EventInformationSkeleton';
 import { EventNoAccess } from './EventInformation/EventNoAccess';
 
 const EventInformation = () => {
   const { selectedEventId } = useParams();
-
-  const { t } = useTranslation();
 
   const { data: event, isLoading } = useEvent(selectedEventId);
   const { data: keyHolders = [], isLoading: keyHoldersLoading } = useAllItems();
@@ -51,7 +49,7 @@ const EventInformation = () => {
     return <EventNoAccess eventId={selectedEventId} />;
   }
 
-  return <EventInformationComp event={event} selectedEventPlace={selectedEventPlace} t={t} keyHolders={keyHolders} />;
+  return <EventInformationComp event={event} selectedEventPlace={selectedEventPlace} keyHolders={keyHolders} />;
 };
 
 export default EventInformation;

@@ -10,8 +10,9 @@ import { CalendarDays, Clock, Hourglass, UserPlus, UsersRound } from 'lucide-rea
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
-import { EventInformationError, EventInformationSkeleton } from '.';
 import { eventDateTimeLabels } from './eventDateTime';
+import { EventInformationError } from './EventInformationError';
+import { EventInformationSkeleton } from './EventInformationSkeleton';
 
 type AccessInfo = NonNullable<ReturnType<typeof useEventAccessInfo>['data']>;
 
@@ -32,8 +33,7 @@ const NoAccessContent = ({ info }: { info: AccessInfo }) => {
   const { t, i18n } = useTranslation();
   const isWide = useIsWide();
   const navigate = useNavigate();
-  const { user, refetchUserGrants } = useGrants();
-  const joinGroup = useJoinGroup(info.group_id, user, info.can_join_directly ? 'user' : 'joinRequested');
+  const { user } = useGrants();
 
   const when = eventDateTimeLabels(
     new Date(info.starting_date_time),
@@ -41,17 +41,6 @@ const NoAccessContent = ({ info }: { info: AccessInfo }) => {
     i18n.resolvedLanguage,
     t
   );
-  const requested = info.my_role === 'joinRequested';
-
-  const join = () =>
-    joinGroup
-      .mutateAsync()
-      // A direct join gives access: the new grants and the refetched event open the event page.
-      .then(() => refetchUserGrants())
-      .catch((e) => {
-        captureException(e);
-        toast.error(t('groups.joinError'));
-      });
 
   return (
     <div className="flex flex-col h-full w-full bg-background text-foreground overscroll-none min-h-0">
@@ -89,26 +78,7 @@ const NoAccessContent = ({ info }: { info: AccessInfo }) => {
               </p>
             </div>
 
-            {requested ? (
-              <>
-                <Button className="w-full" disabled>
-                  <Hourglass className="size-4" />
-                  {t('events.noAccess.requested')}
-                </Button>
-                <p className="text-sm text-muted-foreground">{t('events.noAccess.requestedHint')}</p>
-              </>
-            ) : info.findable ? (
-              <Button className="w-full" disabled={joinGroup.isPending} onClick={join}>
-                <UserPlus className="size-4" />
-                {joinGroup.isPending
-                  ? t('groups.joining')
-                  : info.can_join_directly
-                    ? t('events.noAccess.join')
-                    : t('events.noAccess.request')}
-              </Button>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t('events.noAccess.askAdmin')}</p>
-            )}
+            <JoinAction info={info} />
 
             {info.findable && (
               <Button variant="link" size="sm" onClick={() => navigate(`/groups/${info.group_id}`)}>
@@ -119,5 +89,44 @@ const NoAccessContent = ({ info }: { info: AccessInfo }) => {
         </Empty>
       </main>
     </div>
+  );
+};
+
+/** Join or ask to join, whatever the group allows; hidden groups only have the hint to ask an admin. */
+const JoinAction = ({ info }: { info: AccessInfo }) => {
+  const { t } = useTranslation();
+  const { user, refetchUserGrants } = useGrants();
+  const joinGroup = useJoinGroup(info.group_id, user, info.can_join_directly ? 'user' : 'joinRequested');
+
+  if (info.my_role === 'joinRequested') {
+    return (
+      <>
+        <Button className="w-full" disabled>
+          <Hourglass className="size-4" />
+          {t('events.noAccess.requested')}
+        </Button>
+        <p className="text-sm text-muted-foreground">{t('events.noAccess.requestedHint')}</p>
+      </>
+    );
+  }
+
+  if (!info.findable) return <p className="text-sm text-muted-foreground">{t('events.noAccess.askAdmin')}</p>;
+
+  const join = () =>
+    joinGroup
+      .mutateAsync()
+      // A direct join gives access: the new grants and the refetched event open the event page.
+      .then(() => refetchUserGrants())
+      .catch((error) => {
+        captureException(error);
+        toast.error(t('groups.joinError'));
+      });
+  const label = info.can_join_directly ? t('events.noAccess.join') : t('events.noAccess.request');
+
+  return (
+    <Button className="w-full" disabled={joinGroup.isPending} onClick={join}>
+      <UserPlus className="size-4" />
+      {joinGroup.isPending ? t('groups.joining') : label}
+    </Button>
   );
 };

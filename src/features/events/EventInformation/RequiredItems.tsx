@@ -4,23 +4,15 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useGrants } from '@/features/auth/GrantsContext';
-import { userErrorMessage } from '@/lib/userError';
-import { useUpdateAttendanceMutation } from '@/tanstack/events';
-import {
-  answerDeadlineExpired,
-  answerNotOpenYet,
-  eventHasStarted,
-  eventInThePast,
-  EventsUserView,
-} from '@/types/supabaseTypes';
+import { answerDeadlineExpired, answersLocked, eventInThePast, EventsUserView } from '@/types/supabaseTypes';
 import { ChevronRight, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { toast } from 'sonner';
 import { RequiredItemsSummary, RequiredItemStatus } from '../requiredItems';
 import { itemIcon } from '@/features/keys/itemIcons';
 import { InfoRow } from './InfoRow';
+import { useSetAnswer } from './useSetAnswer';
 
 const STATUS_VARIANT: Record<RequiredItemStatus, 'success' | 'error' | 'secondary' | 'warning'> = {
   coming: 'success',
@@ -82,7 +74,7 @@ const RequiredItemsSheet = ({
 export const RequiredItems = ({ event, summary }: { event: EventsUserView; summary: RequiredItemsSummary }) => {
   const { t } = useTranslation();
   const { user } = useGrants();
-  const updateAttendance = useUpdateAttendanceMutation();
+  const { setAnswer, isSaving } = useSetAnswer(event);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheet = <RequiredItemsSheet summary={summary} open={sheetOpen} onClose={() => setSheetOpen(false)} />;
 
@@ -120,13 +112,7 @@ export const RequiredItems = ({ event, summary }: { event: EventsUserView; summa
 
   // A finished or cancelled event needs no warning anymore.
   if (event.isCancelled || eventInThePast(event)) return null;
-  const canAttend =
-    !!summary.mine &&
-    !event.isCancelled &&
-    !eventHasStarted(event) &&
-    !answerNotOpenYet(event) &&
-    !answerDeadlineExpired(event);
-  const pending = updateAttendance.isPending && !updateAttendance.isPaused;
+  const canAttend = !!summary.mine && !answersLocked(event) && !answerDeadlineExpired(event);
   return (
     <>
       <Alert variant="warning">
@@ -144,20 +130,8 @@ export const RequiredItems = ({ event, summary }: { event: EventsUserView; summa
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             {canAttend && (
-              <Button
-                size="sm"
-                disabled={pending}
-                onClick={() =>
-                  updateAttendance.mutate(
-                    { user, event, newState: 'Attending' },
-                    {
-                      onError: (error) =>
-                        toast.error(userErrorMessage(error, 'events.information.attendanceUpdateError')),
-                    }
-                  )
-                }
-              >
-                {pending && <Spinner />}
+              <Button size="sm" disabled={isSaving} onClick={() => setAnswer('Attending')}>
+                {isSaving && <Spinner />}
                 {t('events.information.requiredItems.attendAndBring')}
               </Button>
             )}

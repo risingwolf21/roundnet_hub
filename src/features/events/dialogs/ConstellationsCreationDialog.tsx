@@ -18,8 +18,11 @@ import { DialogProps } from '@/contexts/DialogsProvider';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { useEventMatches } from '@/tanstack/events';
 import { EventsUserView } from '@/types/supabaseTypes';
-import { ConstellationsBoard, fetchRoster, guestToRoster, RosterPlayer, saveRoundMatches } from './ConstellationsBoard';
-import { Match, roundsFromGames } from './constellationGenerator';
+import { fetchRoster, guestToRoster, RosterPlayer } from './constellations/roster';
+import { roundsFromGames } from './constellations/rounds';
+import { saveRoundMatches } from './constellations/saveRoundMatches';
+import { Match } from './constellations/types';
+import { ConstellationsBoard } from './ConstellationsBoard';
 
 type ConstellationCreationDialogProps = {
   users: { id: string; name: string }[];

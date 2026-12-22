@@ -1,4 +1,4 @@
-import { gridWeeks, rhythmOf, weekCells } from '@/features/events/seriesGrid';
+import { gridWeeks, rhythmOf, weekCells } from '@/features/events/recurring/seriesGrid';
 import { describe, expect, it } from 'vitest';
 
 describe('rhythmOf', () => {

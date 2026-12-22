@@ -6,13 +6,12 @@ import {
   eventHasStarted,
   EventsUserView,
   FullAttendance,
+  isAttending,
 } from '@/types/supabaseTypes';
 import { getInitials } from '@/utils';
 import { isBefore } from 'date-fns';
 import { Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-
-const ATTENDING_STATES = ['Attending', 'AttendingAsTrainer', 'AttendingAsTrial'];
 
 /** Spots taken, a quick look at who is in, and when the answer can be changed. */
 export const AttendanceSummary = ({
@@ -35,7 +34,7 @@ export const AttendanceSummary = ({
   });
 
   const attending = attendance
-    .filter((x) => ATTENDING_STATES.includes(x.state))
+    .filter((x) => isAttending(x.state))
     .sort((a, b) => (isBefore(a.lastUpdate, b.lastUpdate) ? -1 : 1));
   // Only regular attendees take a spot, like `maxAttendeesExceeded`.
   const taken = attendance.filter((x) => x.state === 'Attending').length;
