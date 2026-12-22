@@ -9,26 +9,6 @@
       "count": 3
     }
   },
-  "src/features/admin/AdminUserList.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/admin/AuditLogScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/admin/BundesligaAdminScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/admin/PlayerzoneRefreshScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
   "src/features/announcements/AnnouncementList.tsx": {
     "no-nested-ternary": {
       "count": 1
