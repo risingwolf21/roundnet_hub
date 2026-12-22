@@ -20,16 +20,16 @@ Someone with an account in one community's app. An account in Karlsruhe is not a
 **Player**:
 Someone who appears in matches. Every user has a player; a player without an account is a guest player.
 
-**Guest player** (open):
+**Guest player**:
 A player without an account, created so that a match can be recorded or a constellation drawn. Can later be merged into a user's player.
 _In the app_: Gast, Gastspieler / Guest, Guest player
 
 **Account merge**:
 An admin joins a guest player with a user, so that the guest's matches belong to that user.
 
-**Trainer** (open):
+**Trainer**:
 Someone who gives a training. For a single event, whoever answered "attend as trainer"; in general, whoever has the right to give that answer.
-_In the app_: Trainer / Trainer, Coach
+_In the app_: Trainer / Trainer, still Coach in some places. _Avoid_: coach
 
 **Platform admin**:
 Someone with admin rights for the whole community app, not just for one group.
@@ -57,13 +57,15 @@ A member who runs one group: accepts join requests, manages members, creates inv
 A user's request to enter a group that requires approval. A group admin accepts or declines it.
 _In the app_: Beitrittsanfrage / Join request
 
-**Private group** (open):
-A group switched to not public. A private subgroup is only seen by its own members. A private main group still appears in the group list, but people can only request to join it.
-_In the app_: Privat / Private
+**Group access** (open):
+Who can find a group and how they get in. Four kinds are intended; the app does not fully support the last two yet:
 
-**Hidden group**:
-A group that does not appear in the group list for people outside it. The app shows this state but has no switch for it.
-_In the app_: Versteckt / Hidden
+- **Open**: people see the group and join directly.
+- **On request**: people see the group and request to join.
+- **Closed**: people see the group but can neither join nor request to; a group admin adds them. The app has no setting for this.
+- **Hidden**: people outside neither see the group nor can join it. A subgroup is hidden by switching it to not public. For a main group the app has no switch.
+
+_In the app_: the switches Öffentlichkeit and Bestätigung / Visibility and Approval, the badges Privat and Versteckt / Private and Hidden
 
 **Feature**:
 An area of the app that can be switched on, such as events, drinks or the shop. Without it, the area is locked or missing.
@@ -92,7 +94,7 @@ _In the app_: Probenutzer, Probemitglied / Trial user, Trial member
 An event that a trial member signs up for. Each sign-up uses one; declining, or the event being cancelled, gives it back.
 _In the app_: Probetraining / Trial training
 
-**Trial guest** (open):
+**Trial guest**:
 A trial member who came through an invite link and has no account. Their access works on one device only, until they secure it with an e-mail address.
 _In the app_: Gast / Guest
 
@@ -108,8 +110,8 @@ The places at an event reserved for trial members, counted separately from the n
 Anything in a group's calendar that members answer: a training, a tournament, a party.
 _In the app_: Event, Termin, Veranstaltung / Event
 
-**Training** (open):
-An event where people train. The app has no separate type for it, so wherever trainings are listed or counted, it means events.
+**Training**:
+An event that needs a trainer. A Christmas party is an event but not a training. The admin analysis does not make this difference yet and counts every event.
 
 **Series**:
 A repeating event (weekly, every two weeks or monthly) that creates its occurrences by itself.
@@ -128,7 +130,7 @@ An event that does not take place but stays visible. Not the same as a deleted e
 _In the app_: Abgesagt / Cancelled
 
 **Needs a trainer**:
-A setting on an event, on by default. Switched off, for example for a Christmas party, the event is not listed under coaching.
+The setting that makes an event a training. On by default; switched off, the event is not listed under coaching.
 _In the app_: Trainer benötigt / Needs a coach
 
 **Coaching**:
@@ -194,17 +196,20 @@ A person's promise to bring a certain amount of something on the bring list.
 
 ## Matches
 
-**Match** (open):
+**Match**:
 Two teams of two players against each other, made up of sets. A match can exist before it has a score.
-_In the app_: Spiel / Match, Game
+_In the app_: Spiel / Match, still Game in some places. _Avoid_: game
 
 **Set**:
 One scored part of a match. The team that wins more sets wins the match; with equal sets it is a draw.
 _In the app_: Satz / Set
 
-**Spezi set** (open):
-An optional extra score on a match, marked as awarded or not. It is stored apart from the normal sets and changes neither the result nor the Hub index.
-_In the app_: Spezi
+**Spezi point**:
+A fun point. When the server's second serve is a fault but still playable, the rally is played anyway, and whoever wins it gets a Spezi point. It changes neither the result of the match nor the Hub index.
+_In the app_: Spezi-Punkte / Spezi points
+
+**Spezi**:
+The drink that the opponents have to buy for a team with three Spezi points in one match.
 
 **Shared record**:
 A user's wins, draws and losses in the rated matches they played with or against another player, shown on that player's profile.
