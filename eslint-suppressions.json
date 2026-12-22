@@ -69,11 +69,6 @@
       "count": 1
     }
   },
-  "src/features/coaching/CoachingPage.tsx": {
-    "no-nested-ternary": {
-      "count": 4
-    }
-  },
   "src/features/costs/TournamentCostsPage.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -82,11 +77,6 @@
   "src/features/costs/dialogs/AddEditCostDialog.tsx": {
     "no-nested-ternary": {
       "count": 1
-    }
-  },
-  "src/features/drinks/HistoryScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 4
     }
   },
   "src/features/keys/ItemHolderScreen.tsx": {
