@@ -735,7 +735,7 @@
     "trialExpiring": "expiring today",
     "trialExpiredSheet": {
       "title": "Trial period ended",
-      "body": "Your trial at {{group}} has ended. Please contact a group admin to let them know whether you'd like to join as a registered club member or as an external player."
+      "body": "Your trial at {{group}} has ended. Please contact a group admin if you'd like to stay."
     },
     "joinRequestedSheet": {
       "title": "Join request pending",

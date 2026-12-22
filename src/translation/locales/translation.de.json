@@ -735,7 +735,7 @@
     "trialExpiring": "läuft heute ab",
     "trialExpiredSheet": {
       "title": "Probezeit abgelaufen",
-      "body": "Deine Probezeit bei {{group}} ist abgelaufen. Bitte kontaktiere einen Admin der Gruppe und teile mit, ob du jetzt als offizielles Vereinsmitglied oder als externer Spieler teilnehmen möchtest."
+      "body": "Deine Probezeit bei {{group}} ist abgelaufen. Bitte kontaktiere einen Admin der Gruppe, wenn du weiter dabei sein möchtest."
     },
     "joinRequestedSheet": {
       "title": "Anfrage ausstehend",
