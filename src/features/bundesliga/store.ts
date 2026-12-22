@@ -57,8 +57,8 @@ export function usePlannerState() {
   }, [state]);
 
   const patch = useCallback(
-    (p: Partial<PlannerState> | ((prev: PlannerState) => Partial<PlannerState>)) =>
-      setState((prev) => ({ ...prev, ...(typeof p === 'function' ? p(prev) : p) })),
+    (change: Partial<PlannerState> | ((current: PlannerState) => Partial<PlannerState>)) =>
+      setState((current) => ({ ...current, ...(typeof change === 'function' ? change(current) : change) })),
     []
   );
 

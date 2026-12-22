@@ -14,7 +14,10 @@ export const bundesligaKeys = {
     [...bundesligaKeys.all, 'lineup', leagueId, groupId, teamId] as const,
 };
 
+/** The data changes once a week, so ten minutes old is still fresh. */
 const STALE = 10 * 60 * 1000;
+/** A captain may publish shortly before a match day: look again after a minute. */
+const LINEUP_STALE = 60 * 1000;
 
 export const useBundesligaSeason = () =>
   useQuery({ queryKey: bundesligaKeys.season(), queryFn: () => BundesligaRepository.fetchSeason(), staleTime: STALE });
@@ -35,7 +38,7 @@ export const useTeamsOfPlayer = (pzPlayerId: string | null, leagues: BundesligaL
     queryFn: () =>
       BundesligaRepository.fetchTeamsOfPlayer(
         pzPlayerId!,
-        leagues.map((l) => l.id)
+        leagues.map((league) => league.id)
       ),
     staleTime: STALE,
   });
@@ -60,22 +63,14 @@ export interface PlannerLeagueData {
 export const useLeagueData = (teamsPageId: string | undefined) => {
   const season = useBundesligaSeason();
   const leagues = season.data?.leagues ?? [];
-  const league = leagues.find((l) => l.teams_page_id === teamsPageId) ?? leagues[0];
+  const league = leagues.find((candidate) => candidate.teams_page_id === teamsPageId) ?? leagues[0];
   const view = useLeagueView(league?.id);
   const data: PlannerLeagueData | undefined =
     league && view.data
       ? {
           leagueDbId: league.id,
-          leagues: leagues.map((l) => ({ id: l.teams_page_id, name: l.name })),
-          teams: [...view.data.teams]
-            .sort((a, b) => (b.rgx_total ?? 0) - (a.rgx_total ?? 0))
-            .map((t) => ({
-              teamId: t.pz_team_id,
-              teamVersionId: t.pz_team_version_id,
-              name: t.name,
-              logoUrl: t.logo_url,
-              rgxTotal: t.rgx_total,
-            })),
+          leagues: leagues.map(({ teams_page_id, name }) => ({ id: teams_page_id, name })),
+          teams: plannerTeams(view.data),
           matchDays: plannerMatchDays(view.data),
         }
       : undefined;
@@ -86,6 +81,18 @@ export const useLeagueData = (teamsPageId: string | undefined) => {
     error: season.error ?? view.error,
   };
 };
+
+/** The league's teams, strongest first. */
+const plannerTeams = (view: LeagueView): PlannerTeam[] =>
+  [...view.teams]
+    .sort((a, b) => (b.rgx_total ?? 0) - (a.rgx_total ?? 0))
+    .map((team) => ({
+      teamId: team.pz_team_id,
+      teamVersionId: team.pz_team_version_id,
+      name: team.name,
+      logoUrl: team.logo_url,
+      rgxTotal: team.rgx_total,
+    }));
 
 /** Rosters of the given teams of a league. Keyed by the sorted team ids so selections dedupe. */
 export const useRosters = (leagueDbId: number | undefined, teamIds: string[]) => {
@@ -108,17 +115,17 @@ export const usePublishedLineup = (
     queryKey: bundesligaKeys.lineup(leagueId ?? 0, groupId ?? '', teamId ?? ''),
     enabled: !!leagueId && !!groupId && !!teamId,
     queryFn: () => BundesligaRepository.fetchPublishedLineup(leagueId!, groupId!, teamId!),
-    staleTime: 60 * 1000,
+    staleTime: LINEUP_STALE,
   });
 
 /** Captain: publish a match day's lineups for the team. */
 export const usePublishLineup = () =>
   useMutation({
     meta: { suppressErrorToast: true },
-    mutationFn: (v: { leagueId: number; groupId: string; teamId: string; lineups: Record<string, Lineup> }) =>
-      BundesligaRepository.publishLineup(v.leagueId, v.groupId, v.teamId, v.lineups),
-    onSuccess: (_at, v) =>
-      queryClient.invalidateQueries({ queryKey: bundesligaKeys.lineup(v.leagueId, v.groupId, v.teamId) }),
+    mutationFn: (plan: { leagueId: number; groupId: string; teamId: string; lineups: Record<string, Lineup> }) =>
+      BundesligaRepository.publishLineup(plan.leagueId, plan.groupId, plan.teamId, plan.lineups),
+    onSuccess: (_publishedAt, { leagueId, groupId, teamId }) =>
+      queryClient.invalidateQueries({ queryKey: bundesligaKeys.lineup(leagueId, groupId, teamId) }),
   });
 
 // ---- admin -----------------------------------------------------------------

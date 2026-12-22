@@ -55,6 +55,9 @@ export interface Team {
   versionId?: string;
 }
 
+/** A team we play against, as the lineup editor shows it. */
+export type Opponent = Pick<Team, 'id' | 'name' | 'logoUrl'>;
+
 export interface League {
   /** Playerzone division/league id used to scrape schedule + teams. */
   id: string;
