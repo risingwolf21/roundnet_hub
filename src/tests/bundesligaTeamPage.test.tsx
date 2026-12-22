@@ -133,6 +133,7 @@ vi.mock('@/features/bundesliga/useBundesliga', () => ({
   }),
 }));
 
+import { BundesligaHomeRow } from '@/features/bundesliga/BundesligaHomeRow';
 import BundesligaTeamPage from '@/features/bundesliga/BundesligaTeamPage';
 
 const league = {
@@ -233,5 +234,44 @@ describe('BundesligaTeamPage', () => {
     state.leagues = [];
     render(<BundesligaTeamPage />);
     expect(screen.getByText('bundesliga.team.noDataTitle')).toBeInTheDocument();
+  });
+
+  test('another team can be picked, is remembered, and leads back to mine', async () => {
+    render(<BundesligaTeamPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'bundesliga.team.otherTeam' }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'bundesliga.team.team' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Heidelberg' }));
+
+    expect(screen.getByRole('heading', { name: 'Heidelberg' })).toBeInTheDocument();
+    expect(screen.queryByText('bundesliga.team.myTeam')).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('bundesliga-team-v1')!)).toEqual({ leagueId: 1, teamId: '2' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'bundesliga.team.otherTeam' }));
+    await userEvent.click(screen.getByRole('button', { name: 'bundesliga.team.backToMine' }));
+    expect(screen.getByRole('heading', { name: 'KA-Boom' })).toBeInTheDocument();
+    expect(localStorage.getItem('bundesliga-team-v1')).toBeNull();
+  });
+});
+
+describe('BundesligaHomeRow', () => {
+  const published = (seats: (string | null)[]) => ({
+    published_at: '2026-11-28T17:04:00Z',
+    lineups: { '3': { open1: seats, mixed2: seats } },
+  });
+
+  test('lists my boards of the next match day', () => {
+    state.published = published(['7', null]);
+    render(<BundesligaHomeRow />);
+    expect(screen.getByText(/bundesliga\.home\.title .*"number":3/)).toBeInTheDocument();
+    expect(screen.getByText(/München · bundesliga\.home\.games .*"count":2/)).toBeInTheDocument();
+    expect(screen.getByText('Open 1, Mixed 2')).toBeInTheDocument();
+  });
+
+  test('shows nothing without a published lineup or when I am not in it', () => {
+    const { container, rerender } = render(<BundesligaHomeRow />);
+    expect(container).toBeEmptyDOMElement();
+    state.published = published(['8', '9']);
+    rerender(<BundesligaHomeRow />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
