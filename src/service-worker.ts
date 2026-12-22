@@ -25,7 +25,9 @@ self.addEventListener('activate', (event) => {
         self.clients
           .matchAll({ type: 'window' })
           .then((windowClients) =>
-            Promise.all((windowClients as WindowClient[]).map((c) => c.navigate(c.url).catch(() => null)))
+            Promise.all(
+              (windowClients as WindowClient[]).map((client) => client.navigate(client.url).catch(() => null))
+            )
           )
       )
   );
@@ -53,8 +55,8 @@ addPlugins([
     cacheDidUpdate: async () => {
       downloaded++;
       const windowClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      windowClients.forEach((c) =>
-        c.postMessage({ type: 'PRECACHE_PROGRESS', done: Math.min(downloaded, toDownload), total: toDownload })
+      windowClients.forEach((client) =>
+        client.postMessage({ type: 'PRECACHE_PROGRESS', done: Math.min(downloaded, toDownload), total: toDownload })
       );
     },
   },

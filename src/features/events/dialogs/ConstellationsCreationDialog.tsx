@@ -46,7 +46,7 @@ export const ConstellationCreationDialog = ({
 
   // The roster is built once from the attendees and the guests of the loaded games; edits (guests, indexes) stay local.
   const initialRoster = useQuery({
-    queryKey: ['constellations', 'roster', payload.event.id, ...payload.users.map((u) => u.id)],
+    queryKey: ['constellations', 'roster', payload.event.id, ...payload.users.map((user) => user.id)],
     enabled: games.data !== undefined,
     staleTime: Infinity,
     gcTime: 0,
@@ -54,8 +54,8 @@ export const ConstellationCreationDialog = ({
     queryFn: async () => {
       const attendees = await fetchRoster(payload.users);
       const guests = guestsOfGames(games.data ?? [], attendees);
-      const hubIndexes = await GamesRepository.fetchHubIndexes(guests.map((g) => g.player));
-      return [...attendees, ...guests.map((g) => guestToRoster(g, hubIndexes))];
+      const hubIndexes = await GamesRepository.fetchHubIndexes(guests.map((guest) => guest.player));
+      return [...attendees, ...guests.map((guest) => guestToRoster(guest, hubIndexes))];
     },
   });
   const [editedRoster, setRoster] = useState<RosterPlayer[] | null>(null);
@@ -71,7 +71,7 @@ export const ConstellationCreationDialog = ({
         if (p?.display_name) map.set(p.player, p.display_name);
       }
     }
-    roster?.forEach((p) => map.set(p.id, p.name));
+    roster?.forEach((player) => map.set(player.id, player.name));
     return map;
   }, [games.data, roster]);
 
@@ -130,11 +130,11 @@ export const ConstellationCreationDialog = ({
 };
 
 function gamesToRounds(games: FullMatch[]): { created_at: string; teams: Match }[] {
-  return games.map((g) => ({
-    created_at: g.created_at,
+  return games.map((game) => ({
+    created_at: game.created_at,
     teams: [
-      [g.a_player_1?.player ?? '', g.a_player_2?.player ?? ''],
-      [g.b_player_1?.player ?? '', g.b_player_2?.player ?? ''],
+      [game.a_player_1?.player ?? '', game.a_player_2?.player ?? ''],
+      [game.b_player_1?.player ?? '', game.b_player_2?.player ?? ''],
     ],
   }));
 }
@@ -144,7 +144,8 @@ function guestsOfGames(games: FullMatch[], roster: RosterPlayer[]) {
   const guests = new Map<string, NonNullable<FullMatch['a_player_1']>>();
   for (const g of games) {
     for (const p of [g.a_player_1, g.a_player_2, g.b_player_1, g.b_player_2]) {
-      if (p && !p.linked_user_id && p.display_name && !roster.some((r) => r.id === p.player)) guests.set(p.player, p);
+      if (p && !p.linked_user_id && p.display_name && !roster.some((player) => player.id === p.player))
+        guests.set(p.player, p);
     }
   }
   return [...guests.values()];

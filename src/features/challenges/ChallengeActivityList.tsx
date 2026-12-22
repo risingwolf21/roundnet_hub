@@ -60,7 +60,7 @@ export const ChallengeCalendar = ({ user_challenge_stats }: { user_challenge_sta
           locale={i18n.resolvedLanguage === 'de' ? de : enGB}
           className="p-0 pt-2 w-full"
           month={month}
-          onMonthChange={(m) => setMonth(m)}
+          onMonthChange={(month) => setMonth(month)}
           components={{
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
             Nav: ({ ...props }) => {
@@ -76,7 +76,7 @@ export const ChallengeCalendar = ({ user_challenge_stats }: { user_challenge_sta
 
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
             Week: ({ children, week, ...props }) => {
-              if (!isOpen && !week.days.some((d) => isToday(d.date))) return <></>;
+              if (!isOpen && !week.days.some((day) => isToday(day.date))) return <></>;
 
               return (
                 <Week week={week} {...props}>

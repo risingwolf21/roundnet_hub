@@ -96,7 +96,7 @@ export const EditUserForm = ({
               name="password"
               placeholder={t('profile.password.title')}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
             />
             <Button
               className={'flex-shrink'}
@@ -123,16 +123,16 @@ export const EditUserForm = ({
 
         <div className="flex flex-col gap-4">
           <div className="text-base font-semibold">{t('navigation.groups')}</div>
-          {user.groups.map((x) => (
+          {user.groups.map((group) => (
             <Item
-              key={x.id}
+              key={group.id}
               variant={'outline'}
-              className={groupSideBar(x.color).className}
-              style={groupSideBar(x.color).style}
+              className={groupSideBar(group.color).className}
+              style={groupSideBar(group.color).style}
             >
               <div className="w-full h-full flex flex-row justify-between gap-4 py-1 text-sm">
                 <ItemContent>
-                  <ItemTitle>{x.name}</ItemTitle>
+                  <ItemTitle>{group.name}</ItemTitle>
                 </ItemContent>
                 <ItemActions>
                   <ChevronRight />

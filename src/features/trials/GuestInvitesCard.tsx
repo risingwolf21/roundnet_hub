@@ -67,7 +67,8 @@ const GuestInvites = ({ group }: { group: Group }) => {
   const createInvite = useCreateTrialInvite();
   const deactivate = useDeactivateTrialInvite(group.id);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const patch = (changes: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...changes } : d));
+  const patch = (changes: Partial<Draft>) =>
+    setDraft((previous) => (previous ? { ...previous, ...changes } : previous));
   const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { day: 'numeric', month: 'short' });
 
   const create = () => {
@@ -124,7 +125,7 @@ const GuestInvites = ({ group }: { group: Group }) => {
             label={t('trials.links.eventLimit')}
             min={1}
             value={draft.event_limit}
-            onChange={(v) => patch({ event_limit: v })}
+            onChange={(limit) => patch({ event_limit: limit })}
           />
           <ToggleRow
             id="trial-link-limited"
@@ -140,7 +141,7 @@ const GuestInvites = ({ group }: { group: Group }) => {
                   label={t('trials.links.validDays')}
                   min={1}
                   value={draft.days}
-                  onChange={(v) => patch({ days: v })}
+                  onChange={(days) => patch({ days: days })}
                 />
                 <div className="text-xs text-muted-foreground">
                   {t('trials.links.validUntil', { date: dateFormat.format(addDays(new Date(), draft.days)) })}
@@ -152,7 +153,7 @@ const GuestInvites = ({ group }: { group: Group }) => {
                   label={t('trials.links.maxUses')}
                   min={1}
                   value={draft.max_uses}
-                  onChange={(v) => patch({ max_uses: v })}
+                  onChange={(maxUses) => patch({ max_uses: maxUses })}
                 />
               </div>
             </div>

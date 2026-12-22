@@ -144,7 +144,7 @@ function MorePanel({
   const categories = useNavCategories();
   const swipe = useSwipeToClose(() => onOpenChange(false));
 
-  const byKey = (key: string) => categories.find((c) => c.key === key)!;
+  const byKey = (key: string) => categories.find((category) => category.key === key)!;
   // Konto (from the header list) and every feature page that has no tab right now.
   const features = ['headerList', 'drinksList', 'mainList'].map(byKey);
   const withoutTab = (item: NavItem) => item.path !== 'home' && !tabPaths.includes(item.path ?? '');

@@ -73,8 +73,8 @@ export function useOpenJoinRequests() {
   const { user } = useGrants();
   const { data: requested_group_joins = [] } = useRequestedUsersPerGroup(user);
   const { data: groups = [] } = useGroups();
-  const adminGroups = new Set(groups.filter((x) => x.user_group_role === 'admin').map((x) => x.id));
-  return requested_group_joins.filter((x) => adminGroups.has(x.group)).length;
+  const adminGroups = new Set(groups.filter((group) => group.user_group_role === 'admin').map((group) => group.id));
+  return requested_group_joins.filter((request) => adminGroups.has(request.group)).length;
 }
 
 export function useUnreadNotifications() {

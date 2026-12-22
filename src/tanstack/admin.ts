@@ -94,14 +94,14 @@ export const useConfirmPaymentMutation = () =>
       const previousPayments = queryClient.getQueryData<FullPayment[]>(adminKeys.payments.list());
 
       if (previousPayments) {
-        const newPayments = previousPayments.map((x) => {
-          if (x.user === payment.user.id) {
+        const newPayments = previousPayments.map((existing) => {
+          if (existing.user === payment.user.id) {
             return {
-              ...x,
+              ...existing,
               paymentState: 'Fulfilled' as PaymentState,
             };
           }
-          return x;
+          return existing;
         });
         queryClient.setQueryData(adminKeys.payments.list(), newPayments);
       }
@@ -130,14 +130,14 @@ export const useUpdateUserMutation = () =>
       const previousUsers = queryClient.getQueryData<UserWithGroups[]>(adminKeys.users());
 
       if (previousUsers) {
-        const newUsers = previousUsers.map((x) => {
-          if (x.id === update.userId) {
+        const newUsers = previousUsers.map((user) => {
+          if (user.id === update.userId) {
             return {
-              ...x,
+              ...user,
               displayName: update.displayName,
             };
           }
-          return x;
+          return user;
         });
         queryClient.setQueryData(adminKeys.users(), newUsers);
       }

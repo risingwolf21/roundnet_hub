@@ -43,13 +43,13 @@ type Via = Map<string, string[]>;
 
 const toggled = (changes: Map<string, boolean>, keys: string[], on: boolean) => {
   const next = new Map(changes);
-  keys.forEach((k) => next.set(k, on));
+  keys.forEach((key) => next.set(key, on));
   return next;
 };
 
 const withChanges = (original: Set<string>, changes: Map<string, boolean>) => {
   const next = new Set(original);
-  changes.forEach((on, k) => (on ? next.add(k) : next.delete(k)));
+  changes.forEach((on, key) => (on ? next.add(key) : next.delete(key)));
   return next;
 };
 
@@ -108,8 +108,8 @@ const Section = ({
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(true);
-  const active = entries.filter((e) => selected.has(e.key) || via.has(e.key)).length;
-  const keys = entries.map((e) => e.key);
+  const active = entries.filter((entry) => selected.has(entry.key) || via.has(entry.key)).length;
+  const keys = entries.map((entry) => entry.key);
 
   return (
     <Collapsible open={open || forceOpen} onOpenChange={setOpen} className="overflow-hidden rounded-xl border bg-card">
@@ -130,14 +130,14 @@ const Section = ({
       </div>
       <CollapsibleContent>
         <div className="divide-y">
-          {entries.map((e) => (
+          {entries.map((entry) => (
             <GrantRow
-              key={e.key}
-              entry={e}
-              checked={selected.has(e.key)}
-              changed={selected.has(e.key) !== original.has(e.key)}
-              via={via.get(e.key)}
-              onChange={(on) => onToggle(e.key, on)}
+              key={entry.key}
+              entry={entry}
+              checked={selected.has(entry.key)}
+              changed={selected.has(entry.key) !== original.has(entry.key)}
+              via={via.get(entry.key)}
+              onChange={(on) => onToggle(entry.key, on)}
             />
           ))}
         </div>
@@ -183,37 +183,42 @@ export const GrantsEditor = ({
     const featVia: Via = new Map();
     const groups = new Set<string>();
     effective
-      .filter((e) => e.source === 'group')
-      .forEach((e) => {
-        const target = e.kind === 'perm' ? permVia : featVia;
-        target.set(e.key, [...(target.get(e.key) ?? []), e.group_name ?? '']);
-        if (e.group_name) groups.add(e.group_name);
+      .filter((grant) => grant.source === 'group')
+      .forEach((grant) => {
+        const target = grant.kind === 'perm' ? permVia : featVia;
+        target.set(grant.key, [...(target.get(grant.key) ?? []), grant.group_name ?? '']);
+        if (grant.group_name) groups.add(grant.group_name);
       });
     return { permVia, featVia, groups: [...groups] };
   }, [effective]);
 
   const needle = search.trim().toLowerCase();
-  const matches = (e: Entry, selected: Set<string>, via: Via) =>
-    (!needle || e.key.toLowerCase().includes(needle) || e.description.toLowerCase().includes(needle)) &&
-    (!onlyActive || selected.has(e.key) || via.has(e.key));
+  const matches = (entry: Entry, selected: Set<string>, via: Via) =>
+    (!needle || entry.key.toLowerCase().includes(needle) || entry.description.toLowerCase().includes(needle)) &&
+    (!onlyActive || selected.has(entry.key) || via.has(entry.key));
 
-  const permissionEntries = (catalog?.permissions ?? []).map((p) => ({
-    key: p.name,
-    description: p.description ?? '',
+  const permissionEntries = (catalog?.permissions ?? []).map((permission) => ({
+    key: permission.name,
+    description: permission.description ?? '',
   }));
-  const featureEntries = (catalog?.features ?? []).map((f) => ({ key: f.name, description: f.description ?? '' }));
+  const featureEntries = (catalog?.features ?? []).map((feature) => ({
+    key: feature.name,
+    description: feature.description ?? '',
+  }));
 
   const sections = GRANT_CATEGORY_ORDER.map((category: GrantCategory) => ({
     category,
-    entries: permissionEntries.filter((p) => grantCategory(p.key) === category && matches(p, selectedPerms, permVia)),
-  })).filter((s) => s.entries.length > 0);
-  const visibleFeatures = featureEntries.filter((f) => matches(f, selectedFeats, featVia));
+    entries: permissionEntries.filter(
+      (entry) => grantCategory(entry.key) === category && matches(entry, selectedPerms, permVia)
+    ),
+  })).filter((section) => section.entries.length > 0);
+  const visibleFeatures = featureEntries.filter((entry) => matches(entry, selectedFeats, featVia));
 
   const result: GroupResult = {
-    grantPerm: [...selectedPerms].filter((k) => !originalPerms.has(k)),
-    revokePerm: [...originalPerms].filter((k) => !selectedPerms.has(k)),
-    grantFeat: [...selectedFeats].filter((k) => !originalFeats.has(k)),
-    revokeFeat: [...originalFeats].filter((k) => !selectedFeats.has(k)),
+    grantPerm: [...selectedPerms].filter((key) => !originalPerms.has(key)),
+    revokePerm: [...originalPerms].filter((key) => !selectedPerms.has(key)),
+    grantFeat: [...selectedFeats].filter((key) => !originalFeats.has(key)),
+    revokeFeat: [...originalFeats].filter((key) => !selectedFeats.has(key)),
   };
   const added = result.grantPerm.length + result.grantFeat.length;
   const removed = result.revokePerm.length + result.revokeFeat.length;
@@ -241,9 +246,9 @@ export const GrantsEditor = ({
                 {groups.length ? (
                   <>
                     <span>{t('grants.inheritsFrom')}</span>
-                    {groups.map((g) => (
-                      <Badge key={g} variant="info">
-                        {g}
+                    {groups.map((group) => (
+                      <Badge key={group} variant="info">
+                        {group}
                       </Badge>
                     ))}
                   </>
@@ -261,11 +266,11 @@ export const GrantsEditor = ({
               <Input
                 className="pl-9"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(event) => setSearch(event.target.value)}
                 placeholder={t('grants.search')}
               />
             </div>
-            <Button variant={onlyActive ? 'default' : 'outline'} onClick={() => setOnlyActive((v) => !v)}>
+            <Button variant={onlyActive ? 'default' : 'outline'} onClick={() => setOnlyActive((isOn) => !isOn)}>
               {t('grants.onlyActive')}
             </Button>
           </div>

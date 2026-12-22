@@ -22,10 +22,10 @@ export function TabBarTab({ user }: { user: UserWithGroups }) {
   const choose = (key: TabKey) => {
     if (picking === null) return;
     const from = slots.indexOf(key);
-    const next = pickTab(slots, picking, key).map((slot, i) =>
+    const next = pickTab(slots, picking, key).map((slot, index) =>
       // Slots the pick doesn't touch keep what was saved, so a page that is only hidden for now (feature
       // switched off) comes back later. An empty slot is saved as '' and takes the next default then.
-      i === picking || i === from ? (slot ?? '') : (saved?.[i] ?? slot ?? '')
+      index === picking || index === from ? (slot ?? '') : (saved?.[index] ?? slot ?? '')
     );
     setPicking(null);
     update.mutate(next);
@@ -42,17 +42,17 @@ export function TabBarTab({ user }: { user: UserWithGroups }) {
         </h2>
         <div className="flex overflow-hidden rounded-xl border bg-background">
           <PreviewTab label={t('navigation.tabs.home')} icon={<Home />} />
-          {SLOTS.map((i) => {
-            const key = slots[i];
+          {SLOTS.map((index) => {
+            const key = slots[index];
             const page = key ? pages.get(key) : undefined;
             return (
               <PreviewTab
-                key={i}
-                number={i + 1}
+                key={index}
+                number={index + 1}
                 label={page?.label ?? t('profile.tabBar.empty')}
                 icon={page?.icon ?? <Plus />}
-                selected={picking === i}
-                onClick={() => setPicking(i)}
+                selected={picking === index}
+                onClick={() => setPicking(index)}
               />
             );
           })}
@@ -62,21 +62,21 @@ export function TabBarTab({ user }: { user: UserWithGroups }) {
       </section>
 
       <nav className="flex flex-col divide-y overflow-hidden rounded-xl border bg-card">
-        {SLOTS.map((i) => {
-          const key = slots[i];
+        {SLOTS.map((index) => {
+          const key = slots[index];
           const page = key ? pages.get(key) : undefined;
           return (
             <button
-              key={i}
+              key={index}
               type="button"
-              onClick={() => setPicking(i)}
+              onClick={() => setPicking(index)}
               className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 active:bg-muted"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4">
                 {page?.icon ?? <Plus />}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-xs text-muted-foreground">{t('profile.tabBar.slot', { number: i + 1 })}</span>
+                <span className="text-xs text-muted-foreground">{t('profile.tabBar.slot', { number: index + 1 })}</span>
                 <span className="truncate text-sm font-medium">{page?.title ?? t('profile.tabBar.empty')}</span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />

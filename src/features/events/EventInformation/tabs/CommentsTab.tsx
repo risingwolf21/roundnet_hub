@@ -54,8 +54,12 @@ const SeriesCommentsSwitch = ({ seriesId, user }: { seriesId: string; user: User
   if (isLoading) return null;
 
   const pref =
-    prefs.findLast((p) => p.topic === COMMENT_TOPIC && p.scope_type === 'event_series' && p.scope_id === seriesId) ??
-    prefs.findLast((p) => p.topic === COMMENT_TOPIC && !p.scope_id);
+    prefs.findLast(
+      (preference) =>
+        preference.topic === COMMENT_TOPIC &&
+        preference.scope_type === 'event_series' &&
+        preference.scope_id === seriesId
+    ) ?? prefs.findLast((preference) => preference.topic === COMMENT_TOPIC && !preference.scope_id);
   const enabled = pref?.enabled ?? true;
 
   const change = (value: boolean) =>
@@ -108,7 +112,7 @@ const CommentsTab = ({
     hour: '2-digit',
     minute: '2-digit',
   });
-  const time = (c: FullComment) => timeFormat.format(new Date(c.created_at));
+  const time = (comment: FullComment) => timeFormat.format(new Date(comment.created_at));
 
   const submit = (commentValue: string) =>
     addCommentMutation.mutate(
@@ -128,8 +132,8 @@ const CommentsTab = ({
       <Card>
         <CardContent className="flex flex-col gap-4">
           {comments.length > 0 ? (
-            comments.map((comment, i) => (
-              <div key={comment.id} className={i > 0 ? 'border-t pt-4' : undefined}>
+            comments.map((comment, index) => (
+              <div key={comment.id} className={index > 0 ? 'border-t pt-4' : undefined}>
                 <Message
                   comment={comment}
                   time={time(comment)}

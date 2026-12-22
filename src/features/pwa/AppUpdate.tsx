@@ -24,12 +24,12 @@ export const UpdatePage = ({ onUpdate }: { onUpdate?: () => void }) => {
       className="animate-in fade-in fixed inset-0 z-[200] flex flex-col items-center justify-center gap-8 bg-[radial-gradient(circle_at_50%_38%,color-mix(in_oklab,var(--primary)_16%,transparent),transparent_62%)] bg-background px-6 pt-safe-top pb-safe-bottom text-center duration-300"
     >
       <div className="relative grid size-36 place-items-center">
-        {[0, 1, 2].map((i) => (
+        {[0, 1, 2].map((dot) => (
           <span
-            key={i}
+            key={dot}
             aria-hidden
             className="border-primary/40 absolute inset-0 rounded-full border-2 animate-[update-ring_2.4s_ease-out_infinite] motion-reduce:animate-none"
-            style={{ animationDelay: `${i * 0.8}s` }}
+            style={{ animationDelay: `${dot * 0.8}s` }}
           />
         ))}
         <div className="bg-primary text-primary-foreground relative grid size-20 place-items-center rounded-full shadow-lg motion-reduce:animate-none">

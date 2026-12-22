@@ -8,7 +8,10 @@ export const useAppConfig = (enabled = true) =>
     enabled,
     queryFn: async () => {
       const result = await supabase.from('app_config').select('key, value').throwOnError();
-      return Object.fromEntries((result.data ?? []).map((x) => [x.key, x.value.trim()])) as Record<string, string>;
+      return Object.fromEntries((result.data ?? []).map((row) => [row.key, row.value.trim()])) as Record<
+        string,
+        string
+      >;
     },
     staleTime: 60 * 60 * 1000,
   });

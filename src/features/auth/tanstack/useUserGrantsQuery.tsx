@@ -39,9 +39,10 @@ export function useUserGrantsQuery(userId: string | undefined | null) {
   };
 
   const has = useMemo(() => {
-    const hasPerm = (k: Permission | Permission[], mode: Mode = 'all') =>
-      check(toArray(k), q.data?.perm ?? empty.perm, mode);
-    const hasFeat = (k: Feature | Feature[], mode: Mode = 'all') => check(toArray(k), q.data?.feat ?? empty.feat, mode);
+    const hasPerm = (need: Permission | Permission[], mode: Mode = 'all') =>
+      check(toArray(need), q.data?.perm ?? empty.perm, mode);
+    const hasFeat = (need: Feature | Feature[], mode: Mode = 'all') =>
+      check(toArray(need), q.data?.feat ?? empty.feat, mode);
     return { hasPerm, hasFeat };
   }, [q.data]);
 

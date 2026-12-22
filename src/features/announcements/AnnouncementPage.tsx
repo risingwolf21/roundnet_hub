@@ -148,7 +148,7 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
   }
 
   const created = new Date(announcement.created_at);
-  const readCount = readers?.filter((x) => x.read_at).length ?? 0;
+  const readCount = readers?.filter((reader) => reader.read_at).length ?? 0;
 
   return (
     <div>

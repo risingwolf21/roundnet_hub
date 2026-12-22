@@ -119,7 +119,9 @@ const DrinkListScreen = () => {
   };
 
   const toggleType = (type: ProductType) => {
-    const newValue = visibleTypes.includes(type) ? visibleTypes.filter((y) => y !== type) : [...visibleTypes, type];
+    const newValue = visibleTypes.includes(type)
+      ? visibleTypes.filter((visible) => visible !== type)
+      : [...visibleTypes, type];
     setVisibleTypes(newValue);
     localStorage.setItem('visibleTypes', newValue.join(';'));
   };
@@ -127,14 +129,14 @@ const DrinkListScreen = () => {
   const sortedDrinks = [...drinks].sort(
     (a, b) => Number(b.active) - Number(a.active) || (a.name ?? '').localeCompare(b.name ?? '', 'de')
   );
-  const filteredDrinks = sortedDrinks.filter((x: Drink) => visibleTypes.includes(x.type));
+  const filteredDrinks = sortedDrinks.filter((drink: Drink) => visibleTypes.includes(drink.type));
   // A real array: `.map` on a Map iterator needs iterator helpers (missing before Safari 18.4).
-  const groupedDrinks = Array.from(groupBy(filteredDrinks, (x) => x.type).entries());
-  const allTypes = [...new Set(drinks.map((x) => x.type))].sort();
+  const groupedDrinks = Array.from(groupBy(filteredDrinks, (drink) => drink.type).entries());
+  const allTypes = [...new Set(drinks.map((drink) => drink.type))].sort();
 
   const addedItems = Object.values(addedDrinks);
-  const totalCount = addedItems.reduce((sum, x) => sum + x.count, 0);
-  const totalPrice = addedItems.reduce((sum, x) => sum + x.count * (x.price ?? 0), 0);
+  const totalCount = addedItems.reduce((sum, item) => sum + item.count, 0);
+  const totalPrice = addedItems.reduce((sum, item) => sum + item.count * (item.price ?? 0), 0);
 
   const openEditDialog = async (drink: Drink) => {
     const result = await dialogs.open(EditDrinkDialog, { drink });
@@ -298,8 +300,8 @@ const DrinkListScreen = () => {
                                 size="icon-lg"
                                 className="size-10"
                                 aria-label={t('drinks.editDrink')}
-                                onClick={(e) => {
-                                  e.currentTarget.blur();
+                                onClick={(event) => {
+                                  event.currentTarget.blur();
                                   openEditDialog(drink);
                                 }}
                               >

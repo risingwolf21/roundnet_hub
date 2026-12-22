@@ -45,7 +45,7 @@ export type EventWithGroup = EventTable & {
 };
 
 /** Members (incl. trials) of the event's group; anyone else only views it (event of a subgroup of their group). */
-export const isMemberOfEventGroup = (x: Pick<EventsUserView, 'user_group_role'>) => isGroupMember(x);
+export const isMemberOfEventGroup = (event: Pick<EventsUserView, 'user_group_role'>) => isGroupMember(event);
 
 export function answerDeadlineExpired(x: EventsUserView) {
   if (!x.answerDeadline) return false;
@@ -79,7 +79,7 @@ export const isWaiting = (state: EventAttendance | null) => state === 'Waiting' 
 
 export function maxAttendeesExceeded(x: EventsUserView, attendance: Attendance[]) {
   if (!x.maxAttendees) return false;
-  return attendance.filter((y) => y.state === 'Attending').length >= x.maxAttendees && x.maxAttendees > 0;
+  return attendance.filter((attendee) => attendee.state === 'Attending').length >= x.maxAttendees && x.maxAttendees > 0;
 }
 
 export type FullAttendance = Attendance & {

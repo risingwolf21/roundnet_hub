@@ -28,7 +28,7 @@ type SearchAndSelectUserDialogProps = DialogProps<BasePayload, User[] | User | n
 
 const NO_GUESTS: { id: string; name: string }[] = [];
 
-const userName = (u: Pick<User, 'displayName' | 'name'>) => u.displayName || u.name || '?';
+const userName = (user: Pick<User, 'displayName' | 'name'>) => user.displayName || user.name || '?';
 
 const SearchAndSelectUserDialog = ({
   open,
@@ -49,7 +49,7 @@ const SearchAndSelectUserDialog = ({
   const sections = useMemo(() => {
     const q = search.trim().toLowerCase();
     const sorted = users
-      .filter((u) => !q || userName(u).toLowerCase().includes(q) || u.name?.toLowerCase().includes(q))
+      .filter((user) => !q || userName(user).toLowerCase().includes(q) || user.name?.toLowerCase().includes(q))
       .sort((a, b) => userName(a).localeCompare(userName(b), i18n.resolvedLanguage));
 
     const byLetter = new Map<string, User[]>();
@@ -60,13 +60,15 @@ const SearchAndSelectUserDialog = ({
     }
     const lang = i18n.resolvedLanguage;
     const matchingGuests = guests
-      .filter((g) => !q || g.name.toLowerCase().includes(q))
+      .filter((guest) => !q || guest.name.toLowerCase().includes(q))
       .sort((a, b) => a.name.localeCompare(b.name, lang));
     return { letters: [...byLetter.entries()], guests: matchingGuests, total: sorted.length + matchingGuests.length };
   }, [users, guests, search, i18n.resolvedLanguage]);
 
   const toggle = (id: string) =>
-    setSelectedIds((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((selectedId) => selectedId !== id) : [...current, id]
+    );
 
   const pick = (user: User) => (multiple ? toggle(user.id) : onClose(user));
 
@@ -84,7 +86,7 @@ const SearchAndSelectUserDialog = ({
             <InputGroupInput
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder={t('search.placeholder')}
               aria-label={t('search.placeholder')}
               className="rounded-full"
@@ -151,9 +153,9 @@ const SearchAndSelectUserDialog = ({
                       tabIndex={0}
                       className={cn('cursor-pointer', selected && 'border-primary bg-primary/5')}
                       onClick={() => pick(user)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
                           pick(user);
                         }
                       }}
@@ -203,9 +205,9 @@ const SearchAndSelectUserDialog = ({
                     tabIndex={0}
                     className={cn('cursor-pointer', selected && 'border-primary bg-primary/5')}
                     onClick={pickGuest}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
                         pickGuest();
                       }
                     }}
@@ -238,7 +240,7 @@ const SearchAndSelectUserDialog = ({
             <Button
               className="w-full"
               disabled={selectedIds.length === 0}
-              onClick={() => onClose([...users, ...(guests as User[])].filter((u) => selectedIds.includes(u.id)))}
+              onClick={() => onClose([...users, ...(guests as User[])].filter((user) => selectedIds.includes(user.id)))}
             >
               {selectedIds.length === 0
                 ? t('search.picker.selectSome')

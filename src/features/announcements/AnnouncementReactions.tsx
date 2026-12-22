@@ -18,11 +18,11 @@ export const AnnouncementReactions = ({ id }: { id: string }) => {
   const { data: reactions = [] } = useAnnouncementReactions(id);
   const react = useReactToAnnouncement(id);
 
-  const own = reactions.find((r) => r.user_id === user.id)?.emoji ?? null;
+  const own = reactions.find((reaction) => reaction.user_id === user.id)?.emoji ?? null;
   const counts = ANNOUNCEMENT_REACTIONS.map((emoji) => ({
     emoji,
-    count: reactions.filter((r) => r.emoji === emoji).length,
-  })).filter((x) => x.count > 0);
+    count: reactions.filter((reaction) => reaction.emoji === emoji).length,
+  })).filter((entry) => entry.count > 0);
 
   const showReactors = () => dialogs.open(ReactorsDialog, { id });
 

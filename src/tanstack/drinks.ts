@@ -61,14 +61,14 @@ export const useDeleteDrinkMutation = () =>
       const previousDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.drinks());
 
       if (previousDrinkList) {
-        const newDrinkList = previousDrinkList.filter((x) => x.id !== drink.id);
+        const newDrinkList = previousDrinkList.filter((candidate) => candidate.id !== drink.id);
         queryClient.setQueryData(drinkKeys.drinks(), newDrinkList);
       }
 
       const previousAdminDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.listAdmin());
 
       if (previousAdminDrinkList) {
-        const newAdminDrinkList = previousAdminDrinkList.filter((x) => x.id !== drink.id);
+        const newAdminDrinkList = previousAdminDrinkList.filter((candidate) => candidate.id !== drink.id);
         queryClient.setQueryData(drinkKeys.listAdmin(), newAdminDrinkList);
       }
 
@@ -139,11 +139,11 @@ export const useUpdateDrinkMutation = () =>
       const previousDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.drinks());
 
       if (previousDrinkList) {
-        const newDrinkList = previousDrinkList.map((x) => {
-          if (x.id === drink.id) {
+        const newDrinkList = previousDrinkList.map((existing) => {
+          if (existing.id === drink.id) {
             return drink;
           }
-          return x;
+          return existing;
         });
         queryClient.setQueryData(drinkKeys.drinks(), newDrinkList);
       }
@@ -151,11 +151,11 @@ export const useUpdateDrinkMutation = () =>
       const previousAdminDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.listAdmin());
 
       if (previousAdminDrinkList) {
-        const newAdminDrinkList = previousAdminDrinkList.map((x) => {
-          if (x.id === drink.id) {
+        const newAdminDrinkList = previousAdminDrinkList.map((existing) => {
+          if (existing.id === drink.id) {
             return drink;
           }
-          return x;
+          return existing;
         });
         queryClient.setQueryData(drinkKeys.listAdmin(), newAdminDrinkList);
       }

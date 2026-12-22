@@ -31,7 +31,7 @@ export const AdminUsersRepository = {
       .eq('group', group.id)
       .in(
         'user',
-        users.map((x) => x.id)
+        users.map((user) => user.id)
       )
       .throwOnError();
   },
@@ -73,9 +73,9 @@ export const AdminUsersRepository = {
       .throwOnError();
 
     return (
-      result.data?.map((x) => ({
-        ...x,
-        groups: x.groups.map((x: any) => x.group) ?? [],
+      result.data?.map((user) => ({
+        ...user,
+        groups: user.groups.map((membership: any) => membership.group) ?? [],
       })) ?? []
     );
   },
@@ -103,9 +103,9 @@ export const AdminUsersRepository = {
     const result = await supabase
       .from('group_user_mapping')
       .upsert(
-        users.map((x) => {
+        users.map((user) => {
           return {
-            user: x.id,
+            user: user.id,
             group: group.id,
           };
         })

@@ -33,7 +33,9 @@ const isTabKey = (key: string): key is TabKey => (TAB_KEYS as readonly string[])
  */
 export function resolveTabs(saved: readonly string[] | null | undefined, canOpen: (key: TabKey) => boolean): TabSlot[] {
   const wanted = (saved ?? DEFAULT_TABS).slice(0, DEFAULT_TABS.length);
-  const kept = wanted.map((key, i) => (isTabKey(key) && canOpen(key) && wanted.indexOf(key) === i ? key : null));
+  const kept = wanted.map((key, index) =>
+    isTabKey(key) && canOpen(key) && wanted.indexOf(key) === index ? key : null
+  );
   while (kept.length < DEFAULT_TABS.length) kept.push(null);
 
   const spare = DEFAULT_TABS.filter((key) => canOpen(key) && !kept.includes(key));

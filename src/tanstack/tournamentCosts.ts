@@ -53,7 +53,7 @@ export const useUpdateCostMutation = (userId: string) =>
       await queryClient.cancelQueries({ queryKey: costKeys.byUser(userId) });
       const previous = queryClient.getQueryData<TournamentCostRow[]>(costKeys.byUser(userId));
       queryClient.setQueryData<TournamentCostRow[]>(costKeys.byUser(userId), (old = []) =>
-        old.map((c) => (c.id === id ? { ...c, ...patch } : c))
+        old.map((cost) => (cost.id === id ? { ...cost, ...patch } : cost))
       );
       return { previous };
     },
@@ -74,7 +74,7 @@ export const useDeleteCostMutation = (userId: string) =>
       await queryClient.cancelQueries({ queryKey: costKeys.byUser(userId) });
       const previous = queryClient.getQueryData<TournamentCostRow[]>(costKeys.byUser(userId));
       queryClient.setQueryData<TournamentCostRow[]>(costKeys.byUser(userId), (old = []) =>
-        old.filter((c) => c.id !== id)
+        old.filter((cost) => cost.id !== id)
       );
       return { previous };
     },

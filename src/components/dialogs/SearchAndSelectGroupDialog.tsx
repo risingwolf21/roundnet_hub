@@ -33,16 +33,18 @@ const SearchAndSelectGroupDialog = ({
 
   const query = search.trim().toLowerCase();
   const matching = groups
-    .filter((g) => !groupsToFilter.includes(g.id))
-    .filter((g) => !fullMemberOnly || g.user_group_role === 'admin' || g.user_group_role === 'user')
-    .filter((g) => !query || g.name.toLowerCase().includes(query) || g.description?.toLowerCase().includes(query))
+    .filter((group) => !groupsToFilter.includes(group.id))
+    .filter((group) => !fullMemberOnly || group.user_group_role === 'admin' || group.user_group_role === 'user')
+    .filter(
+      (group) => !query || group.name.toLowerCase().includes(query) || group.description?.toLowerCase().includes(query)
+    )
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const mine = matching.filter((g) => g.user_group_role && MEMBER_ROLES.includes(g.user_group_role));
-  const others = matching.filter((g) => !g.user_group_role || !MEMBER_ROLES.includes(g.user_group_role));
+  const mine = matching.filter((group) => group.user_group_role && MEMBER_ROLES.includes(group.user_group_role));
+  const others = matching.filter((group) => !group.user_group_role || !MEMBER_ROLES.includes(group.user_group_role));
 
   const parentName = (group: GroupWithMyRole) =>
-    group.parent_group ? groups.find((x) => x.id === group.parent_group)?.name : undefined;
+    group.parent_group ? groups.find((candidate) => candidate.id === group.parent_group)?.name : undefined;
 
   const renderGroup = (group: GroupWithMyRole) => {
     const selected = group.id === selectedGroupId;
@@ -57,9 +59,9 @@ const SearchAndSelectGroupDialog = ({
         aria-pressed={selected}
         className={cn('cursor-pointer', selected && 'border-primary bg-primary/5')}
         onClick={() => onClose(group)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
             onClose(group);
           }
         }}
@@ -123,7 +125,7 @@ const SearchAndSelectGroupDialog = ({
             <InputGroupInput
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder={t('common.searchPlaceholder')}
               aria-label={t('common.searchPlaceholder')}
               className="rounded-full"

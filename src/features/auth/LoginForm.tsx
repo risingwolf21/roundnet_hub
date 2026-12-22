@@ -76,7 +76,7 @@ const LoginForm = () => {
                 placeholder="m@example.com"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(event) => setEmail(event.target.value)}
               />
             </div>
             <div className="grid gap-2">
@@ -97,7 +97,7 @@ const LoginForm = () => {
                   placeholder="******"
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(event) => setPassword(event.target.value)}
                 />
                 <InputGroupAddon align="inline-end">
                   <Button variant="ghost" size="icon" onClick={() => setHidePassword(!hidePassword)}>

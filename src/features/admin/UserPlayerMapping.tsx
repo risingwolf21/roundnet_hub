@@ -25,16 +25,16 @@ const UserPlayerMapping = () => {
       <main className="flex-1 size-full pb-safe-bottom overflow-y-auto">
         <PullToRefresh onRefresh={() => refetch()}>
           <div className="mx-auto flex w-full max-w-6xl flex-col p-2 gap-2 lg:grid lg:grid-cols-2 lg:p-4 xl:grid-cols-3">
-            {data.map((x) => (
-              <Item key={x.player} variant={'outline'}>
+            {data.map((row) => (
+              <Item key={row.player} variant={'outline'}>
                 <ItemMedia>
                   <Avatar className={'mr-2'}>
-                    <AvatarImage src={x.rg_avatar_url || undefined} alt={x.display_name || undefined} />
-                    <AvatarFallback>{x.display_name ? x.display_name[0] : 'U'}</AvatarFallback>
+                    <AvatarImage src={row.rg_avatar_url || undefined} alt={row.display_name || undefined} />
+                    <AvatarFallback>{row.display_name ? row.display_name[0] : 'U'}</AvatarFallback>
                   </Avatar>
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle>{x.display_name}</ItemTitle>
+                  <ItemTitle>{row.display_name}</ItemTitle>
                 </ItemContent>
                 <ItemActions>
                   <Button
@@ -43,7 +43,7 @@ const UserPlayerMapping = () => {
 
                       if (result) {
                         const isConfirmed = await dialogs.confirm(
-                          t('admin.merge.confirm', { guest: x.display_name, user: result.name })
+                          t('admin.merge.confirm', { guest: row.display_name, user: result.name })
                         );
 
                         if (!isConfirmed) {
@@ -51,7 +51,7 @@ const UserPlayerMapping = () => {
                           return;
                         }
 
-                        const { error } = await GamesRepository.mergeGuestPlayer(x.player, result.id);
+                        const { error } = await GamesRepository.mergeGuestPlayer(row.player, result.id);
                         if (error) {
                           toast.error(error.message);
                         } else {

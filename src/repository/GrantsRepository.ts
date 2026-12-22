@@ -8,12 +8,12 @@ export const GrantsRepository = {
 
   async fetchPermissions(): Promise<string[]> {
     const { data } = await supabase.from('permissions').select('name').order('name').throwOnError();
-    return data?.map((x) => x.name) ?? [];
+    return data?.map((row) => row.name) ?? [];
   },
 
   async fetchFeatures(): Promise<string[]> {
     const { data } = await supabase.from('features').select('name').order('name').throwOnError();
-    return data?.map((x) => x.name) ?? [];
+    return data?.map((row) => row.name) ?? [];
   },
 
   async fetchPermissionCatalog() {
@@ -35,19 +35,19 @@ export const GrantsRepository = {
     ]);
     const counts: Record<string, { perms: number; feats: number }> = {};
     const entry = (id: string) => (counts[id] ??= { perms: 0, feats: 0 });
-    perms.data?.forEach((x) => entry(x.group).perms++);
-    feats.data?.forEach((x) => entry(x.group).feats++);
+    perms.data?.forEach((row) => entry(row.group).perms++);
+    feats.data?.forEach((row) => entry(row.group).feats++);
     return counts;
   },
 
   async fetchDirectGrantSummary() {
     const result = await supabase.from('user_direct_grants').select('kind, user:user(*)').throwOnError();
     const users = new Map<string, { user: User; perms: number; feats: number }>();
-    result.data?.forEach((x) => {
-      const entry = users.get(x.user.id) ?? { user: x.user as User, perms: 0, feats: 0 };
-      if (x.kind === 'perm') entry.perms++;
+    result.data?.forEach((row) => {
+      const entry = users.get(row.user.id) ?? { user: row.user as User, perms: 0, feats: 0 };
+      if (row.kind === 'perm') entry.perms++;
       else entry.feats++;
-      users.set(x.user.id, entry);
+      users.set(row.user.id, entry);
     });
     return [...users.values()];
   },
@@ -64,7 +64,7 @@ export const GrantsRepository = {
       .eq('kind', 'perm')
       .eq('user', userId)
       .throwOnError();
-    return data?.map((x) => x.key) ?? [];
+    return data?.map((row) => row.key) ?? [];
   },
 
   async fetchUserFeatureGrants(userId: string): Promise<string[]> {
@@ -74,7 +74,7 @@ export const GrantsRepository = {
       .eq('kind', 'feat')
       .eq('user', userId)
       .throwOnError();
-    return data?.map((x) => x.key) ?? [];
+    return data?.map((row) => row.key) ?? [];
   },
 
   async fetchGroupPermissions(groupId: string): Promise<string[]> {
@@ -83,14 +83,14 @@ export const GrantsRepository = {
       .select('group, permission')
       .eq('group', groupId)
       .throwOnError();
-    return data?.map((x) => x.permission) ?? [];
+    return data?.map((row) => row.permission) ?? [];
   },
 
   async fetchGroupFeatures(groupId: string): Promise<string[]> {
     const { data, error } = await supabase.from('group_features').select('group, feature').eq('group', groupId);
     if (error && error.code === '42P01') return [];
     if (error) throw error;
-    return data?.map((x) => x.feature) ?? [];
+    return data?.map((row) => row.feature) ?? [];
   },
 
   async grantUserGrants(user: string, perms: string[], feats: string[]) {

@@ -153,7 +153,7 @@ const ResetPassword = () => {
                     variant="ghost"
                     size="icon"
                     type="button"
-                    onClick={() => setShow((v) => !v)}
+                    onClick={() => setShow((isShown) => !isShown)}
                     className="text-muted-foreground absolute inset-y-0 right-0 rounded-l-none hover:bg-transparent"
                   >
                     {show ? <EyeOff /> : <Eye />}

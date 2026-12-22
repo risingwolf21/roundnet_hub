@@ -43,26 +43,26 @@ const AdminHistoryScreen = () => {
         <PullToRefresh onRefresh={() => refetch()}>
           <div className="mx-auto w-full max-w-3xl">
             {Object.entries(
-              groupBy(history?.pages.flatMap((x) => x.data) ?? [], (x: FullHistory) =>
-                format(x.created_at ?? '', 'dd MMMM yyyy')
+              groupBy(history?.pages.flatMap((page) => page.data) ?? [], (page: FullHistory) =>
+                format(page.created_at ?? '', 'dd MMMM yyyy')
               )
             ).map(([key, value]) => (
               <div key={key}>
                 <div className="text-sm font-bold p-2">{key}</div>
                 <div>
-                  {value.map((x) => (
-                    <Item key={x.id} className="border-b">
+                  {value.map((entry) => (
+                    <Item key={entry.id} className="border-b">
                       <ItemMedia className="mr-2">
-                        <div>{x.count}x</div>
+                        <div>{entry.count}x</div>
                       </ItemMedia>
                       <ItemContent>
                         <div>
-                          <div>{x.drink.name}</div>
-                          <div>{x.user.name}</div>
+                          <div>{entry.drink.name}</div>
+                          <div>{entry.user.name}</div>
                         </div>
                       </ItemContent>
                       <ItemActions>
-                        <div className="font-bold">{(x.drink?.price ?? 0) * (x.count ?? 0)} €</div>
+                        <div className="font-bold">{(entry.drink?.price ?? 0) * (entry.count ?? 0)} €</div>
                       </ItemActions>
                     </Item>
                   ))}

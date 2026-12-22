@@ -46,7 +46,7 @@ const signImages = async (paths: string[]): Promise<Map<string, string>> => {
   if (paths.length === 0) return new Map();
   const { data, error } = await supabase.storage.from(IMAGE_BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS);
   if (error) throw error;
-  return new Map(data.filter((x) => x.signedUrl && x.path).map((x) => [x.path!, x.signedUrl]));
+  return new Map(data.filter((row) => row.signedUrl && row.path).map((row) => [row.path!, row.signedUrl]));
 };
 
 export type AnnouncementReader = {
@@ -161,7 +161,7 @@ export const AnnouncementRepository = {
       .eq('announcement', id)
       .throwOnError();
     await supabase.from('announcements').delete().eq('id', id).throwOnError();
-    await AnnouncementRepository.removeImageFiles((images ?? []).map((x) => x.path));
+    await AnnouncementRepository.removeImageFiles((images ?? []).map((image) => image.path));
   },
 
   async fetchImages(id: string): Promise<AnnouncementImage[]> {
@@ -171,8 +171,8 @@ export const AnnouncementRepository = {
       .eq('announcement', id)
       .order('position')
       .throwOnError();
-    const urls = await signImages((data ?? []).map((x) => x.path));
-    return (data ?? []).filter((x) => urls.has(x.path)).map((x) => ({ ...x, url: urls.get(x.path)! }));
+    const urls = await signImages((data ?? []).map((row) => row.path));
+    return (data ?? []).filter((row) => urls.has(row.path)).map((row) => ({ ...row, url: urls.get(row.path)! }));
   },
 
   /** Signed URL of the first image per announcement, for the list. */
@@ -182,9 +182,9 @@ export const AnnouncementRepository = {
       .select('announcement, path')
       .eq('position', 0)
       .throwOnError();
-    const urls = await signImages((data ?? []).map((x) => x.path));
+    const urls = await signImages((data ?? []).map((row) => row.path));
     return Object.fromEntries(
-      (data ?? []).filter((x) => urls.has(x.path)).map((x) => [x.announcement, urls.get(x.path)!])
+      (data ?? []).filter((row) => urls.has(row.path)).map((row) => [row.announcement, urls.get(row.path)!])
     );
   },
 
@@ -205,7 +205,7 @@ export const AnnouncementRepository = {
     if (images.length === 0) return;
     await supabase
       .from('announcement_images')
-      .insert(images.map((x) => ({ ...x, announcement: announcementId })))
+      .insert(images.map((image) => ({ ...image, announcement: announcementId })))
       .throwOnError();
   },
 
@@ -217,10 +217,10 @@ export const AnnouncementRepository = {
       .delete()
       .in(
         'id',
-        images.map((x) => x.id)
+        images.map((image) => image.id)
       )
       .throwOnError();
-    await AnnouncementRepository.removeImageFiles(images.map((x) => x.path));
+    await AnnouncementRepository.removeImageFiles(images.map((image) => image.path));
   },
 
   async markRead(id: string): Promise<void> {
@@ -230,7 +230,7 @@ export const AnnouncementRepository = {
   /** Only for the author and the admins of its groups. */
   async fetchReadStatus(id: string): Promise<AnnouncementReader[]> {
     const { data } = await supabase.rpc('announcement_read_status', { p_announcement: id }).throwOnError();
-    return (data ?? []).map((r) => ({ ...r, avatar_url: r.avatar_url ?? null, read_at: r.read_at ?? null }));
+    return (data ?? []).map((row) => ({ ...row, avatar_url: row.avatar_url ?? null, read_at: row.read_at ?? null }));
   },
 
   /** Distinct full members of the groups except the author: the number of people a new announcement reaches. */
@@ -243,7 +243,7 @@ export const AnnouncementRepository = {
       .in('role', ['user', 'admin'])
       .neq('user', authorId)
       .throwOnError();
-    return new Set((data ?? []).map((x) => x.user)).size;
+    return new Set((data ?? []).map((row) => row.user)).size;
   },
 
   async fetchReactions(id: string): Promise<AnnouncementReaction[]> {
@@ -254,11 +254,11 @@ export const AnnouncementRepository = {
       .order('created_at')
       .returns<{ emoji: string; user: CommentUser }[]>()
       .throwOnError();
-    return (data ?? []).map((r) => ({
-      user_id: r.user.id,
-      display_name: r.user.displayName || r.user.name,
-      avatar_url: r.user.avatarUrl,
-      emoji: r.emoji,
+    return (data ?? []).map((row) => ({
+      user_id: row.user.id,
+      display_name: row.user.displayName || row.user.name,
+      avatar_url: row.user.avatarUrl,
+      emoji: row.emoji,
     }));
   },
 

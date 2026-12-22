@@ -53,14 +53,14 @@ export const useUserTrophies = (userId: string) =>
     queryFn: () => ChallengeRepository.fetchPodiums(),
     select: (podiums) =>
       podiums
-        .flatMap((p) => {
-          const entry = p.podium.find((x) => x.user_id === userId);
+        .flatMap((challenge) => {
+          const entry = challenge.podium.find((place) => place.user_id === userId);
           if (!entry) return [];
           return [
             {
-              challenge_id: p.challenge_id,
-              challenge_name: p.challenge_name,
-              end_date: p.end_date,
+              challenge_id: challenge.challenge_id,
+              challenge_name: challenge.challenge_name,
+              end_date: challenge.end_date,
               rank: entry.rank,
               score: entry.score,
             },
@@ -171,14 +171,14 @@ export const useIncreasePointForUserMutation = (challengeId: string) =>
       }
 
       if (previousLeaderboard) {
-        const newLeaderBoard = previousLeaderboard.map((x) => {
-          if (x.user === user.id) {
+        const newLeaderBoard = previousLeaderboard.map((entry) => {
+          if (entry.user === user.id) {
             return {
-              ...x,
-              total_points: x.total_points + count,
+              ...entry,
+              total_points: entry.total_points + count,
             };
           }
-          return x;
+          return entry;
         });
         queryClient.setQueryData<ChallengePointsView[]>(
           challengeKeys.challengeLeaderboard(challengeId),
