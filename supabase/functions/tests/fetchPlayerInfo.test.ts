@@ -2,7 +2,7 @@
 // Pure (no network), so they run without the local stack:
 //   deno test --allow-read --config supabase/functions/tests/deno.json supabase/functions/tests/fetchPlayerInfo.test.ts
 import { assertEquals } from '@std/assert';
-import { parseProfile, playerIdFromRgId } from '../fetch-player-info/parse.ts';
+import { parseLastRgIndex, parseProfile, playerIdFromRgId } from '../fetch-player-info/parse.ts';
 
 const here = new URL('.', import.meta.url);
 const profileHtml = Deno.readTextFileSync(new URL('fixtures/player-info/profile.html', here));
@@ -28,6 +28,34 @@ Deno.test('parseProfile: a page without the profile block (layout changed) retur
 Deno.test('parseProfile: an unrated player has no RG-Index instead of 0', () => {
   const unrated = profileHtml.replace(/<rg-score-badge score="1532"[^>]*>/, '<rg-score-badge score="">');
   assertEquals(parseProfile(unrated)?.rgIndex, null);
+});
+
+// Rows as Playerzone's rating history shows them, newest first: points before the entry, then the change.
+const historyRow = (title: string, points: string, diff: string) => `
+  <tr class="elo-history-row" onclick="toggleEloGames(this)">
+    <td><i class="material-icons elo-history-expand">expand_more</i></td>
+    <td>06. Jun 2026</td><td>${title}</td>
+    <td class="elo-history-points">${points}</td><td>0</td>
+    <td class="elo-history-diff-${diff.startsWith('-') ? 'negative' : 'positive'}">
+        ${diff}
+    </td>
+  </tr>`;
+const history = (...rows: string[]) => `<div class="elo-history"><table class="elo-history-table"><tbody>${rows.join('')}</tbody></table></div>`;
+
+Deno.test('parseLastRgIndex: the index before the 18-month reset', () => {
+  assertEquals(parseLastRgIndex(history(
+    historyRow('18 Months inactive (points reset)', '1162', '-1162'),
+    historyRow('15 Months inactive', '1180', '-18'),
+  )), 1162);
+});
+
+Deno.test('parseLastRgIndex: without a reset the points after the newest entry', () => {
+  assertEquals(parseLastRgIndex(history(historyRow('Masters', '1262', '-46'), historyRow('Open', '1222', '+\n   40'))), 1216);
+  assertEquals(parseLastRgIndex(history(historyRow('Open', '1222', '+\n   40'))), 1262);
+});
+
+Deno.test('parseLastRgIndex: a player who never had an index has none', () => {
+  assertEquals(parseLastRgIndex(history()), null);
 });
 
 Deno.test('playerIdFromRgId: three letters + number, nothing else', () => {

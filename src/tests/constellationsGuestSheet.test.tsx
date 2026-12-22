@@ -33,9 +33,9 @@ describe('GuestSheet', () => {
     fireEvent.change(screen.getByLabelText('Name eines Gasts'), { target: { value: '  Lena  ' } });
     const index = screen.getByLabelText('Index');
     expect(index).toHaveValue(1200);
-    // Until a number is typed, women start one women gap lower.
+    // Until a number is typed, women start lower by the women gap at 1200 (190).
     fireEvent.click(screen.getByRole('radio', { name: 'Weiblich' }));
-    expect(index).toHaveValue(950);
+    expect(index).toHaveValue(1010);
     fireEvent.change(index, { target: { value: '1180' } });
     fireEvent.click(add);
 

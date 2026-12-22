@@ -45,10 +45,10 @@ INSERT INTO games.players (player, gender, rg_index, start_level) VALUES
   (pg_temp.p('nobody'), 'm', NULL, NULL);
 
 SELECT is(pg_temp.hub('man_rg'), 1500.00, 'start: a man starts at his RG index');
-SELECT is(pg_temp.hub('woman_rg'), 1150.00, 'start: a woman starts at her women RG index - women gap');
-SELECT is(pg_temp.hub('woman_both'), 1450.00, 'start: a strong woman starts at women index - gap, never lower because she played open');
+SELECT is(pg_temp.hub('woman_rg'), 1130.00, 'start: a woman starts at her women RG index - women gap (270 at 1400)');
+SELECT is(pg_temp.hub('woman_both'), 1310.00, 'start: a strong woman starts at women index - gap, never lower because she played open');
 SELECT is(pg_temp.hub('man_level'), 1250.00, 'start: without RG the start level''s RG division value counts');
-SELECT is(pg_temp.hub('woman_level'), 1150.00, 'start: a woman''s start level is lowered by the women gap');
+SELECT is(pg_temp.hub('woman_level'), 1130.00, 'start: a woman''s start level is lowered by the women gap');
 SELECT is(pg_temp.hub('nobody'), 1200.00, 'start: no RG index and no start level = 1200');
 
 -------------------------------------------------------------------------------
@@ -60,10 +60,10 @@ INSERT INTO games.players (player, gender, start_level) VALUES
   (pg_temp.p('vet'), 'm', NULL),
   (pg_temp.p('strong1'), 'm', NULL), (pg_temp.p('strong2'), 'm', NULL),
   (pg_temp.p('weak1'), 'm', NULL), (pg_temp.p('weak2'), 'm', NULL);
--- a2 is a woman at 1400 - 250 = 1150; make everybody in the first match 1200 except her partner to even it out.
-UPDATE games.hub_index SET hub_index = 1250 WHERE player = pg_temp.p('a1');
+-- a2 is a woman at 1400 - 270 = 1130; make everybody in the first match 1200 except her partner to even it out.
+UPDATE games.hub_index SET hub_index = 1270 WHERE player = pg_temp.p('a1');
 
--- Team A (1250 + 1150) / 2 = 1200 vs team B 1200: even; 2:1 is a set share of 2/3.
+-- Team A (1270 + 1130) / 2 = 1200 vs team B 1200: even; 2:1 is a set share of 2/3.
 CREATE TEMP TABLE _m (k text PRIMARY KEY, id uuid) ON COMMIT DROP;
 INSERT INTO _m VALUES ('even21', pg_temp.play('a1', 'a2', 'b1', 'b2', ARRAY[[21,10],[15,21],[21,19]]));
 SELECT is(pg_temp.delta((SELECT id FROM _m WHERE k = 'even21'), 'a1'), 6.67,
@@ -130,10 +130,10 @@ SELECT is(pg_temp.hub('man_rg'), :'rg_before'::numeric + 100, 'RG shift: the Hub
 SELECT is((SELECT round(delta)::int FROM games.elo_history WHERE "user" = pg_temp.p('man_rg') AND kind = 'rg_update'), 100,
   'RG shift: recorded as an rg_update history row');
 
--- A woman's women RG index rising moves her by the same amount.
+-- A woman's women RG index rising moves her by 60 %: the women gap grows with it.
 SELECT pg_temp.hub('woman_both') AS wo_before \gset
 UPDATE games.players SET rg_index = 1900 WHERE player = pg_temp.p('woman_both');
-SELECT is(pg_temp.hub('woman_both'), :'wo_before'::numeric + 200, 'RG shift: a woman moves with her women RG index');
+SELECT is(pg_temp.hub('woman_both'), :'wo_before'::numeric + 120, 'RG shift: a woman moves with her women RG index');
 
 -- A new start source with the same value (start level 1250 -> RG index 1250) still replays.
 INSERT INTO games.players (player, gender, start_level) VALUES (pg_temp.p('flip'), 'm', 'advanced');
@@ -150,7 +150,7 @@ SELECT is(pg_temp.hub('man_level'),
 
 -- A player who never played just gets the new start.
 UPDATE games.players SET start_level = 'basic' WHERE player = pg_temp.p('woman_level');
-SELECT is(pg_temp.hub('woman_level'), 750.00, 'start level change without matches: new start index (1000 - 250)');
+SELECT is(pg_temp.hub('woman_level'), 890.00, 'start level change without matches: new start index (1000 - 110)');
 
 -- The full replay reproduces the incremental result.
 SELECT array_agg(pg_temp.hub(k) ORDER BY k) AS before_replay FROM _p \gset
