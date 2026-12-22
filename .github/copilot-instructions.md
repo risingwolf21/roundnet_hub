@@ -28,8 +28,7 @@ The full and binding rules (tests in every PR incl. Playwright, branch flow, dat
   - Run a single spec: `npx playwright test e2e/playwright/<file>.spec.ts` (starts `yarn start` itself; local stack setup in `CLAUDE.md`).
   - Without Docker: dispatch the "Playwright tests" workflow on the branch (`gh workflow run playwright.yml --ref <branch>`). PR checks do not run Playwright.
 
-- Linting: ESLint is configured via `eslint.config.js` but no npm script. Run manually:
-  - `npx eslint "src/**/*.{ts,tsx}" --ext .ts,.tsx --config eslint.config.js`
+- Linting: `yarn lint` (ESLint errors, CI runs it). Readability rules: "Readable Code" in `CLAUDE.md`.
 
 - Formatting: `yarn format` (Prettier)
 

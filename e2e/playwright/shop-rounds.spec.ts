@@ -100,6 +100,6 @@ test.describe('Shop group orders', () => {
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Liste für Lieferanten (CSV)' }).click();
     const csv = await readFile((await (await download).path())!, 'utf8');
-    expect(csv.replace(/^﻿/, '').split('\r\n')).toEqual(['Artikel;Größe;Flock;Besteller', `${ITEM};M;KARL;${memberName}`, '']);
+    expect(csv.replace(/^\uFEFF/, '').split('\r\n')).toEqual(['Artikel;Größe;Flock;Besteller', `${ITEM};M;KARL;${memberName}`, '']);
   });
 });

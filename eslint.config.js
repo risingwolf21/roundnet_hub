@@ -5,7 +5,18 @@ import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 export default defineConfig([
   {
+    ignores: ["src/components/ui/**", "**/*generated*", "src/generated/**"],
+  },
+  {
     files: ["**/*.ts", "**/*.tsx"],
+    languageOptions: { parser: tseslint.parser },
+    // Today's violations are listed in eslint-suppressions.json; that list may only shrink (CLAUDE.md section 2).
+    rules: { "no-nested-ternary": "error" },
+  },
+  {
+    files: ["**/*.ts", "**/*.tsx"],
+    // Not part of tsconfig.json, so the type-aware rules can't run there.
+    ignores: ["supabase/**", "scripts/**"],
     // Extend recommended rule sets from:
     // 1. ESLint JS's recommended rules
     // 2. TypeScript ESLint recommended rules

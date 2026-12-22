@@ -1,0 +1,252 @@
+{
+  "src/components/AppInformation.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/components/ProfileDialog.tsx": {
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/features/admin/AdminAnalytics.tsx": {
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/features/admin/AdminDashboard.tsx": {
+    "no-nested-ternary": {
+      "count": 6
+    }
+  },
+  "src/features/admin/AdminUserList.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/admin/AuditLogScreen.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/admin/BundesligaAdminScreen.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/admin/PlayerzoneRefreshScreen.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/announcements/AnnouncementList.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/announcements/dialogs/CreateOrUpdateAnnouncementDialog.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/auth/tanstack/useUserGrantsQuery.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/bundesliga/BundesligaTeamPage.tsx": {
+    "no-nested-ternary": {
+      "count": 5
+    }
+  },
+  "src/features/bundesliga/components/EncounterEditor.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/bundesliga/components/PublishLineupCard.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/bundesliga/teamView.ts": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/challenges/ChallengeActivityList.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/challenges/ChallengeInformation.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/challenges/ChallengeList.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/coaching/CoachingPage.tsx": {
+    "no-nested-ternary": {
+      "count": 4
+    }
+  },
+  "src/features/costs/TournamentCostsPage.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/costs/dialogs/AddEditCostDialog.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/drinks/HistoryScreen.tsx": {
+    "no-nested-ternary": {
+      "count": 4
+    }
+  },
+  "src/features/events/EventInformation/EventNoAccess.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/events/EventInformation/index.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/events/EventInformation/tabs/BringItemsTab.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/events/EventList.tsx": {
+    "no-nested-ternary": {
+      "count": 6
+    }
+  },
+  "src/features/events/RecurringEvents.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/events/components/EventItem.tsx": {
+    "no-nested-ternary": {
+      "count": 9
+    }
+  },
+  "src/features/events/dialogs/ConstellationsBoard.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/events/requiredItems.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/games/GameList.tsx": {
+    "no-nested-ternary": {
+      "count": 8
+    }
+  },
+  "src/features/games/MatchInformation.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/games/RankingParts.tsx": {
+    "no-nested-ternary": {
+      "count": 4
+    }
+  },
+  "src/features/games/dialogs/GameHistoryDialog.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/groups/JoinGroupButton.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/homepage/HomePage.tsx": {
+    "no-nested-ternary": {
+      "count": 7
+    }
+  },
+  "src/features/keys/ItemHolderScreen.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/keys/dialogs/KeyHandOverDialog.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/profile/tabs/AccountTab.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/profile/tabs/NotificationsTab.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/push/WebPushKeeper.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/shop/ShopManagePage.tsx": {
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/features/shop/ShopParts.tsx": {
+    "no-nested-ternary": {
+      "count": 5
+    }
+  },
+  "src/features/shop/dialogs/ShopItemDialog.tsx": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/shop/dialogs/ShopRoundDialog.tsx": {
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/features/shop/shopForm.ts": {
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/features/shop/supplierCsv.ts": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/trials/TrialInvitePage.tsx": {
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/repository/EventRepository.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "supabase/functions/fetch-bundesliga/parse.ts": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  }
+}
