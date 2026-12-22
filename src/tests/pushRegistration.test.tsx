@@ -6,7 +6,8 @@ vi.mock('@/lib/queryClient', () => ({ queryClient: { clear: vi.fn() } }));
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
 
 import { signOut } from '@/features/auth/signOut';
-import WebPushKeeper, { PUSH_OPTED_OUT_KEY } from '@/features/push/WebPushKeeper';
+import { PUSH_OPTED_OUT_KEY } from '@/features/push/pushSubscription';
+import WebPushKeeper from '@/features/push/WebPushKeeper';
 import { getDeviceId } from '@/hooks/useDeviceId';
 import { op, supabaseClientMock, supabaseMock } from './helpers/supabaseMock';
 import type { Session } from '@supabase/supabase-js';

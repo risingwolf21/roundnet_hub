@@ -64,16 +64,6 @@
       "count": 1
     }
   },
-  "src/features/profile/tabs/NotificationsTab.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/features/push/WebPushKeeper.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/trials/TrialInvitePage.tsx": {
     "no-nested-ternary": {
       "count": 3

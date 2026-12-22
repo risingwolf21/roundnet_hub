@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { useGrants } from '@/features/auth/GrantsContext';
 import { FormSection } from '@/features/events/dialogs/EventFormParts';
-import { PUSH_OPTED_OUT_KEY } from '@/features/push/WebPushKeeper';
+import { PUSH_OPTED_OUT_KEY } from '@/features/push/pushSubscription';
 import { isInstalled, promptInstall, useCanInstall } from '@/features/pwa/installPrompt';
 import { Feature, Permission } from '@/generated/supabase-types';
 import { useCanSeeRanking } from '@/features/games/rankingAccess';
