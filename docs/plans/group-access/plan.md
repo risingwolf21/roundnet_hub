@@ -10,7 +10,7 @@ A group has exactly one of three kinds of access:
 | **Auf Anfrage** (`request`) | same as above                                                | send a request, a group admin accepts |
 | **Versteckt** (`hidden`)    | members, platform admins                                     | a group admin adds people             |
 
-"See but not join" is left out (Karl, 2026-12-22).
+"See but not join" is left out (Karl, 2026-12-22). Built screens (demo data):
 
 ![Form](form.png) ![List](list.png)
 
@@ -63,8 +63,6 @@ smaller migration, but "hidden, approval off" stays possible and every reader st
 The old columns disappear with the release, so an app that has not updated yet can show errors until it reloads
 (accepted, see CLAUDE.md §10).
 
-## Open question
+## Decided
 
-**Who may hide a group?** Today the app shows "public" only to people with `groups.manage.admin`, but shows the approval
-switch to every group admin. The database lets every group admin change both.
-Recommendation: every group admin may choose all three, which matches the database and keeps the form the same for all.
+Every group admin may choose all three settings, including hidden (Karl, 2026-12-22).
