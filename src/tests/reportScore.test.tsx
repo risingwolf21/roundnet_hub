@@ -54,7 +54,7 @@ const scores = () => form().getAllByRole('spinbutton');
 
 /** The slots in reading order: 0 = team A player 1, 1 = team B player 1, 2 = team A player 2, 3 = team B player 2. */
 const pick = async (slot: number, name: string) => {
-  const slots = [...document.querySelectorAll<HTMLElement>('[role="dialog"] [data-slot="item"]')];
+  const slots = document.querySelectorAll<HTMLElement>('[role="dialog"] [data-slot="item"]');
   await user.click(slots[slot]);
   const search = await screen.findByRole('searchbox');
   await user.type(search, name.slice(0, 5));

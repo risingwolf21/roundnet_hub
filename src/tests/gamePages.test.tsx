@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -252,7 +252,9 @@ describe('the match page', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Spiel löschen' }));
 
-    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Spiel konnte nicht gelöscht werden.'));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Spiel konnte nicht gelöscht werden.'))
+    );
     expect(screen.getByLabelText('2 : 1')).toBeInTheDocument();
   });
 

@@ -77,10 +77,10 @@ export const useMatches = () => {
     queryFn: () => GamesRepository.fetchUserMatches(),
   });
   const newestIds = (query.data ?? [])
-    .flatMap((x) => (x.match_id ? [{ id: x.match_id, createdAt: x.created_at ?? '' }] : []))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .flatMap((match) => (match.match_id ? [{ id: match.match_id, createdAt: match.created_at ?? '' }] : []))
+    .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
     .slice(0, MAX_IN_FILTER_VALUES)
-    .map((x) => x.id);
+    .map((match) => match.id);
   useLiveInvalidate('matches', [{ schema: 'games', table: 'match' }, ...liveSetsOf(newestIds)], [gamesKeys.matches()]);
   return query;
 };
@@ -97,7 +97,7 @@ export const usePlayerRankingEntry = (userId: string, enabled: boolean) =>
   useQuery({
     queryKey: gamesKeys.ranking(),
     queryFn: () => GamesRepository.fetchRanking(),
-    select: (data) => data.find((x) => x.linked_user_id === userId || x.player_id === userId) ?? null,
+    select: (data) => data.find((entry) => entry.linked_user_id === userId || entry.player_id === userId) ?? null,
     enabled: !!userId && enabled,
   });
 
@@ -105,144 +105,84 @@ export const usePlayers = (user: UserWithGroups | null) =>
   useQuery<{ players: (PlayerWithSimpleUser | Player)[]; me: PlayerWithSimpleUser | null }>({
     queryKey: gamesKeys.players(),
     queryFn: async () => {
-      const result = await GamesRepository.fetchAvailablePlayers();
-
-      const me = result.find((x) => 'id' in x && x.id === user?.id);
-
-      return {
-        players: result,
-        me: me && 'id' in me ? (me as PlayerWithSimpleUser) : null,
-      };
+      const players = await GamesRepository.fetchAvailablePlayers();
+      // Guests have no user id.
+      const users = players.filter((player): player is PlayerWithSimpleUser => 'id' in player);
+      return { players, me: users.find((player) => player.id === user?.id) ?? null };
     },
   });
 
+/** Shows a change in the match list right away, and takes it back when saving fails. */
+const changeMatchListEarly = <Variables>(
+  change: (matches: UserMatchesView[], variables: Variables) => UserMatchesView[]
+) => ({
+  onMutate: async (variables: Variables) => {
+    await queryClient.cancelQueries({ queryKey: gamesKeys.matches() });
+    const previousMatches = queryClient.getQueryData<UserMatchesView[]>(gamesKeys.matches());
+    if (previousMatches) queryClient.setQueryData(gamesKeys.matches(), change(previousMatches, variables));
+    return { previousMatches };
+  },
+  onError: (_error: Error, _variables: Variables, context?: { previousMatches?: UserMatchesView[] }) => {
+    if (context?.previousMatches) queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
+  },
+  onSettled: () => {
+    queryClient.invalidateQueries({ queryKey: gamesKeys.matches() });
+  },
+});
+
+/** The scores as the match list has them: "21:15, 18:21". */
+const toSetScores = (sets: { team_a_score: number; team_b_score: number }[]) =>
+  sets.map((set) => `${set.team_a_score}:${set.team_b_score}`).join(', ');
+
+type NewMatch = {
+  sets: { team_a_score: number; team_b_score: number }[];
+  team_a: MatchTeam;
+  team_b: MatchTeam;
+  event?: string;
+  rating_enabled: boolean;
+  is_public: boolean;
+  created_by?: string;
+  playerNamesMapping: { [key: string]: string };
+  spezi_set?: { team_a_score: number; team_b_score: number; set_awarded: boolean } | null;
+};
+
 export const useCreateMatch = () =>
   useMutation({
-    mutationFn: async ({
-      sets,
-      team_a,
-      team_b,
-      event,
-      rating_enabled,
-      is_public,
-      created_by,
-      playerNamesMapping,
-      spezi_set,
-    }: {
-      sets: { team_a_score: number; team_b_score: number }[];
-      team_a: MatchTeam;
-      team_b: MatchTeam;
-      event?: string;
-      rating_enabled: boolean;
-      is_public: boolean;
-      created_by?: string;
-      playerNamesMapping: { [key: string]: string };
-      spezi_set?: { team_a_score: number; team_b_score: number; set_awarded: boolean } | null;
-    }) => {
-      const result = await GamesRepository.createMatchWithSets({
-        sets,
-        team_a,
-        team_b,
-        event,
-        rated: rating_enabled,
-        is_public,
-        created_by,
-        player_names: playerNamesMapping,
+    mutationFn: async ({ rating_enabled, playerNamesMapping, spezi_set = null, ...match }: NewMatch) => {
+      const result = await GamesRepository.reportScores({
+        ...match,
         spezi_set,
+        rated: rating_enabled,
+        player_names: playerNamesMapping,
       });
       return result.data;
     },
-    onMutate: async ({ sets, team_a, team_b }) => {
-      await queryClient.cancelQueries({ queryKey: gamesKeys.matches() });
-
-      const previousMatches = queryClient.getQueryData<UserMatchesView[]>(gamesKeys.matches());
-
-      if (previousMatches) {
-        const newMatches = [
-          ...previousMatches,
-          {
-            team_a_name: team_a.name,
-            team_b_name: team_b.name,
-            set_results: sets.map((x) => x.team_a_score + ':' + x.team_b_score).join(', '),
-            created_at: formatDateToDatabase(new Date()),
-          },
-        ] as UserMatchesView[];
-        queryClient.setQueryData<UserMatchesView[]>(gamesKeys.matches(), newMatches);
-      }
-
-      return { previousMatches };
-    },
-    onError: (_error, _variables, context) => {
-      if (context?.previousMatches) {
-        queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
-      }
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: gamesKeys.matches() });
-    },
+    ...changeMatchListEarly((matches, { sets, team_a, team_b, rating_enabled, is_public }: NewMatch) => [
+      ...matches,
+      {
+        team_a_name: team_a.name,
+        team_b_name: team_b.name,
+        set_scores: toSetScores(sets),
+        rated: rating_enabled,
+        is_public,
+        created_at: formatDateToDatabase(new Date()),
+      } as UserMatchesView,
+    ]),
   });
 
 export const useUpsertSetsToMatch = (matchId: string) =>
   useMutation({
-    mutationFn: async ({ sets }: { sets: GamesTable<'sets'>[] }) => {
-      return GamesRepository.upsertSetsToMatch(matchId, sets);
-    },
-    onMutate: async ({ sets }) => {
-      await queryClient.cancelQueries({ queryKey: gamesKeys.matches() });
-
-      const previousMatches = queryClient.getQueryData<UserMatchesView[]>(gamesKeys.matches());
-
-      if (previousMatches) {
-        const newMatches = previousMatches.map((x) => {
-          if (x.match_id === matchId) {
-            return {
-              ...x,
-              set_scores: sets.map((x) => x.team_a_score + ':' + x.team_b_score).join(', '),
-            };
-          }
-          return x;
-        });
-        queryClient.setQueryData<UserMatchesView[]>(gamesKeys.matches(), newMatches);
-      }
-
-      return { previousMatches };
-    },
-    onError: (_error, _variables, context) => {
-      if (context?.previousMatches) {
-        queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
-      }
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: gamesKeys.matches() });
-    },
+    mutationFn: ({ sets }: { sets: GamesTable<'sets'>[] }) => GamesRepository.upsertSetsToMatch(matchId, sets),
+    ...changeMatchListEarly((matches, { sets }: { sets: GamesTable<'sets'>[] }) =>
+      matches.map((match) => (match.match_id === matchId ? { ...match, set_scores: toSetScores(sets) } : match))
+    ),
   });
 
 export const useDeleteMatch = (matchId?: string) =>
   useMutation({
     mutationFn: async () => {
-      if (!matchId) {
-        throw new Error('Match not found');
-      }
+      if (!matchId) throw new Error('Match not found');
       return GamesRepository.deleteMatch(matchId);
     },
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: gamesKeys.matches() });
-
-      const previousMatches = queryClient.getQueryData<UserMatchesView[]>(gamesKeys.matches());
-
-      if (previousMatches) {
-        const newMatches = previousMatches.filter((x) => x.match_id !== matchId);
-        queryClient.setQueryData<UserMatchesView[]>(gamesKeys.matches(), newMatches);
-      }
-
-      return { previousMatches };
-    },
-    onError: (_error, _variables, context) => {
-      if (context?.previousMatches) {
-        queryClient.setQueryData(gamesKeys.matches(), context.previousMatches);
-      }
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: gamesKeys.matches() });
-    },
+    ...changeMatchListEarly<void>((matches) => matches.filter((match) => match.match_id !== matchId)),
   });
