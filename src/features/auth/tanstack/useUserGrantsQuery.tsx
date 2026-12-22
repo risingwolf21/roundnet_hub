@@ -22,8 +22,10 @@ export function useUserGrantsQuery(userId: string | undefined | null) {
     !!userId
   );
 
-  const toArray = (v?: Permission | Permission[] | Feature | Feature[]) =>
-    v == null ? [] : Array.isArray(v) ? v : [v];
+  const toArray = (need?: Permission | Permission[] | Feature | Feature[]) => {
+    if (need == null) return [];
+    return Array.isArray(need) ? need : [need];
+  };
   const ensureArray = (list: any): string[] => (Array.isArray(list) ? list : []);
 
   const check = (need: string[], list: any, mode: Mode) => {
@@ -31,7 +33,9 @@ export function useUserGrantsQuery(userId: string | undefined | null) {
 
     if (need.length === 0) return true;
 
-    return mode === 'any' ? need.some((k) => safeList.includes(k)) : need.every((k) => safeList.includes(k));
+    return mode === 'any'
+      ? need.some((right) => safeList.includes(right))
+      : need.every((right) => safeList.includes(right));
   };
 
   const has = useMemo(() => {

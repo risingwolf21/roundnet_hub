@@ -1,4 +1,4 @@
-import { ListError, ListSectionHeader, ListSkeleton, sideBar } from '@/components/list/ListParts';
+import { ListError, ListSectionHeader, ListSkeleton, sideBar, SideBarTone } from '@/components/list/ListParts';
 import { PullToRefresh } from '@/components/PullToRefresh';
 import { AppBar } from '@/components/ui/appbar';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,11 @@ import { useGrants } from '../auth/GrantsContext';
 import { GroupTags } from './AnnouncementParts';
 import { CreateOrUpdateAnnouncementDialog } from './dialogs/CreateOrUpdateAnnouncementDialog';
 
+const barTone = (announcement: Announcement): SideBarTone => {
+  if (announcement.is_pinned) return 'primary';
+  return announcement.is_new ? 'info' : 'neutral';
+};
+
 const AnnouncementRow = ({
   announcement,
   thumbnail,
@@ -34,10 +39,7 @@ const AnnouncementRow = ({
     <Item
       variant="outline"
       aria-current={selected || undefined}
-      className={cn(
-        sideBar(announcement.is_pinned ? 'primary' : announcement.is_new ? 'info' : 'neutral'),
-        selected && 'bg-primary/5 ring-1 ring-primary/40'
-      )}
+      className={cn(sideBar(barTone(announcement)), selected && 'bg-primary/5 ring-1 ring-primary/40')}
       onClick={onClick}
     >
       <ItemContent>
@@ -80,9 +82,9 @@ const AnnouncementListPage = ({ selectedId }: { selectedId?: string }) => {
   const { data: announcements = [], error, isLoading, refetch } = useAnnouncements();
   const { data: thumbnails } = useAnnouncementThumbnails();
 
-  const pinned = announcements.filter((x) => x.is_pinned);
-  const fresh = announcements.filter((x) => !x.is_pinned && x.is_new);
-  const rest = announcements.filter((x) => !x.is_pinned && !x.is_new);
+  const pinned = announcements.filter((announcement) => announcement.is_pinned);
+  const fresh = announcements.filter((announcement) => !announcement.is_pinned && announcement.is_new);
+  const rest = announcements.filter((announcement) => !announcement.is_pinned && !announcement.is_new);
 
   const create = async () => {
     const id = await dialogs.open(CreateOrUpdateAnnouncementDialog, {});
@@ -93,13 +95,13 @@ const AnnouncementListPage = ({ selectedId }: { selectedId?: string }) => {
     list.length > 0 && (
       <section className="flex flex-col gap-2">
         <ListSectionHeader icon={icon} title={title} count={list.length} />
-        {list.map((x) => (
+        {list.map((announcement) => (
           <AnnouncementRow
-            key={x.id}
-            announcement={x}
-            thumbnail={thumbnails?.[x.id]}
-            selected={x.id === selectedId}
-            onClick={() => navigate(`/announcements/${x.id}`)}
+            key={announcement.id}
+            announcement={announcement}
+            thumbnail={thumbnails?.[announcement.id]}
+            selected={announcement.id === selectedId}
+            onClick={() => navigate(`/announcements/${announcement.id}`)}
           />
         ))}
       </section>
