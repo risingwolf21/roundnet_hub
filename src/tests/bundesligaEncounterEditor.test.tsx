@@ -6,11 +6,19 @@ import { validateEncounter, toPlayerMap } from '@/features/bundesliga/lineup';
 import { emptyLineup, type Lineup, type Player } from '@/features/bundesliga/types';
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string, o?: Record<string, unknown>) => (o ? `${key} ${JSON.stringify(o)}` : key) }),
+  useTranslation: () => ({
+    t: (key: string, o?: Record<string, unknown>) => (o ? `${key} ${JSON.stringify(o)}` : key),
+  }),
 }));
 vi.mock('i18next', () => ({ t: (key: string) => key }));
 
-const P = (id: string, gender: Player['gender'], rgIndex: number): Player => ({ id, name: id, gender, rgIndex, teamId: 'own' });
+const P = (id: string, gender: Player['gender'], rgIndex: number): Player => ({
+  id,
+  name: id,
+  gender,
+  rgIndex,
+  teamId: 'own',
+});
 const mine = [P('m1', 'male', 1200), P('m2', 'male', 1100), P('m3', 'male', 1000), P('m4', 'male', 900)];
 
 const renderEditor = (lineup: Lineup, onChange = vi.fn()) => {

@@ -139,7 +139,10 @@ async function invokeEdge<T>(body: Record<string, unknown>): Promise<T> {
   if (error) {
     // Show the function's own message ("Keine Berechtigung …") instead of "non-2xx status code".
     const context = (error as { context?: Response }).context;
-    const message = await context?.json?.().then((b: { error?: string }) => b?.error).catch(() => undefined);
+    const message = await context
+      ?.json?.()
+      .then((b: { error?: string }) => b?.error)
+      .catch(() => undefined);
     throw new Error(message ?? error.message);
   }
   return data as T;
@@ -160,7 +163,10 @@ export const BundesligaRepository = {
   },
 
   /** The teams (league + team id) whose roster lists this playerzone player. */
-  async fetchTeamsOfPlayer(pzPlayerId: string, leagueIds: number[]): Promise<{ league_id: number; pz_team_id: string }[]> {
+  async fetchTeamsOfPlayer(
+    pzPlayerId: string,
+    leagueIds: number[]
+  ): Promise<{ league_id: number; pz_team_id: string }[]> {
     if (leagueIds.length === 0) return [];
     const { data, error } = await db
       .from('team_players')
@@ -179,10 +185,16 @@ export const BundesligaRepository = {
     };
     const [teams, standings, matchdays, groups, encounters, games] = await Promise.all([
       rows<BundesligaTeam>('teams', 'pz_team_id, pz_team_version_id, name, logo_url, rgx_total'),
-      rows<BundesligaStanding>('standings', 'pz_team_id, position, wins, draws, losses, sets_for, sets_against, points_for, points_against'),
+      rows<BundesligaStanding>(
+        'standings',
+        'pz_team_id, position, wins, draws, losses, sets_for, sets_against, points_for, points_against'
+      ),
       rows<BundesligaMatchday>('matchdays', 'pz_matchday_id, number'),
       rows<BundesligaGroup>('md_groups', 'pz_group_id, pz_matchday_id, name, play_date, city'),
-      rows<BundesligaEncounter>('encounters', 'pz_game_id, pz_group_id, team1_id, team2_id, boards1, boards2, sets1, sets2, winner'),
+      rows<BundesligaEncounter>(
+        'encounters',
+        'pz_game_id, pz_group_id, team1_id, team2_id, boards1, boards2, sets1, sets2, winner'
+      ),
       rows<BundesligaGame>(
         'games',
         'pz_game_id, pz_encounter_id, sort, discipline, pair1_name, pair2_name, pair1_players, pair2_players, sets, winner'
@@ -228,7 +240,12 @@ export const BundesligaRepository = {
   },
 
   /** Captain: publish the lineups of a match day for the team; returns when it was published. */
-  async publishLineup(leagueId: number, groupId: string, teamId: string, lineups: Record<string, Lineup>): Promise<string> {
+  async publishLineup(
+    leagueId: number,
+    groupId: string,
+    teamId: string,
+    lineups: Record<string, Lineup>
+  ): Promise<string> {
     const { data, error } = await db.rpc('publish_lineup', {
       p_league_id: leagueId,
       p_group_id: groupId,
@@ -241,7 +258,10 @@ export const BundesligaRepository = {
 
   /** Admin: make a playerzone tournament the active season (its leagues are found automatically). */
   setSeason(link: string) {
-    return invokeEdge<{ season: { id: number; name: string | null }; leagues: { id: number; name: string }[] }>({ action: 'season', link });
+    return invokeEdge<{ season: { id: number; name: string | null }; leagues: { id: number; name: string }[] }>({
+      action: 'season',
+      link,
+    });
   },
 
   /** Admin: the active season's leagues (found from playerzone the first time). */

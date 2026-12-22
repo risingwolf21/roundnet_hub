@@ -44,7 +44,9 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 beforeEach(() => {
-  testQueryClient.current = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } } });
+  testQueryClient.current = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } },
+  });
   testQueryClient.current.setQueryData(trialKeys.status('group-1'), status);
   repo.updateAttendance.mockReset();
 });

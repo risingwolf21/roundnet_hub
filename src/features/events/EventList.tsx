@@ -65,7 +65,11 @@ const EventScreen = ({ selectedEventId }: { selectedEventId?: string }) => {
   // "Today" / "Tomorrow" in the user's language, then the full date, e.g. "Today · Thursday, 5 June".
   const dayTitle = (key: string) => {
     const day = parseISO(key);
-    const full = new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'long', day: 'numeric', month: 'long' }).format(day);
+    const full = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }).format(day);
     const offset = differenceInCalendarDays(day, today);
     if (Math.abs(offset) > 1) return full;
     const relative = new Intl.RelativeTimeFormat(i18n.resolvedLanguage, { numeric: 'auto' }).format(offset, 'day');
@@ -75,25 +79,35 @@ const EventScreen = ({ selectedEventId }: { selectedEventId?: string }) => {
   return (
     <div>
       <AppBar
-        className='!border-b !shadow-sm'
+        className="!border-b !shadow-sm"
         title={t('events.list.title')}
         user={user}
         actions={
           <>
-            <Has perm={"event.edit"}>
-              <Button variant={"ghost"} size={"icon-lg"} aria-label={t('events.list.create')} onClick={() => dialogs.open(CreateOrUpdateEventDialog, { option: 'InsertEvent' })}>
+            <Has perm={'event.edit'}>
+              <Button
+                variant={'ghost'}
+                size={'icon-lg'}
+                aria-label={t('events.list.create')}
+                onClick={() => dialogs.open(CreateOrUpdateEventDialog, { option: 'InsertEvent' })}
+              >
                 <Plus />
               </Button>
             </Has>
-            <Has perm={"event.edit"}>
-              <Button variant={"ghost"} size={"icon-lg"} aria-label={t('events.list.recurring')} onClick={() => navigate("/training/recurringEvents")}>
+            <Has perm={'event.edit'}>
+              <Button
+                variant={'ghost'}
+                size={'icon-lg'}
+                aria-label={t('events.list.recurring')}
+                onClick={() => navigate('/training/recurringEvents')}
+              >
                 <CalendarSync />
               </Button>
             </Has>
           </>
         }
       />
-      <main className='flex-1 size-full pb-safe-bottom'>
+      <main className="flex-1 size-full pb-safe-bottom">
         <div className="mx-auto max-w-5xl px-4 pt-3">
           <SegmentedControl<EventView>
             ariaLabel={t('events.list.title')}
@@ -127,7 +141,11 @@ const EventScreen = ({ selectedEventId }: { selectedEventId?: string }) => {
                     {view === 'open' ? <CalendarCheck /> : view === 'other' ? <CalendarSearch /> : <CalendarX />}
                   </EmptyMedia>
                   <EmptyTitle>
-                    {view === 'open' ? t('events.list.allAnswered') : view === 'other' ? t('events.list.emptyOther') : t('events.list.empty')}
+                    {view === 'open'
+                      ? t('events.list.allAnswered')
+                      : view === 'other'
+                        ? t('events.list.emptyOther')
+                        : t('events.list.empty')}
                   </EmptyTitle>
                   <EmptyDescription>
                     {view === 'open'
@@ -161,7 +179,10 @@ const EventScreen = ({ selectedEventId }: { selectedEventId?: string }) => {
                   <TableBody>
                     {eventsByDay.map(([key, value]: [string, EventsUserView[]]) => [
                       <TableRow key={key} className="bg-muted/20 hover:bg-muted/20">
-                        <TableCell colSpan={5} className="pl-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        <TableCell
+                          colSpan={5}
+                          className="pl-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                        >
                           {dayTitle(key)} · {value.length}
                         </TableCell>
                       </TableRow>,
@@ -171,7 +192,11 @@ const EventScreen = ({ selectedEventId }: { selectedEventId?: string }) => {
                           event={event}
                           readOnly={view === 'other'}
                           selected={event.id === selectedEventId}
-                          attendanceUpdating={updateAttendance.isPending && !updateAttendance.isPaused && updateAttendance.context?.event.id === event.id}
+                          attendanceUpdating={
+                            updateAttendance.isPending &&
+                            !updateAttendance.isPaused &&
+                            updateAttendance.context?.event.id === event.id
+                          }
                           attendEvent={() => {
                             updateAttendance.mutate({ event, user, newState: 'Attending' });
                             sendMetricsToSentry('event_attend_from_list', 1);
@@ -189,29 +214,36 @@ const EventScreen = ({ selectedEventId }: { selectedEventId?: string }) => {
               </div>
             )}
 
-            {!isLoading && !error && !isWide && eventsByDay.map(([key, value]: [string, EventsUserView[]]) => (
-              <section key={key} className="flex w-full flex-col gap-2">
-                <ListSectionHeader title={dayTitle(key)} count={value.length} />
-                {value.map((event) => (
-                  <EventItem
-                    key={event.id}
-                    event={event}
-                    readOnly={view === 'other'}
-                    selected={event.id === selectedEventId}
-                    attendanceUpdating={updateAttendance.isPending && !updateAttendance.isPaused && updateAttendance.context?.event.id === event.id}
-                    attendEvent={() => {
-                      updateAttendance.mutate({ event, user, newState: 'Attending' });
-                      sendMetricsToSentry('event_attend_from_list', 1);
-                    }}
-                    declineEvent={() => {
-                      updateAttendance.mutate({ event, user, newState: 'Declined' });
-                      sendMetricsToSentry('event_decline_from_list', 1);
-                    }}
-                    onClick={() => navigate('/training/event/' + event.id)}
-                  />
-                ))}
-              </section>
-            ))}
+            {!isLoading &&
+              !error &&
+              !isWide &&
+              eventsByDay.map(([key, value]: [string, EventsUserView[]]) => (
+                <section key={key} className="flex w-full flex-col gap-2">
+                  <ListSectionHeader title={dayTitle(key)} count={value.length} />
+                  {value.map((event) => (
+                    <EventItem
+                      key={event.id}
+                      event={event}
+                      readOnly={view === 'other'}
+                      selected={event.id === selectedEventId}
+                      attendanceUpdating={
+                        updateAttendance.isPending &&
+                        !updateAttendance.isPaused &&
+                        updateAttendance.context?.event.id === event.id
+                      }
+                      attendEvent={() => {
+                        updateAttendance.mutate({ event, user, newState: 'Attending' });
+                        sendMetricsToSentry('event_attend_from_list', 1);
+                      }}
+                      declineEvent={() => {
+                        updateAttendance.mutate({ event, user, newState: 'Declined' });
+                        sendMetricsToSentry('event_decline_from_list', 1);
+                      }}
+                      onClick={() => navigate('/training/event/' + event.id)}
+                    />
+                  ))}
+                </section>
+              ))}
           </div>
         </PullToRefresh>
       </main>

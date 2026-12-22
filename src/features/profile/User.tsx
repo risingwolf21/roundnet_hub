@@ -1,29 +1,39 @@
-import { SplitView } from "@/components/layout/SplitView";
-import { AppBar } from "@/components/ui/appbar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { AVAILABLE_FEATURES } from "@/contexts/FeatureToggleContext";
-import { Feature } from "@/generated/supabase-types";
-import { useIsWide } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
-import { useUserAttendanceInMonth } from "@/tanstack/events";
-import { usePlayer } from "@/tanstack/player_data";
-import { getInitials } from "@/utils";
-import { Bell, CalendarIcon, ChevronRight, FlaskConical, LogOut, PanelBottom, RectangleEllipsis, User as UserIcon, Volleyball } from "lucide-react";
-import { getMonth } from "date-fns";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Link, Navigate, useParams } from "react-router";
-import { useGrants } from "../auth/GrantsContext";
-import { AccountTab } from "./tabs/AccountTab";
-import { CalendarTab } from "./tabs/CalendarTab";
-import { ChangePasswordTab } from "./tabs/ChangePasswordTab";
-import { isPushActiveOnThisDevice, NotificationsTab } from "./tabs/NotificationsTab";
-import { PlayerzoneTab } from "./tabs/PlayerzoneTab";
-import { TabBarTab } from "./tabs/TabBarTab";
-import { TestLabTab } from "./tabs/TestLabTab";
-import { useTabBar } from "@/components/layout/useTabBar";
+import { SplitView } from '@/components/layout/SplitView';
+import { AppBar } from '@/components/ui/appbar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { AVAILABLE_FEATURES } from '@/contexts/FeatureToggleContext';
+import { Feature } from '@/generated/supabase-types';
+import { useIsWide } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
+import { useUserAttendanceInMonth } from '@/tanstack/events';
+import { usePlayer } from '@/tanstack/player_data';
+import { getInitials } from '@/utils';
+import {
+  Bell,
+  CalendarIcon,
+  ChevronRight,
+  FlaskConical,
+  LogOut,
+  PanelBottom,
+  RectangleEllipsis,
+  User as UserIcon,
+  Volleyball,
+} from 'lucide-react';
+import { getMonth } from 'date-fns';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, Navigate, useParams } from 'react-router';
+import { useGrants } from '../auth/GrantsContext';
+import { AccountTab } from './tabs/AccountTab';
+import { CalendarTab } from './tabs/CalendarTab';
+import { ChangePasswordTab } from './tabs/ChangePasswordTab';
+import { isPushActiveOnThisDevice, NotificationsTab } from './tabs/NotificationsTab';
+import { PlayerzoneTab } from './tabs/PlayerzoneTab';
+import { TabBarTab } from './tabs/TabBarTab';
+import { TestLabTab } from './tabs/TestLabTab';
+import { useTabBar } from '@/components/layout/useTabBar';
 
 export type SectionItem = {
   title: string;
@@ -38,42 +48,42 @@ export type SectionItem = {
 // The keys are the URL of each section: /user/<key>.
 const sections = {
   notifications: {
-    title: "navigation.notifications",
-    description: "profile.sections.notifications",
+    title: 'navigation.notifications',
+    description: 'profile.sections.notifications',
     icon: <Bell />,
     disabled: false,
   },
   calendar: {
-    title: "profile.calendar.title",
-    description: "profile.sections.calendar",
+    title: 'profile.calendar.title',
+    description: 'profile.sections.calendar',
     icon: <CalendarIcon />,
     disabled: false,
-    feat: "events",
+    feat: 'events',
   },
-  "tab-bar": {
-    title: "profile.tabBar.title",
+  'tab-bar': {
+    title: 'profile.tabBar.title',
     icon: <PanelBottom />,
     disabled: false,
   },
   playerzone: {
-    title: "profile.tabs.playerzone",
+    title: 'profile.tabs.playerzone',
     icon: <Volleyball />,
     disabled: false,
   },
   account: {
-    title: "profile.tabs.account",
-    description: "profile.sections.account",
+    title: 'profile.tabs.account',
+    description: 'profile.sections.account',
     icon: <UserIcon />,
     disabled: false,
   },
   password: {
-    title: "profile.password.title",
+    title: 'profile.password.title',
     icon: <RectangleEllipsis />,
     disabled: false,
   },
   testlab: {
-    title: "profile.tabs.testlab",
-    description: "profile.sections.testlab",
+    title: 'profile.tabs.testlab',
+    description: 'profile.sections.testlab',
     icon: <FlaskConical />,
     disabled: AVAILABLE_FEATURES.length < 1,
   },
@@ -89,18 +99,41 @@ const SECTION_GROUPS: SectionKey[][] = [
 
 const MAX_GROUP_CHIPS = 3;
 
-const SectionRow = ({ to, icon, title, description, descriptionError, badge, active }: { to: string; icon: React.ReactNode; title: string; description?: string; descriptionError?: boolean; badge?: React.ReactNode; active?: boolean }) => (
+const SectionRow = ({
+  to,
+  icon,
+  title,
+  description,
+  descriptionError,
+  badge,
+  active,
+}: {
+  to: string;
+  icon: React.ReactNode;
+  title: string;
+  description?: string;
+  descriptionError?: boolean;
+  badge?: React.ReactNode;
+  active?: boolean;
+}) => (
   <Link
     to={to}
     aria-current={active ? 'page' : undefined}
-    className={cn("flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 active:bg-muted", active && "bg-primary/5")}
+    className={cn(
+      'flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 active:bg-muted',
+      active && 'bg-primary/5'
+    )}
   >
     <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4">
       {icon}
     </span>
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="text-sm font-medium">{title}</span>
-      {description && <span className={cn("truncate text-xs", descriptionError ? "text-destructive" : "text-muted-foreground")}>{description}</span>}
+      {description && (
+        <span className={cn('truncate text-xs', descriptionError ? 'text-destructive' : 'text-muted-foreground')}>
+          {description}
+        </span>
+      )}
     </span>
     {badge}
     <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -145,8 +178,8 @@ const User = () => {
 
   const sectionPage = openKey && (
     <div>
-      <AppBar title={t(sections[openKey].title)} primaryAction={isWide ? null : "back"} navigateBackPath="/user" />
-      <main className='flex-1 size-full pb-safe-bottom'>
+      <AppBar title={t(sections[openKey].title)} primaryAction={isWide ? null : 'back'} navigateBackPath="/user" />
+      <main className="flex-1 size-full pb-safe-bottom">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
           {openKey === 'account' && <AccountTab user={user} />}
           {openKey === 'password' && <ChangePasswordTab />}
@@ -164,9 +197,16 @@ const User = () => {
   const describe = (key: SectionKey) => {
     if (key === 'playerzone') {
       if (player_data?.rg_id && player_data.rg_fetch_error) {
-        return t(player_data.rg_fetch_error === 'invalid_rg_id' || player_data.rg_fetch_error === 'not_found' ? 'profile.sections.rgIdNotFound' : 'profile.sections.rgDataUnreadable', { rgId: player_data.rg_id });
+        return t(
+          player_data.rg_fetch_error === 'invalid_rg_id' || player_data.rg_fetch_error === 'not_found'
+            ? 'profile.sections.rgIdNotFound'
+            : 'profile.sections.rgDataUnreadable',
+          { rgId: player_data.rg_id }
+        );
       }
-      return player_data?.rg_id ? t('profile.sections.rgId', { rgId: player_data.rg_id }) : t('profile.sections.playerzoneNotLinked');
+      return player_data?.rg_id
+        ? t('profile.sections.rgId', { rgId: player_data.rg_id })
+        : t('profile.sections.playerzoneNotLinked');
     }
     if (key === 'tab-bar') {
       return tabBar.slots.flatMap((slot) => (slot ? [tabBar.pages.get(slot)!.label] : [])).join(' · ');
@@ -178,7 +218,7 @@ const User = () => {
   const overview = (
     <div>
       <AppBar title={t('profile.title')} />
-      <main className='flex-1 size-full pb-safe-bottom'>
+      <main className="flex-1 size-full pb-safe-bottom">
         <div className="flex flex-col gap-4 p-4">
           <section className="flex items-center gap-4 rounded-xl border bg-card p-4">
             <Avatar className="size-16 shrink-0">
@@ -208,24 +248,26 @@ const User = () => {
             </div>
           </section>
 
-          {SECTION_GROUPS.map((keys) => keys.filter(isVisible)).filter((keys) => keys.length > 0).map((keys) => (
-            <nav key={keys[0]} className="flex flex-col divide-y overflow-hidden rounded-xl border bg-card">
-              {keys.map((key) => (
-                <SectionRow
-                  key={key}
-                  to={`/user/${key}`}
-                  icon={sections[key].icon}
-                  title={t(sections[key].title)}
-                  description={describe(key)}
-                  descriptionError={key === 'playerzone' && !!player_data?.rg_id && !!player_data.rg_fetch_error}
-                  badge={key === 'notifications' ? <PushBadge /> : undefined}
-                  active={isWide && key === openKey}
-                />
-              ))}
-            </nav>
-          ))}
+          {SECTION_GROUPS.map((keys) => keys.filter(isVisible))
+            .filter((keys) => keys.length > 0)
+            .map((keys) => (
+              <nav key={keys[0]} className="flex flex-col divide-y overflow-hidden rounded-xl border bg-card">
+                {keys.map((key) => (
+                  <SectionRow
+                    key={key}
+                    to={`/user/${key}`}
+                    icon={sections[key].icon}
+                    title={t(sections[key].title)}
+                    description={describe(key)}
+                    descriptionError={key === 'playerzone' && !!player_data?.rg_id && !!player_data.rg_fetch_error}
+                    badge={key === 'notifications' ? <PushBadge /> : undefined}
+                    active={isWide && key === openKey}
+                  />
+                ))}
+              </nav>
+            ))}
 
-          <Button variant="outline" className='max-sm:w-full sm:self-start' onClick={signOut}>
+          <Button variant="outline" className="max-sm:w-full sm:self-start" onClick={signOut}>
             <LogOut />
             {t('profile.account.logout')}
           </Button>

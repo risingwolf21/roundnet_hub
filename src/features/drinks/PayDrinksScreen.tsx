@@ -98,7 +98,9 @@ const PayDrinksScreen = () => {
           <AlertDescription>{t('drinks.pay.qrHint')}</AlertDescription>
         </Alert>
         <div className="mt-4 flex flex-row justify-center">
-          <QRCode value={`BCD\n002\n1\nINST\n${info.bic}\n${info.recipient}\n${info.iban}\n${amountLine}\n\n\n${reference}`} />
+          <QRCode
+            value={`BCD\n002\n1\nINST\n${info.bic}\n${info.recipient}\n${info.iban}\n${amountLine}\n\n\n${reference}`}
+          />
         </div>
       </div>
     );
@@ -143,7 +145,9 @@ const PayDrinksScreen = () => {
                       <Wallet className="size-6 text-warning" />
                       <div className="text-sm text-muted-foreground">{t('drinks.pay.amountDue')}</div>
                       <div className="text-4xl font-bold tabular-nums">{formatCurrency(amountToPay)}</div>
-                      <div className="text-xs text-muted-foreground">{t('drinks.pay.itemCount', { count: itemCount })}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {t('drinks.pay.itemCount', { count: itemCount })}
+                      </div>
                     </>
                   ) : (
                     <>
@@ -168,9 +172,21 @@ const PayDrinksScreen = () => {
                     {PAYMENT_INFO?.type === 'bank_transfer' && (
                       <>
                         <div className="flex flex-col divide-y">
-                          <CopyRow label={t('drinks.pay.recipient')} value={PAYMENT_INFO.recipient} copiedMessage={t('drinks.pay.recipientCopied')} />
-                          <CopyRow label={t('drinks.pay.iban')} value={PAYMENT_INFO.iban} copiedMessage={t('drinks.pay.ibanCopied')} />
-                          <CopyRow label={t('drinks.pay.bic')} value={PAYMENT_INFO.bic} copiedMessage={t('drinks.pay.bicCopied')} />
+                          <CopyRow
+                            label={t('drinks.pay.recipient')}
+                            value={PAYMENT_INFO.recipient}
+                            copiedMessage={t('drinks.pay.recipientCopied')}
+                          />
+                          <CopyRow
+                            label={t('drinks.pay.iban')}
+                            value={PAYMENT_INFO.iban}
+                            copiedMessage={t('drinks.pay.ibanCopied')}
+                          />
+                          <CopyRow
+                            label={t('drinks.pay.bic')}
+                            value={PAYMENT_INFO.bic}
+                            copiedMessage={t('drinks.pay.bicCopied')}
+                          />
                         </div>
                         <Button className="w-full" onClick={() => showQr(PAYMENT_INFO)}>
                           <QrCode className="size-4" />

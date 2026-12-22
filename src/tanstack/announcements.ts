@@ -1,7 +1,13 @@
 import { useGrants } from '@/features/auth/GrantsContext';
 import { queryClient } from '@/lib/queryClient';
 import { compressImage } from '@/features/announcements/imageResize';
-import { Announcement, AnnouncementComment, AnnouncementDraft, AnnouncementImage, AnnouncementRepository } from '@/repository/AnnouncementRepository';
+import {
+  Announcement,
+  AnnouncementComment,
+  AnnouncementDraft,
+  AnnouncementImage,
+  AnnouncementRepository,
+} from '@/repository/AnnouncementRepository';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const announcementKeys = {
@@ -82,7 +88,9 @@ export const useCreateAnnouncement = () =>
     /** The app picks the id, so the images can be uploaded into its folder before it is sent. */
     mutationFn: async ({ files = [], ...draft }: AnnouncementDraft & { files?: Blob[] }) => {
       const id = crypto.randomUUID();
-      const paths = await Promise.all(files.map(async (file) => AnnouncementRepository.uploadImage(id, await compressImage(file))));
+      const paths = await Promise.all(
+        files.map(async (file) => AnnouncementRepository.uploadImage(id, await compressImage(file)))
+      );
       try {
         return await AnnouncementRepository.create(draft, id, paths);
       } catch (error) {
@@ -95,18 +103,34 @@ export const useCreateAnnouncement = () =>
 
 export const useUpdateAnnouncement = () =>
   useMutation({
-    mutationFn: ({ id, draft }: { id: string; draft: Omit<AnnouncementDraft, 'groups'> }) => AnnouncementRepository.update(id, draft),
+    mutationFn: ({ id, draft }: { id: string; draft: Omit<AnnouncementDraft, 'groups'> }) =>
+      AnnouncementRepository.update(id, draft),
     onSuccess: invalidateAll,
   });
 
 /** Removes images and adds new ones (into free positions) while editing. */
 export const useSaveAnnouncementImages = () =>
   useMutation({
-    mutationFn: async ({ id, kept, removed, added }: { id: string; kept: AnnouncementImage[]; removed: AnnouncementImage[]; added: Blob[] }) => {
+    mutationFn: async ({
+      id,
+      kept,
+      removed,
+      added,
+    }: {
+      id: string;
+      kept: AnnouncementImage[];
+      removed: AnnouncementImage[];
+      added: Blob[];
+    }) => {
       await AnnouncementRepository.deleteImages(removed);
       const free = [0, 1, 2, 3].filter((p) => !kept.some((x) => x.position === p));
-      const paths = await Promise.all(added.map(async (file) => AnnouncementRepository.uploadImage(id, await compressImage(file))));
-      await AnnouncementRepository.addImages(id, paths.map((path, i) => ({ path, position: free[i] })));
+      const paths = await Promise.all(
+        added.map(async (file) => AnnouncementRepository.uploadImage(id, await compressImage(file)))
+      );
+      await AnnouncementRepository.addImages(
+        id,
+        paths.map((path, i) => ({ path, position: free[i] }))
+      );
     },
     onSuccess: invalidateAll,
   });
@@ -140,7 +164,8 @@ export const useAnnouncementReactions = (id: string) =>
 export const useReactToAnnouncement = (id: string) => {
   const { user } = useGrants();
   return useMutation({
-    mutationFn: ({ emoji, current }: { emoji: string; current: string | null }) => AnnouncementRepository.react(id, user.id, emoji, current),
+    mutationFn: ({ emoji, current }: { emoji: string; current: string | null }) =>
+      AnnouncementRepository.react(id, user.id, emoji, current),
     onSettled: () => queryClient.invalidateQueries({ queryKey: announcementKeys.reactions(id) }),
   });
 };
@@ -153,14 +178,17 @@ export const useAnnouncementComments = (id: string) =>
     queryKey: announcementKeys.comments(id),
     queryFn: async (): Promise<AnnouncementThread[]> => {
       const comments = await AnnouncementRepository.fetchComments(id);
-      return comments.filter((x) => !x.reply_to).map((x) => ({ ...x, replies: comments.filter((y) => y.reply_to === x.id) }));
+      return comments
+        .filter((x) => !x.reply_to)
+        .map((x) => ({ ...x, replies: comments.filter((y) => y.reply_to === x.id) }));
     },
   });
 
 export const useAddAnnouncementComment = (id: string) => {
   const { user } = useGrants();
   return useMutation({
-    mutationFn: ({ comment, replyTo }: { comment: string; replyTo: string | null }) => AnnouncementRepository.addComment(id, user.id, comment, replyTo),
+    mutationFn: ({ comment, replyTo }: { comment: string; replyTo: string | null }) =>
+      AnnouncementRepository.addComment(id, user.id, comment, replyTo),
     // Also refreshes comment_count in the list and the detail.
     onSuccess: invalidateAll,
   });

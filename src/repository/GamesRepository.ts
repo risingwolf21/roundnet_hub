@@ -31,12 +31,18 @@ export const playersOfUsersFilter = (userIds: string[]) =>
 export const GamesRepository = {
   /** Moves a guest player's matches to a user's own player (admin). */
   mergeGuestPlayer(guestPlayerId: string, targetUserId: string) {
-    return supabase.schema('games').rpc('merge_guest_player', { guest_player_id: guestPlayerId, target_user_id: targetUserId });
+    return supabase
+      .schema('games')
+      .rpc('merge_guest_player', { guest_player_id: guestPlayerId, target_user_id: targetUserId });
   },
 
-
   async fetchPlayersOfUsers(userIds: string[]) {
-    const result = await supabase.schema('games').from('players').select('*').or(playersOfUsersFilter(userIds)).throwOnError();
+    const result = await supabase
+      .schema('games')
+      .from('players')
+      .select('*')
+      .or(playersOfUsersFilter(userIds))
+      .throwOnError();
     return result.data ?? [];
   },
 
@@ -69,30 +75,37 @@ export const GamesRepository = {
     const guests: Player[] = guestPlayers ?? [];
 
     return [...merged, ...guests].sort((x, y) => {
-      const nameX = 'name' in x ? x.name as string : x.display_name ?? '';
-      const nameY = 'name' in y ? y.name as string : y.display_name ?? '';
+      const nameX = 'name' in x ? (x.name as string) : (x.display_name ?? '');
+      const nameY = 'name' in y ? (y.name as string) : (y.display_name ?? '');
       return nameX.localeCompare(nameY);
     });
   },
 
-  async reportScores(
-    {
-      sets, team_a, team_b, event, created_by, rated, is_public, player_names, player_genders, player_indexes
-    }: {
-      sets: { team_a_score: number; team_b_score: number }[],
-      team_a: MatchTeam,
-      team_b: MatchTeam,
-      event?: string,
-      created_by?: string,
-      rated?: boolean,
-      is_public?: boolean,
-      player_names?: { [key: string]: string },
-      /** Gender ('m' / 'w') of players the match creates, e.g. guests from constellations. */
-      player_genders?: { [key: string]: string },
-      /** Start index of new guests, typed in by people who build constellations (others are ignored). */
-      player_indexes?: { [key: string]: number }
-    }
-  ): Promise<PostgrestSingleResponse<string>> {
+  async reportScores({
+    sets,
+    team_a,
+    team_b,
+    event,
+    created_by,
+    rated,
+    is_public,
+    player_names,
+    player_genders,
+    player_indexes,
+  }: {
+    sets: { team_a_score: number; team_b_score: number }[];
+    team_a: MatchTeam;
+    team_b: MatchTeam;
+    event?: string;
+    created_by?: string;
+    rated?: boolean;
+    is_public?: boolean;
+    player_names?: { [key: string]: string };
+    /** Gender ('m' / 'w') of players the match creates, e.g. guests from constellations. */
+    player_genders?: { [key: string]: string };
+    /** Start index of new guests, typed in by people who build constellations (others are ignored). */
+    player_indexes?: { [key: string]: number };
+  }): Promise<PostgrestSingleResponse<string>> {
     return supabase
       .schema('games')
       .rpc('add_match_with_sets', {
@@ -111,7 +124,7 @@ export const GamesRepository = {
         is_public,
         player_names,
         player_genders,
-        player_indexes
+        player_indexes,
       })
       .throwOnError();
   },
@@ -135,19 +148,38 @@ export const GamesRepository = {
 
   /** Women RG index minus open RG index; women without an open index start this much lower. */
   async fetchWomenGap() {
-    const result = await supabase.schema('games').from('elo_config').select('women_gap').eq('id', 1).single().throwOnError();
+    const result = await supabase
+      .schema('games')
+      .from('elo_config')
+      .select('women_gap')
+      .eq('id', 1)
+      .single()
+      .throwOnError();
     return Number(result.data.women_gap);
   },
 
   /** Rated matches a player needs for a rank (elo_config.ranked_matches). */
   async fetchRankedMatches() {
-    const result = await supabase.schema('games').from('elo_config').select('ranked_matches').eq('id', 1).single().throwOnError();
+    const result = await supabase
+      .schema('games')
+      .from('elo_config')
+      .select('ranked_matches')
+      .eq('id', 1)
+      .single()
+      .throwOnError();
     return result.data.ranked_matches;
   },
 
   /** Only games.admin; replays the whole history in the database. */
   async updateWomenGap(womenGap: number) {
-    await supabase.schema('games').from('elo_config').update({ women_gap: womenGap }).eq('id', 1).select('id').single().throwOnError();
+    await supabase
+      .schema('games')
+      .from('elo_config')
+      .update({ women_gap: womenGap })
+      .eq('id', 1)
+      .select('id')
+      .single()
+      .throwOnError();
   },
 
   async fetchMatchWithDetails(matchId: string) {
@@ -155,7 +187,8 @@ export const GamesRepository = {
     const { data: match } = await supabase
       .schema('games')
       .from('match')
-      .select(`
+      .select(
+        `
         *,
         sets(*),
         elo_history!elo_history_match_fkey(id, user, kind, direction),
@@ -163,7 +196,8 @@ export const GamesRepository = {
         a_player_2_info: players!a_player_2(*),
         b_player_1_info: players!b_player_1(*),
         b_player_2_info: players!b_player_2(*)
-      `)
+      `
+      )
       .eq('id', matchId)
       .maybeSingle()
       .throwOnError();
@@ -177,13 +211,12 @@ export const GamesRepository = {
       match.b_player_2_info,
     ] as any[];
 
-    const userIds = playerInfos
-      .map((p) => p?.linked_user_id)
-      .filter((id): id is string => Boolean(id));
+    const userIds = playerInfos.map((p) => p?.linked_user_id).filter((id): id is string => Boolean(id));
 
-    const { data: users } = userIds.length > 0
-      ? await supabase.from('user').select('*').in('id', userIds).throwOnError()
-      : { data: [] as any[] };
+    const { data: users } =
+      userIds.length > 0
+        ? await supabase.from('user').select('*').in('id', userIds).throwOnError()
+        : { data: [] as any[] };
 
     const getUser = (playerId: string | null) => {
       if (!playerId) return { player: null, user: null };
@@ -258,7 +291,7 @@ export const GamesRepository = {
   async upsertSetsToMatch(matchId: string, sets: GamesTable<'sets'>[]) {
     const upserted =
       sets.length > 0
-        ? (await supabase.schema('games').from('sets').upsert(sets).select('*').throwOnError()).data ?? []
+        ? ((await supabase.schema('games').from('sets').upsert(sets).select('*').throwOnError()).data ?? [])
         : [];
 
     // Remove all sets of this match that are no longer part of the list.
@@ -279,10 +312,19 @@ export const GamesRepository = {
   async deleteConstellationRound(userId: string, round: [[string, string], [string, string]][]) {
     const found = await Promise.all(
       round.map(async ([[a1, a2], [b1, b2]]) => {
-        const { data } = await supabase.schema('games').from('match').select('id')
-          .eq('created_by', userId).is('event', null)
-          .eq('a_player_1', a1).eq('a_player_2', a2).eq('b_player_1', b1).eq('b_player_2', b2)
-          .order('created_at', { ascending: false }).limit(1).throwOnError();
+        const { data } = await supabase
+          .schema('games')
+          .from('match')
+          .select('id')
+          .eq('created_by', userId)
+          .is('event', null)
+          .eq('a_player_1', a1)
+          .eq('a_player_2', a2)
+          .eq('b_player_1', b1)
+          .eq('b_player_2', b2)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .throwOnError();
         return data?.[0]?.id as string | undefined;
       })
     );
@@ -295,13 +337,7 @@ export const GamesRepository = {
   },
 
   async deleteMatch(matchId: string) {
-    const result = await supabase
-      .schema('games')
-      .from('match')
-      .delete()
-      .eq('id', matchId)
-      .select('*')
-      .throwOnError();
+    const result = await supabase.schema('games').from('match').delete().eq('id', matchId).select('*').throwOnError();
     return result.data;
   },
 };

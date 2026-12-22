@@ -96,7 +96,10 @@ type ConstellationsBoardProps = {
   names?: Map<string, string>;
   savedRoundHint: (index: number) => string;
   /** Extra footer of a saved round, e.g. to publish it; `edit` reopens the given matches as the new round to draw. */
-  savedRoundFooter?: (index: number, edit: (history: Match[][], matches: Match[], unrated: boolean) => void) => ReactNode;
+  savedRoundFooter?: (
+    index: number,
+    edit: (history: Match[][], matches: Match[], unrated: boolean) => void
+  ) => ReactNode;
   /** Shown below a saved round's matches, e.g. its settings while it can still be changed. */
   savedRoundContent?: (index: number) => ReactNode;
   /** Deletes a saved round's matches and returns all saved rounds afterwards, or null when nothing changed. */
@@ -143,8 +146,15 @@ export const ConstellationsBoard = ({
   const ratingOf = (id: string) => roster.find((p) => p.id === id)?.rating ?? 1000;
 
   /** Draws a new round from the given state; pinned matches stay as long as their players still play. */
-  const redraw = (next: { roster?: RosterPlayer[]; settings?: Settings; history?: Match[][]; pinned?: Match[] } = {}) => {
-    const result = drawRound(next.roster ?? roster, next.settings ?? settings, next.history ?? history, next.pinned ?? pinned);
+  const redraw = (
+    next: { roster?: RosterPlayer[]; settings?: Settings; history?: Match[][]; pinned?: Match[] } = {}
+  ) => {
+    const result = drawRound(
+      next.roster ?? roster,
+      next.settings ?? settings,
+      next.history ?? history,
+      next.pinned ?? pinned
+    );
     setPinned(result.pinned);
     setDraw(result.draw);
   };
@@ -161,7 +171,10 @@ export const ConstellationsBoard = ({
   };
 
   const patchPlayer = (id: string, patch: Partial<RosterPlayer>, regenerate = true) =>
-    changeRoster(roster.map((p) => (p.id === id ? { ...p, ...patch } : p)), regenerate);
+    changeRoster(
+      roster.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+      regenerate
+    );
 
   /** Guests who already played and are not in the roster yet. */
   const fetchGuests = async () => {
@@ -173,7 +186,10 @@ export const ConstellationsBoard = ({
   const addPlayers = async () => {
     try {
       const guests = await fetchGuests();
-      const picked = await dialogs.selectMultipleUser(roster.map((p) => p.id), { guests: guests.map((g) => ({ id: g.id, name: g.name })) });
+      const picked = await dialogs.selectMultipleUser(
+        roster.map((p) => p.id),
+        { guests: guests.map((g) => ({ id: g.id, name: g.name })) }
+      );
       if (!picked?.length) return;
       const pickedGuests = guests.filter((g) => picked.some((u) => u.id === g.id));
       const users = picked.filter((u) => !pickedGuests.some((g) => g.id === u.id));
@@ -199,7 +215,9 @@ export const ConstellationsBoard = ({
 
   const togglePin = (m: Match) => {
     const key = matchKey(m);
-    setPinned((prev) => (prev.some((x) => matchKey(x) === key) ? prev.filter((x) => matchKey(x) !== key) : [...prev, m]));
+    setPinned((prev) =>
+      prev.some((x) => matchKey(x) === key) ? prev.filter((x) => matchKey(x) !== key) : [...prev, m]
+    );
   };
 
   const saveRound = async () => {
@@ -248,8 +266,8 @@ export const ConstellationsBoard = ({
   return (
     <>
       <Body>
-        <div className='mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 pb-6'>
-          <section className='grid grid-cols-3 gap-2 rounded-xl border bg-card p-3 text-center'>
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 pb-6">
+          <section className="grid grid-cols-3 gap-2 rounded-xl border bg-card p-3 text-center">
             <Stat value={active.length} label={t('events.constellations.statPlayers')} />
             <Stat value={shown.matches.length} label={t('events.constellations.statMatches')} />
             <Stat value={shown.bench.length} label={t('events.constellations.statBench')} />
@@ -261,14 +279,17 @@ export const ConstellationsBoard = ({
               value={viewedRound === null ? 'draft' : String(viewedRound)}
               onChange={(v) => setViewedRound(v === 'draft' ? null : Number(v))}
               options={[
-                ...history.map((_, i) => ({ value: String(i), label: t('events.constellations.savedRound', { number: i + 1 }) })),
+                ...history.map((_, i) => ({
+                  value: String(i),
+                  label: t('events.constellations.savedRound', { number: i + 1 }),
+                })),
                 { value: 'draft', label: t('events.constellations.round', { number: draftNumber }) },
               ]}
             />
           )}
 
           {isDraft && (
-            <div className='flex flex-col gap-1.5'>
+            <div className="flex flex-col gap-1.5">
               <SegmentedControl<Level>
                 ariaLabel={t('events.constellations.level')}
                 value={settings.level}
@@ -278,27 +299,29 @@ export const ConstellationsBoard = ({
                   { value: 'mixed', label: t('events.constellations.mixed') },
                 ]}
               />
-              <p className='px-1 text-xs text-muted-foreground'>
-                {settings.level === 'homogeneous' ? t('events.constellations.homogeneousHint') : t('events.constellations.mixedHint')}
+              <p className="px-1 text-xs text-muted-foreground">
+                {settings.level === 'homogeneous'
+                  ? t('events.constellations.homogeneousHint')
+                  : t('events.constellations.mixedHint')}
               </p>
             </div>
           )}
 
           {!isDraft && (
-            <Alert variant='info'>
+            <Alert variant="info">
               <AlertDescription>{savedRoundHint(viewedRound)}</AlertDescription>
             </Alert>
           )}
 
           {shown.matches.length === 0 ? (
-            <Empty className='rounded-xl border bg-card'>
+            <Empty className="rounded-xl border bg-card">
               <EmptyHeader>
                 <EmptyTitle>{t('events.constellations.notEnoughPlayers')}</EmptyTitle>
                 <EmptyDescription>{t('events.constellations.notEnoughPlayersHint')}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
-            <div className='flex flex-col gap-2' aria-label={t('events.constellations.matches')} role='list'>
+            <div className="flex flex-col gap-2" aria-label={t('events.constellations.matches')} role="list">
               {shown.matches.map((m, i) => {
                 const isPinned = isDraft && pinned.some((x) => matchKey(x) === matchKey(m));
                 const { average, delta } = matchStats(m, ratingOf);
@@ -306,23 +329,32 @@ export const ConstellationsBoard = ({
                 return (
                   <Item
                     key={matchKey(m)}
-                    role='listitem'
-                    variant='outline'
-                    className={cn('flex-col items-stretch gap-2 bg-card py-2.5', sideBar(isPinned ? 'warning' : 'primary'))}
+                    role="listitem"
+                    variant="outline"
+                    className={cn(
+                      'flex-col items-stretch gap-2 bg-card py-2.5',
+                      sideBar(isPinned ? 'warning' : 'primary')
+                    )}
                   >
-                    <div className='flex min-w-0 items-center gap-2 text-xs text-muted-foreground'>
-                      <span className='text-sm font-semibold text-foreground'>{t('events.constellations.court', { number: i + 1 })}</span>
-                      {isPinned && <Badge variant='warning'>{t('events.constellations.pinned')}</Badge>}
+                    <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                      <span className="text-sm font-semibold text-foreground">
+                        {t('events.constellations.court', { number: i + 1 })}
+                      </span>
+                      {isPinned && <Badge variant="warning">{t('events.constellations.pinned')}</Badge>}
                       {repeats.map((team) => (
-                        <Badge key={pairKey(...team)} variant='warning' className='truncate'>
-                          {t('events.constellations.againTogether', { names: team.map((id) => firstName(fullNameOf(id))).join(' + ') })}
+                        <Badge key={pairKey(...team)} variant="warning" className="truncate">
+                          {t('events.constellations.againTogether', {
+                            names: team.map((id) => firstName(fullNameOf(id))).join(' + '),
+                          })}
                         </Badge>
                       ))}
-                      <span className='ml-auto shrink-0 tabular-nums'>{t('events.constellations.matchStats', { average, delta })}</span>
+                      <span className="ml-auto shrink-0 tabular-nums">
+                        {t('events.constellations.matchStats', { average, delta })}
+                      </span>
                       {isDraft && (
                         <Button
-                          variant='outline'
-                          size='icon-lg'
+                          variant="outline"
+                          size="icon-lg"
                           className={cn('shrink-0', isPinned && 'border-warning bg-warning/10')}
                           aria-pressed={isPinned}
                           aria-label={t('events.constellations.pin')}
@@ -332,10 +364,12 @@ export const ConstellationsBoard = ({
                         </Button>
                       )}
                     </div>
-                    <div className='grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm font-medium'>
+                    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm font-medium">
                       <TeamNames team={m[0]} nameOf={nameOf} />
-                      <span className='text-xs font-semibold text-muted-foreground'>{t('events.constellations.versus')}</span>
-                      <TeamNames team={m[1]} nameOf={nameOf} className='text-right' />
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        {t('events.constellations.versus')}
+                      </span>
+                      <TeamNames team={m[1]} nameOf={nameOf} className="text-right" />
                     </div>
                   </Item>
                 );
@@ -344,16 +378,22 @@ export const ConstellationsBoard = ({
           )}
 
           {isDraft && !!draw.bench.length && (
-            <div className='flex flex-col gap-1.5'>
-              <div className='flex items-center justify-between px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <span>{t('events.constellations.bench')}</span>
                 <span>{draw.bench.length}</span>
               </div>
-              <div className='flex flex-wrap items-center gap-1.5'>
+              <div className="flex flex-wrap items-center gap-1.5">
                 {draw.bench.map((id) => (
-                  <Badge key={id} variant='secondary' className='h-7 px-3 text-sm'>{nameOf(id)}</Badge>
+                  <Badge key={id} variant="secondary" className="h-7 px-3 text-sm">
+                    {nameOf(id)}
+                  </Badge>
                 ))}
-                {settings.satOutMustPlay && <span className='text-xs text-muted-foreground'>{t('events.constellations.benchHint', { count: draw.bench.length })}</span>}
+                {settings.satOutMustPlay && (
+                  <span className="text-xs text-muted-foreground">
+                    {t('events.constellations.benchHint', { count: draw.bench.length })}
+                  </span>
+                )}
               </div>
             </div>
           )}
@@ -374,14 +414,14 @@ export const ConstellationsBoard = ({
             <>
               <FormSection icon={Settings2} title={t('events.constellations.rules')}>
                 <ToggleRow
-                  id='constellations-sat-out'
+                  id="constellations-sat-out"
                   title={t('events.constellations.satOutMustPlay')}
                   description={t('events.constellations.satOutMustPlayHint')}
                   checked={settings.satOutMustPlay}
                   onCheckedChange={(satOutMustPlay) => patchSettings({ satOutMustPlay })}
                 />
                 <ToggleRow
-                  id='constellations-gender'
+                  id="constellations-gender"
                   title={t('events.constellations.genderRule')}
                   description={t('events.constellations.genderRuleHint')}
                   checked={settings.genderRule}
@@ -398,12 +438,15 @@ export const ConstellationsBoard = ({
                   />
                 </ToggleRow>
                 <ToggleRow
-                  id='constellations-court-limit'
+                  id="constellations-court-limit"
                   title={t('events.constellations.courtLimit')}
                   description={t('events.constellations.courtLimitHint')}
                   checked={settings.courtLimitOn}
                   onCheckedChange={(courtLimitOn) =>
-                    patchSettings({ courtLimitOn, maxCourts: courtLimitOn ? Math.max(1, draw.matches.length) : settings.maxCourts })
+                    patchSettings({
+                      courtLimitOn,
+                      maxCourts: courtLimitOn ? Math.max(1, draw.matches.length) : settings.maxCourts,
+                    })
                   }
                 >
                   <Stepper
@@ -414,7 +457,7 @@ export const ConstellationsBoard = ({
                   />
                 </ToggleRow>
                 <ToggleRow
-                  id='constellations-unrated'
+                  id="constellations-unrated"
                   title={t('events.constellations.unrated')}
                   description={t('events.constellations.unratedHint')}
                   checked={settings.unrated}
@@ -422,7 +465,7 @@ export const ConstellationsBoard = ({
                   onCheckedChange={(unrated) => setSettings({ ...settings, unrated })}
                 />
                 <ToggleRow
-                  id='constellations-fixed-teams'
+                  id="constellations-fixed-teams"
                   title={t('events.constellations.fixedTeams')}
                   description={t('events.constellations.fixedTeamsHint', { count: settings.fixedTeams.length })}
                   checked={settings.fixedTeamsOn}
@@ -432,12 +475,16 @@ export const ConstellationsBoard = ({
                     pairs={settings.fixedTeams}
                     candidates={pairCandidates}
                     nameOf={nameOf}
-                    labels={{ player: 'events.constellations.teamPlayer', add: 'events.constellations.addTeam', remove: 'events.constellations.removeTeam' }}
+                    labels={{
+                      player: 'events.constellations.teamPlayer',
+                      add: 'events.constellations.addTeam',
+                      remove: 'events.constellations.removeTeam',
+                    }}
                     onChange={(fixedTeams) => patchSettings({ fixedTeams })}
                   />
                 </ToggleRow>
                 <ToggleRow
-                  id='constellations-opponents'
+                  id="constellations-opponents"
                   title={t('events.constellations.opponents')}
                   description={t('events.constellations.opponentsHint', { count: settings.opponents.length })}
                   checked={settings.opponentsOn}
@@ -448,43 +495,52 @@ export const ConstellationsBoard = ({
                     candidates={opponentCandidates}
                     canPair={(a, b) => canBeOpponents(a, b, settings.fixedTeams)}
                     nameOf={nameOf}
-                    labels={{ player: 'events.constellations.opponentPlayer', add: 'events.constellations.addOpponents', remove: 'events.constellations.removeOpponents' }}
+                    labels={{
+                      player: 'events.constellations.opponentPlayer',
+                      add: 'events.constellations.addOpponents',
+                      remove: 'events.constellations.removeOpponents',
+                    }}
                     onChange={(opponents) => patchSettings({ opponents })}
                   />
                 </ToggleRow>
               </FormSection>
 
-              <FormSection icon={Users} title={t('events.constellations.players', { active: active.length, total: roster.length })}>
-                <div className='grid grid-cols-2 gap-2'>
-                  <Button variant='outline' onClick={addPlayers}>
+              <FormSection
+                icon={Users}
+                title={t('events.constellations.players', { active: active.length, total: roster.length })}
+              >
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" onClick={addPlayers}>
                     <Plus />
                     {t('events.constellations.addPlayer')}
                   </Button>
-                  <Button variant='outline' onClick={addGuest}>
+                  <Button variant="outline" onClick={addGuest}>
                     <UserPlus />
                     {t('events.constellations.addGuest')}
                   </Button>
                 </div>
                 {missing.length > 0 && (
-                  <Alert variant='warning'>
+                  <Alert variant="warning">
                     <TriangleAlert />
-                    <AlertDescription>{t('events.constellations.missingIndex', { count: missing.length })}</AlertDescription>
+                    <AlertDescription>
+                      {t('events.constellations.missingIndex', { count: missing.length })}
+                    </AlertDescription>
                   </Alert>
                 )}
-                <div className='flex flex-col'>
+                <div className="flex flex-col">
                   {roster.map((p) => (
-                    <Item key={p.id} size='sm' className={cn('px-0', !p.active && 'opacity-60')}>
+                    <Item key={p.id} size="sm" className={cn('px-0', !p.active && 'opacity-60')}>
                       <ItemContent>
-                        <ItemTitle className='truncate'>{p.name}</ItemTitle>
+                        <ItemTitle className="truncate">{p.name}</ItemTitle>
                         <ItemDescription>
                           {!p.active
                             ? t('events.constellations.notPlaying')
                             : t('events.constellations.gamesToday', { count: stats.games.get(p.id) ?? 0 })}
                         </ItemDescription>
                       </ItemContent>
-                      <ItemActions className='gap-2'>
+                      <ItemActions className="gap-2">
                         {p.hubIndex !== undefined && Math.round(p.rating) !== p.hubIndex && (
-                          <del className='text-sm text-muted-foreground tabular-nums'>{p.hubIndex}</del>
+                          <del className="text-sm text-muted-foreground tabular-nums">{p.hubIndex}</del>
                         )}
                         <IndexInput
                           value={p.rating}
@@ -493,8 +549,8 @@ export const ConstellationsBoard = ({
                         />
                         {(freePlayers || p.guest) && !p.active ? (
                           <Button
-                            variant='ghost'
-                            size='icon-lg'
+                            variant="ghost"
+                            size="icon-lg"
                             aria-label={t('events.constellations.removePlayer', { name: p.name })}
                             onClick={() => changeRoster(roster.filter((x) => x.id !== p.id))}
                           >
@@ -503,7 +559,7 @@ export const ConstellationsBoard = ({
                         ) : (
                           <Button
                             variant={p.mustPlay ? 'secondary' : 'ghost'}
-                            size='icon-lg'
+                            size="icon-lg"
                             className={cn(p.mustPlay && 'text-primary')}
                             aria-pressed={p.mustPlay}
                             aria-label={t('events.constellations.mustPlay', { name: p.name })}
@@ -522,8 +578,14 @@ export const ConstellationsBoard = ({
                     </Item>
                   ))}
                 </div>
-                <p className='text-xs text-muted-foreground'>
-                  {t(freePlayers ? 'events.constellations.playersHintFree' : roster.some((p) => p.guest) ? 'events.constellations.playersHintGuests' : 'events.constellations.playersHint')}
+                <p className="text-xs text-muted-foreground">
+                  {t(
+                    freePlayers
+                      ? 'events.constellations.playersHintFree'
+                      : roster.some((p) => p.guest)
+                        ? 'events.constellations.playersHintGuests'
+                        : 'events.constellations.playersHint'
+                  )}
                 </p>
               </FormSection>
               {children}
@@ -533,11 +595,20 @@ export const ConstellationsBoard = ({
       </Body>
       {isDraft && (
         <Footer>
-          <Button variant='outline' className='flex-1 md:flex-none' onClick={() => redraw()} disabled={saving || active.length < 4}>
+          <Button
+            variant="outline"
+            className="flex-1 md:flex-none"
+            onClick={() => redraw()}
+            disabled={saving || active.length < 4}
+          >
             <Shuffle />
             {t('events.constellations.shuffle')}
           </Button>
-          <Button className='flex-1 md:flex-none md:min-w-48' onClick={saveRound} disabled={saving || !draw.matches.length}>
+          <Button
+            className="flex-1 md:flex-none md:min-w-48"
+            onClick={saveRound}
+            disabled={saving || !draw.matches.length}
+          >
             {saving && <Spinner />}
             {t('events.constellations.saveRound', { number: draftNumber })}
           </Button>
@@ -549,14 +620,22 @@ export const ConstellationsBoard = ({
 };
 
 const Stat = ({ value, label }: { value: number; label: string }) => (
-  <div className='flex flex-col'>
-    <span className='text-lg font-bold tabular-nums'>{value}</span>
-    <span className='text-xs text-muted-foreground'>{label}</span>
+  <div className="flex flex-col">
+    <span className="text-lg font-bold tabular-nums">{value}</span>
+    <span className="text-xs text-muted-foreground">{label}</span>
   </div>
 );
 
 /** The index of a roster player, changed for this session only (for a new guest it becomes their start index). */
-const IndexInput = ({ value, label, onChange }: { value: number; label: string; onChange: (value: number) => void }) => {
+const IndexInput = ({
+  value,
+  label,
+  onChange,
+}: {
+  value: number;
+  label: string;
+  onChange: (value: number) => void;
+}) => {
   const [text, setText] = useState<string | null>(null);
   const shown = text ?? String(Math.round(value));
   const commit = () => {
@@ -566,9 +645,9 @@ const IndexInput = ({ value, label, onChange }: { value: number; label: string; 
   };
   return (
     <Input
-      type='number'
-      inputMode='numeric'
-      className='w-20 text-right tabular-nums'
+      type="number"
+      inputMode="numeric"
+      className="w-20 text-right tabular-nums"
       aria-label={label}
       aria-invalid={parseIndex(shown) === null}
       value={shown}
@@ -599,13 +678,13 @@ const PairPicker = ({
   const { t } = useTranslation();
   const [pick, setPick] = useState<[string, string]>(['', '']);
   return (
-    <div className='flex flex-col gap-2'>
+    <div className="flex flex-col gap-2">
       {pairs.map((pair) => (
-        <div key={pairKey(...pair)} className='flex items-center gap-2'>
-          <span className='min-w-0 flex-1 truncate text-sm'>{pair.map(nameOf).join(' + ')}</span>
+        <div key={pairKey(...pair)} className="flex items-center gap-2">
+          <span className="min-w-0 flex-1 truncate text-sm">{pair.map(nameOf).join(' + ')}</span>
           <Button
-            variant='outline'
-            size='icon-lg'
+            variant="outline"
+            size="icon-lg"
             aria-label={t(labels.remove, { names: pair.map(nameOf).join(' + ') })}
             onClick={() => onChange(pairs.filter((x) => pairKey(...x) !== pairKey(...pair)))}
           >
@@ -613,7 +692,7 @@ const PairPicker = ({
           </Button>
         </div>
       ))}
-      <div className='flex items-center gap-2'>
+      <div className="flex items-center gap-2">
         {[0, 1].map((slot) => (
           <Select
             key={slot}
@@ -621,7 +700,7 @@ const PairPicker = ({
             items={Object.fromEntries(candidates.map((p) => [p.id, p.name]))}
             onValueChange={(v) => setPick((prev) => (slot === 0 ? [v as string, prev[1]] : [prev[0], v as string]))}
           >
-            <SelectTrigger className='min-w-0 flex-1' aria-label={t(labels.player, { number: slot + 1 })}>
+            <SelectTrigger className="min-w-0 flex-1" aria-label={t(labels.player, { number: slot + 1 })}>
               <SelectValue placeholder={t(labels.player, { number: slot + 1 })} />
             </SelectTrigger>
             <SelectContent>
@@ -630,13 +709,17 @@ const PairPicker = ({
                   const other = pick[slot === 0 ? 1 : 0];
                   return p.id !== other && (!other || canPair(p.id, other));
                 })
-                .map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                .map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
         ))}
         <Button
-          variant='outline'
-          size='icon-lg'
+          variant="outline"
+          size="icon-lg"
           aria-label={t(labels.add)}
           disabled={!pick[0] || !pick[1]}
           onClick={() => {
@@ -653,17 +736,30 @@ const PairPicker = ({
 
 const TeamNames = ({ team, nameOf, className }: { team: Team; nameOf: (id: string) => string; className?: string }) => (
   <div className={cn('flex min-w-0 flex-col', className)}>
-    {team.map((id) => <span key={id} className='truncate'>{nameOf(id)}</span>)}
+    {team.map((id) => (
+      <span key={id} className="truncate">
+        {nameOf(id)}
+      </span>
+    ))}
   </div>
 );
 
 /** Saves each match of a round without sets, for the players to enter their scores; returns what was saved and why the rest failed. */
 export async function saveRoundMatches(
   matches: Match[],
-  { roster, names, event, rated }: { roster: RosterPlayer[]; names: Map<string, string>; event?: string; rated: boolean }
+  {
+    roster,
+    names,
+    event,
+    rated,
+  }: { roster: RosterPlayer[]; names: Map<string, string>; event?: string; rated: boolean }
 ): Promise<{ saved: Match[]; failed: string[] }> {
   const fullName = (id: string) => roster.find((p) => p.id === id)?.name ?? names.get(id) ?? '';
-  const team = ([p1, p2]: Team) => ({ name: `${firstName(fullName(p1))}/${firstName(fullName(p2))}`, player_1: p1, player_2: p2 });
+  const team = ([p1, p2]: Team) => ({
+    name: `${firstName(fullName(p1))}/${firstName(fullName(p2))}`,
+    player_1: p1,
+    player_2: p2,
+  });
   const newGuests = (ids: string[]) => roster.filter((p) => p.guest && p.missing && ids.includes(p.id));
   const saved: Match[] = [];
   const failed: string[] = [];
@@ -727,7 +823,12 @@ export async function fetchRoster(users: { id: string; name: string }[]): Promis
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function drawRound(roster: RosterPlayer[], s: Settings, history: Match[][], pinned: Match[]): { draw: Draw; pinned: Match[] } {
+function drawRound(
+  roster: RosterPlayer[],
+  s: Settings,
+  history: Match[][],
+  pinned: Match[]
+): { draw: Draw; pinned: Match[] } {
   const active = roster.filter((p) => p.active);
   const activeIds = new Set(active.map((p) => p.id));
   const maxCourts = s.courtLimitOn ? s.maxCourts : undefined;

@@ -22,4 +22,12 @@ export const grantCategory = (key: string): GrantCategory => {
   }
 };
 
-export const GRANT_CATEGORY_ORDER: GrantCategory[] = ['events', 'drinks', 'games', 'challenges', 'groups', 'items', 'admin'];
+export const GRANT_CATEGORY_ORDER: GrantCategory[] = [
+  'events',
+  'drinks',
+  'games',
+  'challenges',
+  'groups',
+  'items',
+  'admin',
+];

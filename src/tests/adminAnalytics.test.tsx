@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const calls = vi.hoisted(() => [] as { rpc: string; params: Record<string, unknown>; enabled: boolean }[]);
-const results = vi.hoisted(() => ({} as Record<string, unknown>));
+const results = vi.hoisted(() => ({}) as Record<string, unknown>);
 const selectGroup = vi.hoisted(() => vi.fn());
 
 vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id: 'me' } }) }));
@@ -15,7 +15,7 @@ vi.mock('@/tanstack/groups', () => ({
 vi.mock('@/tanstack/admin', () => ({
   useAdminAnalytics: (rpc: string, params: Record<string, unknown>, enabled = true) => {
     calls.push({ rpc, params, enabled });
-    return { data: enabled ? results[rpc] ?? [] : [], isLoading: false, isError: false, refetch: vi.fn() };
+    return { data: enabled ? (results[rpc] ?? []) : [], isLoading: false, isError: false, refetch: vi.fn() };
   },
   useAnalyticsTableOptions: () => ({ data: [] }),
 }));
@@ -40,7 +40,10 @@ beforeEach(() => {
     { user_id: 'b', user_name: 'Jonas Weber', trainer_count: 11, last_trained: '2026-12-01T18:00:00Z' },
   ];
   results.admin_analytics_trainings_without_trainer = 5;
-  results.admin_analytics_attendance_ranking = [{ user_name: 'Lena Hoffmann', attendance_count: 600 }, { user_name: 'X', attendance_count: 12 }];
+  results.admin_analytics_attendance_ranking = [
+    { user_name: 'Lena Hoffmann', attendance_count: 600 },
+    { user_name: 'X', attendance_count: 12 },
+  ];
   results.admin_analytics_drinks_ranking = [{ user_name: 'Lena Hoffmann', drinks_count: 231, total_spend: 300 }];
 });
 
@@ -51,7 +54,7 @@ describe('AdminAnalytics', () => {
     expect(within(row('Trainereinsätze')).getByText('25')).toBeInTheDocument();
     expect(within(row('Trainingsbesuche')).getByText('612')).toBeInTheDocument();
     expect(within(row('Getränke')).getByText('231')).toBeInTheDocument();
-    expect(calls.find(c => c.rpc === 'admin_challenge_zero_points_candidates')?.enabled).toBe(false);
+    expect(calls.find((c) => c.rpc === 'admin_challenge_zero_points_candidates')?.enabled).toBe(false);
   });
 
   test('trainer report shows tiles and the ranking, and filters by group', () => {
@@ -68,9 +71,13 @@ describe('AdminAnalytics', () => {
   test('a chosen group is sent to the report and can be cleared', () => {
     renderAt('/admin/analytics/trainers?group=g1');
     expect(screen.getByText('Anfänger')).toBeInTheDocument();
-    expect(calls.filter(c => c.rpc === 'admin_analytics_trainer_ranking').at(-1)?.params).toMatchObject({ p_group: 'g1' });
+    expect(calls.filter((c) => c.rpc === 'admin_analytics_trainer_ranking').at(-1)?.params).toMatchObject({
+      p_group: 'g1',
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Alle Gruppen' }));
-    expect(calls.filter(c => c.rpc === 'admin_analytics_trainer_ranking').at(-1)?.params).not.toHaveProperty('p_group');
+    expect(calls.filter((c) => c.rpc === 'admin_analytics_trainer_ranking').at(-1)?.params).not.toHaveProperty(
+      'p_group'
+    );
   });
 
   test('custom period shows from and until', () => {

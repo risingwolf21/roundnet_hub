@@ -58,18 +58,21 @@ const ItemHolderScreen = () => {
 
     actionProcessed.current = true;
 
-    setSearchParams((prev) => {
-      const nextParams = new URLSearchParams(prev);
-      nextParams.delete('type');
-      nextParams.delete('key');
-      return nextParams;
-    }, { replace: true });
+    setSearchParams(
+      (prev) => {
+        const nextParams = new URLSearchParams(prev);
+        nextParams.delete('type');
+        nextParams.delete('key');
+        return nextParams;
+      },
+      { replace: true }
+    );
 
     const processAction = async () => {
       let targetUser = null;
 
       if (type === 'handover') {
-        targetUser = await dialogs.selectSingleUser([user.id, keyHolder.current_holder ?? ""]);
+        targetUser = await dialogs.selectSingleUser([user.id, keyHolder.current_holder ?? '']);
         if (!targetUser) return;
       } else if (type === 'take') {
         targetUser = user;
@@ -79,7 +82,7 @@ const ItemHolderScreen = () => {
 
       const result = await dialogs.open(KeyHandOverDialog, {
         itemHolder: keyHolder,
-        selectedUser: targetUser
+        selectedUser: targetUser,
       });
 
       if (result) {
@@ -145,7 +148,9 @@ const ItemHolderScreen = () => {
               <>
                 <Avatar size="sm" className="size-5">
                   <AvatarImage src={x.full_current_holder.avatarUrl || undefined} alt="" />
-                  <AvatarFallback className="text-[10px]">{getInitials(x.full_current_holder.name ?? '')}</AvatarFallback>
+                  <AvatarFallback className="text-[10px]">
+                    {getInitials(x.full_current_holder.name ?? '')}
+                  </AvatarFallback>
                 </Avatar>
                 <span className="min-w-0 truncate">{isMine ? t('keys.screen.you') : x.full_current_holder.name}</span>
               </>
@@ -181,29 +186,48 @@ const ItemHolderScreen = () => {
     );
   };
 
-  const sections: { key: string; title: string; icon: React.ReactNode; tone: SideBarTone; items: FullItemHolder[] }[] = [
-    { key: 'mine', title: t('keys.screen.mine'), icon: <UserCheck />, tone: 'primary', items: mine },
-    { key: 'unassigned', title: t('keys.screen.unassigned'), icon: <TriangleAlert />, tone: 'warning', items: unassigned },
-    { key: 'others', title: t('keys.screen.others'), icon: <Users />, tone: 'neutral', items: others },
-  ];
+  const sections: { key: string; title: string; icon: React.ReactNode; tone: SideBarTone; items: FullItemHolder[] }[] =
+    [
+      { key: 'mine', title: t('keys.screen.mine'), icon: <UserCheck />, tone: 'primary', items: mine },
+      {
+        key: 'unassigned',
+        title: t('keys.screen.unassigned'),
+        icon: <TriangleAlert />,
+        tone: 'warning',
+        items: unassigned,
+      },
+      { key: 'others', title: t('keys.screen.others'), icon: <Users />, tone: 'neutral', items: others },
+    ];
 
   return (
     <div>
       <AppBar
-        className='!border-b !shadow-sm'
-        title={t("browse.keys")}
+        className="!border-b !shadow-sm"
+        title={t('browse.keys')}
         user={user}
         actions={
-          <Has perm={"items.manage"}>
-            <Button size={"icon-lg"} variant={"ghost"} aria-label={t('keys.dialog.create')} onClick={() => dialogs.open(EditOrAddItemDialog, { itemToEdit: EMPTY_KEY })}>
+          <Has perm={'items.manage'}>
+            <Button
+              size={'icon-lg'}
+              variant={'ghost'}
+              aria-label={t('keys.dialog.create')}
+              onClick={() => dialogs.open(EditOrAddItemDialog, { itemToEdit: EMPTY_KEY })}
+            >
               <Plus />
             </Button>
           </Has>
         }
       />
-      <main className='flex-1 size-full pb-safe-bottom'>
-        <PullToRefresh onRefresh={async () => { await refetch(); }}>
-          <div className='mx-auto flex w-full max-w-5xl flex-col gap-2 p-2' style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
+      <main className="flex-1 size-full pb-safe-bottom">
+        <PullToRefresh
+          onRefresh={async () => {
+            await refetch();
+          }}
+        >
+          <div
+            className="mx-auto flex w-full max-w-5xl flex-col gap-2 p-2"
+            style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
+          >
             {infoText && (
               <Alert variant="info">
                 <Info />
@@ -226,7 +250,9 @@ const ItemHolderScreen = () => {
             ) : keyHolders.length === 0 ? (
               <Empty className="mt-12">
                 <EmptyHeader>
-                  <EmptyMedia variant="icon"><Package /></EmptyMedia>
+                  <EmptyMedia variant="icon">
+                    <Package />
+                  </EmptyMedia>
                   <EmptyTitle>{t('keys.screen.empty')}</EmptyTitle>
                   <EmptyDescription>{t('keys.screen.emptyDescription')}</EmptyDescription>
                   <Has perm="items.manage">
@@ -235,12 +261,14 @@ const ItemHolderScreen = () => {
                 </EmptyHeader>
               </Empty>
             ) : (
-              sections.filter((section) => section.items.length > 0).map((section) => (
-                <section key={section.key} className="flex flex-col gap-2">
-                  <ListSectionHeader icon={section.icon} title={section.title} count={section.items.length} />
-                  {section.items.map((x) => renderRow(x, section.tone))}
-                </section>
-              ))
+              sections
+                .filter((section) => section.items.length > 0)
+                .map((section) => (
+                  <section key={section.key} className="flex flex-col gap-2">
+                    <ListSectionHeader icon={section.icon} title={section.title} count={section.items.length} />
+                    {section.items.map((x) => renderRow(x, section.tone))}
+                  </section>
+                ))
             )}
           </div>
         </PullToRefresh>

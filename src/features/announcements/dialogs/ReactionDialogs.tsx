@@ -74,7 +74,12 @@ export const ReactorsDialog = ({ payload: { id }, open, onClose }: DialogProps<{
       />
       {isLoading && <ListSkeleton rows={3} />}
       {error && (
-        <ListError title={t('announcements.reactions.loadError')} description={error.message} retryLabel={t('challenge.list.retry')} onRetry={() => refetch()} />
+        <ListError
+          title={t('announcements.reactions.loadError')}
+          description={error.message}
+          retryLabel={t('challenge.list.retry')}
+          onRetry={() => refetch()}
+        />
       )}
       <ul className="flex flex-col">
         {shown.map((x) => (

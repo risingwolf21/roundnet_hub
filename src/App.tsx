@@ -31,7 +31,10 @@ export const ServiceWorkerGate = ({ children }: PropsWithChildren) => {
     return () => navigator.serviceWorker?.removeEventListener('controllerchange', onControllerChange);
   }, []);
 
-  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
+  const {
+    needRefresh: [needRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
     immediate: true,
     onRegistered: (registration) => {
       if (!registration) return;

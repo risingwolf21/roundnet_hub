@@ -1,16 +1,16 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
-import { useDialogs } from "@/contexts/DialogsProvider";
-import { useUpdateLanguage, useUpdateUserProfile } from "@/tanstack/user";
-import { UserWithGroups } from "@/types/supabaseTypes";
-import { readFile } from "@/utils";
-import { Camera, Image, Trash } from "lucide-react";
-import { lazy, ReactNode, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import { useDialogs } from '@/contexts/DialogsProvider';
+import { useUpdateLanguage, useUpdateUserProfile } from '@/tanstack/user';
+import { UserWithGroups } from '@/types/supabaseTypes';
+import { readFile } from '@/utils';
+import { Camera, Image, Trash } from 'lucide-react';
+import { lazy, ReactNode, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { errorReason } from '@/lib/userError';
 
 const CropImageDialog = lazy(() => import('@/components/CropImageDialog'));
@@ -95,17 +95,17 @@ export const AccountTab = ({ user }: { user: UserWithGroups }) => {
   return (
     <div className="flex flex-col gap-3">
       <Section title={t('profile.account.sectionProfile')}>
-        <div className='flex items-center gap-4'>
+        <div className="flex items-center gap-4">
           <button
-            type='button'
+            type="button"
             aria-label={t('profile.account.uploadAvatar')}
             onClick={openPicker}
-            className='relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-dashed bg-muted'
+            className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-dashed bg-muted"
           >
             {croppedImage ? (
-              <img src={croppedImage} alt={t('profile.account.avatarPreview')} className='size-full object-cover' />
+              <img src={croppedImage} alt={t('profile.account.avatarPreview')} className="size-full object-cover" />
             ) : currentUser.avatarUrl ? (
-              <img src={currentUser.avatarUrl} alt={t('profile.account.avatar')} className='size-full object-cover' />
+              <img src={currentUser.avatarUrl} alt={t('profile.account.avatar')} className="size-full object-cover" />
             ) : (
               <Image className="text-muted-foreground" />
             )}
@@ -113,15 +113,15 @@ export const AccountTab = ({ user }: { user: UserWithGroups }) => {
               <Camera className="size-3.5" />
             </span>
           </button>
-          <div className='flex items-center gap-2'>
-            <input ref={inputRef} type='file' accept='image/*' className='hidden' onChange={onSelect} />
-            <Button type='button' variant='outline' onClick={openPicker}>
+          <div className="flex items-center gap-2">
+            <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={onSelect} />
+            <Button type="button" variant="outline" onClick={openPicker}>
               {t('profile.account.uploadAvatar')}
             </Button>
             {(croppedImage || currentUser.avatarUrl) && (
               <Button
-                type='button'
-                variant='ghost'
+                type="button"
+                variant="ghost"
                 size="icon-lg"
                 aria-label={t('profile.account.removeAvatar')}
                 onClick={() => {
@@ -131,7 +131,7 @@ export const AccountTab = ({ user }: { user: UserWithGroups }) => {
                     setCurrentUser({ ...currentUser, avatarUrl: null });
                   }
                 }}
-                className='text-destructive'
+                className="text-destructive"
               >
                 <Trash />
               </Button>
@@ -139,24 +139,38 @@ export const AccountTab = ({ user }: { user: UserWithGroups }) => {
           </div>
         </div>
 
-        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-          <div className='flex flex-col items-start gap-2 sm:col-span-2'>
-            <Label htmlFor='multi-step-personal-info-display-name'>{t('profile.account.displayName')}</Label>
-            <Input id='multi-step-personal-info-display-name' value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col items-start gap-2 sm:col-span-2">
+            <Label htmlFor="multi-step-personal-info-display-name">{t('profile.account.displayName')}</Label>
+            <Input
+              id="multi-step-personal-info-display-name"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+            />
           </div>
-          <div className='flex flex-col items-start gap-2'>
-            <Label htmlFor='multi-step-personal-info-first-name'>{t('profile.account.firstName')}</Label>
-            <Input id='multi-step-personal-info-first-name' placeholder={t('profile.account.firstNamePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} />
+          <div className="flex flex-col items-start gap-2">
+            <Label htmlFor="multi-step-personal-info-first-name">{t('profile.account.firstName')}</Label>
+            <Input
+              id="multi-step-personal-info-first-name"
+              placeholder={t('profile.account.firstNamePlaceholder')}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
-          <div className='flex flex-col items-start gap-2'>
-            <Label htmlFor='multi-step-personal-info-last-name'>{t('profile.account.lastName')}</Label>
-            <Input id='multi-step-personal-info-last-name' placeholder={t('profile.account.lastNamePlaceholder')} value={surname} onChange={(e) => setSurname(e.target.value)} />
+          <div className="flex flex-col items-start gap-2">
+            <Label htmlFor="multi-step-personal-info-last-name">{t('profile.account.lastName')}</Label>
+            <Input
+              id="multi-step-personal-info-last-name"
+              placeholder={t('profile.account.lastNamePlaceholder')}
+              value={surname}
+              onChange={(e) => setSurname(e.target.value)}
+            />
           </div>
-          <div className='flex flex-col items-start gap-2 sm:col-span-2'>
-            <Label htmlFor='multi-step-personal-info-language'>{t('profile.account.language')}</Label>
+          <div className="flex flex-col items-start gap-2 sm:col-span-2">
+            <Label htmlFor="multi-step-personal-info-language">{t('profile.account.language')}</Label>
             {/* Languages are shown by their own name so everyone can find theirs. */}
             <Select
-              id='multi-step-personal-info-language'
+              id="multi-step-personal-info-language"
               items={LANGUAGES}
               value={language}
               onValueChange={(value) => value && setLanguage(value as 'de' | 'en')}
@@ -176,7 +190,7 @@ export const AccountTab = ({ user }: { user: UserWithGroups }) => {
             </Select>
           </div>
         </div>
-        <Button type='submit' className='max-sm:w-full sm:self-end' disabled={loadingSave} onClick={submit}>
+        <Button type="submit" className="max-sm:w-full sm:self-end" disabled={loadingSave} onClick={submit}>
           {loadingSave && <Spinner />}
           {t('profile.account.saveChanges')}
         </Button>

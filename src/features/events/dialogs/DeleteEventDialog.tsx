@@ -9,26 +9,28 @@ import { DialogProps } from '@/contexts/DialogsProvider';
 export const DeleteEventDialog = ({ open, onClose }: DialogProps<EventsUserView, DeleteEventType | null>) => {
   const { t } = useTranslation();
 
-  return <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
-    <DialogContent variant={"drawer"}>
-      <DialogHeader>
-        <DialogTitle>{t('events.deleteDialog.title')}</DialogTitle>
-      </DialogHeader>
-      <DialogBody>
-        <div className='flex flex-col gap-2 p-4'>
-          <Item variant={"outline"} onClick={() => onClose('This Event')}>
-            <ItemContent>
-              <ItemTitle>{t('events.deleteDialog.onlyThis')}</ItemTitle>
-            </ItemContent>
-          </Item>
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
+      <DialogContent variant={'drawer'}>
+        <DialogHeader>
+          <DialogTitle>{t('events.deleteDialog.title')}</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <div className="flex flex-col gap-2 p-4">
+            <Item variant={'outline'} onClick={() => onClose('This Event')}>
+              <ItemContent>
+                <ItemTitle>{t('events.deleteDialog.onlyThis')}</ItemTitle>
+              </ItemContent>
+            </Item>
 
-          <Item variant={"outline"} onClick={() => onClose('This and following events')}>
-            <ItemContent>
-              <ItemTitle>{t('events.deleteDialog.thisAndFollowing')}</ItemTitle>
-            </ItemContent>
-          </Item>
-        </div>
-      </DialogBody>
-    </DialogContent>
-  </Dialog>
+            <Item variant={'outline'} onClick={() => onClose('This and following events')}>
+              <ItemContent>
+                <ItemTitle>{t('events.deleteDialog.thisAndFollowing')}</ItemTitle>
+              </ItemContent>
+            </Item>
+          </div>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  );
 };

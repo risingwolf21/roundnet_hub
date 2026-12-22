@@ -12,12 +12,17 @@ const t = ((key: string, vars: Record<string, unknown> = {}) => {
 describe('eventDateTimeLabels', () => {
   it('shows a one-day event as short date over weekday and time range over duration', () => {
     expect(eventDateTimeLabels(new Date(2026, 11, 9, 18, 30), new Date(2026, 11, 9, 20, 30), 'de', t)).toEqual({
-      date: '9. Dez.', weekday: 'Mittwoch', time: '18:30 – 20:30', duration: '2 Std.',
+      date: '9. Dez.',
+      weekday: 'Mittwoch',
+      time: '18:30 – 20:30',
+      duration: '2 Std.',
     });
   });
 
   it('shows hours and minutes for an uneven duration', () => {
-    expect(eventDateTimeLabels(new Date(2026, 8, 28, 18, 30), new Date(2026, 8, 28, 21, 15), 'de', t).duration).toBe('2 Std. 45 Min.');
+    expect(eventDateTimeLabels(new Date(2026, 8, 28, 18, 30), new Date(2026, 8, 28, 21, 15), 'de', t).duration).toBe(
+      '2 Std. 45 Min.'
+    );
   });
 
   it('shows a multi-day event as date range with short weekdays', () => {
@@ -26,6 +31,9 @@ describe('eventDateTimeLabels', () => {
   });
 
   it('says "Ende offen" without an end time', () => {
-    expect(eventDateTimeLabels(new Date(2026, 11, 9, 18, 30), null, 'de', t)).toMatchObject({ time: '18:30', duration: 'Ende offen' });
+    expect(eventDateTimeLabels(new Date(2026, 11, 9, 18, 30), null, 'de', t)).toMatchObject({
+      time: '18:30',
+      duration: 'Ende offen',
+    });
   });
 });

@@ -32,7 +32,13 @@ export const JoinGroupButton = ({ group, fullWidth = false }: { group: Group; fu
       }}
     >
       <UserPlus className="size-4" />
-      {joinGroup.isPending ? t('groups.joining') : !isRequest ? t('groups.join') : fullWidth ? t('groups.requestToJoin') : t('groups.requests')}
+      {joinGroup.isPending
+        ? t('groups.joining')
+        : !isRequest
+          ? t('groups.join')
+          : fullWidth
+            ? t('groups.requestToJoin')
+            : t('groups.requests')}
     </Button>
   );
 };

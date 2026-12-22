@@ -39,7 +39,7 @@ const EMPTY_CHALLENGE: Challenge = {
   category_enabled: false,
   comments_enabled: false,
   show_all_members: false,
-  category_options: []
+  category_options: [],
 };
 
 export const CreateOrUpdateChallengeDialog = ({
@@ -62,8 +62,9 @@ export const CreateOrUpdateChallengeDialog = ({
       open={open}
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose(null);
-      }}>
-      <DialogContent variant={"drawer"} className='flex flex-col max-h-[95dvh]'>
+      }}
+    >
+      <DialogContent variant={'drawer'} className="flex flex-col max-h-[95dvh]">
         <DialogHeader className="p-4 pb-2 border-b text-left">
           <DialogTitle>
             {payload.challenge ? t('challenge.dialog.titleUpdate') : t('challenge.dialog.titleCreate')}
@@ -73,22 +74,24 @@ export const CreateOrUpdateChallengeDialog = ({
           <Field>
             <FieldLabel htmlFor="challenge-title">{t('challenge.dialog.nameLabel')}</FieldLabel>
             <Input
-              id='challenge-title'
+              id="challenge-title"
               value={data.name}
-              onChange={(e) => setData({ ...data, name: e.target.value })} />
+              onChange={(e) => setData({ ...data, name: e.target.value })}
+            />
           </Field>
           <Field>
             <FieldLabel htmlFor="challenge-description">{t('challenge.dialog.descriptionLabel')}</FieldLabel>
             <Textarea
-              id='challenge-description'
+              id="challenge-description"
               value={data.description}
-              onChange={(e) => setData({ ...data, description: e.target.value })} />
+              onChange={(e) => setData({ ...data, description: e.target.value })}
+            />
           </Field>
 
           <Field>
             <FieldLabel htmlFor="challenge-group">{t('challenge.dialog.groupLabel')}</FieldLabel>
             <Select
-              id='challenge-group'
+              id="challenge-group"
               value={selectedGroup?.id ?? payload.challenge?.group ?? 'none'}
               onValueChange={async (val) => {
                 if (val === 'create') {
@@ -101,100 +104,104 @@ export const CreateOrUpdateChallengeDialog = ({
                 } else if (val) {
                   setData({ ...data, group: val });
                 }
-              }}>
+              }}
+            >
               <SelectTrigger>
-                <SelectValue placeholder={t('challenge.dialog.groupPlaceholder')} className="text-base" >
+                <SelectValue placeholder={t('challenge.dialog.groupPlaceholder')} className="text-base">
                   {selectedGroup?.name}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  {
-                    groups
-                      .filter((x) => x.user_group_role === 'admin')
-                      .map((item) => (
-                        <SelectItem key={item.id} value={item.id}>
-                          {item.name}
-                        </SelectItem>
-                      ))}
+                  {groups
+                    .filter((x) => x.user_group_role === 'admin')
+                    .map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
                 </SelectGroup>
               </SelectContent>
             </Select>
           </Field>
 
-          <div className="text-sm font-semibold">
-            {t('challenge.dialog.optionalSettings')}
-          </div>
+          <div className="text-sm font-semibold">{t('challenge.dialog.optionalSettings')}</div>
 
-          <div className='flex flex-row w-full justify-between items-center'>
+          <div className="flex flex-row w-full justify-between items-center">
             <div>
-              <div className='text-base font-medium'>{t('challenge.dialog.maxPointsPerWeek')}</div>
+              <div className="text-base font-medium">{t('challenge.dialog.maxPointsPerWeek')}</div>
             </div>
-            <div className='flex flex-row items-center gap-2'>
-              {
-                (data.max_points_per_week !== null) &&
+            <div className="flex flex-row items-center gap-2">
+              {data.max_points_per_week !== null && (
                 <>
-                  <Button variant={"outline"} size="icon"
+                  <Button
+                    variant={'outline'}
+                    size="icon"
                     onClick={(event) => {
                       setData({
                         ...data,
-                        max_points_per_week: (data.max_points_per_week ?? 0) > 0 ? (data.max_points_per_week ?? 1) - 1 : null,
+                        max_points_per_week:
+                          (data.max_points_per_week ?? 0) > 0 ? (data.max_points_per_week ?? 1) - 1 : null,
                       });
                       event.stopPropagation();
-                    }}>
-                    {
-                      data.max_points_per_week === 0 ? <Trash className="h-4 w-4" /> : <Minus className="h-4 w-4" />
-                    }
+                    }}
+                  >
+                    {data.max_points_per_week === 0 ? <Trash className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
                   </Button>
                   <span className="text-xl font-semibold w-8 text-center">{data.max_points_per_week}</span>
                 </>
-              }
+              )}
               <Button
-                variant={"outline"} size="icon"
+                variant={'outline'}
+                size="icon"
                 onClick={(event) => {
                   setData({
                     ...data,
                     max_points_per_week: (data.max_points_per_week ?? 0) + 1,
                   });
                   event.stopPropagation();
-                }}>
+                }}
+              >
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
           </div>
 
-          <div className='flex flex-row w-full justify-between items-center'>
+          <div className="flex flex-row w-full justify-between items-center">
             <div>
-              <div className='text-base font-medium'>{t('challenge.dialog.maxPointsPerDay')}</div>
+              <div className="text-base font-medium">{t('challenge.dialog.maxPointsPerDay')}</div>
             </div>
-            <div className='flex flex-row items-center gap-2'>
-              {
-                (data.max_points_per_day !== null) &&
+            <div className="flex flex-row items-center gap-2">
+              {data.max_points_per_day !== null && (
                 <>
-                  <Button variant={"outline"} size="icon"
+                  <Button
+                    variant={'outline'}
+                    size="icon"
                     onClick={(event) => {
                       setData({
                         ...data,
-                        max_points_per_day: (data.max_points_per_day ?? 0) > 0 ? (data.max_points_per_day ?? 1) - 1 : null,
+                        max_points_per_day:
+                          (data.max_points_per_day ?? 0) > 0 ? (data.max_points_per_day ?? 1) - 1 : null,
                       });
                       event.stopPropagation();
-                    }}>
-                    {
-                      data.max_points_per_day === 0 ? <Trash className="h-4 w-4" /> : <Minus className="h-4 w-4" />
-                    }
+                    }}
+                  >
+                    {data.max_points_per_day === 0 ? <Trash className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
                   </Button>
                   <span className="text-xl font-semibold w-8 text-center">{data.max_points_per_day}</span>
                 </>
-              }
+              )}
               <Button
-                variant={"outline"} size="icon"
+                variant={'outline'}
+                size="icon"
                 onClick={(event) => {
                   setData({
                     ...data,
                     max_points_per_day: (data.max_points_per_day ?? 0) + 1,
                   });
                   event.stopPropagation();
-                }}>
+                }}
+              >
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
@@ -202,29 +209,36 @@ export const CreateOrUpdateChallengeDialog = ({
 
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldLabel className='text-base'>
-                {t('challenge.dialog.startDate')}
-              </FieldLabel>
-              <FieldDescription className='flex gap-4'>
+              <FieldLabel className="text-base">{t('challenge.dialog.startDate')}</FieldLabel>
+              <FieldDescription className="flex gap-4">
                 <Popover modal={true}>
                   <PopoverTrigger
                     render={
-                      <Button variant="outline" id="date-picker-simple" className="flex-1 justify-start font-normal text-base"
-                        disabled={data.start_date === null}>
-                        {data.start_date ? format(data.start_date, "PPP") : <span>{t('admin.analytics.datePlaceholder')}</span>}
+                      <Button
+                        variant="outline"
+                        id="date-picker-simple"
+                        className="flex-1 justify-start font-normal text-base"
+                        disabled={data.start_date === null}
+                      >
+                        {data.start_date ? (
+                          format(data.start_date, 'PPP')
+                        ) : (
+                          <span>{t('admin.analytics.datePlaceholder')}</span>
+                        )}
                       </Button>
                     }
                   />
-                  <PopoverContent align="start"
-                    className="w-auto p-0 pointer-events-auto z-[100]">
+                  <PopoverContent align="start" className="w-auto p-0 pointer-events-auto z-[100]">
                     <Calendar
                       required
                       mode="single"
                       selected={formatDateFromDatabase(data.start_date) ?? undefined}
-                      onSelect={(val) => setData({
-                        ...data,
-                        start_date: formatDateToDatabase(val),
-                      })}
+                      onSelect={(val) =>
+                        setData({
+                          ...data,
+                          start_date: formatDateToDatabase(val),
+                        })
+                      }
                       defaultMonth={new Date()}
                       weekStartsOn={1}
                       disabled={(day) => isBefore(day, new Date())}
@@ -232,11 +246,16 @@ export const CreateOrUpdateChallengeDialog = ({
                     />
                   </PopoverContent>
                 </Popover>
-                <div className='flex flex-col items-center justify-center'>
-                  <Switch checked={data.start_date !== null} onCheckedChange={() => setData({
-                    ...data,
-                    start_date: data.start_date === null ? formatDateToDatabase(Date.now()) : null,
-                  })} />
+                <div className="flex flex-col items-center justify-center">
+                  <Switch
+                    checked={data.start_date !== null}
+                    onCheckedChange={() =>
+                      setData({
+                        ...data,
+                        start_date: data.start_date === null ? formatDateToDatabase(Date.now()) : null,
+                      })
+                    }
+                  />
                 </div>
               </FieldDescription>
             </FieldContent>
@@ -244,29 +263,36 @@ export const CreateOrUpdateChallengeDialog = ({
 
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldLabel className='text-base'>
-                {t('challenge.dialog.endDate')}
-              </FieldLabel>
-              <FieldDescription className='flex gap-4'>
+              <FieldLabel className="text-base">{t('challenge.dialog.endDate')}</FieldLabel>
+              <FieldDescription className="flex gap-4">
                 <Popover modal={true}>
                   <PopoverTrigger
                     render={
-                      <Button variant="outline" id="date-picker-simple" className="flex-1 justify-start font-normal text-base"
-                        disabled={data.end_date === null}>
-                        {data.end_date ? format(data.end_date, "PPP") : <span>{t('admin.analytics.datePlaceholder')}</span>}
+                      <Button
+                        variant="outline"
+                        id="date-picker-simple"
+                        className="flex-1 justify-start font-normal text-base"
+                        disabled={data.end_date === null}
+                      >
+                        {data.end_date ? (
+                          format(data.end_date, 'PPP')
+                        ) : (
+                          <span>{t('admin.analytics.datePlaceholder')}</span>
+                        )}
                       </Button>
                     }
                   />
-                  <PopoverContent align="start"
-                    className="w-auto p-0 pointer-events-auto z-[100]">
+                  <PopoverContent align="start" className="w-auto p-0 pointer-events-auto z-[100]">
                     <Calendar
                       required
                       mode="single"
                       selected={formatDateFromDatabase(data.end_date) ?? undefined}
-                      onSelect={(val) => setData({
-                        ...data,
-                        end_date: formatDateToDatabase(val),
-                      })}
+                      onSelect={(val) =>
+                        setData({
+                          ...data,
+                          end_date: formatDateToDatabase(val),
+                        })
+                      }
                       defaultMonth={new Date()}
                       weekStartsOn={1}
                       disabled={(day) => isBefore(day, new Date())}
@@ -274,11 +300,16 @@ export const CreateOrUpdateChallengeDialog = ({
                     />
                   </PopoverContent>
                 </Popover>
-                <div className='flex flex-col items-center justify-center'>
-                  <Switch checked={data.end_date !== null} onCheckedChange={() => setData({
-                    ...data,
-                    end_date: data.end_date === null ? formatDateToDatabase(Date.now()) : null,
-                  })} />
+                <div className="flex flex-col items-center justify-center">
+                  <Switch
+                    checked={data.end_date !== null}
+                    onCheckedChange={() =>
+                      setData({
+                        ...data,
+                        end_date: data.end_date === null ? formatDateToDatabase(Date.now()) : null,
+                      })
+                    }
+                  />
                 </div>
               </FieldDescription>
             </FieldContent>
@@ -286,104 +317,119 @@ export const CreateOrUpdateChallengeDialog = ({
 
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldLabel htmlFor="switch-all-members" className='text-base'>
+              <FieldLabel htmlFor="switch-all-members" className="text-base">
                 {t('challenge.dialog.showAllMembers')}
               </FieldLabel>
             </FieldContent>
-            <Switch id="switch-all-members"
+            <Switch
+              id="switch-all-members"
               checked={data.show_all_members}
               onCheckedChange={(val) =>
                 setData({
                   ...data,
                   show_all_members: val,
                 })
-              } />
+              }
+            />
           </Field>
 
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldLabel htmlFor="switch-comments_enabled" className='text-base'>
+              <FieldLabel htmlFor="switch-comments_enabled" className="text-base">
                 {t('challenge.dialog.commentsEnabled')}
               </FieldLabel>
             </FieldContent>
-            <Switch id="switch-comments_enabled"
+            <Switch
+              id="switch-comments_enabled"
               checked={data.comments_enabled}
               onCheckedChange={(val) =>
                 setData({
                   ...data,
                   comments_enabled: val,
                 })
-              } />
+              }
+            />
           </Field>
 
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldLabel htmlFor="switch-category_enabled" className='text-base'>
+              <FieldLabel htmlFor="switch-category_enabled" className="text-base">
                 {t('challenge.dialog.categoriesEnabled')}
               </FieldLabel>
             </FieldContent>
-            <Switch id="switch-category_enabled"
+            <Switch
+              id="switch-category_enabled"
               checked={data.category_enabled}
               onCheckedChange={(val) =>
                 setData({
                   ...data,
                   category_enabled: val,
                 })
-              } />
+              }
+            />
           </Field>
 
-          {
-            data.category_enabled && <>
-              <div className="text-sm font-semibold">
-                {t('challenge.dialog.categories')}
-              </div>
-              {
-                data.category_options.map((x, index) => <InputGroup key={x}>
+          {data.category_enabled && (
+            <>
+              <div className="text-sm font-semibold">{t('challenge.dialog.categories')}</div>
+              {data.category_options.map((x, index) => (
+                <InputGroup key={x}>
                   <InputGroupInput
                     type="text"
                     value={x}
                     onChange={(e) => {
                       setData({
                         ...data,
-                        category_options: data.category_options.map((x, i) => index === i ? e.target.value : x)
-                      })
+                        category_options: data.category_options.map((x, i) => (index === i ? e.target.value : x)),
+                      });
                     }}
                   />
                   <InputGroupAddon align="inline-end">
-                    <Button variant={"ghost"} size={"icon-lg"} onClick={() => {
-                      const newItems = [...data.category_options];
-                      newItems.splice(index, 1);
-                      setData({
-                        ...data,
-                        category_options: newItems
-                      })
-                    }}>
+                    <Button
+                      variant={'ghost'}
+                      size={'icon-lg'}
+                      onClick={() => {
+                        const newItems = [...data.category_options];
+                        newItems.splice(index, 1);
+                        setData({
+                          ...data,
+                          category_options: newItems,
+                        });
+                      }}
+                    >
                       <Trash />
                     </Button>
                   </InputGroupAddon>
-                </InputGroup>)
-              }
-              <form onSubmit={(e) => {
-                e.preventDefault();
-                const formData = new FormData(e.currentTarget);
-                const newCategory = formData.get("new-category")?.toString();
-                if (newCategory) {
-                  e.currentTarget.reset();
-                  setData({
-                    ...data,
-                    category_options: [...data.category_options, newCategory]
-                  })
-                }
-              }}>
+                </InputGroup>
+              ))}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const formData = new FormData(e.currentTarget);
+                  const newCategory = formData.get('new-category')?.toString();
+                  if (newCategory) {
+                    e.currentTarget.reset();
+                    setData({
+                      ...data,
+                      category_options: [...data.category_options, newCategory],
+                    });
+                  }
+                }}
+              >
                 <Field orientation="horizontal">
-                  <Input id="new-categoroy" name="new-category" type="text" placeholder={t('challenge.dialog.newCategoryPlaceholder')} />
-                  <Button type='submit'>
+                  <Input
+                    id="new-categoroy"
+                    name="new-category"
+                    type="text"
+                    placeholder={t('challenge.dialog.newCategoryPlaceholder')}
+                  />
+                  <Button type="submit">
                     <Plus />
                   </Button>
                 </Field>
               </form>
             </>
-          }
+          )}
         </div>
         <DialogFooter className="m-0 p-4 pt-2 border-t mt-auto">
           <Button
@@ -408,6 +454,6 @@ export const CreateOrUpdateChallengeDialog = ({
           </Button>
         </DialogFooter>
       </DialogContent>
-    </Dialog >
+    </Dialog>
   );
 };

@@ -2,11 +2,10 @@ import * as Sentry from 'sentry';
 import { initSentry, withSentry } from '../_shared/sentry.ts';
 import { createAdminClient } from '../_shared/supabaseAdmin.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
-import webpush from "web-push";
+import webpush from 'web-push';
 import { Database } from '../_shared/supabase-generated.types.ts';
 
 type NotificationOutbox = Database['notifications']['Tables']['notification_outbox']['Row'];
-
 
 const supabase = createAdminClient();
 
@@ -15,7 +14,7 @@ initSentry(Sentry, [Sentry.supabaseIntegration({ supabaseClient: supabase })]);
 type TargetRow = {
   outbox_id: number;
   subscription_id: string;
-  status: "pending" | "sent" | "failed" | "skipped";
+  status: 'pending' | 'sent' | 'failed' | 'skipped';
   attempt_count: number;
   last_status: number | null;
   last_error: string | null;
@@ -30,31 +29,31 @@ type TargetRow = {
   } | null;
 };
 
-const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY")!;
-const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY")!;
+const VAPID_PUBLIC_KEY = Deno.env.get('VAPID_PUBLIC_KEY')!;
+const VAPID_PRIVATE_KEY = Deno.env.get('VAPID_PRIVATE_KEY')!;
 // Contact the push services (Apple, Google, Mozilla) can reach about this sender; set per Supabase project.
-const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "mailto:admin@example.com";
+const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:admin@example.com';
 
-const BATCH = parseInt(Deno.env.get("PUSH_WORKER_BATCH") ?? "100", 10);
-const MAX_JOB_ATTEMPTS = parseInt(Deno.env.get("PUSH_WORKER_MAX_JOB_ATTEMPTS") ?? "8", 10);
-const MAX_TARGET_ATTEMPTS = parseInt(Deno.env.get("PUSH_WORKER_MAX_TARGET_ATTEMPTS") ?? "5", 10);
-const BACKOFF_CAP_SECONDS = parseInt(Deno.env.get("PUSH_WORKER_BACKOFF_CAP_SECONDS") ?? "1800", 10); // 30 min
+const BATCH = parseInt(Deno.env.get('PUSH_WORKER_BATCH') ?? '100', 10);
+const MAX_JOB_ATTEMPTS = parseInt(Deno.env.get('PUSH_WORKER_MAX_JOB_ATTEMPTS') ?? '8', 10);
+const MAX_TARGET_ATTEMPTS = parseInt(Deno.env.get('PUSH_WORKER_MAX_TARGET_ATTEMPTS') ?? '5', 10);
+const BACKOFF_CAP_SECONDS = parseInt(Deno.env.get('PUSH_WORKER_BACKOFF_CAP_SECONDS') ?? '1800', 10); // 30 min
 
 // Wrap VAPID setup with error handling to catch configuration issues early
 try {
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
-    throw new Error("VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY environment variables are not set");
+    throw new Error('VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY environment variables are not set');
   }
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 } catch (e: any) {
   Sentry.captureException(e, {
     extra: {
-      message: "Failed to set VAPID details",
-      vapidPublicKey: VAPID_PUBLIC_KEY ? "present" : "missing",
-      vapidPrivateKey: VAPID_PRIVATE_KEY ? "present" : "missing",
+      message: 'Failed to set VAPID details',
+      vapidPublicKey: VAPID_PUBLIC_KEY ? 'present' : 'missing',
+      vapidPrivateKey: VAPID_PRIVATE_KEY ? 'present' : 'missing',
     },
     tags: {
-      errorType: "vapid_setup_failure",
+      errorType: 'vapid_setup_failure',
     },
   });
   throw e; // Re-throw to prevent the worker from starting with invalid config
@@ -73,34 +72,34 @@ function calcBackoffSeconds(attempts: number) {
 
 function validateSubscription(sub: TargetRow['web_push_subscriptions']): { valid: boolean; reason?: string } {
   if (!sub) {
-    return { valid: false, reason: "subscription is null" };
+    return { valid: false, reason: 'subscription is null' };
   }
   if (!sub.endpoint || typeof sub.endpoint !== 'string' || sub.endpoint.trim().length === 0) {
-    return { valid: false, reason: "invalid or missing endpoint" };
+    return { valid: false, reason: 'invalid or missing endpoint' };
   }
   if (!sub.p256dh || typeof sub.p256dh !== 'string' || sub.p256dh.trim().length === 0) {
-    return { valid: false, reason: "invalid or missing p256dh key" };
+    return { valid: false, reason: 'invalid or missing p256dh key' };
   }
   if (!sub.auth || typeof sub.auth !== 'string' || sub.auth.trim().length === 0) {
-    return { valid: false, reason: "invalid or missing auth key" };
+    return { valid: false, reason: 'invalid or missing auth key' };
   }
   // Basic URL validation for endpoint
   try {
     new URL(sub.endpoint);
   } catch {
-    return { valid: false, reason: "endpoint is not a valid URL" };
+    return { valid: false, reason: 'endpoint is not a valid URL' };
   }
   return { valid: true };
 }
 
 async function fetchDueJobs(limit: number): Promise<NotificationOutbox[]> {
   const { data, error } = await supabase
-    .schema("notifications")
-    .from("notification_outbox")
-    .select("*")
-    .eq("status", "pending")
-    .lte("next_attempt_at", nowIso())
-    .order("next_attempt_at", { ascending: true })
+    .schema('notifications')
+    .from('notification_outbox')
+    .select('*')
+    .eq('status', 'pending')
+    .lte('next_attempt_at', nowIso())
+    .order('next_attempt_at', { ascending: true })
     .limit(limit);
 
   if (error) throw error;
@@ -114,12 +113,12 @@ const CLAIM_LEASE_SECONDS = 600;
 async function claimJob(jobId: number): Promise<boolean> {
   // Optimistic locking: only claim if still 'pending'
   const { data, error } = await supabase
-    .schema("notifications")
-    .from("notification_outbox")
-    .update({ status: "processing", next_attempt_at: new Date(Date.now() + CLAIM_LEASE_SECONDS * 1000).toISOString() })
-    .eq("id", jobId)
-    .eq("status", "pending")
-    .select("id")
+    .schema('notifications')
+    .from('notification_outbox')
+    .update({ status: 'processing', next_attempt_at: new Date(Date.now() + CLAIM_LEASE_SECONDS * 1000).toISOString() })
+    .eq('id', jobId)
+    .eq('status', 'pending')
+    .select('id')
     .limit(1)
     .maybeSingle();
 
@@ -130,8 +129,8 @@ async function claimJob(jobId: number): Promise<boolean> {
 async function fetchPendingTargets(jobId: number): Promise<TargetRow[]> {
   // Join auf Subscriptions; filter revoked in code (PostgREST-Join-Filter ist mühsam)
   const { data, error } = await supabase
-    .schema("notifications")
-    .from("notification_outbox_targets")
+    .schema('notifications')
+    .from('notification_outbox_targets')
     .select(
       `
       outbox_id,
@@ -144,11 +143,11 @@ async function fetchPendingTargets(jobId: number): Promise<TargetRow[]> {
       web_push_subscriptions (
         id, endpoint, p256dh, auth, revoked_at, last_status
       )
-    `,
+    `
     )
-    .eq("outbox_id", jobId)
-    .eq("status", "pending")
-    .lte("next_attempt_at", nowIso());
+    .eq('outbox_id', jobId)
+    .eq('status', 'pending')
+    .lte('next_attempt_at', nowIso());
 
   if (error) throw error;
   const rows = (data ?? []) as TargetRow[];
@@ -157,46 +156,59 @@ async function fetchPendingTargets(jobId: number): Promise<TargetRow[]> {
 
 async function markTargetSent(jobId: number, subId: string, statusCode: number) {
   const { error } = await supabase
-    .schema("notifications")
-    .from("notification_outbox_targets")
+    .schema('notifications')
+    .from('notification_outbox_targets')
     .update({
-      status: "sent"
+      status: 'sent',
     })
-    .eq("outbox_id", jobId)
-    .eq("subscription_id", subId);
+    .eq('outbox_id', jobId)
+    .eq('subscription_id', subId);
 
   if (error) throw error;
-  await supabase.schema("notifications").rpc("inc_target_attempt", { p_outbox_id: jobId, p_subscription_id: subId, p_status: statusCode });
+  await supabase
+    .schema('notifications')
+    .rpc('inc_target_attempt', { p_outbox_id: jobId, p_subscription_id: subId, p_status: statusCode });
 }
 
 async function markTargetSkipped(jobId: number, subId: string, statusCode: number, message: string) {
   const { error } = await supabase
-    .schema("notifications")
-    .from("notification_outbox_targets")
+    .schema('notifications')
+    .from('notification_outbox_targets')
     .update({
-      status: "skipped",
+      status: 'skipped',
     })
-    .eq("outbox_id", jobId)
-    .eq("subscription_id", subId);
+    .eq('outbox_id', jobId)
+    .eq('subscription_id', subId);
   if (error) throw error;
-  await supabase.schema("notifications").rpc("inc_target_attempt", { p_outbox_id: jobId, p_subscription_id: subId, p_status: statusCode, p_error: message });
+  await supabase.schema('notifications').rpc('inc_target_attempt', {
+    p_outbox_id: jobId,
+    p_subscription_id: subId,
+    p_status: statusCode,
+    p_error: message,
+  });
 }
 
-async function backoffTarget(jobId: number, subId: string, attemptsNext: number, statusCode: number | null, message: string) {
+async function backoffTarget(
+  jobId: number,
+  subId: string,
+  attemptsNext: number,
+  statusCode: number | null,
+  message: string
+) {
   const delaySec = calcBackoffSeconds(attemptsNext);
   const next = new Date(Date.now() + delaySec * 1000).toISOString();
 
   const { error } = await supabase
-    .schema("notifications")
-    .from("notification_outbox_targets")
+    .schema('notifications')
+    .from('notification_outbox_targets')
     .update({
       attempt_count: attemptsNext,
       next_attempt_at: next,
       last_status: statusCode,
       last_error: message,
     })
-    .eq("outbox_id", jobId)
-    .eq("subscription_id", subId);
+    .eq('outbox_id', jobId)
+    .eq('subscription_id', subId);
 
   if (error) throw error;
 }
@@ -204,46 +216,46 @@ async function backoffTarget(jobId: number, subId: string, attemptsNext: number,
 // The app reads last_status on its next start and silently gets a new subscription when it is 400-403.
 async function setSubscriptionStatus(subId: string, status: number | null, message: string | null) {
   const { error } = await supabase
-    .schema("notifications")
-    .from("web_push_subscriptions")
+    .schema('notifications')
+    .from('web_push_subscriptions')
     .update({ last_status: status, last_error: message })
-    .eq("id", subId);
+    .eq('id', subId);
   if (error) throw error;
 }
 
 async function revokeSubscription(subId: string) {
   const { error } = await supabase
-    .schema("notifications")
-    .from("web_push_subscriptions")
+    .schema('notifications')
+    .from('web_push_subscriptions')
     .update({ revoked_at: nowIso() })
-    .eq("id", subId);
+    .eq('id', subId);
   if (error) throw error;
 }
 
 async function finishJob(jobId: number, ok: boolean, attemptsNext: number) {
   if (ok) {
     const { error } = await supabase
-      .schema("notifications")
-      .from("notification_outbox")
-      .update({ status: "sent", sent_at: nowIso() })
-      .eq("id", jobId);
+      .schema('notifications')
+      .from('notification_outbox')
+      .update({ status: 'sent', sent_at: nowIso() })
+      .eq('id', jobId);
     if (error) throw error;
   } else {
     if (attemptsNext >= MAX_JOB_ATTEMPTS) {
       const { error } = await supabase
-        .schema("notifications")
-        .from("notification_outbox")
-        .update({ status: "dead", attempt_count: attemptsNext, last_error: "max attempts reached" })
-        .eq("id", jobId);
+        .schema('notifications')
+        .from('notification_outbox')
+        .update({ status: 'dead', attempt_count: attemptsNext, last_error: 'max attempts reached' })
+        .eq('id', jobId);
       if (error) throw error;
     } else {
       const delaySec = calcBackoffSeconds(attemptsNext);
       const next = new Date(Date.now() + delaySec * 1000).toISOString();
       const { error } = await supabase
-        .schema("notifications")
-        .from("notification_outbox")
-        .update({ status: "pending", attempt_count: attemptsNext, next_attempt_at: next })
-        .eq("id", jobId);
+        .schema('notifications')
+        .from('notification_outbox')
+        .update({ status: 'pending', attempt_count: attemptsNext, next_attempt_at: next })
+        .eq('id', jobId);
       if (error) throw error;
     }
   }
@@ -272,7 +284,7 @@ async function processJob(job: NotificationOutbox) {
     await Promise.all(
       chunk.map(async (t) => {
         const sub = t.web_push_subscriptions!;
-        
+
         // Validate subscription data before attempting to send
         const validation = validateSubscription(sub);
         if (!validation.valid) {
@@ -291,11 +303,11 @@ async function processJob(job: NotificationOutbox) {
           });
           await revokeSubscription(sub.id);
           await markTargetSkipped(job.id, sub.id, 0, msg);
-          results.push({ subId: sub.id, ok: false, status: 0, action: "revoke+skip", reason: validation.reason });
+          results.push({ subId: sub.id, ok: false, status: 0, action: 'revoke+skip', reason: validation.reason });
           return;
         }
 
-        const payloadObj = { title: job.title, body: job.body, data: job.data ?? {} }
+        const payloadObj = { title: job.title, body: job.body, data: job.data ?? {} };
         const payload = JSON.stringify(payloadObj);
         try {
           const opts: any = {
@@ -308,7 +320,7 @@ async function processJob(job: NotificationOutbox) {
               keys: { p256dh: sub.p256dh, auth: sub.auth },
             } as any,
             payload,
-            opts,
+            opts
           );
 
           // res has statusCode; web-push resolves on 201/204 typically
@@ -322,7 +334,7 @@ async function processJob(job: NotificationOutbox) {
           const status = Number(rawStatus) || 0;
 
           allSent = false;
-          const msg = e?.message ?? "send error";
+          const msg = e?.message ?? 'send error';
 
           // Categorize errors and handle appropriately:
           // 400-403: VAPID/auth problem on our side (e.g. wrong keys) → keep subscription, retry, report once per run
@@ -336,22 +348,22 @@ async function processJob(job: NotificationOutbox) {
             const attemptsNext = Math.min(t.attempt_count + 1, MAX_TARGET_ATTEMPTS);
             await backoffTarget(job.id, sub.id, attemptsNext, status, msg);
             await setSubscriptionStatus(sub.id, status, msg);
-            results.push({ subId: sub.id, ok: false, status, action: "backoff", attemptsNext, reason: "auth_failure" });
+            results.push({ subId: sub.id, ok: false, status, action: 'backoff', attemptsNext, reason: 'auth_failure' });
           } else if (status === 404 || status === 410) {
             // Endpoint gone or subscription expired — expected outcome, revoke and move on
             await revokeSubscription(sub.id);
             await markTargetSkipped(job.id, sub.id, status, msg);
-            results.push({ subId: sub.id, ok: false, status, action: "revoke+skip", reason: "endpoint_gone" });
+            results.push({ subId: sub.id, ok: false, status, action: 'revoke+skip', reason: 'endpoint_gone' });
           } else if (status === 429) {
             // Rate limit - use longer backoff
             const attemptsNext = Math.min(t.attempt_count + 1, MAX_TARGET_ATTEMPTS);
             await backoffTarget(job.id, sub.id, attemptsNext, status, msg);
-            results.push({ subId: sub.id, ok: false, status, action: "backoff", attemptsNext, reason: "rate_limit" });
+            results.push({ subId: sub.id, ok: false, status, action: 'backoff', attemptsNext, reason: 'rate_limit' });
           } else if (status >= 500 && status < 600) {
             // Server error - retry with backoff
             const attemptsNext = Math.min(t.attempt_count + 1, MAX_TARGET_ATTEMPTS);
             await backoffTarget(job.id, sub.id, attemptsNext, status, msg);
-            results.push({ subId: sub.id, ok: false, status, action: "backoff", attemptsNext, reason: "server_error" });
+            results.push({ subId: sub.id, ok: false, status, action: 'backoff', attemptsNext, reason: 'server_error' });
           } else {
             // Truly unexpected: capture to Sentry for investigation
             Sentry.captureException(e, {
@@ -375,10 +387,17 @@ async function processJob(job: NotificationOutbox) {
             });
             const attemptsNext = Math.min(t.attempt_count + 1, MAX_TARGET_ATTEMPTS);
             await backoffTarget(job.id, sub.id, attemptsNext, status, msg);
-            results.push({ subId: sub.id, ok: false, status, action: "backoff", attemptsNext, reason: "unknown_error" });
+            results.push({
+              subId: sub.id,
+              ok: false,
+              status,
+              action: 'backoff',
+              attemptsNext,
+              reason: 'unknown_error',
+            });
           }
         }
-      }),
+      })
     );
   }
 
@@ -412,42 +431,46 @@ async function handleRun(): Promise<Response> {
     }
   }
 
-  const authFailures = summary.jobs.flatMap((j: any) => j.results ?? []).filter((r: any) => r.reason === "auth_failure");
+  const authFailures = summary.jobs
+    .flatMap((j: any) => j.results ?? [])
+    .filter((r: any) => r.reason === 'auth_failure');
   if (authFailures.length > 0) {
-    Sentry.captureMessage("Push services reject our requests (400-403): check the VAPID keys and VAPID_SUBJECT", {
-      level: "error",
+    Sentry.captureMessage('Push services reject our requests (400-403): check the VAPID keys and VAPID_SUBJECT', {
+      level: 'error',
       extra: { count: authFailures.length, statuses: [...new Set(authFailures.map((r: any) => r.status))] },
-      tags: { pushErrorType: "auth_failure" },
+      tags: { pushErrorType: 'auth_failure' },
     });
   }
 
   summary.ms = Date.now() - start;
   return new Response(JSON.stringify(summary, null, 2), {
-    headers: { "content-type": "application/json" },
-    status: 200
+    headers: { 'content-type': 'application/json' },
+    status: 200,
   });
 }
 
-Deno.serve(withSentry(Sentry, async (req) => {
-  try {
-    // einfache health-check route
-    const url = new URL(req.url);
-    if (url.pathname.endsWith("/health")) {
-      return new Response(JSON.stringify({ ok: true, time: new Date().toISOString() }), {
-        headers: { "content-type": "application/json" },
-      });
+Deno.serve(
+  withSentry(Sentry, async (req) => {
+    try {
+      // einfache health-check route
+      const url = new URL(req.url);
+      if (url.pathname.endsWith('/health')) {
+        return new Response(JSON.stringify({ ok: true, time: new Date().toISOString() }), {
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+
+      if (!(await isWorkerCall(req))) return notAWorkerCall();
+
+      // nur POST/GET zulassen
+      if (req.method !== 'POST' && req.method !== 'GET') {
+        return new Response('method not allowed', { status: 405 });
+      }
+
+      return await handleRun();
+    } catch (e: any) {
+      Sentry.captureException(e);
+      return new Response(JSON.stringify({ ok: false, error: e?.message ?? String(e) }), { status: 500 });
     }
-
-    if (!(await isWorkerCall(req))) return notAWorkerCall();
-
-    // nur POST/GET zulassen
-    if (req.method !== "POST" && req.method !== "GET") {
-      return new Response("method not allowed", { status: 405 });
-    }
-
-    return await handleRun();
-  } catch (e: any) {
-    Sentry.captureException(e);
-    return new Response(JSON.stringify({ ok: false, error: e?.message ?? String(e) }), { status: 500 });
-  }
-}));
+  })
+);

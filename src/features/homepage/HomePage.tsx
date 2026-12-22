@@ -18,7 +18,13 @@ import { useDrinks, useInsertHistoryEntryMutation } from '@/tanstack/drinks';
 import { useEvents, useUpdateAttendanceMutation } from '@/tanstack/events';
 import { useAllItems } from '@/tanstack/items';
 import { useUnreadNotificationCount } from '@/tanstack/notifications';
-import { answerDeadlineExpired, answerNotOpenYet, eventHasStarted, eventInThePast, EventsUserView } from '@/types/supabaseTypes';
+import {
+  answerDeadlineExpired,
+  answerNotOpenYet,
+  eventHasStarted,
+  eventInThePast,
+  EventsUserView,
+} from '@/types/supabaseTypes';
 import { withProfiler } from '@sentry/react';
 import { differenceInCalendarDays, format } from 'date-fns';
 import {
@@ -68,7 +74,15 @@ const parsePlace = (place: string | null): Partial<PlaceType> => {
 const nextAttendance = (event: EventsUserView): EventAttendance =>
   event.user_group_role === 'trial' ? 'AttendingAsTrial' : 'Attending';
 
-const SectionHeader = ({ title, actionLabel, onAction }: { title: string; actionLabel?: string; onAction?: () => void }) => (
+const SectionHeader = ({
+  title,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) => (
   <div className="flex items-center justify-between px-2">
     <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
     {actionLabel && onAction && (
@@ -128,11 +142,14 @@ const NextEventCard = ({
   const attending = event.user_state === 'Attending' || event.user_state === 'AttendingAsTrial';
   const declined = event.user_state === 'Declined';
   const waiting =
-    event.user_state === 'Waiting' || event.user_state === 'WaitingAsTrial' || event.user_state === 'RequestedAttendance';
+    event.user_state === 'Waiting' ||
+    event.user_state === 'WaitingAsTrial' ||
+    event.user_state === 'RequestedAttendance';
   const trainer = event.user_state === 'AttendingAsTrainer';
   const notOpenYet = answerNotOpenYet(event);
   const opensLater = event.user_state === null && notOpenYet;
-  const needsAnswer = event.user_state === null && !notOpenYet && !answerDeadlineExpired(event) && !eventHasStarted(event);
+  const needsAnswer =
+    event.user_state === null && !notOpenYet && !answerDeadlineExpired(event) && !eventHasStarted(event);
   const cannotDecline = eventHasStarted(event) || notOpenYet;
   const cannotAttend = answerDeadlineExpired(event) || eventHasStarted(event) || notOpenYet;
   const count = event.attending_count ?? 0;
@@ -143,7 +160,9 @@ const NextEventCard = ({
       style={groupSideBar(event.group?.color).style}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('home.nextEvent')}</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {t('home.nextEvent')}
+        </span>
         <Badge variant={days <= 0 ? 'warning' : 'secondary'}>
           <span className="inline-block first-letter:uppercase">{when}</span>
         </Badge>
@@ -239,7 +258,11 @@ const DrinksSection = () => {
 
   return (
     <section className="flex flex-col gap-2">
-      <SectionHeader title={t('home.drinks')} actionLabel={t('home.seeAll')} onAction={() => navigate('/drinks/list')} />
+      <SectionHeader
+        title={t('home.drinks')}
+        actionLabel={t('home.seeAll')}
+        onAction={() => navigate('/drinks/list')}
+      />
       {isLoading ? (
         <Skeleton className="h-14 w-full rounded-xl" />
       ) : error ? (
@@ -350,7 +373,12 @@ const HomePage = () => {
   const [now] = useState(() => new Date());
 
   // The home page always shows what is coming up, whatever the events list is set to.
-  const { data: events = [], isLoading: isEventsLoading, error: eventsError, refetch: refetchEvents } = useEvents('upcoming');
+  const {
+    data: events = [],
+    isLoading: isEventsLoading,
+    error: eventsError,
+    refetch: refetchEvents,
+  } = useEvents('upcoming');
   const { data: unreadNotifications = 0 } = useUnreadNotificationCount(user);
   const updateAttendance = useUpdateAttendanceMutation();
 
@@ -363,25 +391,47 @@ const HomePage = () => {
   const weekAhead = now.getTime() + 7 * 24 * 60 * 60 * 1000;
   const unanswered = upcoming.filter(
     (x) =>
-      x.user_state === null && !x.isCancelled && !answerNotOpenYet(x) && !answerDeadlineExpired(x) && !eventHasStarted(x) &&
+      x.user_state === null &&
+      !x.isCancelled &&
+      !answerNotOpenYet(x) &&
+      !answerDeadlineExpired(x) &&
+      !eventHasStarted(x) &&
       new Date(x.startingDateTime).getTime() <= weekAhead
   ).length;
 
   const language = i18n.resolvedLanguage;
   const hour = now.getHours();
-  const greeting = hour < 11 ? t('home.greetingMorning') : hour < 18 ? t('home.greetingDay') : t('home.greetingEvening');
+  const greeting =
+    hour < 11 ? t('home.greetingMorning') : hour < 18 ? t('home.greetingDay') : t('home.greetingEvening');
   const today = new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
 
   const pendingFor = (event: EventsUserView) =>
     updateAttendance.isPending && !updateAttendance.isPaused && updateAttendance.variables?.event.id === event.id;
-  const answer = (event: EventsUserView, newState: EventAttendance) => updateAttendance.mutate({ user, event, newState });
+  const answer = (event: EventsUserView, newState: EventAttendance) =>
+    updateAttendance.mutate({ user, event, newState });
 
   const tiles: Tile[] = [
     { key: 'events', label: t('navigation.training'), path: '/training/list', icon: <Volleyball />, feat: 'events' },
     { key: 'groups', label: t('navigation.groups'), path: '/groups/list', icon: <Users /> },
     { key: 'games', label: t('navigation.matches'), path: '/matches/list', icon: <Swords />, feat: 'games' },
-    ...(canSeeRanking ? [{ key: 'leaderboard', label: t('navigation.leaderboard'), path: '/matches/leaderboard', icon: <Trophy />, feat: 'games' } as Tile] : []),
-    { key: 'challenges', label: t('navigation.challenges'), path: '/challenges/list', icon: <Target />, feat: 'challenges' },
+    ...(canSeeRanking
+      ? [
+          {
+            key: 'leaderboard',
+            label: t('navigation.leaderboard'),
+            path: '/matches/leaderboard',
+            icon: <Trophy />,
+            feat: 'games',
+          } as Tile,
+        ]
+      : []),
+    {
+      key: 'challenges',
+      label: t('navigation.challenges'),
+      path: '/challenges/list',
+      icon: <Target />,
+      feat: 'challenges',
+    },
     { key: 'drinks-payments', label: t('browse.payment'), path: '/drinks/payments', icon: <Euro />, feat: 'drinks' },
     { key: 'costs', label: t('navigation.costs'), path: '/costs', icon: <Receipt />, feat: 'costs' },
     { key: 'bundesliga', label: t('navigation.bundesliga'), path: '/bundesliga', icon: <Trophy />, feat: 'bundesliga' },
@@ -390,10 +440,10 @@ const HomePage = () => {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <AppBar className='!border-b !shadow-sm' title={t('home.title')} user={user} />
-      <main className='flex-1 size-full pb-safe-bottom'>
+      <AppBar className="!border-b !shadow-sm" title={t('home.title')} user={user} />
+      <main className="flex-1 size-full pb-safe-bottom">
         <PullToRefresh onRefresh={() => queryClient.invalidateQueries({ type: 'active' })}>
-          <div className='mx-auto flex w-full max-w-6xl flex-col gap-5 p-4'>
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4">
             <header className="flex flex-col gap-0.5 px-2">
               <h1 className="text-2xl font-semibold leading-tight">
                 {greeting}, {user.displayName}
@@ -430,84 +480,84 @@ const HomePage = () => {
 
             {/* Wider screens: next event, upcoming list and the rest side by side, in the phone's order. */}
             <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start xl:grid-cols-3">
-            <Has feat="events">
-              {isEventsLoading ? (
-                <div className="flex flex-col gap-3">
-                  <Skeleton className="h-52 w-full rounded-xl" />
-                  <ListSkeleton rows={2} />
-                </div>
-              ) : eventsError ? (
-                <SectionMessage error message={t('home.eventsLoadError')} onRetry={() => refetchEvents()} />
-              ) : (
-                <>
-                  {next ? (
-                    <NextEventCard
-                      event={next}
-                      now={now}
-                      pending={pendingFor(next)}
-                      onOpen={() => navigate(`/training/event/${next.id}`)}
-                      onAnswer={(state) => answer(next, state)}
-                    />
-                  ) : (
-                    <SectionMessage message={t('home.noUpcomingEvents')} />
-                  )}
-
-                  {following.length > 0 && (
-                    <section className="flex flex-col gap-2">
-                      <SectionHeader
-                        title={t('home.upcoming')}
-                        actionLabel={t('home.seeAll')}
-                        onAction={() => navigate('/training/list')}
+              <Has feat="events">
+                {isEventsLoading ? (
+                  <div className="flex flex-col gap-3">
+                    <Skeleton className="h-52 w-full rounded-xl" />
+                    <ListSkeleton rows={2} />
+                  </div>
+                ) : eventsError ? (
+                  <SectionMessage error message={t('home.eventsLoadError')} onRetry={() => refetchEvents()} />
+                ) : (
+                  <>
+                    {next ? (
+                      <NextEventCard
+                        event={next}
+                        now={now}
+                        pending={pendingFor(next)}
+                        onOpen={() => navigate(`/training/event/${next.id}`)}
+                        onAnswer={(state) => answer(next, state)}
                       />
-                      {following.map((event) => (
-                        <EventItem
-                          key={event.id}
-                          event={event}
-                          attendanceUpdating={pendingFor(event)}
-                          onClick={() => navigate(`/training/event/${event.id}`)}
-                          attendEvent={() => answer(event, nextAttendance(event))}
-                          declineEvent={() => answer(event, 'Declined')}
+                    ) : (
+                      <SectionMessage message={t('home.noUpcomingEvents')} />
+                    )}
+
+                    {following.length > 0 && (
+                      <section className="flex flex-col gap-2">
+                        <SectionHeader
+                          title={t('home.upcoming')}
+                          actionLabel={t('home.seeAll')}
+                          onAction={() => navigate('/training/list')}
                         />
-                      ))}
-                    </section>
-                  )}
-                </>
-              )}
-            </Has>
+                        {following.map((event) => (
+                          <EventItem
+                            key={event.id}
+                            event={event}
+                            attendanceUpdating={pendingFor(event)}
+                            onClick={() => navigate(`/training/event/${event.id}`)}
+                            attendEvent={() => answer(event, nextAttendance(event))}
+                            declineEvent={() => answer(event, 'Declined')}
+                          />
+                        ))}
+                      </section>
+                    )}
+                  </>
+                )}
+              </Has>
 
-            <div className="flex flex-col gap-5">
-            <Has feat="bundesliga">
-              <BundesligaHomeRow />
-            </Has>
+              <div className="flex flex-col gap-5">
+                <Has feat="bundesliga">
+                  <BundesligaHomeRow />
+                </Has>
 
-            <Has feat="drinks" perm="drinks.select">
-              <DrinksSection />
-            </Has>
+                <Has feat="drinks" perm="drinks.select">
+                  <DrinksSection />
+                </Has>
 
-            <Has feat="items">
-              <KeysSection />
-            </Has>
+                <Has feat="items">
+                  <KeysSection />
+                </Has>
 
-            <section className="flex flex-col gap-2">
-              <SectionHeader title={t('home.explore')} />
-              <div className="grid grid-cols-2 gap-2">
-                {tiles.map((tile) => (
-                  <Has key={tile.key} feat={tile.feat}>
-                    <button
-                      type="button"
-                      onClick={() => navigate(tile.path)}
-                      className="flex items-center gap-3 rounded-xl border bg-card p-3 text-left text-sm font-medium"
-                    >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&>svg]:size-5">
-                        {tile.icon}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{tile.label}</span>
-                    </button>
-                  </Has>
-                ))}
+                <section className="flex flex-col gap-2">
+                  <SectionHeader title={t('home.explore')} />
+                  <div className="grid grid-cols-2 gap-2">
+                    {tiles.map((tile) => (
+                      <Has key={tile.key} feat={tile.feat}>
+                        <button
+                          type="button"
+                          onClick={() => navigate(tile.path)}
+                          className="flex items-center gap-3 rounded-xl border bg-card p-3 text-left text-sm font-medium"
+                        >
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&>svg]:size-5">
+                            {tile.icon}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">{tile.label}</span>
+                        </button>
+                      </Has>
+                    ))}
+                  </div>
+                </section>
               </div>
-            </section>
-            </div>
             </div>
           </div>
         </PullToRefresh>

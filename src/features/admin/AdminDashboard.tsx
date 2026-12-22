@@ -6,9 +6,7 @@ import { Has } from '@/hooks/useGrants';
 import { useAdminAnalytics } from '@/tanstack/admin';
 import { useEvents } from '@/tanstack/events';
 import { format, startOfMonth, subDays } from 'date-fns';
-import {
-  AlertCircle, CalendarClock, ChevronRight, CircleCheck, Euro, Users, Volleyball
-} from 'lucide-react';
+import { AlertCircle, CalendarClock, ChevronRight, CircleCheck, Euro, Users, Volleyball } from 'lucide-react';
 import { ElementType, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -39,7 +37,9 @@ const AttentionRow = ({
       <div className="text-sm font-medium">{title}</div>
       <div className="text-xs text-muted-foreground">{description}</div>
     </div>
-    <Badge variant="error" className="min-w-5 px-1.5">{count}</Badge>
+    <Badge variant="error" className="min-w-5 px-1.5">
+      {count}
+    </Badge>
     <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
   </button>
 );
@@ -69,7 +69,11 @@ const ToolRow = ({
       <div className="text-sm font-medium">{title}</div>
       <div className="truncate text-xs text-muted-foreground">{description}</div>
     </div>
-    {!!badge && <Badge variant="error" className="min-w-5 px-1.5">{badge}</Badge>}
+    {!!badge && (
+      <Badge variant="error" className="min-w-5 px-1.5">
+        {badge}
+      </Badge>
+    )}
     <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
   </button>
 );
@@ -79,13 +83,14 @@ type TrendPoint = { attending_count: number | null; startingDateTime: string };
 const AttendanceSparkline = ({ events }: { events: TrendPoint[] }) => {
   if (events.length < 2) return null;
 
-  const counts = events.map(e => e.attending_count ?? 0);
+  const counts = events.map((e) => e.attending_count ?? 0);
   const actualMin = Math.min(...counts);
   const actualMax = Math.max(...counts);
   const min = actualMin - 2;
   const max = actualMax + 2;
   const range = max - min || 1;
-  const W = 240, H = 48;
+  const W = 240,
+    H = 48;
 
   const toX = (i: number) => (i / (counts.length - 1)) * W;
   const toY = (v: number) => H - ((v - min) / range) * H;
@@ -115,8 +120,28 @@ const AttendanceSparkline = ({ events }: { events: TrendPoint[] }) => {
           </defs>
           {showBands && (
             <>
-              <line x1="0" y1={maxY} x2={W} y2={maxY} stroke={color} strokeOpacity="0.35" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1={minY} x2={W} y2={minY} stroke={color} strokeOpacity="0.35" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+              <line
+                x1="0"
+                y1={maxY}
+                x2={W}
+                y2={maxY}
+                stroke={color}
+                strokeOpacity="0.35"
+                strokeWidth="1"
+                strokeDasharray="3 3"
+                vectorEffect="non-scaling-stroke"
+              />
+              <line
+                x1="0"
+                y1={minY}
+                x2={W}
+                y2={minY}
+                stroke={color}
+                strokeOpacity="0.35"
+                strokeWidth="1"
+                strokeDasharray="3 3"
+                vectorEffect="non-scaling-stroke"
+              />
             </>
           )}
           <polygon points={areaPoints} fill="url(#att-spark-fill)" />
@@ -132,8 +157,18 @@ const AttendanceSparkline = ({ events }: { events: TrendPoint[] }) => {
         </svg>
         {showBands && (
           <>
-            <span className="absolute right-0 text-[9px] leading-none text-muted-foreground" style={{ top: `${(maxY / H) * 100}%`, transform: 'translateY(-100%)' }}>{actualMax}</span>
-            <span className="absolute right-0 text-[9px] leading-none text-muted-foreground" style={{ top: `${(minY / H) * 100}%`, transform: 'translateY(-100%)' }}>{actualMin}</span>
+            <span
+              className="absolute right-0 text-[9px] leading-none text-muted-foreground"
+              style={{ top: `${(maxY / H) * 100}%`, transform: 'translateY(-100%)' }}
+            >
+              {actualMax}
+            </span>
+            <span
+              className="absolute right-0 text-[9px] leading-none text-muted-foreground"
+              style={{ top: `${(minY / H) * 100}%`, transform: 'translateY(-100%)' }}
+            >
+              {actualMin}
+            </span>
           </>
         )}
       </div>
@@ -152,33 +187,37 @@ const AdminDashboard = () => {
 
   const canViewAnalytics = hasPerm('admin.analytics.view');
 
-  const { p_start: monthStart, p_end: today } = useMemo(() => ({
-    p_start: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-    p_end: format(new Date(), 'yyyy-MM-dd'),
-  }), []);
+  const { p_start: monthStart, p_end: today } = useMemo(
+    () => ({
+      p_start: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+      p_end: format(new Date(), 'yyyy-MM-dd'),
+    }),
+    []
+  );
 
   const attention = useAdminAttention();
   const payments = attention.paymentList;
   const { data: pastEvents = [], isLoading: eventsLoading, isError: eventsError } = useEvents('past');
-  const { data: monthlyUsers = [], isLoading: monthlyLoading, isError: monthlyError } = useAdminAnalytics(
-    'admin_analytics_attendance_ranking',
-    { p_start: monthStart, p_end: today },
-    canViewAnalytics,
-  );
+  const {
+    data: monthlyUsers = [],
+    isLoading: monthlyLoading,
+    isError: monthlyError,
+  } = useAdminAnalytics('admin_analytics_attendance_ranking', { p_start: monthStart, p_end: today }, canViewAnalytics);
 
   const totalAmount = useMemo(
-    () => payments.reduce(
-      (sum, p) => sum + p.history.reduce((s, h) => s + ((h as unknown as { amount?: number | null }).amount ?? 0), 0),
-      0
-    ),
+    () =>
+      payments.reduce(
+        (sum, p) => sum + p.history.reduce((s, h) => s + ((h as unknown as { amount?: number | null }).amount ?? 0), 0),
+        0
+      ),
     [payments]
   );
 
-  const lastTraining = pastEvents.find(e => !e.isCancelled) ?? null;
+  const lastTraining = pastEvents.find((e) => !e.isCancelled) ?? null;
 
   const cutoff = subDays(new Date(), 30);
   const trendEvents = pastEvents
-    .filter(e => !e.isCancelled && new Date(e.startingDateTime) >= cutoff)
+    .filter((e) => !e.isCancelled && new Date(e.startingDateTime) >= cutoff)
     .toSorted((a, b) => a.startingDateTime.localeCompare(b.startingDateTime));
 
   const toolGroups = useAdminTools();
@@ -190,7 +229,6 @@ const AdminDashboard = () => {
       <AppBar title={t('admin.dashboard.title')} user={user} />
       <main className="flex-1 size-full pb-safe-bottom">
         <div className="mx-auto w-full max-w-6xl p-4 flex flex-col gap-4">
-
           {attentionVisible && (
             <section>
               <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 px-0.5">
@@ -198,7 +236,9 @@ const AdminDashboard = () => {
               </h3>
               <Card className="gap-0 divide-y overflow-hidden py-0">
                 {attention.isLoading ? (
-                  <div className="p-4"><Skeleton className="h-10 w-full" /></div>
+                  <div className="p-4">
+                    <Skeleton className="h-10 w-full" />
+                  </div>
                 ) : attention.total === 0 && attention.joinRequests === 0 ? (
                   <div className="flex items-center gap-3 px-4 py-3">
                     <CircleCheck className="size-5 shrink-0 text-success" />
@@ -269,7 +309,8 @@ const AdminDashboard = () => {
                             {lastTraining.attending_count ?? 0}
                             {lastTraining.maxAttendees != null && (
                               <span className="text-base font-normal text-muted-foreground">
-                                {' / '}{lastTraining.maxAttendees}
+                                {' / '}
+                                {lastTraining.maxAttendees}
                               </span>
                             )}
                           </div>
@@ -330,9 +371,7 @@ const AdminDashboard = () => {
                     ) : (
                       <div className="text-3xl font-bold">{monthlyUsers.length}</div>
                     )}
-                    <div className="text-xs text-muted-foreground mt-1">
-                      {t('admin.dashboard.monthlyActivityDesc')}
-                    </div>
+                    <div className="text-xs text-muted-foreground mt-1">{t('admin.dashboard.monthlyActivityDesc')}</div>
                   </CardContent>
                 </Card>
               </Has>
@@ -361,7 +400,6 @@ const AdminDashboard = () => {
               </section>
             ))}
           </div>
-
         </div>
       </main>
     </div>

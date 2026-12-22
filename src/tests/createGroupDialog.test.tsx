@@ -14,7 +14,13 @@ import { CreateOrUpdateGroupDialog } from '@/features/groups/dialogs/CreateOrUpd
 import type { UserWithGroups } from '@/types/supabaseTypes';
 
 const renderDialog = (groups: unknown[] = []) =>
-  render(<CreateOrUpdateGroupDialog open onClose={vi.fn()} payload={{ user: { id: 'me', groups } as unknown as UserWithGroups }} />);
+  render(
+    <CreateOrUpdateGroupDialog
+      open
+      onClose={vi.fn()}
+      payload={{ user: { id: 'me', groups } as unknown as UserWithGroups }}
+    />
+  );
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Gruppe erstellen' }));
 
 beforeEach(() => create.mockReset());
@@ -43,7 +49,9 @@ describe('CreateOrUpdateGroupDialog', () => {
   test('names the main group for a subgroup', () => {
     renderDialog([{ id: 'p', name: 'Roundnet Club', parent_group: null }]);
 
-    expect(screen.getByRole('radio', { name: /^Offen/ })).toHaveTextContent('Alle aus „Roundnet Club“ sehen die Gruppe');
+    expect(screen.getByRole('radio', { name: /^Offen/ })).toHaveTextContent(
+      'Alle aus „Roundnet Club“ sehen die Gruppe'
+    );
     expect(screen.getByText('Wer die Gruppe sieht, sieht auch ihre Termine.')).toBeInTheDocument();
   });
 });

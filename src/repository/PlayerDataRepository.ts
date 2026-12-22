@@ -2,7 +2,8 @@ import { supabase } from '@/lib/supabase';
 import { GamesTableUpdate } from '../types/supabaseTypes';
 
 // Legacy users have player = user id, newer users are linked via linked_user_id.
-const ownPlayerFilter = (userId: string) => `linked_user_id.eq.${userId},and(player.eq.${userId},linked_user_id.is.null)`;
+const ownPlayerFilter = (userId: string) =>
+  `linked_user_id.eq.${userId},and(player.eq.${userId},linked_user_id.is.null)`;
 
 export const PlayerDataRepository = {
   async fetchPublicPlayer(userId: string): Promise<PlayerPublic | null> {
@@ -71,6 +72,10 @@ export interface PlayerzoneRefreshBatch {
   processed: number;
   updated: number;
   unrated: number;
-  failed: { rg_id: string; name: string | null; reason: 'invalid_rg_id' | 'not_found' | 'fetch_failed' | 'unreadable' | 'internal' }[];
+  failed: {
+    rg_id: string;
+    name: string | null;
+    reason: 'invalid_rg_id' | 'not_found' | 'fetch_failed' | 'unreadable' | 'internal';
+  }[];
   next: number | null;
 }

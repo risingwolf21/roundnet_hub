@@ -14,9 +14,14 @@ vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id
 vi.mock('@/components/ui/appbar', () => ({ AppBar: () => <header /> }));
 vi.mock('@/repository/GamesRepository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/repository/GamesRepository')>();
-  return { ...actual, GamesRepository: { ...actual.GamesRepository, reportScores, deleteConstellationRound, fetchGuestPlayers } };
+  return {
+    ...actual,
+    GamesRepository: { ...actual.GamesRepository, reportScores, deleteConstellationRound, fetchGuestPlayers },
+  };
 });
-vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ selectMultipleUser: vi.fn(), confirm, open: openDialog }) }));
+vi.mock('@/contexts/DialogsProvider', () => ({
+  useDialogs: () => ({ selectMultipleUser: vi.fn(), confirm, open: openDialog }),
+}));
 
 import { toast } from 'sonner';
 import ConstellationsPage from '@/features/constellations/ConstellationsPage';
@@ -27,7 +32,14 @@ const STORAGE_KEY = 'constellations.session';
 const addGuests = async (names: string[]) => {
   for (const name of names) {
     openDialog.mockResolvedValueOnce({
-      id: `guest-${name}`, name, rating: 1180, gender: 'm', missing: true, guest: true, active: true, mustPlay: false,
+      id: `guest-${name}`,
+      name,
+      rating: 1180,
+      gender: 'm',
+      missing: true,
+      guest: true,
+      active: true,
+      mustPlay: false,
     });
     fireEvent.click(screen.getByRole('button', { name: 'Gast hinzufügen' }));
     await screen.findAllByText(name);
@@ -62,7 +74,10 @@ describe('ConstellationsPage', () => {
 
     expect(reportScores).not.toHaveBeenCalled();
     expect(screen.getByText(/noch nicht veröffentlicht/)).toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds[0]).toMatchObject({ rated: true, published: false });
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds[0]).toMatchObject({
+      rated: true,
+      published: false,
+    });
   });
 
   test('publishing a round asks first, then creates the matches without scores, guests included', async () => {
@@ -76,15 +91,19 @@ describe('ConstellationsPage', () => {
 
     await saveAndPublish();
     await waitFor(() => expect(reportScores).toHaveBeenCalledTimes(1));
-    expect(confirm).toHaveBeenCalledWith('Runde 1 veröffentlichen?', expect.objectContaining({
-      message: 'Erstellt 1 Spiel, die Spieler tragen danach ihre Ergebnisse ein. Die Spiele zählen für den Index.',
-    }));
+    expect(confirm).toHaveBeenCalledWith(
+      'Runde 1 veröffentlichen?',
+      expect.objectContaining({
+        message: 'Erstellt 1 Spiel, die Spieler tragen danach ihre Ergebnisse ein. Die Spiele zählen für den Index.',
+      })
+    );
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Runde 1 veröffentlichen' })).toBeNull());
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
     expect(stored.roster).toHaveLength(5);
     expect(stored.rounds).toHaveLength(1);
     expect(stored.rounds[0].published).toBe(true);
-    const [{ event, rated, sets, team_a, team_b, player_names, player_genders, player_indexes }] = reportScores.mock.calls[0];
+    const [{ event, rated, sets, team_a, team_b, player_names, player_genders, player_indexes }] =
+      reportScores.mock.calls[0];
     expect(event).toBeUndefined();
     expect(rated).toBe(true);
     expect(sets).toEqual([]);
@@ -93,7 +112,9 @@ describe('ConstellationsPage', () => {
     // New guests are created with the start index and gender picked in the guest sheet.
     expect(player_indexes).toEqual(Object.fromEntries(ids.map((id) => [id, 1180])));
     expect(player_genders).toEqual(Object.fromEntries(ids.map((id) => [id, 'm'])));
-    expect(Object.values(player_names).every((name) => ['Anna', 'Ben', 'Cleo', 'Dave', 'Emil'].includes(name as string))).toBe(true);
+    expect(
+      Object.values(player_names).every((name) => ['Anna', 'Ben', 'Cleo', 'Dave', 'Emil'].includes(name as string))
+    ).toBe(true);
 
     unmount();
     render(<ConstellationsPage />);
@@ -142,8 +163,14 @@ describe('ConstellationsPage', () => {
   });
 
   test('rounds stored before publishing existed count as published', () => {
-    const match = [['a', 'b'], ['c', 'd']];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster: [], rounds: [[match]], names: { a: 'Anna', b: 'Ben', c: 'Cleo', d: 'Dave' } }));
+    const match = [
+      ['a', 'b'],
+      ['c', 'd'],
+    ];
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ roster: [], rounds: [[match]], names: { a: 'Anna', b: 'Ben', c: 'Cleo', d: 'Dave' } })
+    );
     render(<ConstellationsPage />);
 
     fireEvent.click(screen.getByRole('radio', { name: 'Runde 1 ✓' }));
@@ -249,7 +276,10 @@ describe('ConstellationsPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Runde 1 speichern' }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Runde 1 ✓' }));
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds[0]).toMatchObject({ rated: false, published: false });
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').rounds[0]).toMatchObject({
+      rated: false,
+      published: false,
+    });
   });
 
   test('published rounds and earlier rounds cannot be edited', async () => {
@@ -276,7 +306,9 @@ describe('ConstellationsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Anna entfernen' }));
 
     expect(screen.getByText('Spieler · 1/1')).toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').roster.map((p: { name: string }) => p.name)).toEqual(['Ben']);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').roster.map((p: { name: string }) => p.name)).toEqual([
+      'Ben',
+    ]);
   });
 
   test('starting over removes all players and rounds after confirming', async () => {
@@ -291,17 +323,42 @@ describe('ConstellationsPage', () => {
   });
 
   test('matches show full names, long ones as first name and initial', async () => {
-    const player = (id: string, name: string) => ({ id, name, rating: 1200, gender: 'm', missing: false, active: true, mustPlay: false });
-    const roster = [player('a', 'Anna Schmidt'), player('m', 'Maximilian Weber'), player('l', 'Lena van der Berg'), player('t', 'Tom')];
+    const player = (id: string, name: string) => ({
+      id,
+      name,
+      rating: 1200,
+      gender: 'm',
+      missing: false,
+      active: true,
+      mustPlay: false,
+    });
+    const roster = [
+      player('a', 'Anna Schmidt'),
+      player('m', 'Maximilian Weber'),
+      player('l', 'Lena van der Berg'),
+      player('t', 'Tom'),
+    ];
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster, rounds: [], names: {} }));
     render(<ConstellationsPage />);
 
     const matches = within(screen.getByRole('list', { name: 'Spiele' }));
-    for (const name of ['Anna Schmidt', 'Maximilian Weber', 'Lena v.', 'Tom']) expect(matches.getByText(name)).toBeInTheDocument();
+    for (const name of ['Anna Schmidt', 'Maximilian Weber', 'Lena v.', 'Tom'])
+      expect(matches.getByText(name)).toBeInTheDocument();
   });
 
   test('a changed index shows the real index struck through next to it', async () => {
-    const roster = [{ id: 'a', name: 'Anna Schmidt', rating: 1240, hubIndex: 1240, gender: 'w', missing: false, active: true, mustPlay: false }];
+    const roster = [
+      {
+        id: 'a',
+        name: 'Anna Schmidt',
+        rating: 1240,
+        hubIndex: 1240,
+        gender: 'w',
+        missing: false,
+        active: true,
+        mustPlay: false,
+      },
+    ];
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ roster, rounds: [], names: {} }));
     render(<ConstellationsPage />);
     expect(screen.queryByText('1240', { selector: 'del' })).toBeNull();

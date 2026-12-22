@@ -83,7 +83,12 @@ describe('useInsertEventMutation', () => {
     let mutation!: Promise<unknown>;
     act(() => {
       mutation = result.current.mutateAsync({
-        event: { title: 'New training', startingDateTime: '2026-10-20T18:00:00+02:00', endDateTime: '2026-10-20T20:00:00+02:00', group: 'group-1' },
+        event: {
+          title: 'New training',
+          startingDateTime: '2026-10-20T18:00:00+02:00',
+          endDateTime: '2026-10-20T20:00:00+02:00',
+          group: 'group-1',
+        },
         items: [],
         currentUser: user,
       });

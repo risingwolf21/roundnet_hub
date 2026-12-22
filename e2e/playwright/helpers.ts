@@ -41,18 +41,36 @@ export async function ensureUser(admin: SupabaseClient, email: string, displayNa
 export async function grantGroup(
   admin: SupabaseClient,
   groupId: string,
-  { feats = [], perms = [] }: { feats?: string[]; perms?: string[] },
+  { feats = [], perms = [] }: { feats?: string[]; perms?: string[] }
 ) {
   // group_permissions has no primary key to upsert against, so (re)write rows as delete+insert.
   if (feats.length) {
-    await admin.from('features').upsert(feats.map((name) => ({ name })), { onConflict: 'name', ignoreDuplicates: true }).throwOnError();
+    await admin
+      .from('features')
+      .upsert(
+        feats.map((name) => ({ name })),
+        { onConflict: 'name', ignoreDuplicates: true }
+      )
+      .throwOnError();
     await admin.from('group_features').delete().eq('group', groupId).in('feature', feats).throwOnError();
-    await admin.from('group_features').insert(feats.map((feature) => ({ group: groupId, feature }))).throwOnError();
+    await admin
+      .from('group_features')
+      .insert(feats.map((feature) => ({ group: groupId, feature })))
+      .throwOnError();
   }
   if (perms.length) {
-    await admin.from('permissions').upsert(perms.map((name) => ({ name })), { onConflict: 'name', ignoreDuplicates: true }).throwOnError();
+    await admin
+      .from('permissions')
+      .upsert(
+        perms.map((name) => ({ name })),
+        { onConflict: 'name', ignoreDuplicates: true }
+      )
+      .throwOnError();
     await admin.from('group_permissions').delete().eq('group', groupId).in('permission', perms).throwOnError();
-    await admin.from('group_permissions').insert(perms.map((permission) => ({ group: groupId, permission }))).throwOnError();
+    await admin
+      .from('group_permissions')
+      .insert(perms.map((permission) => ({ group: groupId, permission })))
+      .throwOnError();
   }
 }
 
@@ -60,13 +78,25 @@ export async function grantGroup(
 export async function grantUser(
   admin: SupabaseClient,
   userId: string,
-  { feats = [], perms = [] }: { feats?: string[]; perms?: string[] },
+  { feats = [], perms = [] }: { feats?: string[]; perms?: string[] }
 ) {
   if (perms.length) {
-    await admin.from('permissions').upsert(perms.map((name) => ({ name })), { onConflict: 'name', ignoreDuplicates: true }).throwOnError();
+    await admin
+      .from('permissions')
+      .upsert(
+        perms.map((name) => ({ name })),
+        { onConflict: 'name', ignoreDuplicates: true }
+      )
+      .throwOnError();
   }
   if (feats.length) {
-    await admin.from('features').upsert(feats.map((name) => ({ name })), { onConflict: 'name', ignoreDuplicates: true }).throwOnError();
+    await admin
+      .from('features')
+      .upsert(
+        feats.map((name) => ({ name })),
+        { onConflict: 'name', ignoreDuplicates: true }
+      )
+      .throwOnError();
   }
   const rows = [
     ...perms.map((key) => ({ user: userId, kind: 'perm', key })),
@@ -117,15 +147,25 @@ export async function signIn(page: Page, email: string, password = PASSWORD) {
       }
     },
     undefined,
-    { timeout: 30_000 },
+    { timeout: 30_000 }
   );
 }
 
 /** On failure, print where the page was and what it showed — cheap triage straight in the CI log. */
 export async function logPageOnFailure(page: Page, testInfo: TestInfo) {
   if (testInfo.status === testInfo.expectedStatus) return;
-  const text = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 600);
-  const errors = (pageErrors.get(page) ?? []).slice(-8).map((e) => `  ${e}`).join('\n');
+  const text = (
+    await page
+      .locator('body')
+      .innerText()
+      .catch(() => '')
+  )
+    .replace(/\s+/g, ' ')
+    .slice(0, 600);
+  const errors = (pageErrors.get(page) ?? [])
+    .slice(-8)
+    .map((e) => `  ${e}`)
+    .join('\n');
   console.log(`[e2e-fail] ${testInfo.title}\n  url: ${page.url()}\n  body: ${text}${errors ? `\n${errors}` : ''}`);
 }
 

@@ -5,7 +5,13 @@ import { Item } from '@/components/ui/item';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
-import { answerDeadlineExpired, answerNotOpenYet, eventHasStarted, eventInThePast, EventsUserView } from '@/types/supabaseTypes';
+import {
+  answerDeadlineExpired,
+  answerNotOpenYet,
+  eventHasStarted,
+  eventInThePast,
+  EventsUserView,
+} from '@/types/supabaseTypes';
 import { format, isBefore, isSameDay } from 'date-fns';
 import { Ban, Check, Clock, Hourglass, MapPin, Megaphone, UserCheck, Users, UserX, X } from 'lucide-react';
 import { ReactNode, useState } from 'react';
@@ -146,7 +152,9 @@ const DateTile = ({ date, color, muted }: { date: Date; color?: string; muted: b
       <span aria-hidden className="text-[10px] font-semibold uppercase leading-tight">
         {new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(date)}
       </span>
-      <span aria-hidden className="text-lg font-bold leading-none tabular-nums">{date.getDate()}</span>
+      <span aria-hidden className="text-lg font-bold leading-none tabular-nums">
+        {date.getDate()}
+      </span>
       <span aria-hidden className="text-[10px] uppercase leading-tight">
         {new Intl.DateTimeFormat(lang, { month: 'short' }).format(date)}
       </span>
@@ -197,12 +205,31 @@ const EventAnswer = ({
   if (readOnly) return null;
   if (eventInThePast(event)) return <PastAnswer state={event.user_state} />;
   if (unanswered) {
-    return <AttendanceButtons event={event} attendEvent={attendEvent} declineEvent={declineEvent} attendanceUpdating={attendanceUpdating} />;
+    return (
+      <AttendanceButtons
+        event={event}
+        attendEvent={attendEvent}
+        declineEvent={declineEvent}
+        attendanceUpdating={attendanceUpdating}
+      />
+    );
   }
   return <AnswerStatus state={event.user_state} />;
 };
 
-export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanceUpdating, readOnly = false, selected = false, tone, groupDetail, extra, action }: EventItemProps) => {
+export const EventItem = ({
+  event,
+  onClick,
+  attendEvent,
+  declineEvent,
+  attendanceUpdating,
+  readOnly = false,
+  selected = false,
+  tone,
+  groupDetail,
+  extra,
+  action,
+}: EventItemProps) => {
   const { t, i18n } = useTranslation();
 
   const place = parsePlace(event.place);
@@ -222,7 +249,11 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
   const deadlineSoon =
     needsAnswer && !!event.answerDeadline && isBefore(event.answerDeadline, now + 24 * 60 * 60 * 1000);
 
-  const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'numeric',
+  });
   const locationName = place.name?.trim();
 
   // One hint line for an unanswered event, most important first.
@@ -232,7 +263,10 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
       : full
         ? { text: t('events.item.full'), warn: true }
         : needsAnswer && event.answerDeadline
-          ? { text: t('events.item.answerUntil', { date: format(event.answerDeadline, 'dd.MM. HH:mm') }), warn: deadlineSoon }
+          ? {
+              text: t('events.item.answerUntil', { date: format(event.answerDeadline, 'dd.MM. HH:mm') }),
+              warn: deadlineSoon,
+            }
           : opensLater && event.answerStart
             ? { text: t('events.item.opensOn', { date: format(event.answerStart, 'dd.MM. HH:mm') }), warn: false }
             : deadlinePassed
@@ -248,17 +282,22 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
         'cursor-pointer flex-nowrap gap-3',
         selected && 'bg-primary/5 ring-1 ring-primary/40',
         sideBar(
-          tone ?? (event.isCancelled
-            ? 'neutral'
-            : needsAnswer
-              ? 'warning'
-              : event.user_state === 'Attending' || event.user_state === 'AttendingAsTrial' || event.user_state === 'AttendingAsTrainer'
-                ? 'success'
-                : event.user_state === 'Declined'
-                  ? 'error'
-                  : event.user_state === 'Waiting' || event.user_state === 'WaitingAsTrial' || event.user_state === 'RequestedAttendance'
-                    ? 'info'
-                    : 'neutral')
+          tone ??
+            (event.isCancelled
+              ? 'neutral'
+              : needsAnswer
+                ? 'warning'
+                : event.user_state === 'Attending' ||
+                    event.user_state === 'AttendingAsTrial' ||
+                    event.user_state === 'AttendingAsTrainer'
+                  ? 'success'
+                  : event.user_state === 'Declined'
+                    ? 'error'
+                    : event.user_state === 'Waiting' ||
+                        event.user_state === 'WaitingAsTrial' ||
+                        event.user_state === 'RequestedAttendance'
+                      ? 'info'
+                      : 'neutral')
         )
       )}
     >
@@ -270,7 +309,9 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
         </span>
         <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
           <Clock className="size-3.5 shrink-0" />
-          <span className={cn(isSameDay(start, end) && 'whitespace-nowrap')}>{formatTimeRange(start, end, dateFormat)}</span>
+          <span className={cn(isSameDay(start, end) && 'whitespace-nowrap')}>
+            {formatTimeRange(start, end, dateFormat)}
+          </span>
         </span>
         {readOnly && event.group?.name && (
           <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
@@ -288,25 +329,49 @@ export const EventItem = ({ event, onClick, attendEvent, declineEvent, attendanc
         {extra}
         {!readOnly && <RequiredItemMissingHint event={event} />}
         {hint && (
-          <span className={cn('text-xs', hint.warn ? 'font-medium text-warning' : 'text-muted-foreground')}>{hint.text}</span>
+          <span className={cn('text-xs', hint.warn ? 'font-medium text-warning' : 'text-muted-foreground')}>
+            {hint.text}
+          </span>
         )}
       </div>
 
       <div className="flex shrink-0 items-center">
-        {action ?? <EventAnswer event={event} readOnly={readOnly} attendEvent={attendEvent} declineEvent={declineEvent} attendanceUpdating={attendanceUpdating} />}
+        {action ?? (
+          <EventAnswer
+            event={event}
+            readOnly={readOnly}
+            attendEvent={attendEvent}
+            declineEvent={declineEvent}
+            attendanceUpdating={attendanceUpdating}
+          />
+        )}
       </div>
     </Item>
   );
 };
 
 /** The same event as a table row, for the event table on wide screens. */
-export const EventRow = ({ event, onClick, attendEvent, declineEvent, attendanceUpdating, readOnly = false, selected = false, extra, action }: EventItemProps) => {
+export const EventRow = ({
+  event,
+  onClick,
+  attendEvent,
+  declineEvent,
+  attendanceUpdating,
+  readOnly = false,
+  selected = false,
+  extra,
+  action,
+}: EventItemProps) => {
   const { i18n } = useTranslation();
   const start = new Date(event.startingDateTime);
   const end = new Date(event.endDateTime);
   const closed = event.isCancelled || eventInThePast(event);
   const locationName = parsePlace(event.place).name?.trim();
-  const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'numeric',
+  });
   const attending = event.attending_count ?? 0;
   const full = !!event.maxAttendees && attending >= event.maxAttendees;
 
@@ -314,7 +379,10 @@ export const EventRow = ({ event, onClick, attendEvent, declineEvent, attendance
     <TableRow
       onClick={onClick}
       aria-current={selected || undefined}
-      className={cn('cursor-pointer', selected && 'bg-primary/5 shadow-[inset_4px_0_0_var(--primary)] hover:bg-primary/5')}
+      className={cn(
+        'cursor-pointer',
+        selected && 'bg-primary/5 shadow-[inset_4px_0_0_var(--primary)] hover:bg-primary/5'
+      )}
     >
       <TableCell className="pl-4">
         <div className="flex items-center gap-3">
@@ -325,7 +393,10 @@ export const EventRow = ({ event, onClick, attendEvent, declineEvent, attendance
       <TableCell>
         <div className="min-w-0 max-w-72">
           {/* The button makes the row reachable by keyboard; the row handles the click. */}
-          <button type="button" className={cn('block max-w-full truncate text-left font-semibold', closed && 'text-muted-foreground')}>
+          <button
+            type="button"
+            className={cn('block max-w-full truncate text-left font-semibold', closed && 'text-muted-foreground')}
+          >
             {event.title}
           </button>
           {locationName && <div className="truncate text-xs text-muted-foreground">{locationName}</div>}
@@ -360,7 +431,15 @@ export const EventRow = ({ event, onClick, attendEvent, declineEvent, attendance
       </TableCell>
       {extra !== undefined && <TableCell>{extra}</TableCell>}
       <TableCell className="pr-4">
-        {action ?? <EventAnswer event={event} readOnly={readOnly} attendEvent={attendEvent} declineEvent={declineEvent} attendanceUpdating={attendanceUpdating} />}
+        {action ?? (
+          <EventAnswer
+            event={event}
+            readOnly={readOnly}
+            attendEvent={attendEvent}
+            declineEvent={declineEvent}
+            attendanceUpdating={attendanceUpdating}
+          />
+        )}
       </TableCell>
     </TableRow>
   );

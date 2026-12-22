@@ -120,8 +120,18 @@ async function seed() {
   await admin
     .from('event_group')
     .upsert([
-      { id: GROUP_A, name: 'Persona Group A (closed)', description: 'Seeded by scripts/seed-test-personas.ts', access: 'request' },
-      { id: GROUP_B, name: 'Persona Group B (public)', description: 'Seeded by scripts/seed-test-personas.ts', access: 'open' },
+      {
+        id: GROUP_A,
+        name: 'Persona Group A (closed)',
+        description: 'Seeded by scripts/seed-test-personas.ts',
+        access: 'request',
+      },
+      {
+        id: GROUP_B,
+        name: 'Persona Group B (public)',
+        description: 'Seeded by scripts/seed-test-personas.ts',
+        access: 'open',
+      },
     ])
     .throwOnError();
 
@@ -144,8 +154,20 @@ async function seed() {
   await admin
     .from('events')
     .upsert([
-      { id: EVENT_A, group: GROUP_A, title: 'Persona Training A', startingDateTime: inTwoDays.toISOString(), endDateTime: end.toISOString() },
-      { id: EVENT_B, group: GROUP_B, title: 'Persona Training B', startingDateTime: inTwoDays.toISOString(), endDateTime: end.toISOString() },
+      {
+        id: EVENT_A,
+        group: GROUP_A,
+        title: 'Persona Training A',
+        startingDateTime: inTwoDays.toISOString(),
+        endDateTime: end.toISOString(),
+      },
+      {
+        id: EVENT_B,
+        group: GROUP_B,
+        title: 'Persona Training B',
+        startingDateTime: inTwoDays.toISOString(),
+        endDateTime: end.toISOString(),
+      },
     ])
     .throwOnError();
 

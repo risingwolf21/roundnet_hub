@@ -20,7 +20,11 @@ describe('ShareButton', () => {
 
     await userEvent.click(screen.getByRole('button'));
 
-    expect(share).toHaveBeenCalledWith({ title: 'Training', text: 'Training · Di., 24. Nov., 18:00', url: window.location.href });
+    expect(share).toHaveBeenCalledWith({
+      title: 'Training',
+      text: 'Training · Di., 24. Nov., 18:00',
+      url: window.location.href,
+    });
   });
 
   it('copies the link where there is no share sheet', async () => {

@@ -1,7 +1,7 @@
-import { CardContent } from "@/components/ui/card";
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Switch } from "@/components/ui/switch";
-import { AVAILABLE_FEATURES, useFeatureFlags } from "@/contexts/FeatureToggleContext";
+import { CardContent } from '@/components/ui/card';
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Switch } from '@/components/ui/switch';
+import { AVAILABLE_FEATURES, useFeatureFlags } from '@/contexts/FeatureToggleContext';
 
 export const TestLabTab = () => {
   const { toggleFeature, hasFeature } = useFeatureFlags();
@@ -18,7 +18,7 @@ export const TestLabTab = () => {
             <Switch
               id={`switch-feature-${feature.key}`}
               checked={hasFeature(feature.key)}
-              onCheckedChange={() => toggleFeature("shadcnUI")}
+              onCheckedChange={() => toggleFeature('shadcnUI')}
             />
           </Field>
         ))}

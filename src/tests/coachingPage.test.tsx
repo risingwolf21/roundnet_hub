@@ -11,7 +11,9 @@ vi.mock('@sentry/react', () => ({ captureException: vi.fn(), withProfiler: (c: u
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: () => <header /> }));
-vi.mock('@/components/PullToRefresh', () => ({ PullToRefresh: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
+vi.mock('@/components/PullToRefresh', () => ({
+  PullToRefresh: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 vi.mock('@/hooks/use-mobile', () => ({ useIsWide: () => false }));
 vi.mock('@/tanstack/items', () => ({ useAllItems: () => ({ data: [] }) }));
 vi.mock('@/tanstack/events', () => ({

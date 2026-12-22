@@ -85,11 +85,12 @@ export const useMatches = () => {
   return query;
 };
 
-export const usePlayerMatches = (player_id: string) => useQuery({
-  queryKey: gamesKeys.playerMatches(player_id),
-  queryFn: () => GamesRepository.fetchPlayerMatches(player_id),
-  enabled: !!player_id,
-});
+export const usePlayerMatches = (player_id: string) =>
+  useQuery({
+    queryKey: gamesKeys.playerMatches(player_id),
+    queryFn: () => GamesRepository.fetchPlayerMatches(player_id),
+    enabled: !!player_id,
+  });
 
 /** The ranking row of a user; only loaded for people who may see the ranking (`enabled`). */
 export const usePlayerRankingEntry = (userId: string, enabled: boolean) =>
@@ -101,7 +102,7 @@ export const usePlayerRankingEntry = (userId: string, enabled: boolean) =>
   });
 
 export const usePlayers = (user: UserWithGroups | null) =>
-  useQuery<{ players: (PlayerWithSimpleUser | Player)[], me: PlayerWithSimpleUser | null }>({
+  useQuery<{ players: (PlayerWithSimpleUser | Player)[]; me: PlayerWithSimpleUser | null }>({
     queryKey: gamesKeys.players(),
     queryFn: async () => {
       const result = await GamesRepository.fetchAvailablePlayers();
@@ -110,9 +111,9 @@ export const usePlayers = (user: UserWithGroups | null) =>
 
       return {
         players: result,
-        me: me && 'id' in me ? me as PlayerWithSimpleUser : null,
-      }
-    }
+        me: me && 'id' in me ? (me as PlayerWithSimpleUser) : null,
+      };
+    },
   });
 
 export const useCreateMatch = () =>

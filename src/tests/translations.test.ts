@@ -8,16 +8,24 @@ import { describe, expect, it } from 'vitest';
 const flat = (o: Record<string, unknown>, prefix = ''): Record<string, string> =>
   Object.entries(o).reduce<Record<string, string>>((acc, [k, v]) => {
     const key = prefix ? `${prefix}.${k}` : k;
-    return typeof v === 'object' && v !== null ? { ...acc, ...flat(v as Record<string, unknown>, key) } : { ...acc, [key]: String(v) };
+    return typeof v === 'object' && v !== null
+      ? { ...acc, ...flat(v as Record<string, unknown>, key) }
+      : { ...acc, [key]: String(v) };
   }, {});
 
-const load = (lang: 'de' | 'en') => flat(JSON.parse(readFileSync(join(__dirname, `../translation/locales/translation.${lang}.json`), 'utf8')));
+const load = (lang: 'de' | 'en') =>
+  flat(JSON.parse(readFileSync(join(__dirname, `../translation/locales/translation.${lang}.json`), 'utf8')));
 const de = load('de');
 const en = load('en');
 
-const placeholders = (s: string) => [...s.matchAll(/\{\{\s*([A-Za-z0-9_]+)/g)].map((m) => m[1]).sort().join(',');
+const placeholders = (s: string) =>
+  [...s.matchAll(/\{\{\s*([A-Za-z0-9_]+)/g)]
+    .map((m) => m[1])
+    .sort()
+    .join(',');
 const PLURAL = ['_zero', '_one', '_two', '_few', '_many', '_other'];
-const exists = (translations: Record<string, string>, key: string) => key in translations || PLURAL.some((s) => `${key}${s}` in translations);
+const exists = (translations: Record<string, string>, key: string) =>
+  key in translations || PLURAL.some((s) => `${key}${s}` in translations);
 
 const sourceFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
@@ -35,7 +43,9 @@ describe('translations', () => {
   it('no translation is empty, and placeholders match between the languages', () => {
     const problems = Object.keys(de).flatMap((k) => [
       ...(!de[k].trim() || !en[k]?.trim() ? [`${k}: empty`] : []),
-      ...(placeholders(de[k]) !== placeholders(en[k] ?? '') ? [`${k}: placeholders {${placeholders(de[k])}} vs {${placeholders(en[k] ?? '')}}`] : []),
+      ...(placeholders(de[k]) !== placeholders(en[k] ?? '')
+        ? [`${k}: placeholders {${placeholders(de[k])}} vs {${placeholders(en[k] ?? '')}}`]
+        : []),
     ]);
     expect(problems).toEqual([]);
   });
@@ -46,13 +56,19 @@ describe('translations', () => {
       .map((f) => ({ f, content: readFileSync(f, 'utf8') }))
       .filter(({ content }) => !/\bconst t\s*=|function t\(/.test(content)) // a local t() helper (e.g. a key prefix) can't be checked statically
       .flatMap(({ f, content }) =>
-        [...content.matchAll(/(?:\bt|i18n\.t)\(\s*['"`]([A-Za-z0-9_.-]+)['"`]|i18nKey=\{?['"`]([A-Za-z0-9_.-]+)['"`]/g)].map((m) => ({
+        [
+          ...content.matchAll(
+            /(?:\bt|i18n\.t)\(\s*['"`]([A-Za-z0-9_.-]+)['"`]|i18nKey=\{?['"`]([A-Za-z0-9_.-]+)['"`]/g
+          ),
+        ].map((m) => ({
           key: m[1] ?? m[2],
           file: relative(src, f),
         }))
       );
     expect(used.length).toBeGreaterThan(100); // the scan itself works
-    const missing = used.filter(({ key }) => !exists(de, key) || !exists(en, key)).map(({ key, file }) => `${key} (${file})`);
+    const missing = used
+      .filter(({ key }) => !exists(de, key) || !exists(en, key))
+      .map(({ key, file }) => `${key} (${file})`);
     expect(missing).toEqual([]);
   });
 });

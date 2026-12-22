@@ -71,7 +71,8 @@ const BundesligaTeamPage = () => {
   const [picking, setPicking] = useState(false);
   const mine = myTeams.data?.[0] ? { leagueId: myTeams.data[0].league_id, teamId: myTeams.data[0].pz_team_id } : null;
   const shown = choice ?? mine;
-  const isMine = !!shown && !!myTeams.data?.some((m) => m.league_id === shown.leagueId && m.pz_team_id === shown.teamId);
+  const isMine =
+    !!shown && !!myTeams.data?.some((m) => m.league_id === shown.leagueId && m.pz_team_id === shown.teamId);
 
   // League shown in the picker: the chosen team's, else the first one.
   const [pickerLeague, setPickerLeague] = useState<number | null>(null);
@@ -87,9 +88,9 @@ const BundesligaTeamPage = () => {
 
   // The captain's lineup of the next match day; only my own team's players can read it.
   const published = usePublishedLineup(isMine ? viewLeagueId : null, overview?.next?.group.pz_group_id, shown?.teamId);
-  const roster = useRosters(published.data ? viewLeagueId ?? undefined : undefined, shown ? [shown.teamId] : []);
+  const roster = useRosters(published.data ? (viewLeagueId ?? undefined) : undefined, shown ? [shown.teamId] : []);
   const names = useMemo(
-    () => Object.fromEntries((shown ? roster.data?.[shown.teamId] ?? [] : []).map((p) => [p.id, p.name])),
+    () => Object.fromEntries((shown ? (roster.data?.[shown.teamId] ?? []) : []).map((p) => [p.id, p.name])),
     [roster.data, shown]
   );
 
@@ -99,10 +100,17 @@ const BundesligaTeamPage = () => {
     setPicking(false);
   };
 
-  const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
   const formatDate = (iso: string | null) => (iso ? dateFormat.format(new Date(`${iso}T12:00:00`)) : null);
   const refreshedAt = league?.refreshed_at
-    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(league.refreshed_at))
+    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' }).format(
+        new Date(league.refreshed_at)
+      )
     : null;
 
   const loading = season.isLoading || myTeams.isLoading || (!!viewLeagueId && view.isLoading);
@@ -113,7 +121,9 @@ const BundesligaTeamPage = () => {
       <div className="text-sm font-semibold">{t('bundesliga.team.pickTitle')}</div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs text-muted-foreground" htmlFor="bl-pick-league">{t('bundesliga.league')}</label>
+          <label className="text-xs text-muted-foreground" htmlFor="bl-pick-league">
+            {t('bundesliga.league')}
+          </label>
           <Select
             items={Object.fromEntries(leagues.map((l) => [String(l.id), l.name]))}
             value={pickLeagueId ? String(pickLeagueId) : ''}
@@ -124,13 +134,17 @@ const BundesligaTeamPage = () => {
             </SelectTrigger>
             <SelectContent>
               {leagues.map((l) => (
-                <SelectItem key={l.id} value={String(l.id)}>{l.name}</SelectItem>
+                <SelectItem key={l.id} value={String(l.id)}>
+                  {l.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs text-muted-foreground" htmlFor="bl-pick-team">{t('bundesliga.team.team')}</label>
+          <label className="text-xs text-muted-foreground" htmlFor="bl-pick-team">
+            {t('bundesliga.team.team')}
+          </label>
           <Select
             items={Object.fromEntries((pickView.data?.teams ?? []).map((tm) => [tm.pz_team_id, tm.name]))}
             value={shown && shown.leagueId === pickLeagueId ? shown.teamId : ''}
@@ -143,7 +157,9 @@ const BundesligaTeamPage = () => {
               {[...(pickView.data?.teams ?? [])]
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((tm) => (
-                  <SelectItem key={tm.pz_team_id} value={tm.pz_team_id}>{tm.name}</SelectItem>
+                  <SelectItem key={tm.pz_team_id} value={tm.pz_team_id}>
+                    {tm.name}
+                  </SelectItem>
                 ))}
             </SelectContent>
           </Select>
@@ -180,7 +196,9 @@ const BundesligaTeamPage = () => {
         ) : leagues.length === 0 ? (
           <Empty className="mt-8">
             <EmptyHeader>
-              <EmptyMedia variant="icon"><Trophy /></EmptyMedia>
+              <EmptyMedia variant="icon">
+                <Trophy />
+              </EmptyMedia>
               <EmptyTitle>{t('bundesliga.team.noDataTitle')}</EmptyTitle>
               <EmptyDescription>{t('bundesliga.team.noDataDescription')}</EmptyDescription>
             </EmptyHeader>
@@ -204,7 +222,12 @@ const BundesligaTeamPage = () => {
         ) : (
           <>
             {/* Hero: the team, its rank and record */}
-            <section className={cn('flex flex-col gap-3 rounded-xl border bg-card p-4', sideBar(isMine ? 'primary' : 'neutral'))}>
+            <section
+              className={cn(
+                'flex flex-col gap-3 rounded-xl border bg-card p-4',
+                sideBar(isMine ? 'primary' : 'neutral')
+              )}
+            >
               <div className="flex items-center gap-3">
                 <TeamLogo team={overview.team} className="size-12" />
                 <div className="min-w-0 flex-1">
@@ -221,7 +244,11 @@ const BundesligaTeamPage = () => {
                 )}
                 {overview.standing && (
                   <Badge variant="outline" className="tabular-nums">
-                    {t('bundesliga.team.record', { wins: overview.standing.wins, draws: overview.standing.draws, losses: overview.standing.losses })}
+                    {t('bundesliga.team.record', {
+                      wins: overview.standing.wins,
+                      draws: overview.standing.draws,
+                      losses: overview.standing.losses,
+                    })}
                   </Badge>
                 )}
                 {overview.team.rgx_total !== null && (
@@ -256,11 +283,17 @@ const BundesligaTeamPage = () => {
             )}
 
             {/* All match days */}
-            <ListSectionHeader title={t('bundesliga.team.matchdays')} count={overview.matchdays.length} icon={<CalendarDays />} />
+            <ListSectionHeader
+              title={t('bundesliga.team.matchdays')}
+              count={overview.matchdays.length}
+              icon={<CalendarDays />}
+            />
             {overview.matchdays.length === 0 ? (
               <p className="px-2 text-sm text-muted-foreground">{t('bundesliga.team.noMatchdays')}</p>
             ) : (
-              overview.matchdays.map((md) => <MatchdayCard key={md.group.pz_group_id} matchday={md} formatDate={formatDate} />)
+              overview.matchdays.map((md) => (
+                <MatchdayCard key={md.group.pz_group_id} matchday={md} formatDate={formatDate} />
+              ))
             )}
 
             {/* League table */}
@@ -269,7 +302,9 @@ const BundesligaTeamPage = () => {
             )}
 
             {refreshedAt && (
-              <p className="px-2 text-center text-xs text-muted-foreground">{t('bundesliga.team.asOf', { date: refreshedAt })}</p>
+              <p className="px-2 text-center text-xs text-muted-foreground">
+                {t('bundesliga.team.asOf', { date: refreshedAt })}
+              </p>
             )}
           </>
         )}
@@ -293,8 +328,14 @@ const EncounterRow = ({ encounter }: { encounter: TeamEncounter }) => {
         )}
         {mine > 0 && <div className="text-xs text-primary">{t('bundesliga.team.myGames', { count: mine })}</div>}
       </div>
-      {encounter.boards && <span className="text-sm font-semibold tabular-nums">{encounter.boards[0]}:{encounter.boards[1]}</span>}
-      <Badge variant={RESULT_BADGE[encounter.result]} className="shrink-0">{t(`bundesliga.team.result.${encounter.result}`)}</Badge>
+      {encounter.boards && (
+        <span className="text-sm font-semibold tabular-nums">
+          {encounter.boards[0]}:{encounter.boards[1]}
+        </span>
+      )}
+      <Badge variant={RESULT_BADGE[encounter.result]} className="shrink-0">
+        {t(`bundesliga.team.result.${encounter.result}`)}
+      </Badge>
       {encounter.games.length > 0 && (
         <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180" />
       )}
@@ -330,7 +371,13 @@ const GameRow = ({ game }: { game: TeamGame }) => {
       {game.sets.map((set, i) => (
         // A set's number is its identity (two sets can both end 17:15).
         // eslint-disable-next-line @eslint-react/no-array-index-key
-        <span key={i} className={cn('w-6 text-right tabular-nums', set[us] > set[1 - us] ? 'font-semibold' : 'text-muted-foreground')}>
+        <span
+          key={i}
+          className={cn(
+            'w-6 text-right tabular-nums',
+            set[us] > set[1 - us] ? 'font-semibold' : 'text-muted-foreground'
+          )}
+        >
           {set[us]}
         </span>
       ))}
@@ -357,16 +404,31 @@ const GameRow = ({ game }: { game: TeamGame }) => {
   );
 };
 
-const MatchdayMeta = ({ matchday, formatDate }: { matchday: TeamMatchday; formatDate: (d: string | null) => string | null }) => (
+const MatchdayMeta = ({
+  matchday,
+  formatDate,
+}: {
+  matchday: TeamMatchday;
+  formatDate: (d: string | null) => string | null;
+}) => (
   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
     {matchday.group.play_date && (
-      <span className="flex items-center gap-1"><CalendarDays className="size-3.5" />{formatDate(matchday.group.play_date)}</span>
+      <span className="flex items-center gap-1">
+        <CalendarDays className="size-3.5" />
+        {formatDate(matchday.group.play_date)}
+      </span>
     )}
     {matchday.group.city && (
-      <span className="flex items-center gap-1"><MapPin className="size-3.5" />{matchday.group.city}</span>
+      <span className="flex items-center gap-1">
+        <MapPin className="size-3.5" />
+        {matchday.group.city}
+      </span>
     )}
     {matchday.group.name && (
-      <span className="flex items-center gap-1"><Shield className="size-3.5" />{matchday.group.name}</span>
+      <span className="flex items-center gap-1">
+        <Shield className="size-3.5" />
+        {matchday.group.name}
+      </span>
     )}
   </div>
 );
@@ -393,7 +455,13 @@ const NextMatchday = ({
   );
 };
 
-const MatchdayCard = ({ matchday, formatDate }: { matchday: TeamMatchday; formatDate: (d: string | null) => string | null }) => {
+const MatchdayCard = ({
+  matchday,
+  formatDate,
+}: {
+  matchday: TeamMatchday;
+  formatDate: (d: string | null) => string | null;
+}) => {
   const { t } = useTranslation();
   const wins = matchday.encounters.filter((e) => e.result === 'win').length;
   const tone = !matchday.played ? 'neutral' : wins * 2 >= matchday.encounters.length ? 'success' : 'error';
@@ -417,7 +485,15 @@ const MatchdayCard = ({ matchday, formatDate }: { matchday: TeamMatchday; format
   );
 };
 
-const StandingsCard = ({ view, highlight, leagueName }: { view: LeagueView; highlight: string; leagueName: string }) => {
+const StandingsCard = ({
+  view,
+  highlight,
+  leagueName,
+}: {
+  view: LeagueView;
+  highlight: string;
+  leagueName: string;
+}) => {
   const { t } = useTranslation();
   const teamById = new Map(view.teams.map((tm) => [tm.pz_team_id, tm]));
   const rows = [...view.standings].sort((a, b) => a.position - b.position);
@@ -427,12 +503,23 @@ const StandingsCard = ({ view, highlight, leagueName }: { view: LeagueView; high
         <Trophy className="size-4" />
         {t('bundesliga.team.table', { league: leagueName })}
       </div>
-      <div role="table" aria-label={t('bundesliga.team.table', { league: leagueName })} className="flex flex-col text-sm">
-        <div role="row" className="grid grid-cols-[2rem_minmax(0,1fr)_4.5rem_3.5rem] gap-2 px-2 py-1 text-xs font-medium text-muted-foreground">
+      <div
+        role="table"
+        aria-label={t('bundesliga.team.table', { league: leagueName })}
+        className="flex flex-col text-sm"
+      >
+        <div
+          role="row"
+          className="grid grid-cols-[2rem_minmax(0,1fr)_4.5rem_3.5rem] gap-2 px-2 py-1 text-xs font-medium text-muted-foreground"
+        >
           <span role="columnheader">#</span>
           <span role="columnheader">{t('bundesliga.team.team')}</span>
-          <span role="columnheader" className="text-right">{t('bundesliga.team.recordHeader')}</span>
-          <span role="columnheader" className="text-right">{t('bundesliga.team.setsDiff')}</span>
+          <span role="columnheader" className="text-right">
+            {t('bundesliga.team.recordHeader')}
+          </span>
+          <span role="columnheader" className="text-right">
+            {t('bundesliga.team.setsDiff')}
+          </span>
         </div>
         {rows.map((s) => {
           const diff = s.sets_for - s.sets_against;
@@ -446,9 +533,16 @@ const StandingsCard = ({ view, highlight, leagueName }: { view: LeagueView; high
               )}
             >
               <span role="cell">{s.position}</span>
-              <span role="cell" className="truncate">{teamById.get(s.pz_team_id)?.name ?? s.pz_team_id}</span>
-              <span role="cell" className="text-right">{s.wins}-{s.draws}-{s.losses}</span>
-              <span role="cell" className={cn('text-right', diff > 0 ? 'text-success' : diff < 0 ? 'text-destructive' : '')}>
+              <span role="cell" className="truncate">
+                {teamById.get(s.pz_team_id)?.name ?? s.pz_team_id}
+              </span>
+              <span role="cell" className="text-right">
+                {s.wins}-{s.draws}-{s.losses}
+              </span>
+              <span
+                role="cell"
+                className={cn('text-right', diff > 0 ? 'text-success' : diff < 0 ? 'text-destructive' : '')}
+              >
                 {diff > 0 ? `+${diff}` : diff}
               </span>
             </div>

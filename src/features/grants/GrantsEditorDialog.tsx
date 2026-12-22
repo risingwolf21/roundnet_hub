@@ -7,7 +7,15 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { DialogProps } from '@/contexts/DialogsProvider';
@@ -139,7 +147,15 @@ const Section = ({
 };
 
 /** The editor: inside the dialog on phones and tablets, in the panel next to the list on wide screens. */
-export const GrantsEditor = ({ payload, onSave, onCancel }: { payload: GrantsEditorProps; onSave: (result: GroupResult) => void; onCancel: () => void }) => {
+export const GrantsEditor = ({
+  payload,
+  onSave,
+  onCancel,
+}: {
+  payload: GrantsEditorProps;
+  onSave: (result: GroupResult) => void;
+  onCancel: () => void;
+}) => {
   const { t } = useTranslation();
   const { data: catalog } = useGrantCatalog();
   // Warm the plain name lists that the mutations' optimistic updates rely on.
@@ -181,7 +197,10 @@ export const GrantsEditor = ({ payload, onSave, onCancel }: { payload: GrantsEdi
     (!needle || e.key.toLowerCase().includes(needle) || e.description.toLowerCase().includes(needle)) &&
     (!onlyActive || selected.has(e.key) || via.has(e.key));
 
-  const permissionEntries = (catalog?.permissions ?? []).map((p) => ({ key: p.name, description: p.description ?? '' }));
+  const permissionEntries = (catalog?.permissions ?? []).map((p) => ({
+    key: p.name,
+    description: p.description ?? '',
+  }));
   const featureEntries = (catalog?.features ?? []).map((f) => ({ key: f.name, description: f.description ?? '' }));
 
   const sections = GRANT_CATEGORY_ORDER.map((category: GrantCategory) => ({
@@ -239,7 +258,12 @@ export const GrantsEditor = ({ payload, onSave, onCancel }: { payload: GrantsEdi
           <div className="sticky top-0 z-10 -mx-2 flex items-center gap-2 bg-background/95 px-2 py-2 backdrop-blur">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('grants.search')} />
+              <Input
+                className="pl-9"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('grants.search')}
+              />
             </div>
             <Button variant={onlyActive ? 'default' : 'outline'} onClick={() => setOnlyActive((v) => !v)}>
               {t('grants.onlyActive')}
@@ -279,7 +303,9 @@ export const GrantsEditor = ({ payload, onSave, onCancel }: { payload: GrantsEdi
       </DialogBody>
       <DialogFooter variant={'fullscreen'}>
         <div className="flex w-full items-center gap-3">
-          <Button variant="outline" onClick={onCancel}>{t('common.cancel')}</Button>
+          <Button variant="outline" onClick={onCancel}>
+            {t('common.cancel')}
+          </Button>
           <Button className="flex-1" disabled={!dirty} onClick={() => onSave(result)}>
             {dirty ? t('grants.saveChanges', { added, removed }) : t('common.save')}
           </Button>

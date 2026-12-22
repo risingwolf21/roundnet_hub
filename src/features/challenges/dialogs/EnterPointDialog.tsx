@@ -1,4 +1,3 @@
-
 import { dataURLtoFile, formatDateFromDatabase, readFile } from '@/utils';
 import { format, isAfter, isBefore, isSameDay, isSameWeek } from 'date-fns';
 import React, { useRef, useState } from 'react';
@@ -18,23 +17,28 @@ import { cn } from '@/lib/utils';
 import { BadgeCheck, Minus, Plus, Trash, TriangleAlert, UploadCloud } from 'lucide-react';
 import { CalendarDay, Modifiers } from 'react-day-picker';
 
-const DayButton = ({ children, modifiers, day, ...props }: {
+const DayButton = ({
+  children,
+  modifiers,
+  day,
+  ...props
+}: {
   day: CalendarDay;
   modifiers: Modifiers;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) => {
   return (
-    <CalendarDayButton day={day} modifiers={modifiers} {...props}
+    <CalendarDayButton
+      day={day}
+      modifiers={modifiers}
+      {...props}
       className={cn('', {
-        'bg-success !opacity-100': modifiers.booked
-      })}>
-      {modifiers.booked ? (
-        <BadgeCheck className="!h-6 !w-6 text-white" />
-      ) : (
-        children
-      )}
+        'bg-success !opacity-100': modifiers.booked,
+      })}
+    >
+      {modifiers.booked ? <BadgeCheck className="!h-6 !w-6 text-white" /> : children}
     </CalendarDayButton>
-  )
-}
+  );
+};
 
 type EnterPointDialogProps = {
   dates: string[];
@@ -60,20 +64,28 @@ type EnterPointResult = {
 };
 
 const EnterPointDialog = ({
-  payload: { dates, maxEntriesPerWeek, maxEntriesPerDay, comments_enabled = false, category_enabled = false, category_options = [], start_date = null, end_date = null },
+  payload: {
+    dates,
+    maxEntriesPerWeek,
+    maxEntriesPerDay,
+    comments_enabled = false,
+    category_enabled = false,
+    category_options = [],
+    start_date = null,
+    end_date = null,
+  },
   open,
   onClose,
 }: DialogProps<EnterPointDialogProps, EnterPointResult | null>) => {
   const { t } = useTranslation();
-  const inputRef = useRef<HTMLInputElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [date, setDate] = useState<Date>();
-  const highlightedDays = dates.map((x) => formatDateFromDatabase(x)).filter(x => x !== null)
+  const highlightedDays = dates.map((x) => formatDateFromDatabase(x)).filter((x) => x !== null);
   const [image, setImage] = useState<{ dataUrl: string; fileName: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [points, setPoints] = useState<number>(1);
   const [comment, setComment] = useState<string>();
   const [category, setCategory] = useState<string>();
-
 
   const onImageInputChange = async (event: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
     if (!event.target.files || event.target.files.length === 0) return;
@@ -109,50 +121,54 @@ const EnterPointDialog = ({
         if (!isOpen) onClose(null);
       }}
     >
-      <DialogContent variant={"drawer"} className="flex flex-col gap-0">
+      <DialogContent variant={'drawer'} className="flex flex-col gap-0">
         <DialogHeader className="p-4 pb-2 border-b text-left">
           <DialogTitle>{t('challenge.enterPoint.title')}</DialogTitle>
         </DialogHeader>
 
-        <div className='flex flex-col overflow-y-auto p-4 gap-6 flex-1'>
-
+        <div className="flex flex-col overflow-y-auto p-4 gap-6 flex-1">
           <div className="flex">
             {(maxEntriesPerDay ?? 0) > 1 ? (
-              <div className='flex flex-row w-full justify-between items-center'>
+              <div className="flex flex-row w-full justify-between items-center">
                 <div>
-                  <div className='text-base font-medium'>{t('challenge.enterPoint.count')}</div>
-                  <div className='text-sm text-muted-foreground'>{t('challenge.enterPoint.countDescription')}</div>
+                  <div className="text-base font-medium">{t('challenge.enterPoint.count')}</div>
+                  <div className="text-sm text-muted-foreground">{t('challenge.enterPoint.countDescription')}</div>
                 </div>
-                <div className='flex flex-row items-center gap-2'>
-                  <Button variant={"outline"} size="icon"
+                <div className="flex flex-row items-center gap-2">
+                  <Button
+                    variant={'outline'}
+                    size="icon"
                     disabled={points <= 1}
                     onClick={(event) => {
                       setPoints(points - 1);
                       event.stopPropagation();
-                    }}>
+                    }}
+                  >
                     <Minus className="h-4 w-4" />
                   </Button>
                   <span className="text-xl font-semibold w-8 text-center">{points}</span>
                   <Button
-                    variant={"outline"} size="icon"
+                    variant={'outline'}
+                    size="icon"
                     disabled={maxEntriesPerDay !== null && points >= maxEntriesPerDay}
                     onClick={(event) => {
                       setPoints(points + 1);
                       event.stopPropagation();
-                    }}>
+                    }}
+                  >
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
             ) : (
-              <div className='text-base'>{t('challenge.enterPoint.singlePoint')}</div>
+              <div className="text-base">{t('challenge.enterPoint.singlePoint')}</div>
             )}
           </div>
 
           {comments_enabled && (
             <Field>
               <Input
-                className='text-base'
+                className="text-base"
                 placeholder={t('challenge.enterPoint.commentPlaceholder')}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
@@ -185,39 +201,52 @@ const EnterPointDialog = ({
             <Popover modal={true}>
               <PopoverTrigger
                 render={
-                  <Button variant="outline" id="date-picker-simple" className="w-full justify-start font-normal text-base">
-                    {date ? format(date, "PPP") : <span>{t('admin.analytics.datePlaceholder')}</span>}
+                  <Button
+                    variant="outline"
+                    id="date-picker-simple"
+                    className="w-full justify-start font-normal text-base"
+                  >
+                    {date ? format(date, 'PPP') : <span>{t('admin.analytics.datePlaceholder')}</span>}
                   </Button>
                 }
               />
-              <PopoverContent align="start"
-                className="w-auto p-0 pointer-events-auto z-[100]">
+              <PopoverContent align="start" className="w-auto p-0 pointer-events-auto z-[100]">
                 <Calendar
                   required
                   mode="single"
                   selected={date}
                   onSelect={setDate}
                   defaultMonth={date}
-                  disabled={(day) => isAfter(day, new Date()) || highlightedDays.some((x) => isSameDay(x, day))
-                    || (maxEntriesPerWeek !== null && highlightedDays.filter((x) => isSameWeek(x, day, { weekStartsOn: 1 })).length >= maxEntriesPerWeek)}
+                  disabled={(day) =>
+                    isAfter(day, new Date()) ||
+                    highlightedDays.some((x) => isSameDay(x, day)) ||
+                    (maxEntriesPerWeek !== null &&
+                      highlightedDays.filter((x) => isSameWeek(x, day, { weekStartsOn: 1 })).length >=
+                        maxEntriesPerWeek)
+                  }
                   weekStartsOn={1}
                   className="[--cell-size:--spacing(10)] md:[--cell-size:--spacing(12)]"
                   modifiers={{
-                    booked: highlightedDays
+                    booked: highlightedDays,
                   }}
                   components={{
-                    DayButton: DayButton
+                    DayButton: DayButton,
                   }}
                 />
               </PopoverContent>
             </Popover>
           </Field>
 
-          <div className='flex justify-center'>
+          <div className="flex justify-center">
             {image ? (
-              <div className='flex gap-2'>
+              <div className="flex gap-2">
                 <Button variant="outline" className="relative">
-                  <input accept="image/*" type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={onImageInputChange} />
+                  <input
+                    accept="image/*"
+                    type="file"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    onChange={onImageInputChange}
+                  />
                   {t('challenge.enterPoint.change')}
                 </Button>
                 <Button variant="destructive" onClick={() => setImage(null)}>
@@ -226,9 +255,14 @@ const EnterPointDialog = ({
                 </Button>
               </div>
             ) : (
-              <div className='w-full'>
-                <input ref={inputRef} type='file' accept='image/*' className='hidden' onChange={onImageInputChange} />
-                <Button type='button' variant='outline' onClick={() => inputRef.current?.click()} className='w-full flex items-center justify-center gap-2'>
+              <div className="w-full">
+                <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={onImageInputChange} />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => inputRef.current?.click()}
+                  className="w-full flex items-center justify-center gap-2"
+                >
                   <UploadCloud className="h-5 w-5" />
                   {t('challenge.enterPoint.uploadImage')}
                 </Button>
@@ -237,17 +271,22 @@ const EnterPointDialog = ({
           </div>
 
           {image && (
-            <div className='flex justify-center mt-2'>
-              <img src={image.dataUrl} alt={t('challenge.enterPoint.selectedImage')} className='rounded-lg max-h-[200px] max-w-full object-contain border shadow-sm' />
+            <div className="flex justify-center mt-2">
+              <img
+                src={image.dataUrl}
+                alt={t('challenge.enterPoint.selectedImage')}
+                className="rounded-lg max-h-[200px] max-w-full object-contain border shadow-sm"
+              />
             </div>
           )}
 
-          {error && <Alert variant={"error"}>
-            <TriangleAlert />
-            <AlertTitle>{t('challenge.enterPoint.errorTitle')}</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>}
-
+          {error && (
+            <Alert variant={'error'}>
+              <TriangleAlert />
+              <AlertTitle>{t('challenge.enterPoint.errorTitle')}</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <DialogFooter className="p-4 border-t flex-shrink m-0">
@@ -263,8 +302,8 @@ const EnterPointDialog = ({
             {t('common.confirm')}
           </Button>
         </DialogFooter>
-      </DialogContent >
-    </Dialog >
+      </DialogContent>
+    </Dialog>
   );
 };
 

@@ -22,7 +22,10 @@ const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
   { match: (e) => e.hint === 'shop_field_invalid', key: 'errors.reasons.shopFieldInvalid' },
   { match: (e) => e.message.includes('announcements are off'), key: 'errors.reasons.announcementsOff' },
   { match: (e) => e.message.includes('not a member of every group'), key: 'errors.reasons.notMemberOfEveryGroup' },
-  { match: (e) => /not a member of the|membership in group required|not in group/.test(e.message), key: 'errors.reasons.notGroupMember' },
+  {
+    match: (e) => /not a member of the|membership in group required|not in group/.test(e.message),
+    key: 'errors.reasons.notGroupMember',
+  },
   { match: (e) => e.message.includes('not group admin'), key: 'errors.reasons.notGroupAdmin' },
   { match: (e) => e.message.includes('event closed'), key: 'errors.reasons.eventClosed' },
   { match: (e) => e.message.includes('Maximum points per day'), key: 'errors.reasons.challengeDayLimit' },
@@ -31,8 +34,14 @@ const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
   { match: (e) => /Benutzer muss selbst i[nm] Match vorkommen/.test(e.message), key: 'errors.reasons.notInMatch' },
   { match: (e) => /(count|amount) must be > 0/.test(e.message), key: 'errors.reasons.mustBePositive' },
   { match: (e) => e.code === '23505', key: 'errors.reasons.duplicate' },
-  { match: (e) => /JWT expired/.test(e.message) || ['PGRST301', 'PGRST303', '28P01'].includes(e.code), key: 'errors.reasons.sessionExpired' },
-  { match: (e) => e.code === '42501' || /row-level security|permission denied/.test(e.message), key: 'errors.reasons.forbidden' },
+  {
+    match: (e) => /JWT expired/.test(e.message) || ['PGRST301', 'PGRST303', '28P01'].includes(e.code),
+    key: 'errors.reasons.sessionExpired',
+  },
+  {
+    match: (e) => e.code === '42501' || /row-level security|permission denied/.test(e.message),
+    key: 'errors.reasons.forbidden',
+  },
   { match: (e) => e.code === 'PGRST202' || /schema cache/.test(e.message), key: 'errors.reasons.appOutdated' },
   { match: (e) => NETWORK_FAILURES.some((failure) => failure.test(e.message)), key: 'errors.reasons.offline' },
 ];

@@ -24,7 +24,9 @@ export const useItemPrice = () => {
   const money = useMoney();
   return (item: ShopItem) => {
     const prices = [...new Set(item.variants.map((v) => v.price_cents ?? item.price_cents))];
-    return prices.length > 1 ? t('shop.priceFrom', { price: money(Math.min(...prices)) }) : money(prices[0] ?? item.price_cents);
+    return prices.length > 1
+      ? t('shop.priceFrom', { price: money(Math.min(...prices)) })
+      : money(prices[0] ?? item.price_cents);
   };
 };
 
@@ -64,25 +66,41 @@ export const lineFieldsText = (line: ShopOrderLine) => line.fields.map((f) => `$
 export const RoundBadge = ({ round }: { round: ShopRound }) => {
   const { t } = useTranslation();
   const state = roundState(round);
-  const variant = state === 'open' ? 'success' : state === 'draft' ? 'secondary' : state === 'closed' ? 'warning' : 'info';
+  const variant =
+    state === 'open' ? 'success' : state === 'draft' ? 'secondary' : state === 'closed' ? 'warning' : 'info';
   return <Badge variant={variant}>{t(`shop.round.state.${state}`)}</Badge>;
 };
 
 /** "Mo., 14. Dez., 20:00" */
 export const useDeadline = () => {
   const { i18n } = useTranslation();
-  return (iso: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  return (iso: string) =>
+    new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso));
 };
 
 export const orderTone = (order: ShopOrder): SideBarTone =>
-  order.cancelled_at ? 'neutral' : order.paid_at && order.handed_out_at ? 'success' : !order.paid_at ? 'warning' : 'info';
+  order.cancelled_at
+    ? 'neutral'
+    : order.paid_at && order.handed_out_at
+      ? 'success'
+      : !order.paid_at
+        ? 'warning'
+        : 'info';
 
 export const OrderBadges = ({ order }: { order: ShopOrder }) => {
   const { t } = useTranslation();
   if (order.cancelled_at) return <Badge variant="destructive">{t('shop.status.cancelled')}</Badge>;
   return (
     <>
-      <Badge variant={order.paid_at ? 'success' : 'warning'}>{order.paid_at ? t('shop.status.paid') : t('shop.status.unpaid')}</Badge>
+      <Badge variant={order.paid_at ? 'success' : 'warning'}>
+        {order.paid_at ? t('shop.status.paid') : t('shop.status.unpaid')}
+      </Badge>
       <Badge variant={order.handed_out_at ? 'success' : 'secondary'}>
         {order.handed_out_at ? t('shop.status.handedOut') : t('shop.status.notHandedOut')}
       </Badge>
@@ -91,15 +109,27 @@ export const OrderBadges = ({ order }: { order: ShopOrder }) => {
 };
 
 /** One order: what was ordered, the total and its state; with `showBuyer` also who ordered it. */
-export const OrderRow = ({ order, showBuyer, onClick }: { order: ShopOrder; showBuyer?: boolean; onClick: () => void }) => {
+export const OrderRow = ({
+  order,
+  showBuyer,
+  onClick,
+}: {
+  order: ShopOrder;
+  showBuyer?: boolean;
+  onClick: () => void;
+}) => {
   const { t, i18n } = useTranslation();
   const money = useMoney();
-  const what = order.lines.map((l) => `${l.quantity}× ${l.item_name}${l.variant_label ? ` (${l.variant_label})` : ''}`).join(', ');
+  const what = order.lines
+    .map((l) => `${l.quantity}× ${l.item_name}${l.variant_label ? ` (${l.variant_label})` : ''}`)
+    .join(', ');
   return (
     <Item variant="outline" className={cn('cursor-pointer', sideBar(orderTone(order)))} onClick={onClick}>
       <ItemContent>
         <ItemTitle className="w-full">
-          <span className="line-clamp-2">{showBuyer ? (order.buyer?.displayName ?? t('shop.unknownBuyer')) : what}</span>
+          <span className="line-clamp-2">
+            {showBuyer ? (order.buyer?.displayName ?? t('shop.unknownBuyer')) : what}
+          </span>
         </ItemTitle>
         <ItemDescription className="line-clamp-2">
           {showBuyer && `${what} · `}
@@ -156,10 +186,24 @@ export const AxisOptions = ({
 );
 
 /** Input for one custom field of an item; shows "(optional)" and the surcharge in the label. */
-export const FieldInput = ({ field, value, error, onChange }: { field: ShopItemField; value: string; error: string | null; onChange: (value: string) => void }) => {
+export const FieldInput = ({
+  field,
+  value,
+  error,
+  onChange,
+}: {
+  field: ShopItemField;
+  value: string;
+  error: string | null;
+  onChange: (value: string) => void;
+}) => {
   const { t } = useTranslation();
   const money = useMoney();
-  const label = [field.label, !field.required && t('shop.round.optional'), field.price_cents > 0 && t('shop.round.surcharge', { price: money(field.price_cents) })]
+  const label = [
+    field.label,
+    !field.required && t('shop.round.optional'),
+    field.price_cents > 0 && t('shop.round.surcharge', { price: money(field.price_cents) }),
+  ]
     .filter(Boolean)
     .join(' ');
   const hint =
@@ -194,4 +238,3 @@ export const FieldInput = ({ field, value, error, onChange }: { field: ShopItemF
     </Field>
   );
 };
-

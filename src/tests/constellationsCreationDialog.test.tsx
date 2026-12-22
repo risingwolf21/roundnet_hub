@@ -54,13 +54,24 @@ const PLAYERS = [
   makePlayer({ player: 'p-5', linked_user_id: 'u-5' }),
 ];
 // Hub indexes come from games.hub_indexes (hidden from players, readable for constellations).
-const HUB_INDEXES = new Map([['u-1', 1111], ['p-2', 1222], ['p-3', 1000], ['p-4', 1050], ['p-5', 990], ['g-1', 1333]]);
+const HUB_INDEXES = new Map([
+  ['u-1', 1111],
+  ['p-2', 1222],
+  ['p-3', 1000],
+  ['p-4', 1050],
+  ['p-5', 990],
+  ['g-1', 1333],
+]);
 
 const renderDialog = (users = USERS) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <ConstellationCreationDialog payload={{ users, event: { id: 'event-1', title: 'Training' } as EventsUserView }} open onClose={vi.fn()} />
+      <ConstellationCreationDialog
+        payload={{ users, event: { id: 'event-1', title: 'Training' } as EventsUserView }}
+        open
+        onClose={vi.fn()}
+      />
     </QueryClientProvider>
   );
 };
@@ -70,7 +81,11 @@ beforeEach(() => {
   supabaseMock.respond = (q) => (q.table === 'players' ? { data: PLAYERS, error: null } : { data: [], error: null });
   repo.reportScores.mockReset().mockResolvedValue({ data: 'match-id', error: null });
   repo.fetchGamesForEvent.mockReset().mockResolvedValue([]);
-  repo.fetchHubIndexes.mockReset().mockImplementation(async (ids: string[]) => new Map(ids.filter((id) => HUB_INDEXES.has(id)).map((id) => [id, HUB_INDEXES.get(id)!])));
+  repo.fetchHubIndexes
+    .mockReset()
+    .mockImplementation(
+      async (ids: string[]) => new Map(ids.filter((id) => HUB_INDEXES.has(id)).map((id) => [id, HUB_INDEXES.get(id)!]))
+    );
   vi.mocked(toast.success).mockReset();
 });
 
@@ -147,7 +162,13 @@ describe('ConstellationCreationDialog', () => {
   test('loads saved games as a round, and who sat out plays in the next one', async () => {
     const p = (id: string) => ({ player: id, display_name: null });
     repo.fetchGamesForEvent.mockResolvedValue([
-      { created_at: '2026-12-01T18:00:00Z', a_player_1: p('u-1'), a_player_2: p('p-2'), b_player_1: p('p-3'), b_player_2: p('p-4') },
+      {
+        created_at: '2026-12-01T18:00:00Z',
+        a_player_1: p('u-1'),
+        a_player_2: p('p-2'),
+        b_player_1: p('p-3'),
+        b_player_2: p('p-4'),
+      },
     ]);
     renderDialog();
 
@@ -161,7 +182,13 @@ describe('ConstellationCreationDialog', () => {
     const p = (id: string, linked_user_id: string | null, display_name: string | null) =>
       makePlayer({ player: id, linked_user_id, display_name, gender: 'w' });
     repo.fetchGamesForEvent.mockResolvedValue([
-      { created_at: '2026-12-01T18:00:00Z', a_player_1: p('u-1', null, null), a_player_2: p('g-1', null, 'Gina Gast'), b_player_1: p('p-3', 'u-3', 'Carla C'), b_player_2: p('p-4', 'u-4', 'Dan D') },
+      {
+        created_at: '2026-12-01T18:00:00Z',
+        a_player_1: p('u-1', null, null),
+        a_player_2: p('g-1', null, 'Gina Gast'),
+        b_player_1: p('p-3', 'u-3', 'Carla C'),
+        b_player_2: p('p-4', 'u-4', 'Dan D'),
+      },
     ]);
     renderDialog();
 
@@ -173,10 +200,13 @@ describe('ConstellationCreationDialog', () => {
   });
 
   test('a player without an index starts at 1200 and the trainer can type another number', async () => {
-    supabaseMock.respond = (q) => (q.table === 'players' ? { data: PLAYERS.slice(1), error: null } : { data: [], error: null });
+    supabaseMock.respond = (q) =>
+      q.table === 'players' ? { data: PLAYERS.slice(1), error: null } : { data: [], error: null };
     renderDialog(USERS.slice(0, 2));
 
-    expect(await screen.findByText('1 Spieler hat noch keinen Index und startet mit 1200. Trag eine passende Zahl ein.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('1 Spieler hat noch keinen Index und startet mit 1200. Trag eine passende Zahl ein.')
+    ).toBeInTheDocument();
     const index = screen.getByRole('spinbutton', { name: 'Index von Alice Legacy' });
     expect(index).toHaveValue(1200);
     fireEvent.change(index, { target: { value: '1450' } });

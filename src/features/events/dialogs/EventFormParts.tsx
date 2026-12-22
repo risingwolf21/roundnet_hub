@@ -66,7 +66,14 @@ export const Stepper = ({
   label: string;
 }) => (
   <div className="flex items-center gap-2">
-    <Button type="button" variant="outline" size="icon-lg" aria-label={`${label} −`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))}>
+    <Button
+      type="button"
+      variant="outline"
+      size="icon-lg"
+      aria-label={`${label} −`}
+      disabled={value <= min}
+      onClick={() => onChange(Math.max(min, value - 1))}
+    >
       <Minus />
     </Button>
     <Input
@@ -80,7 +87,13 @@ export const Stepper = ({
         onChange(Number.isNaN(parsed) ? min : Math.max(min, parsed));
       }}
     />
-    <Button type="button" variant="outline" size="icon-lg" aria-label={`${label} +`} onClick={() => onChange(value + 1)}>
+    <Button
+      type="button"
+      variant="outline"
+      size="icon-lg"
+      aria-label={`${label} +`}
+      onClick={() => onChange(value + 1)}
+    >
       <Plus />
     </Button>
   </div>

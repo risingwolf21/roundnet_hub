@@ -22,7 +22,11 @@ type BasePayload = {
 
 const MEMBER_ROLES = ['admin', 'user', 'trial'];
 
-const SearchAndSelectGroupDialog = ({ open, onClose, payload: { groupsToFilter, selectedGroupId, fullMemberOnly } }: DialogProps<BasePayload, Group | null>) => {
+const SearchAndSelectGroupDialog = ({
+  open,
+  onClose,
+  payload: { groupsToFilter, selectedGroupId, fullMemberOnly },
+}: DialogProps<BasePayload, Group | null>) => {
   const { t } = useTranslation();
   const { data: groups = [], isLoading, error, refetch } = useGroups();
   const [search, setSearch] = useState('');
@@ -83,15 +87,25 @@ const SearchAndSelectGroupDialog = ({ open, onClose, payload: { groupsToFilter, 
           {group.description && <ItemDescription className="line-clamp-2">{group.description}</ItemDescription>}
           {group.access === 'hidden' && (
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              <Badge variant="outline"><EyeOff />{t('groups.access.hidden.title')}</Badge>
+              <Badge variant="outline">
+                <EyeOff />
+                {t('groups.access.hidden.title')}
+              </Badge>
             </div>
           )}
         </ItemContent>
         <ItemActions>
           {selected && <Check className="size-5 text-primary" aria-label={t('groups.picker.selected')} />}
-          {!selected && group.user_group_role === 'admin' && <Badge variant="info"><ShieldCheck />{t('groups.admin')}</Badge>}
+          {!selected && group.user_group_role === 'admin' && (
+            <Badge variant="info">
+              <ShieldCheck />
+              {t('groups.admin')}
+            </Badge>
+          )}
           {!selected && group.user_group_role === 'trial' && <Badge variant="secondary">{t('groups.trial')}</Badge>}
-          {!selected && group.user_group_role === 'joinRequested' && <Badge variant="warning">{t('groups.requested')}</Badge>}
+          {!selected && group.user_group_role === 'joinRequested' && (
+            <Badge variant="warning">{t('groups.requested')}</Badge>
+          )}
         </ItemActions>
       </Item>
     );
@@ -135,10 +149,16 @@ const SearchAndSelectGroupDialog = ({ open, onClose, payload: { groupsToFilter, 
           {!isLoading && !error && matching.length === 0 && (
             <Empty className="mt-12">
               <EmptyHeader>
-                <EmptyMedia variant="icon"><SearchX /></EmptyMedia>
-                <EmptyTitle>{fullMemberOnly && !query ? t('groups.picker.noMemberGroups') : t('search.noGroups')}</EmptyTitle>
+                <EmptyMedia variant="icon">
+                  <SearchX />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {fullMemberOnly && !query ? t('groups.picker.noMemberGroups') : t('search.noGroups')}
+                </EmptyTitle>
                 <EmptyDescription>
-                  {fullMemberOnly && !query ? t('groups.picker.noMemberGroupsDescription') : t('groups.picker.emptyDescription')}
+                  {fullMemberOnly && !query
+                    ? t('groups.picker.noMemberGroupsDescription')
+                    : t('groups.picker.emptyDescription')}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -147,7 +167,9 @@ const SearchAndSelectGroupDialog = ({ open, onClose, payload: { groupsToFilter, 
           {!isLoading && !error && mine.length > 0 && (
             <section className="flex flex-col gap-2">
               <ListSectionHeader title={t('groups.myGroups')} count={mine.length} />
-              {fullMemberOnly && <p className="px-2 text-xs text-muted-foreground">{t('groups.picker.memberOnlyHint')}</p>}
+              {fullMemberOnly && (
+                <p className="px-2 text-xs text-muted-foreground">{t('groups.picker.memberOnlyHint')}</p>
+              )}
               {mine.map(renderGroup)}
             </section>
           )}

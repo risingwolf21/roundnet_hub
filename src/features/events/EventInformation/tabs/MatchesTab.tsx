@@ -13,7 +13,15 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import ReportScore from '../../../games/ReportScore';
 
-const MatchesTab = ({ event, matches, readOnly = false }: { event: EventsUserView; matches: FullMatch[]; readOnly?: boolean }) => {
+const MatchesTab = ({
+  event,
+  matches,
+  readOnly = false,
+}: {
+  event: EventsUserView;
+  matches: FullMatch[];
+  readOnly?: boolean;
+}) => {
   const { t } = useTranslation();
   const dialogs = useDialogs();
   const navigate = useNavigate();
@@ -75,7 +83,10 @@ const MatchesTab = ({ event, matches, readOnly = false }: { event: EventsUserVie
                             <div className={cn(!s.teamAWon && 'font-bold text-foreground')}>{s.team_b_score}</div>
                           </div>
                         ))}
-                        <div className="w-7 border-l pl-2 text-center text-base font-bold text-foreground" aria-label={t('events.matchesTab.setScore', { a: setsA, b: setsB })}>
+                        <div
+                          className="w-7 border-l pl-2 text-center text-base font-bold text-foreground"
+                          aria-label={t('events.matchesTab.setScore', { a: setsA, b: setsB })}
+                        >
                           <div>{setsA}</div>
                           <div>{setsB}</div>
                         </div>

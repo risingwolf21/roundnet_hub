@@ -29,7 +29,9 @@ const loadSession = (): Session => {
     if (!stored) return EMPTY;
     const session = { ...EMPTY, ...JSON.parse(stored) };
     // Rounds stored before publishing was a separate step were saved as matches right away.
-    const rounds = session.rounds.map((r: Round | Match[]) => (Array.isArray(r) ? { matches: r, rated: true, published: true } : r));
+    const rounds = session.rounds.map((r: Round | Match[]) =>
+      Array.isArray(r) ? { matches: r, rated: true, published: true } : r
+    );
     return { ...session, rounds };
   } catch {
     return EMPTY;
@@ -44,14 +46,16 @@ const storeSession = (session: Session) => {
   }
 };
 
-const Body = ({ children }: { children: ReactNode }) => <main className='flex-1 size-full bg-muted/30'>{children}</main>;
+const Body = ({ children }: { children: ReactNode }) => (
+  <main className="flex-1 size-full bg-muted/30">{children}</main>
+);
 const Footer = ({ children }: { children: ReactNode }) => (
   <div
     // Sticks to the bottom of #page-scroll, whose bottom padding already keeps it above the phone tab bar (which covers the home indicator).
-    className='sticky bottom-0 z-30 border-t bg-background/95 px-4 pt-3 backdrop-blur'
+    className="sticky bottom-0 z-30 border-t bg-background/95 px-4 pt-3 backdrop-blur"
     style={{ paddingBottom: 'calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))' }}
   >
-    <div className='mx-auto flex max-w-3xl gap-2 md:justify-end'>{children}</div>
+    <div className="mx-auto flex max-w-3xl gap-2 md:justify-end">{children}</div>
   </div>
 );
 
@@ -71,7 +75,11 @@ const ConstellationsPage = () => {
   };
 
   const changeRoster = (roster: RosterPlayer[]) =>
-    update({ ...session, roster, names: { ...session.names, ...Object.fromEntries(roster.map((p) => [p.id, p.name])) } });
+    update({
+      ...session,
+      roster,
+      names: { ...session.names, ...Object.fromEntries(roster.map((p) => [p.id, p.name])) },
+    });
 
   const names = new Map(Object.entries(session.names));
 
@@ -90,18 +98,27 @@ const ConstellationsPage = () => {
     const round = session.rounds[index];
     const number = index + 1;
     const confirmed = await dialogs.confirm(t('constellations.publishTitle', { number }), {
-      message: t('constellations.publishDescription', { count: round.matches.length })
-        + ' ' + t(round.rated ? 'constellations.publishRated' : 'constellations.publishUnrated'),
+      message:
+        t('constellations.publishDescription', { count: round.matches.length }) +
+        ' ' +
+        t(round.rated ? 'constellations.publishRated' : 'constellations.publishUnrated'),
       okText: t('constellations.publish'),
     });
     if (!confirmed) return;
     setPublishing(true);
-    const { saved, failed } = await saveRoundMatches(round.matches, { roster: session.roster, names, rated: round.rated });
+    const { saved, failed } = await saveRoundMatches(round.matches, {
+      roster: session.roster,
+      names,
+      rated: round.rated,
+    });
     setPublishing(false);
     if (failed.length) toast.error(t('events.constellations.saveFailed', { count: failed.length, message: failed[0] }));
     if (!saved.length) return;
     // Matches that failed are dropped from the round, like before when saving created them right away.
-    update({ ...session, rounds: session.rounds.map((r, i) => (i === index ? { ...r, matches: saved, published: true } : r)) });
+    update({
+      ...session,
+      rounds: session.rounds.map((r, i) => (i === index ? { ...r, matches: saved, published: true } : r)),
+    });
     if (!failed.length) toast.success(t('constellations.published', { number }));
   };
 
@@ -114,7 +131,9 @@ const ConstellationsPage = () => {
     });
     if (!confirmed || !user) return null;
     try {
-      const kept = published ? await GamesRepository.deleteConstellationRound(user.id, session.rounds[index].matches) : [];
+      const kept = published
+        ? await GamesRepository.deleteConstellationRound(user.id, session.rounds[index].matches)
+        : [];
       const rounds = kept.length
         ? session.rounds.map((round, i) => (i === index ? { ...round, matches: kept } : round))
         : session.rounds.filter((_, i) => i !== index);
@@ -141,25 +160,30 @@ const ConstellationsPage = () => {
 
   return (
     // Fills the screen so the footer stays at the bottom when the content is short.
-    <div className='flex flex-1 flex-col'>
-      <AppBar className='!border-b !shadow-sm' title={t('events.constellations.title')} user={user} />
+    <div className="flex flex-1 flex-col">
+      <AppBar className="!border-b !shadow-sm" title={t('events.constellations.title')} user={user} />
       <ConstellationsBoard
         key={boardKey}
         roster={session.roster}
         onRosterChange={changeRoster}
         history={history}
         names={names}
-        savedRoundHint={(i) => t(session.rounds[i]?.published ? 'constellations.savedRoundHint' : 'constellations.draftRoundHint')}
+        savedRoundHint={(i) =>
+          t(session.rounds[i]?.published ? 'constellations.savedRoundHint' : 'constellations.draftRoundHint')
+        }
         savedRoundContent={(i) =>
           !session.rounds[i]?.published && (
             <FormSection icon={Settings2} title={t('events.constellations.rules')}>
               <ToggleRow
-                id='constellations-round-unrated'
+                id="constellations-round-unrated"
                 title={t('events.constellations.unrated')}
                 description={t('events.constellations.unratedHint')}
                 checked={!session.rounds[i].rated}
                 onCheckedChange={(unrated) =>
-                  update({ ...session, rounds: session.rounds.map((r, j) => (j === i ? { ...r, rated: !unrated } : r)) })
+                  update({
+                    ...session,
+                    rounds: session.rounds.map((r, j) => (j === i ? { ...r, rated: !unrated } : r)),
+                  })
                 }
               />
             </FormSection>
@@ -170,21 +194,25 @@ const ConstellationsPage = () => {
             <Footer>
               {i === session.rounds.length - 1 && (
                 <Button
-                  variant='outline'
-                  className='flex-1 md:flex-none'
+                  variant="outline"
+                  className="flex-1 md:flex-none"
                   disabled={publishing}
                   onClick={() => {
                     // Back into the editor: the round is saved again from there.
                     const rounds = session.rounds.slice(0, -1);
                     update({ ...session, rounds });
-                    edit(rounds.map((r) => r.matches), session.rounds[i].matches, !session.rounds[i].rated);
+                    edit(
+                      rounds.map((r) => r.matches),
+                      session.rounds[i].matches,
+                      !session.rounds[i].rated
+                    );
                   }}
                 >
                   <Pencil />
                   {t('constellations.editRound')}
                 </Button>
               )}
-              <Button className='flex-1 md:flex-none md:min-w-48' onClick={() => publishRound(i)} disabled={publishing}>
+              <Button className="flex-1 md:flex-none md:min-w-48" onClick={() => publishRound(i)} disabled={publishing}>
                 {publishing ? <Spinner /> : <Send />}
                 {t('constellations.publishRound', { number: i + 1 })}
               </Button>

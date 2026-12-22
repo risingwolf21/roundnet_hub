@@ -94,8 +94,14 @@ const TrialInvitePage = () => {
   };
 
   // Inline, not a toast: the toaster lives in the main layout, which this page is not part of.
-  const error = redeem.isError ? t('trials.invite.joinFailed') : signIn.isError ? t('trials.invite.signInFailed') : null;
-  const alreadyMember = !!user && (user.groups as GroupWithUserRole[]).some((g) => g.id === invite?.group_id && g.user_role !== 'joinRequested');
+  const error = redeem.isError
+    ? t('trials.invite.joinFailed')
+    : signIn.isError
+      ? t('trials.invite.signInFailed')
+      : null;
+  const alreadyMember =
+    !!user &&
+    (user.groups as GroupWithUserRole[]).some((g) => g.id === invite?.group_id && g.user_role !== 'joinRequested');
   const busy = signIn.isPending || redeem.isPending || (!!user && readPending(token) !== null);
 
   return (
@@ -146,7 +152,9 @@ const TrialInvitePage = () => {
                     <CalendarCheck className="size-4" aria-hidden />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-medium">{t('trials.invite.trainings', { count: invite.event_limit })}</div>
+                    <div className="text-sm font-medium">
+                      {t('trials.invite.trainings', { count: invite.event_limit })}
+                    </div>
                     <div className="text-xs text-muted-foreground">{t('trials.invite.trainingsHint')}</div>
                   </div>
                 </div>
@@ -167,7 +175,9 @@ const TrialInvitePage = () => {
                 </Button>
               ) : user ? (
                 <div className="flex flex-col gap-2">
-                  <p className="text-sm text-muted-foreground">{t('trials.invite.signedInAs', { name: user.displayName })}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t('trials.invite.signedInAs', { name: user.displayName })}
+                  </p>
                   <Button className="h-11 w-full" disabled={busy} onClick={() => join()}>
                     {busy ? <Spinner /> : <LinkIcon aria-hidden />}
                     {t('trials.invite.start')}

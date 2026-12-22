@@ -94,7 +94,13 @@ const BundesligaAdminScreen = () => {
             const step = await refreshGames.mutateAsync(league.id);
             games += step.fetched;
             pending = step.pending;
-            if (pending > 0) setRun((current = { ...current, current: t('admin.bundesliga.gamesPending', { name: league.name, count: pending }) }));
+            if (pending > 0)
+              setRun(
+                (current = {
+                  ...current,
+                  current: t('admin.bundesliga.gamesPending', { name: league.name, count: pending }),
+                })
+              );
             if (step.fetched === 0) break; // nothing moved: don't loop forever
           }
           outcome = { ...league, ok: true, result, games };
@@ -153,7 +159,9 @@ const BundesligaAdminScreen = () => {
                 <p className="text-sm text-muted-foreground">{t('admin.bundesliga.noSeason')}</p>
               )}
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="bl-season-link" className="text-sm font-medium">{t('admin.bundesliga.linkLabel')}</label>
+                <label htmlFor="bl-season-link" className="text-sm font-medium">
+                  {t('admin.bundesliga.linkLabel')}
+                </label>
                 <Input
                   id="bl-season-link"
                   type="url"
@@ -164,11 +172,19 @@ const BundesligaAdminScreen = () => {
                   aria-invalid={linkInvalid}
                   aria-describedby="bl-season-link-hint"
                 />
-                <p id="bl-season-link-hint" className={linkInvalid ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}>
+                <p
+                  id="bl-season-link-hint"
+                  className={linkInvalid ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}
+                >
                   {linkInvalid ? t('admin.bundesliga.linkInvalid') : t('admin.bundesliga.linkHint')}
                 </p>
               </div>
-              <Button variant="outline" className="w-full" disabled={setSeason.isPending || run?.running} onClick={saveSeason}>
+              <Button
+                variant="outline"
+                className="w-full"
+                disabled={setSeason.isPending || run?.running}
+                onClick={saveSeason}
+              >
                 {setSeason.isPending && <Spinner />}
                 {t('admin.bundesliga.saveSeason')}
               </Button>
@@ -240,12 +256,18 @@ const BundesligaAdminScreen = () => {
                 {run.stopped && (
                   <Alert variant="warning">
                     <TriangleAlert />
-                    <AlertDescription>{t('admin.bundesliga.stopped', { done: run.done.length, total: run.total })}</AlertDescription>
+                    <AlertDescription>
+                      {t('admin.bundesliga.stopped', { done: run.done.length, total: run.total })}
+                    </AlertDescription>
                   </Alert>
                 )}
                 {run.done.map((d) => (
                   <Item key={d.id} variant="outline" size="sm">
-                    {d.ok ? <CircleCheck className="size-4 shrink-0 text-success" /> : <TriangleAlert className="size-4 shrink-0 text-destructive" />}
+                    {d.ok ? (
+                      <CircleCheck className="size-4 shrink-0 text-success" />
+                    ) : (
+                      <TriangleAlert className="size-4 shrink-0 text-destructive" />
+                    )}
                     <ItemContent>
                       <ItemTitle>{d.name}</ItemTitle>
                       <ItemDescription className="line-clamp-2">

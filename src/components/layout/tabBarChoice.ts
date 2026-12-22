@@ -1,10 +1,25 @@
 /** Pages a person can put into the three middle slots of the phone tab bar, in picker order. */
 export const TAB_KEYS = [
-  'events', 'notifications', 'account', 'announcements', 'drinks', 'drinksHistory', 'drinksPayments', 'costs',
-  'groups', 'matches', 'leaderboard', 'constellations', 'coaching', 'shop', 'challenges', 'bundesliga', 'items',
+  'events',
+  'notifications',
+  'account',
+  'announcements',
+  'drinks',
+  'drinksHistory',
+  'drinksPayments',
+  'costs',
+  'groups',
+  'matches',
+  'leaderboard',
+  'constellations',
+  'coaching',
+  'shop',
+  'challenges',
+  'bundesliga',
+  'items',
 ] as const;
 
-export type TabKey = typeof TAB_KEYS[number];
+export type TabKey = (typeof TAB_KEYS)[number];
 /** One middle slot; empty only when the user can open none of the defaults left for it. */
 export type TabSlot = TabKey | null;
 
@@ -18,9 +33,7 @@ const isTabKey = (key: string): key is TabKey => (TAB_KEYS as readonly string[])
  */
 export function resolveTabs(saved: readonly string[] | null | undefined, canOpen: (key: TabKey) => boolean): TabSlot[] {
   const wanted = (saved ?? DEFAULT_TABS).slice(0, DEFAULT_TABS.length);
-  const kept = wanted.map((key, i) =>
-    isTabKey(key) && canOpen(key) && wanted.indexOf(key) === i ? key : null,
-  );
+  const kept = wanted.map((key, i) => (isTabKey(key) && canOpen(key) && wanted.indexOf(key) === i ? key : null));
   while (kept.length < DEFAULT_TABS.length) kept.push(null);
 
   const spare = DEFAULT_TABS.filter((key) => canOpen(key) && !kept.includes(key));

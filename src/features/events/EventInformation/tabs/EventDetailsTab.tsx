@@ -25,24 +25,24 @@ import { InfoRow } from '../InfoRow';
 const EventLocationMap = lazy(() => import('./EventLocationMap'));
 
 const iconMap: Record<string, LucideIcon> = {
-  "01d": Sun,
-  "01n": Moon,
-  "02d": CloudSun,
-  "02n": CloudMoon,
-  "03d": Cloud,
-  "03n": Cloud,
-  "04d": Cloud,
-  "04n": Cloud,
-  "09d": CloudRain,
-  "09n": CloudRain,
-  "10d": CloudRain,
-  "10n": CloudRain,
-  "11d": CloudLightning,
-  "11n": CloudLightning,
-  "13d": CloudSnow,
-  "13n": CloudSnow,
-  "50d": CloudFog,
-  "50n": CloudFog,
+  '01d': Sun,
+  '01n': Moon,
+  '02d': CloudSun,
+  '02n': CloudMoon,
+  '03d': Cloud,
+  '03n': Cloud,
+  '04d': Cloud,
+  '04n': Cloud,
+  '09d': CloudRain,
+  '09n': CloudRain,
+  '10d': CloudRain,
+  '10n': CloudRain,
+  '11d': CloudLightning,
+  '11n': CloudLightning,
+  '13d': CloudSnow,
+  '13n': CloudSnow,
+  '50d': CloudFog,
+  '50n': CloudFog,
 };
 
 type WeatherData = {
@@ -96,19 +96,30 @@ export const EventWeatherData = ({ place, date }: { place: PlaceType; date: Date
   );
 };
 
-const EventDetailsTab = ({ event, selectedEventPlace }: { event: EventsUserView; selectedEventPlace: PlaceType | null }) => {
+const EventDetailsTab = ({
+  event,
+  selectedEventPlace,
+}: {
+  event: EventsUserView;
+  selectedEventPlace: PlaceType | null;
+}) => {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage;
   const start = new Date(event.startingDateTime);
   const meeting = event.meetingDateTime ? new Date(event.meetingDateTime) : null;
   const minutesBefore = meeting ? differenceInMinutes(start, meeting) : 0;
-  const hasRecurrence = event.recurrence !== "None";
+  const hasRecurrence = event.recurrence !== 'None';
 
   return (
     <TabsContent value="information" className="m-0">
       <Card>
         <CardContent className="flex flex-col gap-4">
-          <p className={cn("whitespace-pre-wrap leading-relaxed", event.description ? "text-foreground/90" : "text-muted-foreground")}>
+          <p
+            className={cn(
+              'whitespace-pre-wrap leading-relaxed',
+              event.description ? 'text-foreground/90' : 'text-muted-foreground'
+            )}
+          >
             {event.description || t('events.detailsTab.noDescription')}
           </p>
 
@@ -120,7 +131,13 @@ const EventDetailsTab = ({ event, selectedEventPlace }: { event: EventsUserView;
                   <p className="font-semibold tabular-nums">
                     {isSameDay(meeting, start)
                       ? new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(meeting)
-                      : new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(meeting)}
+                      : new Intl.DateTimeFormat(lang, {
+                          weekday: 'short',
+                          day: 'numeric',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        }).format(meeting)}
                     {minutesBefore > 0 && ` · ${t('events.detailsTab.minutesBefore', { count: minutesBefore })}`}
                   </p>
                 </div>

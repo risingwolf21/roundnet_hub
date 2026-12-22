@@ -142,9 +142,9 @@ export const useUpdateGroupMutation = (groupId?: string) =>
         const newGroups = prevGroups.map((x) =>
           x.id === groupId
             ? {
-              ...x,
-              ...group,
-            }
+                ...x,
+                ...group,
+              }
             : x
         );
         queryClient.setQueryData(['groups'], newGroups);
@@ -166,7 +166,10 @@ export const useAddUsersMutation = (group: Group | null) =>
   useMutation({
     mutationFn: async ({ newUsers }: { newUsers: User[] }) => {
       if (!group) return [];
-      return GroupsRepository.addUsersToGroup(group.id, newUsers.map((x) => x.id));
+      return GroupsRepository.addUsersToGroup(
+        group.id,
+        newUsers.map((x) => x.id)
+      );
     },
     onSettled: () => {
       if (group) queryClient.invalidateQueries({ queryKey: groupKeys.single(group.id) });

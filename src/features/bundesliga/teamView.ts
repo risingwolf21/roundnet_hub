@@ -95,7 +95,14 @@ export function teamOverview(view: LeagueView, teamId: string, playerId: string 
             result: g.winner === null ? 'open' : (g.winner === 1) === home ? 'win' : 'loss',
             mine: !!playerId && (home ? g.pair1_players : g.pair2_players).includes(playerId),
           }));
-        return { gameId: e.pz_game_id, opponent: teamById.get(opponentId) ?? unknownTeam(opponentId), boards, sets, result, games };
+        return {
+          gameId: e.pz_game_id,
+          opponent: teamById.get(opponentId) ?? unknownTeam(opponentId),
+          boards,
+          sets,
+          result,
+          games,
+        };
       });
     if (encounters.length === 0) continue;
     matchdays.push({
@@ -133,7 +140,9 @@ export function plannerMatchDays(view: LeagueView): PlannerMatchDay[] {
   const byMatchday = [...view.matchdays].sort((a, b) => a.number - b.number);
   const groupsOf = (mdId: string) => view.groups.filter((g) => g.pz_matchday_id === mdId);
   const encountersOf = (groupId: string) => view.encounters.filter((e) => e.pz_group_id === groupId);
-  const open = byMatchday.find((md) => groupsOf(md.pz_matchday_id).some((g) => encountersOf(g.pz_group_id).some((e) => e.winner === null)));
+  const open = byMatchday.find((md) =>
+    groupsOf(md.pz_matchday_id).some((g) => encountersOf(g.pz_group_id).some((e) => e.winner === null))
+  );
   const md = open ?? byMatchday[byMatchday.length - 1];
   if (!md) return [];
 

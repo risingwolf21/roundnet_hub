@@ -87,10 +87,7 @@ export const GrantsRepository = {
   },
 
   async fetchGroupFeatures(groupId: string): Promise<string[]> {
-    const { data, error } = await supabase
-      .from('group_features')
-      .select('group, feature')
-      .eq('group', groupId);
+    const { data, error } = await supabase.from('group_features').select('group, feature').eq('group', groupId);
     if (error && error.code === '42P01') return [];
     if (error) throw error;
     return data?.map((x) => x.feature) ?? [];

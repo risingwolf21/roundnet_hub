@@ -101,7 +101,9 @@ export const NotificationsRepository = {
     return result;
   },
 
-  async fetchNotificationPreferences(userId: string): Promise<Tables<'notifications', 'user_notification_preferences'>[]> {
+  async fetchNotificationPreferences(
+    userId: string
+  ): Promise<Tables<'notifications', 'user_notification_preferences'>[]> {
     const result = await supabase
       .schema('notifications')
       .from('user_notification_preferences')

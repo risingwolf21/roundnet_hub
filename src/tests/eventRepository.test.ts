@@ -64,9 +64,27 @@ describe('EventRepository.updateSingleEvent', () => {
 
 describe('EventRepository.updateEventAndAllRecurrences', () => {
   const series = [
-    { id: 'a', key: 's', recurrence: 'Weekly', startingDateTime: '2026-10-19T16:00:00+00:00', endDateTime: '2026-10-19T18:00:00+00:00' },
-    { id: 'b', key: 's', recurrence: 'Weekly', startingDateTime: '2026-10-26T17:00:00+00:00', endDateTime: '2026-10-26T19:00:00+00:00' },
-    { id: 'c', key: 's', recurrence: 'Weekly', startingDateTime: '2026-11-02T17:00:00+00:00', endDateTime: '2026-11-02T19:00:00+00:00' },
+    {
+      id: 'a',
+      key: 's',
+      recurrence: 'Weekly',
+      startingDateTime: '2026-10-19T16:00:00+00:00',
+      endDateTime: '2026-10-19T18:00:00+00:00',
+    },
+    {
+      id: 'b',
+      key: 's',
+      recurrence: 'Weekly',
+      startingDateTime: '2026-10-26T17:00:00+00:00',
+      endDateTime: '2026-10-26T19:00:00+00:00',
+    },
+    {
+      id: 'c',
+      key: 's',
+      recurrence: 'Weekly',
+      startingDateTime: '2026-11-02T17:00:00+00:00',
+      endDateTime: '2026-11-02T19:00:00+00:00',
+    },
   ];
 
   const respondWithSeries = (query: RecordedQuery) => {

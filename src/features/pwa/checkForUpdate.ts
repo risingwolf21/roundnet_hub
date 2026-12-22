@@ -11,5 +11,5 @@ export const setUpdateRegistration = (r: ServiceWorkerRegistration) => {
 export const checkForAppUpdate = () => {
   if (!registration || Date.now() - lastCheck < 10_000) return;
   lastCheck = Date.now();
-  registration.update().catch(() => { });
+  registration.update().catch(() => {});
 };

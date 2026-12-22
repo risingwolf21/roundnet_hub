@@ -27,7 +27,8 @@ export const eventKeys = {
   eventBringPledges: (id?: string) => [...eventKeys.event(id), 'bringPledges'] as const,
   eventBringItems: (id?: string) => [...eventKeys.event(id), 'bringItems'] as const,
   eventAttendance: (id?: string) => [...eventKeys.event(id), 'attendance'] as const,
-  eventUserAttendanceInMonth: (userId: string, month: number) => [...eventKeys.all, 'userAttendance', userId, "month", month] as const,
+  eventUserAttendanceInMonth: (userId: string, month: number) =>
+    [...eventKeys.all, 'userAttendance', userId, 'month', month] as const,
   eventMatches: (id?: string) => [...eventKeys.event(id), 'matches'] as const,
   recurring: () => [...eventKeys.all, 'recurring'] as const,
 };
@@ -153,24 +154,27 @@ export const useSeriesOverview = (from: Date, to: Date) =>
 // Recurring Events v2 — series templates. Occurrences are expanded in the browser
 // (src/lib/recurrence-expander) and applied via the expand_series RPC; create/edit of a
 // recurring event writes the series template and re-expands.
-export const useExpandRecurrences = () => useMutation({
-  meta: { suppressErrorToast: true },
-  mutationFn: () => EventRepository.expandRecurrences(),
-  onSuccess: () => invalidateEvents(),
-});
+export const useExpandRecurrences = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: () => EventRepository.expandRecurrences(),
+    onSuccess: () => invalidateEvents(),
+  });
 
-export const useCreateSeriesMutation = () => useMutation({
-  meta: { suppressErrorToast: true },
-  mutationFn: (series: TablesInsert<'event_series'>) => EventRepository.createSeries(series),
-  onSettled: () => invalidateEvents(),
-});
+export const useCreateSeriesMutation = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: (series: TablesInsert<'event_series'>) => EventRepository.createSeries(series),
+    onSettled: () => invalidateEvents(),
+  });
 
-export const useUpdateSeriesMutation = () => useMutation({
-  meta: { suppressErrorToast: true },
-  mutationFn: ({ key, patch }: { key: string; patch: TablesUpdate<'event_series'> }) =>
-    EventRepository.updateSeriesByKey(key, patch),
-  onSettled: () => invalidateEvents(),
-});
+export const useUpdateSeriesMutation = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: ({ key, patch }: { key: string; patch: TablesUpdate<'event_series'> }) =>
+      EventRepository.updateSeriesByKey(key, patch),
+    onSettled: () => invalidateEvents(),
+  });
 
 /** Live: published constellation rounds and score changes show up without a reload. */
 export const useEventMatches = (eventId: string) => {
@@ -245,7 +249,7 @@ export const useUserAttendanceInMonth = (userId: string, month: number) =>
     queryKey: eventKeys.eventUserAttendanceInMonth(userId, month),
     queryFn: async () => {
       const result = await EventRepository.fetchUserAttendanceInMonth(userId, month);
-      return (result ?? []).map(x => formatDateFromDatabaseNotNull(x.eventTime.startingDateTime));
+      return (result ?? []).map((x) => formatDateFromDatabaseNotNull(x.eventTime.startingDateTime));
     },
   });
 
@@ -351,7 +355,9 @@ export const useUpdateAttendanceMutation = () => {
 
       // A trial member sees "Noch x von y Probetrainings" on the home page change right away.
       const trialStatusKey = event.group?.id ? trialKeys.status(event.group.id) : null;
-      const previousTrialStatus = trialStatusKey ? queryClient.getQueryData<TrialStatus | null>(trialStatusKey) : undefined;
+      const previousTrialStatus = trialStatusKey
+        ? queryClient.getQueryData<TrialStatus | null>(trialStatusKey)
+        : undefined;
       const trialDelta = trialUsageDelta(event, newState);
       if (trialStatusKey && previousTrialStatus && trialDelta !== 0) {
         queryClient.setQueryData(trialStatusKey, applyTrialUsage(previousTrialStatus, trialDelta));
@@ -363,8 +369,8 @@ export const useUpdateAttendanceMutation = () => {
         const updatedAttendance = (
           exists
             ? previousAttendance.map((x) =>
-              x.event === event.id && x.user.id === user.id ? { ...x, lastUpdate: now, state: newState } : x
-            )
+                x.event === event.id && x.user.id === user.id ? { ...x, lastUpdate: now, state: newState } : x
+              )
             : [...previousAttendance, { event: event.id, lastUpdate: now, state: newState, user }]
         ) as FullAttendance[];
         queryClient.setQueryData(eventKeys.eventAttendance(event.id), updatedAttendance);
@@ -395,7 +401,9 @@ export const useUpdateAttendanceMutation = () => {
         // Prefix match: refreshes the event itself and its attendance.
         queryClient.invalidateQueries({ queryKey: eventKeys.event(variables.event.id) }),
         // The server's count of used trial trainings (also after a refused sign-up).
-        ...(variables.event.group?.id ? [queryClient.invalidateQueries({ queryKey: trialKeys.status(variables.event.group.id) })] : []),
+        ...(variables.event.group?.id
+          ? [queryClient.invalidateQueries({ queryKey: trialKeys.status(variables.event.group.id) })]
+          : []),
       ]),
   });
 };
@@ -435,8 +443,8 @@ export const useAddCommentMutation = (user: User) => {
         const updatedComments = (
           reply_to
             ? previousComments.map((x) =>
-              x.id === reply_to.id ? { ...x, replies: [...x.replies, { ...newComment, reply_to: reply_to.id }] } : x
-            )
+                x.id === reply_to.id ? { ...x, replies: [...x.replies, { ...newComment, reply_to: reply_to.id }] } : x
+              )
             : [...previousComments, { ...newComment, reply_to: null }]
         ) as FullComment[];
 
@@ -571,7 +579,10 @@ export const useUpdateSingleMutation = () => {
       return result;
     },
     onMutate: async ({ eventChanges, id }) => {
-      await Promise.all([cancelEventLists(), queryClient.cancelQueries({ queryKey: eventKeys.event(id), exact: true })]);
+      await Promise.all([
+        cancelEventLists(),
+        queryClient.cancelQueries({ queryKey: eventKeys.event(id), exact: true }),
+      ]);
 
       const previousLists = snapshotEventLists();
       const previousEvent = queryClient.getQueryData<EventsUserView | null>(eventKeys.event(id));

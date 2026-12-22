@@ -22,7 +22,12 @@ describe('summarizeRequiredItems', () => {
   });
 
   test('status per item and the first holder who comes (also as trainer)', () => {
-    const s = summarizeRequiredItems([1, 2, 3], items, [attends(anna, 'Declined'), attends(ben, 'AttendingAsTrainer')], 'me')!;
+    const s = summarizeRequiredItems(
+      [1, 2, 3],
+      items,
+      [attends(anna, 'Declined'), attends(ben, 'AttendingAsTrainer')],
+      'me'
+    )!;
     expect(s.items.map((x) => [x.item.name, x.status])).toEqual([
       ['Grüner Schlüssel', 'declined'],
       ['Gelber Schlüssel', 'coming'],

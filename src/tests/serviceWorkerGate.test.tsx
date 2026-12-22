@@ -8,7 +8,11 @@ const { updateServiceWorker, sw } = vi.hoisted(() => ({
 }));
 vi.mock('virtual:pwa-register/react', () => ({
   // needRefresh: a new version is installed, the update page shows the "Jetzt aktualisieren" button.
-  useRegisterSW: () => ({ needRefresh: [sw.needRefresh, vi.fn()], offlineReady: [false, vi.fn()], updateServiceWorker }),
+  useRegisterSW: () => ({
+    needRefresh: [sw.needRefresh, vi.fn()],
+    offlineReady: [false, vi.fn()],
+    updateServiceWorker,
+  }),
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/features/auth/AuthGate', () => ({ AuthGate: () => null }));
@@ -82,7 +86,9 @@ describe('ServiceWorkerGate', () => {
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
     act(() => {
-      controllerChange.dispatchEvent(new MessageEvent('message', { data: { type: 'PRECACHE_PROGRESS', done: 1, total: 4 } }));
+      controllerChange.dispatchEvent(
+        new MessageEvent('message', { data: { type: 'PRECACHE_PROGRESS', done: 1, total: 4 } })
+      );
     });
 
     expect(screen.getByText('App')).toBeInTheDocument();

@@ -32,7 +32,15 @@ export type ShopItemField = {
 };
 
 /** price_cents: the variant's own price; null = the item's price. */
-export type ShopVariant = { id: string; item: string; value1: string; value2: string; position: number; stock: number; price_cents: number | null };
+export type ShopVariant = {
+  id: string;
+  item: string;
+  value1: string;
+  value2: string;
+  position: number;
+  stock: number;
+  price_cents: number | null;
+};
 
 export type ShopItem = {
   id: string;
@@ -105,7 +113,8 @@ const BUCKET = 'shop';
 
 export const shopFileUrl = (path: string) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 
-const ITEM_SELECT = '*, variants:shop_item_variants(*), images:shop_item_images(id, path, position), fields:shop_item_fields(*)';
+const ITEM_SELECT =
+  '*, variants:shop_item_variants(*), images:shop_item_images(id, path, position), fields:shop_item_fields(*)';
 const ORDER_SELECT = '*, lines:shop_order_lines(*), buyer:user!shop_orders_user_fkey(displayName, avatarUrl)';
 
 type ItemRow = Omit<ShopItem, 'images'> & { images: { id: string; path: string; position: number }[] };
@@ -131,12 +140,21 @@ export const ShopRepository = {
 
   /** Members get their own orders, managers every order of their groups. Newest first. */
   async fetchOrders(): Promise<ShopOrder[]> {
-    const { data } = await supabase.from('shop_orders').select(ORDER_SELECT).order('created_at', { ascending: false }).limit(500).throwOnError();
+    const { data } = await supabase
+      .from('shop_orders')
+      .select(ORDER_SELECT)
+      .order('created_at', { ascending: false })
+      .limit(500)
+      .throwOnError();
     return (data ?? []) as unknown as ShopOrder[];
   },
 
   async fetchRounds(): Promise<ShopRound[]> {
-    const { data } = await supabase.from('shop_rounds').select('*').order('closes_at', { ascending: false }).throwOnError();
+    const { data } = await supabase
+      .from('shop_rounds')
+      .select('*')
+      .order('closes_at', { ascending: false })
+      .throwOnError();
     return data ?? [];
   },
 
@@ -145,7 +163,10 @@ export const ShopRepository = {
     return data.id;
   },
 
-  async updateRound(id: string, changes: Partial<Pick<ShopRound, 'name' | 'closes_at' | 'opened_at' | 'closed_at' | 'arrived_at'>>): Promise<void> {
+  async updateRound(
+    id: string,
+    changes: Partial<Pick<ShopRound, 'name' | 'closes_at' | 'opened_at' | 'closed_at' | 'arrived_at'>>
+  ): Promise<void> {
     await supabase.from('shop_rounds').update(changes).eq('id', id).throwOnError();
   },
 
@@ -160,7 +181,9 @@ export const ShopRepository = {
   },
 
   async placeOrder(variant: string, quantity: number, fields: Record<string, string>): Promise<string> {
-    const { data } = await supabase.rpc('shop_place_order', { p_variant: variant, p_quantity: quantity, p_fields: fields }).throwOnError();
+    const { data } = await supabase
+      .rpc('shop_place_order', { p_variant: variant, p_quantity: quantity, p_fields: fields })
+      .throwOnError();
     return data as string;
   },
 
@@ -169,7 +192,9 @@ export const ShopRepository = {
   },
 
   async setOrderStatus(order: string, status: { paid?: boolean; handedOut?: boolean }): Promise<void> {
-    await supabase.rpc('shop_set_order_status', { p_order: order, p_paid: status.paid, p_handed_out: status.handedOut }).throwOnError();
+    await supabase
+      .rpc('shop_set_order_status', { p_order: order, p_paid: status.paid, p_handed_out: status.handedOut })
+      .throwOnError();
   },
 
   /** Creates or updates the item and brings its variants in line with the draft; returns the item id. */
@@ -185,30 +210,65 @@ export const ShopRepository = {
     if (id) {
       await supabase.from('shop_items').update(fields).eq('id', id).throwOnError();
     } else {
-      const { data } = await supabase.from('shop_items').insert({ ...fields, group: draft.group, round: draft.round }).select('id').single().throwOnError();
+      const { data } = await supabase
+        .from('shop_items')
+        .insert({ ...fields, group: draft.group, round: draft.round })
+        .select('id')
+        .single()
+        .throwOnError();
       id = data.id;
     }
 
     const keptFields = new Set(draft.fields.flatMap((f) => (f.id ? [f.id] : [])));
     const removedFields = (item?.fields ?? []).filter((f) => !keptFields.has(f.id));
     if (removedFields.length > 0) {
-      await supabase.from('shop_item_fields').delete().in('id', removedFields.map((f) => f.id)).throwOnError();
+      await supabase
+        .from('shop_item_fields')
+        .delete()
+        .in(
+          'id',
+          removedFields.map((f) => f.id)
+        )
+        .throwOnError();
     }
     for (const [position, { id: fieldId, ...field }] of draft.fields.entries()) {
-      if (fieldId) await supabase.from('shop_item_fields').update({ ...field, position }).eq('id', fieldId).throwOnError();
-      else await supabase.from('shop_item_fields').insert({ ...field, position, item: id! }).throwOnError();
+      if (fieldId)
+        await supabase
+          .from('shop_item_fields')
+          .update({ ...field, position })
+          .eq('id', fieldId)
+          .throwOnError();
+      else
+        await supabase
+          .from('shop_item_fields')
+          .insert({ ...field, position, item: id! })
+          .throwOnError();
     }
 
     const key = (v: { value1: string; value2: string }) => `${v.value1}\u0000${v.value2}`;
     const wanted = new Set(draft.variants.map(key));
     const removed = (item?.variants ?? []).filter((v) => !wanted.has(key(v)));
     if (removed.length > 0) {
-      await supabase.from('shop_item_variants').delete().in('id', removed.map((v) => v.id)).throwOnError();
+      await supabase
+        .from('shop_item_variants')
+        .delete()
+        .in(
+          'id',
+          removed.map((v) => v.id)
+        )
+        .throwOnError();
     }
     await supabase
       .from('shop_item_variants')
       .upsert(
-        draft.variants.map((v, position) => ({ item: id!, value1: v.value1, value2: v.value2, stock: v.stock, price_cents: v.price_cents, position })),
+        draft.variants.map((v, position) => ({
+          item: id!,
+          value1: v.value1,
+          value2: v.value2,
+          stock: v.stock,
+          price_cents: v.price_cents,
+          position,
+        })),
         { onConflict: 'item,value1,value2' }
       )
       .throwOnError();
@@ -216,14 +276,21 @@ export const ShopRepository = {
   },
 
   async setArchived(id: string, archived: boolean): Promise<void> {
-    await supabase.from('shop_items').update({ archived_at: archived ? new Date().toISOString() : null }).eq('id', id).throwOnError();
+    await supabase
+      .from('shop_items')
+      .update({ archived_at: archived ? new Date().toISOString() : null })
+      .eq('id', id)
+      .throwOnError();
   },
 
   async uploadFile(item: string, file: Blob, extension: string): Promise<string> {
     const path = `${item}/${crypto.randomUUID()}.${extension}`;
-    await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined }).then(({ error }) => {
-      if (error) throw error;
-    });
+    await supabase.storage
+      .from(BUCKET)
+      .upload(path, file, { contentType: file.type || undefined })
+      .then(({ error }) => {
+        if (error) throw error;
+      });
     return path;
   },
 
@@ -235,7 +302,10 @@ export const ShopRepository = {
 
   async addImages(item: string, images: { path: string; position: number }[]): Promise<void> {
     if (images.length === 0) return;
-    await supabase.from('shop_item_images').insert(images.map((x) => ({ ...x, item }))).throwOnError();
+    await supabase
+      .from('shop_item_images')
+      .insert(images.map((x) => ({ ...x, item })))
+      .throwOnError();
   },
 
   async removeImages(ids: string[]): Promise<void> {

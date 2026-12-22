@@ -9,21 +9,33 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 
 // The sidebar asks whether it runs on a phone; jsdom has no matchMedia.
 beforeAll(() => {
-  window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+  window.matchMedia = vi
+    .fn()
+    .mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
 });
 
 const renderAt = (entries: string[]) => {
-  const router = createMemoryRouter([
-    { path: '/home', element: <div>Startseite</div> },
-    {
-      path: '/matches',
-      element: <Outlet />,
-      children: [
-        { path: 'list', element: <div>Spieleliste</div> },
-        { path: ':matchId', element: <SidebarProvider><AppBar title="Spiel" primaryAction="back" /></SidebarProvider> },
-      ],
-    },
-  ], { initialEntries: entries, initialIndex: entries.length - 1 });
+  const router = createMemoryRouter(
+    [
+      { path: '/home', element: <div>Startseite</div> },
+      {
+        path: '/matches',
+        element: <Outlet />,
+        children: [
+          { path: 'list', element: <div>Spieleliste</div> },
+          {
+            path: ':matchId',
+            element: (
+              <SidebarProvider>
+                <AppBar title="Spiel" primaryAction="back" />
+              </SidebarProvider>
+            ),
+          },
+        ],
+      },
+    ],
+    { initialEntries: entries, initialIndex: entries.length - 1 }
+  );
   render(<RouterProvider router={router} />);
   return router;
 };

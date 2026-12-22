@@ -14,7 +14,7 @@ export const ScrollRestorer = () => {
 
   useLayoutEffect(() => {
     history.scrollRestoration = 'manual';
-    const top = navigationType === 'POP' ? positions.get(key) ?? 0 : 0;
+    const top = navigationType === 'POP' ? (positions.get(key) ?? 0) : 0;
     const page = document.getElementById('page-scroll')!; // MainLayout's scrolling column
     const listeners = new AbortController();
     page.addEventListener('scroll', () => positions.set(key, page.scrollTop), { signal: listeners.signal });
@@ -27,7 +27,8 @@ export const ScrollRestorer = () => {
       page.scrollTo(0, top);
       if (page.scrollTop < top - 1 && performance.now() < until) frame = requestAnimationFrame(restore);
     };
-    for (const type of ['touchstart', 'wheel', 'keydown']) window.addEventListener(type, stop, { signal: listeners.signal });
+    for (const type of ['touchstart', 'wheel', 'keydown'])
+      window.addEventListener(type, stop, { signal: listeners.signal });
     restore();
 
     return () => {

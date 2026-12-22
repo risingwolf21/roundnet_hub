@@ -30,30 +30,29 @@ const AdminHistoryScreen = () => {
     };
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-
-  return <div>
-    <AppBar
-      className='!border-b !shadow-sm'
-      title={t('admin.history.title')}
-      primaryAction="back"
-      navigateBackPath="/admin"
-      user={user}
-    />
-    <main className='flex-1 size-full pb-safe-bottom'>
-      <PullToRefresh onRefresh={() => refetch()}>
-        <div className="mx-auto w-full max-w-3xl">
-          {Object.entries(
-            groupBy(history?.pages.flatMap((x) => x.data) ?? [], (x: FullHistory) =>
-              format(x.created_at ?? '', 'dd MMMM yyyy')
-            )
-          ).map(([key, value]) => (
-            <div key={key}>
-              <div className='text-sm font-bold p-2'>{key}</div>
-              <div>
-                {
-                  value.map(x => (
-                    <Item key={x.id} className='border-b'>
-                      <ItemMedia className='mr-2'>
+  return (
+    <div>
+      <AppBar
+        className="!border-b !shadow-sm"
+        title={t('admin.history.title')}
+        primaryAction="back"
+        navigateBackPath="/admin"
+        user={user}
+      />
+      <main className="flex-1 size-full pb-safe-bottom">
+        <PullToRefresh onRefresh={() => refetch()}>
+          <div className="mx-auto w-full max-w-3xl">
+            {Object.entries(
+              groupBy(history?.pages.flatMap((x) => x.data) ?? [], (x: FullHistory) =>
+                format(x.created_at ?? '', 'dd MMMM yyyy')
+              )
+            ).map(([key, value]) => (
+              <div key={key}>
+                <div className="text-sm font-bold p-2">{key}</div>
+                <div>
+                  {value.map((x) => (
+                    <Item key={x.id} className="border-b">
+                      <ItemMedia className="mr-2">
                         <div>{x.count}x</div>
                       </ItemMedia>
                       <ItemContent>
@@ -63,18 +62,18 @@ const AdminHistoryScreen = () => {
                         </div>
                       </ItemContent>
                       <ItemActions>
-                        <div className='font-bold'>{(x.drink?.price ?? 0) * (x.count ?? 0)} €</div>
+                        <div className="font-bold">{(x.drink?.price ?? 0) * (x.count ?? 0)} €</div>
                       </ItemActions>
                     </Item>
-                  ))
-                }
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </PullToRefresh>
-    </main>
-  </div>
+            ))}
+          </div>
+        </PullToRefresh>
+      </main>
+    </div>
+  );
 };
 
 export default AdminHistoryScreen;

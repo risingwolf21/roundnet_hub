@@ -10,7 +10,7 @@ export function useFetchMode(): ['past' | 'upcoming', (newMode: 'past' | 'upcomi
         return 'upcoming';
       },
       stringify: (value) => value as string,
-    }
+    },
   });
 
   // Fallback falls trotzdem `null` zurückkommt

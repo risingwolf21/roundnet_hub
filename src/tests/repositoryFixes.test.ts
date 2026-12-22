@@ -49,7 +49,15 @@ describe('GamesRepository.upsertSetsToMatch', () => {
   test('non-empty list: upserts, then deletes all other sets of the match using the upserted ids', async () => {
     const sets = [makeSet('s1'), makeSet('s2')];
     supabaseMock.respond = (q) =>
-      op(q, 'upsert') ? { data: [{ ...sets[0], id: 'db-1' }, { ...sets[1], id: 'db-2' }], error: null } : { data: null, error: null };
+      op(q, 'upsert')
+        ? {
+            data: [
+              { ...sets[0], id: 'db-1' },
+              { ...sets[1], id: 'db-2' },
+            ],
+            error: null,
+          }
+        : { data: null, error: null };
 
     const result = await GamesRepository.upsertSetsToMatch('match-1', sets);
 
@@ -156,8 +164,14 @@ describe('GrantsRepository.fetchAdminGroups', () => {
 describe('GamesRepository.deleteConstellationRound', () => {
   type Team = [string, string];
   const round: [Team, Team][] = [
-    [['a1', 'a2'], ['b1', 'b2']],
-    [['c1', 'c2'], ['d1', 'd2']],
+    [
+      ['a1', 'a2'],
+      ['b1', 'b2'],
+    ],
+    [
+      ['c1', 'c2'],
+      ['d1', 'd2'],
+    ],
   ];
 
   test('finds each match the user saved without an event and returns the ones that stay', async () => {
@@ -171,7 +185,13 @@ describe('GamesRepository.deleteConstellationRound', () => {
 
     expect(kept).toEqual([round[1]]);
     const [lookup] = supabaseMock.queries;
-    expect(opsNamed(lookup, 'eq')).toEqual(expect.arrayContaining([['created_by', 'me'], ['a_player_1', 'a1'], ['b_player_2', 'b2']]));
+    expect(opsNamed(lookup, 'eq')).toEqual(
+      expect.arrayContaining([
+        ['created_by', 'me'],
+        ['a_player_1', 'a1'],
+        ['b_player_2', 'b2'],
+      ])
+    );
     expect(op(lookup, 'is')).toEqual(['event', null]);
     const del = supabaseMock.queries.find((q) => opNames(q).includes('delete'))!;
     expect(op(del, 'in')).toEqual(['id', ['m-1', 'm-2']]);

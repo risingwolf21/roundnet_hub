@@ -44,7 +44,7 @@ export const InfiniteScrollList = ({
 
   return (
     <div style={{ width: '100%' }}>
-      <div className='overflow-y-auto pb-20'>
+      <div className="overflow-y-auto pb-20">
         {children}
         <div ref={loadMoreRef} style={{ height: 40 }} />
       </div>

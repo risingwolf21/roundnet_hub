@@ -1,23 +1,23 @@
-import { Button } from "@/components/ui/button";
-import { CardContent } from "@/components/ui/card";
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Spinner } from "@/components/ui/spinner";
-import { Switch } from "@/components/ui/switch";
-import { usePlayer, useUpdateIndexHidden, useUpdatePlayer } from "@/tanstack/player_data";
-import { useUpdateAvatarFromPlayerMutation } from "@/tanstack/user";
-import { GamesTableUpdate, UserWithGroups } from "@/types/supabaseTypes";
-import { Image, UploadCloud } from "lucide-react";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { Button } from '@/components/ui/button';
+import { CardContent } from '@/components/ui/card';
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import { usePlayer, useUpdateIndexHidden, useUpdatePlayer } from '@/tanstack/player_data';
+import { useUpdateAvatarFromPlayerMutation } from '@/tanstack/user';
+import { GamesTableUpdate, UserWithGroups } from '@/types/supabaseTypes';
+import { Image, UploadCloud } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { errorReason } from '@/lib/userError';
-import { StartLevel } from "@/lib/startLevels";
-import { StartLevelSelect } from "@/features/games/StartLevelSelect";
-import { useCanSeeRanking } from "@/features/games/rankingAccess";
+import { StartLevel } from '@/lib/startLevels';
+import { StartLevelSelect } from '@/features/games/StartLevelSelect';
+import { useCanSeeRanking } from '@/features/games/rankingAccess';
 
 type PlayerPublic = NonNullable<ReturnType<typeof usePlayer>['data']>;
 
@@ -26,7 +26,9 @@ const RG_ID = /^[A-Z]{3}[0-9]+$/;
 
 /** A wrong RG ID (not found) or a profile that could not be read (Playerzone down or changed). */
 const rgFetchErrorKey = (code: string) =>
-  code === 'invalid_rg_id' || code === 'not_found' ? 'profile.playerzone.rgIdNotFound' : 'profile.playerzone.rgDataUnreadable';
+  code === 'invalid_rg_id' || code === 'not_found'
+    ? 'profile.playerzone.rgIdNotFound'
+    : 'profile.playerzone.rgDataUnreadable';
 
 export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; player_data: PlayerPublic | null }) => {
   const { t } = useTranslation();
@@ -50,7 +52,7 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
       toast.warning(t('profile.playerzone.invalidRgId'));
       return;
     }
-    if (gender === "") {
+    if (gender === '') {
       toast.error(t('profile.playerzone.noGender'));
       return;
     }
@@ -102,41 +104,51 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
   const hasRgIndex = (player_data?.rg_index || player_data?.last_rg_index || 0) > 0;
 
   const genders = [
-    { label: t('profile.playerzone.genderOpen'), value: "m" },
-    { label: t('profile.playerzone.genderWomen'), value: "w" },
+    { label: t('profile.playerzone.genderOpen'), value: 'm' },
+    { label: t('profile.playerzone.genderWomen'), value: 'w' },
   ];
 
   return (
     <>
       <CardContent>
-        <div className='space-y-6 lg:col-span-2'>
-          <div className='mb-6 w-full space-y-2'>
-            <div className='flex items-center gap-4'>
-              <div className='flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed hover:opacity-95'>
+        <div className="space-y-6 lg:col-span-2">
+          <div className="mb-6 w-full space-y-2">
+            <div className="flex items-center gap-4">
+              <div className="flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed hover:opacity-95">
                 {player_data?.rg_avatar_url ? (
-                  <img src={player_data.rg_avatar_url} alt={t('profile.account.avatarPreview')} className='h-full w-full object-cover' />
+                  <img
+                    src={player_data.rg_avatar_url}
+                    alt={t('profile.account.avatarPreview')}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   <Image />
                 )}
               </div>
-              <div className='flex items-center gap-2'>
-                <Button type='button' variant='outline' disabled={!player_data?.rg_avatar_url} onClick={handleChangeProfilePicture} className='flex items-center gap-2'>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!player_data?.rg_avatar_url}
+                  onClick={handleChangeProfilePicture}
+                  className="flex items-center gap-2"
+                >
                   <UploadCloud />
                   {t('profile.playerzone.useAsAvatar')}
                 </Button>
               </div>
             </div>
-            <div className='w-full space-y-4'>
-              <div className='w-full space-y-1'>
-                <Label className='leading-5' htmlFor='rgId'>
+            <div className="w-full space-y-4">
+              <div className="w-full space-y-1">
+                <Label className="leading-5" htmlFor="rgId">
                   {t('profile.playerzone.rgIdLabel')}
                 </Label>
-                <div className='relative'>
+                <div className="relative">
                   <Input
-                    id='rgId'
-                    type='text'
-                    autoCapitalize='characters'
-                    autoComplete='off'
+                    id="rgId"
+                    type="text"
+                    autoCapitalize="characters"
+                    autoComplete="off"
                     placeholder={t('profile.playerzone.rgIdPlaceholder')}
                     value={rgId}
                     onChange={(e) => setRgId(e.target.value)}
@@ -145,17 +157,19 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                   />
                 </div>
                 {fetchError && (
-                  <p id='rgId-error' className='text-xs text-destructive'>
+                  <p id="rgId-error" className="text-xs text-destructive">
                     {t(rgFetchErrorKey(fetchError), { rgId: player_data?.rg_id })}
                   </p>
                 )}
-                <p id='rgId-hint' className='text-xs text-muted-foreground'>{t('profile.playerzone.rgIdHint')}</p>
+                <p id="rgId-hint" className="text-xs text-muted-foreground">
+                  {t('profile.playerzone.rgIdHint')}
+                </p>
               </div>
-              <div className='w-full space-y-1'>
-                <Label className='leading-5' htmlFor='gender'>
+              <div className="w-full space-y-1">
+                <Label className="leading-5" htmlFor="gender">
                   {t('profile.playerzone.gender')}
                 </Label>
-                <div className='relative'>
+                <div className="relative">
                   <Select items={genders} value={gender} onValueChange={(value) => value && setGender(value)}>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder={t('profile.playerzone.genderPlaceholder')} />
@@ -174,11 +188,14 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
               </div>
             </div>
           </div>
-          <div className='flex justify-end'>
+          <div className="flex justify-end">
             <Button
-              type='submit'
-              className='max-sm:w-full'
-              disabled={loading || (normalizedRgId === (player_data?.rg_id ?? '') && gender === player_data?.gender && !fetchError)}
+              type="submit"
+              className="max-sm:w-full"
+              disabled={
+                loading ||
+                (normalizedRgId === (player_data?.rg_id ?? '') && gender === player_data?.gender && !fetchError)
+              }
               onClick={onSaveRgIdClick}
             >
               {loading && <Spinner />}
@@ -187,20 +204,17 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
           </div>
         </div>
         <Separator className="my-6" />
-        {
-          player_data !== null && (
-            <div className="space-y-6">
-              {
-                (player_data.rg_index !== null && player_data.rg_index > 0) && (
-                  <Field orientation="horizontal">
-                    <FieldContent>
-                      <FieldLabel htmlFor="rg-index">{player_data.rg_index}</FieldLabel>
-                      <FieldDescription>{t('profile.playerzone.rgIndex')}</FieldDescription>
-                    </FieldContent>
-                  </Field>
-                )
-              }
-              {canSeeRanking && (
+        {player_data !== null && (
+          <div className="space-y-6">
+            {player_data.rg_index !== null && player_data.rg_index > 0 && (
+              <Field orientation="horizontal">
+                <FieldContent>
+                  <FieldLabel htmlFor="rg-index">{player_data.rg_index}</FieldLabel>
+                  <FieldDescription>{t('profile.playerzone.rgIndex')}</FieldDescription>
+                </FieldContent>
+              </Field>
+            )}
+            {canSeeRanking && (
               <Field orientation="horizontal">
                 <FieldContent>
                   <FieldLabel htmlFor="ranking-category">{t('profile.playerzone.rankingCategory')}</FieldLabel>
@@ -209,7 +223,9 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                 <Select
                   items={categories}
                   value={player_data.ranking_category ?? 'open'}
-                  onValueChange={(value) => value && value !== player_data.ranking_category && saveRankingSetting({ ranking_category: value })}
+                  onValueChange={(value) =>
+                    value && value !== player_data.ranking_category && saveRankingSetting({ ranking_category: value })
+                  }
                 >
                   <SelectTrigger id="ranking-category" className="w-36 shrink-0">
                     <SelectValue />
@@ -225,38 +241,35 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                   </SelectContent>
                 </Select>
               </Field>
-              )}
-              {!hasRgIndex && (
-                <Field orientation="horizontal">
-                  <FieldContent>
-                    <FieldLabel htmlFor="start-level">{t('profile.playerzone.startLevel')}</FieldLabel>
-                    <FieldDescription>{t('profile.playerzone.startLevelDescription')}</FieldDescription>
-                  </FieldContent>
-                  <StartLevelSelect
-                    id="start-level"
-                    className="w-36 shrink-0"
-                    value={player_data.start_level as StartLevel | null}
-                    onChange={(level) => saveRankingSetting({ start_level: level })}
-                  />
-                </Field>
-              )}
+            )}
+            {!hasRgIndex && (
               <Field orientation="horizontal">
                 <FieldContent>
-                  <FieldLabel htmlFor="switch-hide-rating">{t('profile.playerzone.hideIndex')}</FieldLabel>
-                  <FieldDescription>
-                    {t('profile.playerzone.hideIndexDescription')}
-                  </FieldDescription>
+                  <FieldLabel htmlFor="start-level">{t('profile.playerzone.startLevel')}</FieldLabel>
+                  <FieldDescription>{t('profile.playerzone.startLevelDescription')}</FieldDescription>
                 </FieldContent>
-                <Switch
-                  id="switch-hide-rating"
-                  disabled={updateHideRatingMutation.isPending}
-                  checked={player_data?.hide_rating ?? false}
-                  onCheckedChange={(e) => updateHideRatingMutation.mutate({ hide_rating: e })}
+                <StartLevelSelect
+                  id="start-level"
+                  className="w-36 shrink-0"
+                  value={player_data.start_level as StartLevel | null}
+                  onChange={(level) => saveRankingSetting({ start_level: level })}
                 />
               </Field>
-            </div>
-          )
-        }
+            )}
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldLabel htmlFor="switch-hide-rating">{t('profile.playerzone.hideIndex')}</FieldLabel>
+                <FieldDescription>{t('profile.playerzone.hideIndexDescription')}</FieldDescription>
+              </FieldContent>
+              <Switch
+                id="switch-hide-rating"
+                disabled={updateHideRatingMutation.isPending}
+                checked={player_data?.hide_rating ?? false}
+                onCheckedChange={(e) => updateHideRatingMutation.mutate({ hide_rating: e })}
+              />
+            </Field>
+          </div>
+        )}
       </CardContent>
     </>
   );

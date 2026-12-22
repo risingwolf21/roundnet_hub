@@ -71,7 +71,11 @@ describe('WebPushKeeper', () => {
   test('keeps a subscription that was made with the current VAPID key', async () => {
     const unsubscribe = vi.fn();
     const subscribe = vi.fn();
-    const current = { ...subscription, options: { applicationServerKey: new Uint8Array([4, 40, 164]).buffer }, unsubscribe };
+    const current = {
+      ...subscription,
+      options: { applicationServerKey: new Uint8Array([4, 40, 164]).buffer },
+      unsubscribe,
+    };
     const registration = { pushManager: { getSubscription: async () => current, subscribe } };
     vi.stubGlobal('navigator', { ...navigator, serviceWorker: { ready: Promise.resolve(registration) } });
     const session = { user: { id: 'anna' } } as Session;
@@ -95,7 +99,10 @@ describe('WebPushKeeper', () => {
     const registration = { pushManager: { getSubscription: async () => rejected, subscribe } };
     vi.stubGlobal('navigator', { ...navigator, serviceWorker: { ready: Promise.resolve(registration) } });
     supabaseMock.respond = (q) => ({
-      data: q.rpc && (q.args as { p_endpoint: string }).p_endpoint === ENDPOINT ? { last_status: 403 } : { last_status: null },
+      data:
+        q.rpc && (q.args as { p_endpoint: string }).p_endpoint === ENDPOINT
+          ? { last_status: 403 }
+          : { last_status: null },
       error: null,
     });
     const session = { user: { id: 'anna' } } as Session;
@@ -103,10 +110,11 @@ describe('WebPushKeeper', () => {
     render(<WebPushKeeper session={session} vapidPublicKey="BKey" />);
 
     await waitFor(() =>
-      expect(supabaseMock.queries.filter((q) => q.rpc === 'upsert_webpush_subscription').map((q) => (q.args as { p_endpoint: string }).p_endpoint)).toEqual([
-        ENDPOINT,
-        'https://push.example/new',
-      ])
+      expect(
+        supabaseMock.queries
+          .filter((q) => q.rpc === 'upsert_webpush_subscription')
+          .map((q) => (q.args as { p_endpoint: string }).p_endpoint)
+      ).toEqual([ENDPOINT, 'https://push.example/new'])
     );
     expect(unsubscribe).toHaveBeenCalled();
     expect(subscribe).toHaveBeenCalledTimes(1);
@@ -115,14 +123,18 @@ describe('WebPushKeeper', () => {
   test('keeps a subscription that the push service accepts', async () => {
     const unsubscribe = vi.fn();
     const subscribe = vi.fn();
-    const registration = { pushManager: { getSubscription: async () => ({ ...subscription, unsubscribe }), subscribe } };
+    const registration = {
+      pushManager: { getSubscription: async () => ({ ...subscription, unsubscribe }), subscribe },
+    };
     vi.stubGlobal('navigator', { ...navigator, serviceWorker: { ready: Promise.resolve(registration) } });
     supabaseMock.respond = () => ({ data: { last_status: 201 }, error: null });
     const session = { user: { id: 'anna' } } as Session;
 
     render(<WebPushKeeper session={session} vapidPublicKey="BKey" />);
 
-    await waitFor(() => expect(supabaseMock.queries.find((q) => q.rpc === 'upsert_webpush_subscription')).toBeDefined());
+    await waitFor(() =>
+      expect(supabaseMock.queries.find((q) => q.rpc === 'upsert_webpush_subscription')).toBeDefined()
+    );
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(supabaseMock.queries.filter((q) => q.rpc === 'upsert_webpush_subscription')).toHaveLength(1);
     expect(unsubscribe).not.toHaveBeenCalled();

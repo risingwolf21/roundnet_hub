@@ -6,41 +6,67 @@ import { queryClient } from '@/lib/queryClient';
 import { useGroups, useRequestedUsersPerGroup } from '@/tanstack/groups';
 import { useNewAnnouncements } from '@/tanstack/announcements';
 import { useUnreadNotificationCount } from '@/tanstack/notifications';
-import { Bell, ClipboardCheck, ClipboardList, Euro, HelpCircle, History, Home, LayoutDashboard, Medal, Megaphone, Package, Receipt, RefreshCcw, Shuffle, ShoppingBag, Swords, Trophy, User, Users, Volleyball, Wine } from "lucide-react";
+import {
+  Bell,
+  ClipboardCheck,
+  ClipboardList,
+  Euro,
+  HelpCircle,
+  History,
+  Home,
+  LayoutDashboard,
+  Medal,
+  Megaphone,
+  Package,
+  Receipt,
+  RefreshCcw,
+  Shuffle,
+  ShoppingBag,
+  Swords,
+  Trophy,
+  User,
+  Users,
+  Volleyball,
+  Wine,
+} from 'lucide-react';
 import React, { useState } from 'react';
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { Spinner } from '../ui/spinner';
 
 export type NavPermission = {
-  any?: boolean
+  any?: boolean;
   perm?: Permission | Permission[];
   feat?: Feature | Feature[];
-}
+};
 
 export type NavItem = {
-  title: string
-  icon: React.ReactNode
+  title: string;
+  icon: React.ReactNode;
   /** A count shown next to the item (open requests, unread notifications). */
-  badge?: number
-  path?: string
+  badge?: number;
+  path?: string;
   onClick?: () => void;
-  permission?: NavPermission
-}
+  permission?: NavPermission;
+};
 
 export type NavCategory = {
-  key: string
-  header?: string
-  permission?: NavPermission
-  children: NavItem[]
-}
+  key: string;
+  header?: string;
+  permission?: NavPermission;
+  children: NavItem[];
+};
 
 /** Renders children only when the grants allow it; no permission means always. */
 export const NavGate = ({ permission, children }: { permission?: NavPermission; children: React.ReactNode }) =>
-  permission
-    ? <Has feat={permission.feat} perm={permission.perm} any={permission.any} fallback={<></>}>{children}</Has>
-    : <>{children}</>;
+  permission ? (
+    <Has feat={permission.feat} perm={permission.perm} any={permission.any} fallback={<></>}>
+      {children}
+    </Has>
+  ) : (
+    <>{children}</>
+  );
 
-export const formatBadge = (count: number) => count > 99 ? '99+' : String(count);
+export const formatBadge = (count: number) => (count > 99 ? '99+' : String(count));
 
 /** Join requests the user can accept: members may read them too, but only group admins act on them. */
 export function useOpenJoinRequests() {
@@ -64,10 +90,7 @@ const updateServiceWorkerWithTimeout = async (timeoutMs: number) => {
 
   if (reg) {
     try {
-      await Promise.race([
-        reg.update(),
-        new Promise((resolve) => setTimeout(resolve, timeoutMs))
-      ]);
+      await Promise.race([reg.update(), new Promise((resolve) => setTimeout(resolve, timeoutMs))]);
     } catch (err) {
       console.warn('SW update check failed or timed out', err);
     }
@@ -94,10 +117,9 @@ export function useNavCategories(): NavCategory[] {
 
       await queryClient.resetQueries();
 
-      await new Promise(r => setTimeout(r, 800));
+      await new Promise((r) => setTimeout(r, 800));
 
       window.location.reload();
-
     } catch (e) {
       console.error('Update failed:', e);
     } finally {
@@ -107,7 +129,7 @@ export function useNavCategories(): NavCategory[] {
 
   return [
     {
-      key: "headerList",
+      key: 'headerList',
       children: [
         {
           title: t('navigation.home'),
@@ -119,15 +141,15 @@ export function useNavCategories(): NavCategory[] {
         {
           title: t('navigation.account'),
           icon: <User />,
-          path: 'user'
-        }
-      ]
+          path: 'user',
+        },
+      ],
     },
     {
       header: t('navigation.drinks'),
-      key: "drinksList",
+      key: 'drinksList',
       permission: {
-        feat: 'drinks'
+        feat: 'drinks',
       },
       children: [
         {
@@ -135,29 +157,29 @@ export function useNavCategories(): NavCategory[] {
           icon: <Wine className="h-5 w-5" />,
           path: 'drinks/list',
           permission: {
-            perm: 'drinks.select'
-          }
+            perm: 'drinks.select',
+          },
         },
         {
           title: t('browse.history'),
           icon: <History />,
           path: 'drinks/history',
           permission: {
-            perm: 'drinks.view.own-history'
-          }
+            perm: 'drinks.view.own-history',
+          },
         },
         {
           title: t('browse.payment'),
           icon: <Euro />,
           path: 'drinks/payments',
           permission: {
-            perm: 'drinks.view.own-payments'
-          }
-        }
-      ]
+            perm: 'drinks.view.own-payments',
+          },
+        },
+      ],
     },
     {
-      key: "mainList",
+      key: 'mainList',
       children: [
         {
           title: t('navigation.costs'),
@@ -171,16 +193,16 @@ export function useNavCategories(): NavCategory[] {
           path: 'announcements/list',
           badge: newAnnouncements,
           permission: {
-            feat: 'announcements'
-          }
+            feat: 'announcements',
+          },
         },
         {
           title: t('navigation.training'),
           icon: <Volleyball />,
           path: 'training/list',
           permission: {
-            feat: 'events'
-          }
+            feat: 'events',
+          },
         },
         {
           title: t('navigation.groups'),
@@ -193,24 +215,28 @@ export function useNavCategories(): NavCategory[] {
           icon: <Trophy />,
           path: 'matches/list',
           permission: {
-            feat: 'games'
-          }
+            feat: 'games',
+          },
         },
-        ...(canSeeRanking ? [{
-          title: t('navigation.leaderboard'),
-          icon: <Medal />,
-          path: 'matches/leaderboard',
-          permission: {
-            feat: 'games'
-          }
-        } satisfies NavItem] : []),
+        ...(canSeeRanking
+          ? [
+              {
+                title: t('navigation.leaderboard'),
+                icon: <Medal />,
+                path: 'matches/leaderboard',
+                permission: {
+                  feat: 'games',
+                },
+              } satisfies NavItem,
+            ]
+          : []),
         {
           title: t('navigation.constellations'),
           icon: <Shuffle />,
           path: 'constellations',
           permission: {
-            perm: 'constellations.use'
-          }
+            perm: 'constellations.use',
+          },
         },
         {
           title: t('navigation.coaching'),
@@ -218,51 +244,51 @@ export function useNavCategories(): NavCategory[] {
           path: 'coaching',
           permission: {
             feat: 'coaching',
-            perm: 'event.signup.trainer'
-          }
+            perm: 'event.signup.trainer',
+          },
         },
         {
           title: t('navigation.shop'),
           icon: <ShoppingBag />,
           path: 'shop',
           permission: {
-            feat: 'shop'
-          }
+            feat: 'shop',
+          },
         },
         {
           title: t('navigation.challenges'),
           icon: <Swords />,
           path: 'challenges/list',
           permission: {
-            feat: 'challenges'
-          }
+            feat: 'challenges',
+          },
         },
         {
           title: t('navigation.bundesliga'),
           icon: <ClipboardList />,
           path: 'bundesliga',
           permission: {
-            feat: 'bundesliga'
-          }
+            feat: 'bundesliga',
+          },
         },
         {
           title: t('browse.keys'),
           icon: <Package />,
           path: 'keys',
           permission: {
-            feat: 'items'
-          }
+            feat: 'items',
+          },
         },
         {
           title: t('browse.notifications'),
           icon: <Bell />,
           path: 'notifications',
           badge: unreadNotifications,
-        }
-      ]
+        },
+      ],
     },
     {
-      key: "adminList",
+      key: 'adminList',
       header: t('navigation.adminHeader'),
       permission: {
         perm: [
@@ -272,9 +298,9 @@ export function useNavCategories(): NavCategory[] {
           'drinks.history.admin',
           'grants.manage',
           'supabase.admin',
-          'admin.analytics.view'
+          'admin.analytics.view',
         ],
-        any: true
+        any: true,
       },
       children: [
         {
@@ -295,28 +321,28 @@ export function useNavCategories(): NavCategory[] {
             any: true,
           },
         },
-      ]
+      ],
     },
     {
-      key: "infoList",
+      key: 'infoList',
       children: [
         {
           title: t('navigation.help'),
-          path: "help",
-          icon: <HelpCircle />
+          path: 'help',
+          icon: <HelpCircle />,
         },
         {
           title: t('navigation.refresh'),
           onClick: handleAppUpdate,
-          icon: isUpdating ? <Spinner /> : <RefreshCcw />
+          icon: isUpdating ? <Spinner /> : <RefreshCcw />,
         },
         {
           title: appVersion(),
-          icon: <Package />
-        }
-      ]
-    }
-  ]
+          icon: <Package />,
+        },
+      ],
+    },
+  ];
 }
 
 export const appVersion = () => import.meta.env.VITE_APP_VERSION;

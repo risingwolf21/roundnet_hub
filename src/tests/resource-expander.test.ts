@@ -14,14 +14,10 @@ describe('RecurrenceExpander', () => {
     const slots = RecurrenceExpander.expand(
       baseInput,
       new Date('2026-03-18T00:00:00.000Z'),
-      new Date('2026-04-02T23:59:59.999Z'),
+      new Date('2026-04-02T23:59:59.999Z')
     );
 
-    expect(slots.map(({ occurrence_date }) => occurrence_date)).toEqual([
-      '2026-03-18',
-      '2026-03-25',
-      '2026-04-01',
-    ]);
+    expect(slots.map(({ occurrence_date }) => occurrence_date)).toEqual(['2026-03-18', '2026-03-25', '2026-04-01']);
     expect(slots[0]).toEqual({
       occurrence_date: '2026-03-18',
       starting: '2026-03-18T18:00:00.000Z',
@@ -36,7 +32,7 @@ describe('RecurrenceExpander', () => {
     const slots = RecurrenceExpander.expand(
       baseInput,
       new Date('2026-03-18T00:00:00.000Z'),
-      new Date('2026-04-02T23:59:59.999Z'),
+      new Date('2026-04-02T23:59:59.999Z')
     );
 
     // Berlin moves from UTC+1 to UTC+2 on 29 March 2026. The event remains at 19:00 local.
@@ -51,26 +47,20 @@ describe('RecurrenceExpander', () => {
     const slots = RecurrenceExpander.expand(
       baseInput,
       new Date('2026-03-25T18:00:00.000Z'),
-      new Date('2026-04-01T17:00:00.000Z'),
+      new Date('2026-04-01T17:00:00.000Z')
     );
 
-    expect(slots.map(({ starting }) => starting)).toEqual([
-      '2026-03-25T18:00:00.000Z',
-      '2026-04-01T17:00:00.000Z',
-    ]);
+    expect(slots.map(({ starting }) => starting)).toEqual(['2026-03-25T18:00:00.000Z', '2026-04-01T17:00:00.000Z']);
   });
 
   it('applies an inclusive until instant', () => {
     const slots = RecurrenceExpander.expand(
       { ...baseInput, until: '2026-03-25T18:00:00.000Z' },
       new Date('2026-03-18T00:00:00.000Z'),
-      new Date('2026-04-02T23:59:59.999Z'),
+      new Date('2026-04-02T23:59:59.999Z')
     );
 
-    expect(slots.map(({ occurrence_date }) => occurrence_date)).toEqual([
-      '2026-03-18',
-      '2026-03-25',
-    ]);
+    expect(slots.map(({ occurrence_date }) => occurrence_date)).toEqual(['2026-03-18', '2026-03-25']);
   });
 
   it('calculates meeting, answer start and deadline from each occurrence start', () => {
@@ -82,7 +72,7 @@ describe('RecurrenceExpander', () => {
         answerStartOffsetMs: -5 * 24 * 60 * 60 * 1000,
       },
       new Date('2026-03-18T18:00:00.000Z'),
-      new Date('2026-03-18T18:00:00.000Z'),
+      new Date('2026-03-18T18:00:00.000Z')
     );
 
     expect(slots).toHaveLength(1);
@@ -95,7 +85,7 @@ describe('RecurrenceExpander', () => {
     const slots = RecurrenceExpander.expand(
       baseInput,
       new Date('2026-03-19T00:00:00.000Z'),
-      new Date('2026-03-24T23:59:59.999Z'),
+      new Date('2026-03-24T23:59:59.999Z')
     );
 
     expect(slots).toEqual([]);
@@ -105,23 +95,15 @@ describe('RecurrenceExpander', () => {
     const slots = RecurrenceExpander.expand(
       { ...baseInput, rrule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=WE;COUNT=3' },
       new Date('2026-03-18T00:00:00.000Z'),
-      new Date('2026-05-01T23:59:59.999Z'),
+      new Date('2026-05-01T23:59:59.999Z')
     );
 
-    expect(slots.map(({ occurrence_date }) => occurrence_date)).toEqual([
-      '2026-03-18',
-      '2026-04-01',
-      '2026-04-15',
-    ]);
+    expect(slots.map(({ occurrence_date }) => occurrence_date)).toEqual(['2026-03-18', '2026-04-01', '2026-04-15']);
   });
 
   it('rejects an invalid date range', () => {
     expect(() =>
-      RecurrenceExpander.expand(
-        baseInput,
-        new Date('2026-04-01T00:00:00.000Z'),
-        new Date('2026-03-01T00:00:00.000Z'),
-      ),
+      RecurrenceExpander.expand(baseInput, new Date('2026-04-01T00:00:00.000Z'), new Date('2026-03-01T00:00:00.000Z'))
     ).toThrow('rangeStart must be less than or equal to rangeEnd');
   });
 });

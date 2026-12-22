@@ -9,7 +9,13 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { queryClient } from '@/lib/queryClient';
-import { announcementKeys, useAnnouncement, useAnnouncementReadStatus, useDeleteAnnouncement, useMarkAnnouncementRead } from '@/tanstack/announcements';
+import {
+  announcementKeys,
+  useAnnouncement,
+  useAnnouncementReadStatus,
+  useDeleteAnnouncement,
+  useMarkAnnouncementRead,
+} from '@/tanstack/announcements';
 import { useEvent } from '@/tanstack/events';
 import { getInitials } from '@/utils';
 import { withProfiler } from '@sentry/react';
@@ -74,7 +80,8 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
   };
 
   const handleDelete = async () => {
-    if (!(await dialogs.confirm(t('announcements.delete.confirm'), { message: t('announcements.delete.description') }))) return;
+    if (!(await dialogs.confirm(t('announcements.delete.confirm'), { message: t('announcements.delete.description') })))
+      return;
     await remove.mutateAsync(id);
     navigate('/announcements/list', { replace: true });
   };
@@ -112,7 +119,12 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
       <div>
         {appBar}
         <div className="p-3">
-          <ListError title={t('announcements.loadError')} description={error.message} retryLabel={t('challenge.list.retry')} onRetry={() => refetch()} />
+          <ListError
+            title={t('announcements.loadError')}
+            description={error.message}
+            retryLabel={t('challenge.list.retry')}
+            onRetry={() => refetch()}
+          />
         </div>
       </div>
     );
@@ -124,7 +136,9 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
         {appBar}
         <Empty className="mt-8">
           <EmptyHeader>
-            <EmptyMedia variant="icon"><Megaphone /></EmptyMedia>
+            <EmptyMedia variant="icon">
+              <Megaphone />
+            </EmptyMedia>
             <EmptyTitle>{t('announcements.detail.notFound')}</EmptyTitle>
             <EmptyDescription>{t('announcements.detail.notFoundDescription')}</EmptyDescription>
           </EmptyHeader>
@@ -140,14 +154,21 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
     <div>
       {appBar}
       {/* Pull down to see new comments, reactions and who has read it since the page opened. */}
-      <PullToRefresh onRefresh={() => queryClient.invalidateQueries({ queryKey: announcementKeys.all, type: 'active' })}>
-        <main className="mx-auto flex w-full max-w-2xl flex-col gap-3 p-3 pb-safe-bottom" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
+      <PullToRefresh
+        onRefresh={() => queryClient.invalidateQueries({ queryKey: announcementKeys.all, type: 'active' })}
+      >
+        <main
+          className="mx-auto flex w-full max-w-2xl flex-col gap-3 p-3 pb-safe-bottom"
+          style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
+        >
           <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {announcement.is_pinned && announcement.pinned_until && (
                 <Badge variant="secondary">
                   <Pin />
-                  {t('announcements.detail.pinnedUntil', { date: format(new Date(announcement.pinned_until), 'dd.MM.') })}
+                  {t('announcements.detail.pinnedUntil', {
+                    date: format(new Date(announcement.pinned_until), 'dd.MM.'),
+                  })}
                 </Badge>
               )}
               <GroupTags groupIds={announcement.groups} />
@@ -159,7 +180,9 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
                 <AvatarFallback>{getInitials(announcement.author_name ?? '?')}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 text-sm leading-tight">
-                <div className="truncate font-medium">{announcement.author_name ?? t('announcements.unknownAuthor')}</div>
+                <div className="truncate font-medium">
+                  {announcement.author_name ?? t('announcements.unknownAuthor')}
+                </div>
                 <div className="text-xs text-muted-foreground">
                   {format(created, 'dd.MM.yyyy, HH:mm')}
                   {announcement.edited_at && ` · ${t('announcements.detail.edited')}`}
@@ -185,7 +208,9 @@ const AnnouncementDetail = ({ id }: { id: string }) => {
             >
               <Eye className="size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium">{t('announcements.readStatus.title', { read: readCount, total: readers.length })}</span>
+                <span className="block text-sm font-medium">
+                  {t('announcements.readStatus.title', { read: readCount, total: readers.length })}
+                </span>
                 <span className="block text-xs text-muted-foreground">{t('announcements.readStatus.onlyYou')}</span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />

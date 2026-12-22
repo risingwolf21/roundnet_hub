@@ -40,9 +40,14 @@ export function PublishedLineup({
   const [showAll, setShowAll] = useState(false);
   const opponentIds = opponents.map((o) => o.pz_team_id);
   const mine = myPlayerId ? gamesOfPlayer(published.lineups, opponentIds, myPlayerId) : [];
-  const name = (id: string | null) => (id ? names[id] ?? id : t('bundesliga.lineup.free'));
-  const publishedAt = new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-    .format(new Date(published.published_at));
+  const name = (id: string | null) => (id ? (names[id] ?? id) : t('bundesliga.lineup.free'));
+  const publishedAt = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(published.published_at));
 
   return (
     <div className="flex flex-col gap-2 border-t pt-3">
@@ -64,7 +69,9 @@ export function PublishedLineup({
                     <li key={g.board} className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm">
                       <span className="w-16 shrink-0 font-semibold">{boardDef(g.board).label}</span>
                       <span className="min-w-0 flex-1 truncate">
-                        {g.partnerId ? t('bundesliga.lineup.with', { name: name(g.partnerId) }) : t('bundesliga.lineup.partnerOpen')}
+                        {g.partnerId
+                          ? t('bundesliga.lineup.with', { name: name(g.partnerId) })
+                          : t('bundesliga.lineup.partnerOpen')}
                       </span>
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {t('bundesliga.lineup.block', { block: boardDef(g.board).block })}

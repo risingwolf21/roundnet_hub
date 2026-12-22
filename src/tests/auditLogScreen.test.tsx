@@ -14,26 +14,61 @@ vi.mock('@/components/PullToRefresh', () => ({
 const now = new Date().toISOString();
 const entries = [
   {
-    id: 2, at: now, actor_id: 'a1', actor_name: 'Lena', subject_id: 'u2', subject_name: 'Max',
-    table_name: 'payments', op: 'UPDATE', changed_cols: ['paymentState'],
-    old_data: { paymentState: 'Open', amountToPay: 14.5 }, new_data: { paymentState: 'Fulfilled', amountToPay: 14.5 }, names: {},
+    id: 2,
+    at: now,
+    actor_id: 'a1',
+    actor_name: 'Lena',
+    subject_id: 'u2',
+    subject_name: 'Max',
+    table_name: 'payments',
+    op: 'UPDATE',
+    changed_cols: ['paymentState'],
+    old_data: { paymentState: 'Open', amountToPay: 14.5 },
+    new_data: { paymentState: 'Fulfilled', amountToPay: 14.5 },
+    names: {},
   },
   {
-    id: 3, at: now, actor_id: 'a1', actor_name: 'Lena', subject_id: 'u2', subject_name: 'Max',
-    table_name: 'group_user_mapping', op: 'UPDATE', changed_cols: ['role'],
-    old_data: { user: 'u2', group: 'g1', role: 'user' }, new_data: { user: 'u2', group: 'g1', role: 'admin' },
+    id: 3,
+    at: now,
+    actor_id: 'a1',
+    actor_name: 'Lena',
+    subject_id: 'u2',
+    subject_name: 'Max',
+    table_name: 'group_user_mapping',
+    op: 'UPDATE',
+    changed_cols: ['role'],
+    old_data: { user: 'u2', group: 'g1', role: 'user' },
+    new_data: { user: 'u2', group: 'g1', role: 'admin' },
     names: { u2: 'Max', g1: 'Training Karlsruhe' },
   },
   {
-    id: 1, at: now, actor_id: 'system', actor_name: null, subject_id: null, subject_name: null,
-    table_name: 'events', op: 'INSERT', changed_cols: ['id', 'title'], old_data: null, new_data: { id: 'e1', title: 'Training' }, names: {},
+    id: 1,
+    at: now,
+    actor_id: 'system',
+    actor_name: null,
+    subject_id: null,
+    subject_name: null,
+    table_name: 'events',
+    op: 'INSERT',
+    changed_cols: ['id', 'title'],
+    old_data: null,
+    new_data: { id: 'e1', title: 'Training' },
+    names: {},
   },
 ];
 
 vi.mock('@/tanstack/admin', () => ({
   useInfiniteAuditLog: (filter: unknown) => {
     lastFilter.current = filter;
-    return { data: { pages: [{ data: entries }] }, isLoading: false, isError: false, refetch: vi.fn(), hasNextPage: false, fetchNextPage: vi.fn(), isFetchingNextPage: false };
+    return {
+      data: { pages: [{ data: entries }] },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    };
   },
 }));
 
@@ -41,7 +76,14 @@ import AuditLogScreen from '@/features/admin/AuditLogScreen';
 
 beforeEach(() => {
   lastFilter.current = undefined;
-  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} unobserve() {} });
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+  );
 });
 
 describe('AuditLogScreen', () => {

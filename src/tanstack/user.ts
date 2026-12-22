@@ -1,11 +1,11 @@
-import { queryClient } from "@/lib/queryClient";
-import { UserRepository } from "@/repository/UserRepository";
-import { UserWithGroups } from "@/types/supabaseTypes";
-import { dataURLtoFile, readFile } from "@/utils";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { t } from "i18next";
+import { queryClient } from '@/lib/queryClient';
+import { UserRepository } from '@/repository/UserRepository';
+import { UserWithGroups } from '@/types/supabaseTypes';
+import { dataURLtoFile, readFile } from '@/utils';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { t } from 'i18next';
 import { v4 as uuid } from 'uuid';
-import { authKeys } from "./auth";
+import { authKeys } from './auth';
 
 export const useSelectableUsers = (usersToFilter: string[], onlyUsers?: string[]) =>
   useQuery<User[]>({
@@ -68,13 +68,13 @@ const uploadAvatarImage = async (file: Blob, fileName: string, user: User) => {
       throw uploadError;
     }
     if (!uploadData || !uploadData.path) {
-      throw new Error(t('profile.avatarErrors.uploadFailed'))
+      throw new Error(t('profile.avatarErrors.uploadFailed'));
     }
 
     return UserRepository.getAvatarUrl(uploadData.path);
   }
   return null;
-}
+};
 
 export async function compress(file: Blob | File, convertSize: number) {
   const { default: Compressor } = await import('compressorjs');
@@ -90,12 +90,21 @@ export async function compress(file: Blob | File, convertSize: number) {
 export const useUpdateUserProfile = (user: User) =>
   useMutation({
     meta: { suppressErrorToast: true },
-    mutationFn: async ({ displayName, fullName, avatarUrl, croppedImage }: { displayName: string, fullName: string, avatarUrl: string | null, croppedImage: string | null }) => {
-
+    mutationFn: async ({
+      displayName,
+      fullName,
+      avatarUrl,
+      croppedImage,
+    }: {
+      displayName: string;
+      fullName: string;
+      avatarUrl: string | null;
+      croppedImage: string | null;
+    }) => {
       let newAvatarUrl: string | null = null;
       if (croppedImage) {
         const fileName = uuid() + '.jpg';
-        const result = await compress(dataURLtoFile(croppedImage, fileName), 1000000)
+        const result = await compress(dataURLtoFile(croppedImage, fileName), 1000000);
         newAvatarUrl = await uploadAvatarImage(result, fileName, user);
       }
 
@@ -123,7 +132,7 @@ export const useUpdateUserProfile = (user: User) =>
         const newUser = {
           ...previousUser,
           displayName: displayName,
-          name: fullName
+          name: fullName,
         };
         queryClient.setQueryData<UserWithGroups | null>(authKeys.currentUser(user.id), newUser);
       }

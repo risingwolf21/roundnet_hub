@@ -19,7 +19,9 @@ export type UserEdited = { userId: string; displayName: string };
 const AUDIT_PAGE_SIZE = 50;
 
 export const fetchGroupWithUsers = () =>
-  supabase.from('event_group').select('*, mapping: group_user_mapping ( user: user(*), group, role, trial_started_at, trial_event_limit )');
+  supabase
+    .from('event_group')
+    .select('*, mapping: group_user_mapping ( user: user(*), group, role, trial_started_at, trial_event_limit )');
 
 export const AdminUsersRepository = {
   async removeUsersFromGroup(group: Group, users: User[]): Promise<PostgrestSingleResponse<null>> {
@@ -121,7 +123,9 @@ export const AdminUsersRepository = {
   async fetchOpenPayments(): Promise<FullPayment[]> {
     const response = await supabase
       .from('payments')
-      .select('id, created_at, paymentState, amountToPay, userId: user, user (id, displayName, name, email), history (*)')
+      .select(
+        'id, created_at, paymentState, amountToPay, userId: user, user (id, displayName, name, email), history (*)'
+      )
       .eq('paymentState', 'Open' as PaymentState)
       .order('displayName', { referencedTable: 'user', ascending: true })
       .returns<FullPayment[]>()
@@ -145,7 +149,9 @@ export const AdminUsersRepository = {
     const cleanParams = Object.fromEntries(
       Object.entries(params).filter(([_, v]) => v !== null && v !== undefined && v !== '')
     );
-    const { data } = await supabase.rpc(rpc, cleanParams as Database['public']['Functions'][RpcName]['Args']).throwOnError();
+    const { data } = await supabase
+      .rpc(rpc, cleanParams as Database['public']['Functions'][RpcName]['Args'])
+      .throwOnError();
     return data as any[];
   },
 

@@ -35,7 +35,9 @@ const AttendeeRow = ({
     <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={onOpen}>
       <Avatar size="lg" className={cn(muted && 'opacity-70')}>
         <AvatarImage src={attendance.user.avatarUrl || ''} />
-        <AvatarFallback className="bg-primary text-primary-foreground">{getInitials(attendance.user.name ?? 'User')}</AvatarFallback>
+        <AvatarFallback className="bg-primary text-primary-foreground">
+          {getInitials(attendance.user.name ?? 'User')}
+        </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
         <p className={cn('truncate text-sm font-medium', muted && 'text-muted-foreground')}>{name}</p>
@@ -61,25 +63,47 @@ const AttendanceTab = ({
 }: {
   event: EventsUserView;
   attendance: FullAttendance[];
-  changeAttendance: ({ user, event, newState }: { user: User; event: EventsUserView; newState: EventAttendance }) => void;
+  changeAttendance: ({
+    user,
+    event,
+    newState,
+  }: {
+    user: User;
+    event: EventsUserView;
+    newState: EventAttendance;
+  }) => void;
   readOnly?: boolean;
 }) => {
   const { t, i18n } = useTranslation();
   const dialogs = useDialogs();
   const { user } = useGrants();
-  const sinceFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const sinceFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
   const byLastUpdate = (a: FullAttendance, b: FullAttendance) => (isBefore(a.lastUpdate, b.lastUpdate) ? -1 : 1);
   const attending = useMemo(
-    () => attendance.filter((x) => x.state === 'Attending' || x.state === 'AttendingAsTrainer' || x.state === 'AttendingAsTrial').sort(byLastUpdate),
+    () =>
+      attendance
+        .filter((x) => x.state === 'Attending' || x.state === 'AttendingAsTrainer' || x.state === 'AttendingAsTrial')
+        .sort(byLastUpdate),
     [attendance]
   );
   const declined = useMemo(() => attendance.filter((x) => x.state === 'Declined'), [attendance]);
-  const requested = useMemo(() => attendance.filter((x) => x.state === 'RequestedAttendance').sort(byLastUpdate), [attendance]);
-  const waiting = useMemo(() => attendance.filter((x) => x.state === 'Waiting' || x.state === 'WaitingAsTrial').sort(byLastUpdate), [attendance]);
+  const requested = useMemo(
+    () => attendance.filter((x) => x.state === 'RequestedAttendance').sort(byLastUpdate),
+    [attendance]
+  );
+  const waiting = useMemo(
+    () => attendance.filter((x) => x.state === 'Waiting' || x.state === 'WaitingAsTrial').sort(byLastUpdate),
+    [attendance]
+  );
   const taken = attendance.filter((x) => x.state === 'Attending').length;
 
-  const name = (x: FullAttendance) => (x.user.id === user?.id ? t('events.attendanceTab.you', { name: x.user.name }) : x.user.name ?? '');
+  const name = (x: FullAttendance) =>
+    x.user.id === user?.id ? t('events.attendanceTab.you', { name: x.user.name }) : (x.user.name ?? '');
   const open = (x: FullAttendance) => () => dialogs.userProfile(x.user.id);
 
   const manage = (x: FullAttendance, withDecline: boolean) =>
@@ -112,14 +136,30 @@ const AttendanceTab = ({
       <Card>
         <CardContent className="flex flex-col gap-4">
           <div className="grid grid-cols-3 gap-2">
-            <StatTile value={attending.length} label={t('events.attendanceTab.statIn')} className="bg-success/10 text-success" />
-            <StatTile value={waiting.length + requested.length} label={t('events.attendanceTab.statWaiting')} className="bg-info/10 text-info" />
-            <StatTile value={declined.length} label={t('events.attendanceTab.statOut')} className="bg-muted text-muted-foreground" />
+            <StatTile
+              value={attending.length}
+              label={t('events.attendanceTab.statIn')}
+              className="bg-success/10 text-success"
+            />
+            <StatTile
+              value={waiting.length + requested.length}
+              label={t('events.attendanceTab.statWaiting')}
+              className="bg-info/10 text-info"
+            />
+            <StatTile
+              value={declined.length}
+              label={t('events.attendanceTab.statOut')}
+              className="bg-muted text-muted-foreground"
+            />
           </div>
 
           <section className="flex flex-col gap-1 border-t pt-3">
             <div className="flex items-center justify-between gap-2">
-              <ListSectionHeader className="px-0 pt-0" title={t('events.attendanceTab.attending')} count={attending.length} />
+              <ListSectionHeader
+                className="px-0 pt-0"
+                title={t('events.attendanceTab.attending')}
+                count={attending.length}
+              />
               {!!event.maxAttendees && event.maxAttendees > 0 && (
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {t('events.information.spotsTaken', { count: taken, max: event.maxAttendees })}
@@ -134,8 +174,12 @@ const AttendanceTab = ({
                   name={name(x)}
                   onOpen={open(x)}
                   action={
-                    (x.state === 'AttendingAsTrainer' && <Badge variant="info">{t('events.attendanceTab.trainer')}</Badge>) ||
-                    (x.state === 'AttendingAsTrial' && <Badge variant="warning">{t('events.attendanceTab.trial')}</Badge>)
+                    (x.state === 'AttendingAsTrainer' && (
+                      <Badge variant="info">{t('events.attendanceTab.trainer')}</Badge>
+                    )) ||
+                    (x.state === 'AttendingAsTrial' && (
+                      <Badge variant="warning">{t('events.attendanceTab.trial')}</Badge>
+                    ))
                   }
                 />
               ))
@@ -146,7 +190,11 @@ const AttendanceTab = ({
 
           {waiting.length > 0 && (
             <section className="flex flex-col gap-1 border-t pt-3">
-              <ListSectionHeader className="px-0 pt-0" title={t('events.attendanceTab.waiting')} count={waiting.length} />
+              <ListSectionHeader
+                className="px-0 pt-0"
+                title={t('events.attendanceTab.waiting')}
+                count={waiting.length}
+              />
               {waiting.map((x, i) => (
                 <AttendeeRow
                   key={x.user.id}
@@ -154,9 +202,14 @@ const AttendanceTab = ({
                   name={name(x)}
                   muted
                   subtitle={[
-                    t('events.attendanceTab.waitingPlace', { place: i + 1, since: sinceFormat.format(new Date(x.lastUpdate)) }),
+                    t('events.attendanceTab.waitingPlace', {
+                      place: i + 1,
+                      since: sinceFormat.format(new Date(x.lastUpdate)),
+                    }),
                     x.state === 'WaitingAsTrial' && t('events.attendanceTab.trial'),
-                  ].filter(Boolean).join(' · ')}
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                   onOpen={open(x)}
                   action={manage(x, false)}
                 />
@@ -166,7 +219,11 @@ const AttendanceTab = ({
 
           {requested.length > 0 && (
             <section className="flex flex-col gap-1 border-t pt-3">
-              <ListSectionHeader className="px-0 pt-0" title={t('events.attendanceTab.requested')} count={requested.length} />
+              <ListSectionHeader
+                className="px-0 pt-0"
+                title={t('events.attendanceTab.requested')}
+                count={requested.length}
+              />
               {requested.map((x) => (
                 <AttendeeRow
                   key={x.user.id}
@@ -184,13 +241,16 @@ const AttendanceTab = ({
           {declined.length > 0 && (
             <Collapsible className="border-t pt-1">
               <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between text-left">
-                <ListSectionHeader className="px-0 pt-0" title={t('events.attendanceTab.declined')} count={declined.length} />
+                <ListSectionHeader
+                  className="px-0 pt-0"
+                  title={t('events.attendanceTab.declined')}
+                  count={declined.length}
+                />
                 <ChevronDown className="size-4 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180" />
               </CollapsibleTrigger>
               <CollapsibleContent className="flex flex-col gap-1">
                 {declined.map((x) => (
-                  <AttendeeRow key={x.user.id} attendance={x}
-                  name={name(x)} muted onOpen={open(x)} />
+                  <AttendeeRow key={x.user.id} attendance={x} name={name(x)} muted onOpen={open(x)} />
                 ))}
               </CollapsibleContent>
             </Collapsible>

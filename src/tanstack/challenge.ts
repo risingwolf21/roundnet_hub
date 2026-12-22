@@ -56,13 +56,15 @@ export const useUserTrophies = (userId: string) =>
         .flatMap((p) => {
           const entry = p.podium.find((x) => x.user_id === userId);
           if (!entry) return [];
-          return [{
-            challenge_id: p.challenge_id,
-            challenge_name: p.challenge_name,
-            end_date: p.end_date,
-            rank: entry.rank,
-            score: entry.score,
-          }];
+          return [
+            {
+              challenge_id: p.challenge_id,
+              challenge_name: p.challenge_name,
+              end_date: p.end_date,
+              rank: entry.rank,
+              score: entry.score,
+            },
+          ];
         })
         .sort((a, b) => a.rank - b.rank),
     enabled: !!userId,

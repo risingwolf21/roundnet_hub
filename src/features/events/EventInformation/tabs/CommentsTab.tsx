@@ -62,9 +62,10 @@ const SeriesCommentsSwitch = ({ seriesId, user }: { seriesId: string; user: User
     updatePreference.mutate(
       { topic: COMMENT_TOPIC, enabled: value, scopeType: 'event_series', scopeId: seriesId },
       {
-        onSuccess: () => toast.success(t(value ? 'events.commentsTab.seriesPushOn' : 'events.commentsTab.seriesPushOff')),
+        onSuccess: () =>
+          toast.success(t(value ? 'events.commentsTab.seriesPushOn' : 'events.commentsTab.seriesPushOff')),
         onError: () => toast.error(t('events.commentsTab.seriesPushError')),
-      },
+      }
     );
 
   return (
@@ -82,7 +83,17 @@ const SeriesCommentsSwitch = ({ seriesId, user }: { seriesId: string; user: User
   );
 };
 
-const CommentsTab = ({ event, user, comments, readOnly = false }: { event: EventsUserView; user: User; comments: FullComment[]; readOnly?: boolean }) => {
+const CommentsTab = ({
+  event,
+  user,
+  comments,
+  readOnly = false,
+}: {
+  event: EventsUserView;
+  user: User;
+  comments: FullComment[];
+  readOnly?: boolean;
+}) => {
   const { t, i18n } = useTranslation();
   const dialogs = useDialogs();
   const addCommentMutation = useAddCommentMutation(user);
@@ -91,7 +102,12 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
 
   const isOver = eventInThePast(event);
   const canComment = !readOnly && !isOver && hasPerm('event.comment');
-  const timeFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const timeFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
   const time = (c: FullComment) => timeFormat.format(new Date(c.created_at));
 
   const submit = (commentValue: string) =>
@@ -123,7 +139,12 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
                   {comment.replies.length > 0 && (
                     <div className="mt-2 flex flex-col gap-3 border-l-2 pl-3">
                       {comment.replies.map((reply) => (
-                        <Message key={reply.id} comment={reply} time={time(reply)} onOpenProfile={() => dialogs.userProfile(reply.user.id)} />
+                        <Message
+                          key={reply.id}
+                          comment={reply}
+                          time={time(reply)}
+                          onOpenProfile={() => dialogs.userProfile(reply.user.id)}
+                        />
                       ))}
                     </div>
                   )}
@@ -150,7 +171,9 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
           placeholder={t('events.commentsTab.placeholder')}
           sendLabel={t('events.commentsTab.send')}
           cancelReplyLabel={t('events.commentsTab.cancelReply')}
-          replyingTo={replyingTo && t('events.replyTo', { name: replyingTo.user?.displayName || replyingTo.user?.name })}
+          replyingTo={
+            replyingTo && t('events.replyTo', { name: replyingTo.user?.displayName || replyingTo.user?.name })
+          }
           onCancelReply={() => setReplyingTo(null)}
           onSubmit={submit}
           pending={addCommentMutation.isPending}

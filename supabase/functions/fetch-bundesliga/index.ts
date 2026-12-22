@@ -63,7 +63,14 @@ async function isAdmin(authHeader: string): Promise<boolean> {
 }
 
 type Season = { id: number; tournament_slug: string; name: string | null };
-type League = { id: number; name: string; teams_page_id: string; schedule_slug: string | null; refreshed_at: string | null; refresh_error: string | null };
+type League = {
+  id: number;
+  name: string;
+  teams_page_id: string;
+  schedule_slug: string | null;
+  refreshed_at: string | null;
+  refresh_error: string | null;
+};
 
 async function leaguesOf(seasonId: number): Promise<League[]> {
   const { data, error } = await admin
@@ -81,7 +88,12 @@ async function activateSeason(slug: string): Promise<{ season: Season; leagues: 
   const { data, error } = await admin.rpc('activate_season', {
     p_slug: slug,
     p_name: name,
-    p_leagues: leagues.map((l, i) => ({ name: l.name, sort: i + 1, teams_page_id: l.teamsPageId, schedule_slug: l.scheduleSlug })),
+    p_leagues: leagues.map((l, i) => ({
+      name: l.name,
+      sort: i + 1,
+      teams_page_id: l.teamsPageId,
+      schedule_slug: l.scheduleSlug,
+    })),
   });
   if (error) throw error;
   const id = data as number;
@@ -116,7 +128,10 @@ async function refreshLeague(season: Season, league: League, withRosters: boolea
       played: rows.encounters.filter((e) => e.winner !== null).length,
     };
   } catch (error) {
-    await admin.from('leagues').update({ refresh_error: String(error).slice(0, 500) }).eq('id', league.id);
+    await admin
+      .from('leagues')
+      .update({ refresh_error: String(error).slice(0, 500) })
+      .eq('id', league.id);
     throw error;
   }
 }
@@ -124,7 +139,11 @@ async function refreshLeague(season: Season, league: League, withRosters: boolea
 /** Fetches the games of the league's played encounters that have none stored yet, until the deadline. */
 async function refreshGames(league: League, deadline: number) {
   const [encounters, stored, players] = await Promise.all([
-    admin.from('encounters').select('pz_game_id, team1_id, team2_id').eq('league_id', league.id).not('boards1', 'is', null),
+    admin
+      .from('encounters')
+      .select('pz_game_id, team1_id, team2_id')
+      .eq('league_id', league.id)
+      .not('boards1', 'is', null),
     admin.from('games').select('pz_encounter_id').eq('league_id', league.id),
     admin.from('team_players').select('pz_team_id, pz_player_id, name').eq('league_id', league.id),
   ]);
@@ -166,64 +185,83 @@ async function nightly() {
   }
 }
 
-Deno.serve(withSentry(Sentry, async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+Deno.serve(
+  withSentry(Sentry, async (req) => {
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-  let payload: Record<string, unknown> = {};
-  try {
-    payload = await req.json();
-  } catch {
-    return json({ error: 'JSON-Body erforderlich' }, 400);
-  }
-  const action = String(payload.action ?? '');
+    let payload: Record<string, unknown> = {};
+    try {
+      payload = await req.json();
+    } catch {
+      return json({ error: 'JSON-Body erforderlich' }, 400);
+    }
+    const action = String(payload.action ?? '');
 
-  try {
-    if (action === 'nightly') {
-      if (!(await isWorkerCall(req))) return notAWorkerCall();
-      const work = nightly().catch((error) => Sentry.captureException(error));
-      if (typeof EdgeRuntime !== 'undefined') {
-        EdgeRuntime.waitUntil(work);
-        return json({ started: true }, 202);
+    try {
+      if (action === 'nightly') {
+        if (!(await isWorkerCall(req))) return notAWorkerCall();
+        const work = nightly().catch((error) => Sentry.captureException(error));
+        if (typeof EdgeRuntime !== 'undefined') {
+          EdgeRuntime.waitUntil(work);
+          return json({ started: true }, 202);
+        }
+        await work;
+        return json({ done: true });
       }
-      await work;
-      return json({ done: true });
-    }
 
-    if (!(await isAdmin(req.headers.get('Authorization') ?? ''))) {
-      return json({ error: localized(req, 'Keine Berechtigung (bundesliga.admin).', 'Not allowed (bundesliga.admin).') }, 403);
-    }
-
-    if (action === 'season') {
-      const slug = tournamentSlug(String(payload.link ?? ''));
-      if (!slug) {
-        return json({ error: localized(req, 'Das ist kein Playerzone-Turnierlink.', 'That is not a playerzone tournament link.') }, 400);
+      if (!(await isAdmin(req.headers.get('Authorization') ?? ''))) {
+        return json(
+          { error: localized(req, 'Keine Berechtigung (bundesliga.admin).', 'Not allowed (bundesliga.admin).') },
+          403
+        );
       }
-      return json(await activateSeason(slug));
-    }
 
-    if (action === 'discover') {
-      const active = await activeLeagues();
-      if (!active) return json({ error: localized(req, 'Keine aktive Saison.', 'No active season.') }, 404);
-      return json(active);
-    }
+      if (action === 'season') {
+        const slug = tournamentSlug(String(payload.link ?? ''));
+        if (!slug) {
+          return json(
+            {
+              error: localized(
+                req,
+                'Das ist kein Playerzone-Turnierlink.',
+                'That is not a playerzone tournament link.'
+              ),
+            },
+            400
+          );
+        }
+        return json(await activateSeason(slug));
+      }
 
-    if (action === 'refreshLeague') {
-      const active = await activeLeagues();
-      const league = active?.leagues.find((l) => l.id === Number(payload.leagueId));
-      if (!active || !league) return json({ error: localized(req, 'Liga nicht gefunden.', 'League not found.') }, 404);
-      return json(await refreshLeague(active.season, league, true));
-    }
+      if (action === 'discover') {
+        const active = await activeLeagues();
+        if (!active) return json({ error: localized(req, 'Keine aktive Saison.', 'No active season.') }, 404);
+        return json(active);
+      }
 
-    if (action === 'refreshGames') {
-      const active = await activeLeagues();
-      const league = active?.leagues.find((l) => l.id === Number(payload.leagueId));
-      if (!active || !league) return json({ error: localized(req, 'Liga nicht gefunden.', 'League not found.') }, 404);
-      return json(await refreshGames(league, Date.now() + GAMES_BUDGET_MS));
-    }
+      if (action === 'refreshLeague') {
+        const active = await activeLeagues();
+        const league = active?.leagues.find((l) => l.id === Number(payload.leagueId));
+        if (!active || !league)
+          return json({ error: localized(req, 'Liga nicht gefunden.', 'League not found.') }, 404);
+        return json(await refreshLeague(active.season, league, true));
+      }
 
-    return json({ error: `Unbekannte action: ${action}` }, 400);
-  } catch (error) {
-    Sentry.captureException(error);
-    return json({ error: localized(req, 'Interner Serverfehler', 'Internal server error'), details: String(error) }, 500);
-  }
-}));
+      if (action === 'refreshGames') {
+        const active = await activeLeagues();
+        const league = active?.leagues.find((l) => l.id === Number(payload.leagueId));
+        if (!active || !league)
+          return json({ error: localized(req, 'Liga nicht gefunden.', 'League not found.') }, 404);
+        return json(await refreshGames(league, Date.now() + GAMES_BUDGET_MS));
+      }
+
+      return json({ error: `Unbekannte action: ${action}` }, 400);
+    } catch (error) {
+      Sentry.captureException(error);
+      return json(
+        { error: localized(req, 'Interner Serverfehler', 'Internal server error'), details: String(error) },
+        500
+      );
+    }
+  })
+);
