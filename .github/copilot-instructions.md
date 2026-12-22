@@ -30,7 +30,7 @@ The full and binding rules (tests in every PR incl. Playwright, branch flow, dat
 
 - Linting: `yarn lint` (ESLint errors, CI runs it). Readability rules: "Readable Code" in `CLAUDE.md`.
 
-- Formatting: `yarn format` (Prettier)
+- Formatting: `yarn format` (Prettier, CI runs `yarn format:check`)
 
 - Supabase type generation (must run after schema changes):
   - `yarn gen-types:local` / `yarn gen-types:staging` / `yarn gen-types:production` / `yarn gen-types:custom`
