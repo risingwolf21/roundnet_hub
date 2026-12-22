@@ -108,6 +108,13 @@ describe('useLiveInvalidate', () => {
     expect(captureException).toHaveBeenCalledTimes(1);
   });
 
+  test('does not report a socket error before the first subscribe (offline, no server refusal)', () => {
+    render();
+    // realtime-js passes no reason when the WebSocket itself fails (RealtimeClient._triggerChanError).
+    act(() => supabaseMock.channels[0].statusCallback!('CHANNEL_ERROR', undefined));
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
   test('reports a failed Postgres Changes subscription after a successful join, once', () => {
     render();
     const ch = supabaseMock.channels[0];
