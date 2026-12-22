@@ -109,44 +109,9 @@
       "count": 4
     }
   },
-  "src/features/events/EventInformation/EventNoAccess.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/features/events/EventInformation/index.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/features/events/EventInformation/tabs/BringItemsTab.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/events/EventList.tsx": {
-    "no-nested-ternary": {
-      "count": 6
-    }
-  },
-  "src/features/events/RecurringEvents.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/features/events/components/EventItem.tsx": {
-    "no-nested-ternary": {
-      "count": 9
-    }
-  },
   "src/features/events/dialogs/ConstellationsBoard.tsx": {
     "no-nested-ternary": {
       "count": 1
-    }
-  },
-  "src/features/events/requiredItems.tsx": {
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/features/games/GameList.tsx": {
@@ -237,11 +202,6 @@
   "src/features/trials/TrialInvitePage.tsx": {
     "no-nested-ternary": {
       "count": 3
-    }
-  },
-  "src/repository/EventRepository.ts": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "supabase/functions/fetch-bundesliga/parse.ts": {

@@ -7,14 +7,14 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Spinner } from '@/components/ui/spinner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useGrants } from '@/features/auth/GrantsContext';
-import { EventItem, EventRow } from '@/features/events/components/EventItem';
+import { EventItem } from '@/features/events/components/EventItem';
+import { EventRow } from '@/features/events/components/EventRow';
+import { groupEventsByDay } from '@/features/events/eventDays';
 import { useIsWide } from '@/hooks/use-mobile';
 import { userErrorMessage } from '@/lib/userError';
 import { cn } from '@/lib/utils';
 import { useCoachingEvents, useTrainers, useUpdateAttendanceMutation } from '@/tanstack/events';
 import { eventHasStarted, EventsUserView } from '@/types/supabaseTypes';
-import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import groupBy from 'lodash.groupby';
 import { CalendarCheck, CalendarX, Megaphone } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,8 +32,6 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
   const navigate = useNavigate();
   const isWide = useIsWide();
   const [view, setView] = useState<CoachView>('all');
-  // eslint-disable-next-line @eslint-react/naming-convention/use-state
-  const [today] = useState(() => new Date());
 
   const { data: allEvents = [], isLoading, error, refetch } = useCoachingEvents();
   // Events switched to "Trainer benötigt" off (e.g. a Christmas party) are not listed.
@@ -55,21 +53,7 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
 
   const openCount = events.filter(isOpen).length;
   const visibleEvents = view === 'open' ? events.filter(isOpen) : view === 'mine' ? events.filter(isMine) : events;
-  const eventsByDay = Object.entries(groupBy(visibleEvents, (x) => format(x.startingDateTime, 'yyyy-MM-dd')));
-
-  // Same day titles as the training list, e.g. "Today · Thursday, 5 June".
-  const dayTitle = (key: string) => {
-    const day = parseISO(key);
-    const full = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }).format(day);
-    const offset = differenceInCalendarDays(day, today);
-    if (Math.abs(offset) > 1) return full;
-    const relative = new Intl.RelativeTimeFormat(i18n.resolvedLanguage, { numeric: 'auto' }).format(offset, 'day');
-    return `${relative.charAt(0).toLocaleUpperCase(i18n.resolvedLanguage)}${relative.slice(1)} · ${full}`;
-  };
+  const days = groupEventsByDay(visibleEvents, i18n.resolvedLanguage);
 
   const answer = (event: EventsUserView, newState: EventAttendance, onSuccess?: () => void) =>
     updateAttendance.mutate(
@@ -212,16 +196,16 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {eventsByDay.map(([key, value]: [string, EventsUserView[]]) => [
-                      <TableRow key={key} className="bg-muted/20 hover:bg-muted/20">
+                    {days.map((day) => [
+                      <TableRow key={day.key} className="bg-muted/20 hover:bg-muted/20">
                         <TableCell
                           colSpan={6}
                           className="pl-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                         >
-                          {dayTitle(key)} · {value.length}
+                          {day.title} · {day.events.length}
                         </TableCell>
                       </TableRow>,
-                      ...value.map((event) => (
+                      ...day.events.map((event) => (
                         <EventRow
                           key={event.id}
                           event={event}
@@ -244,10 +228,10 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
             {!isLoading &&
               !error &&
               !isWide &&
-              eventsByDay.map(([key, value]: [string, EventsUserView[]]) => (
-                <section key={key} className="flex w-full flex-col gap-2">
-                  <ListSectionHeader title={dayTitle(key)} count={value.length} />
-                  {value.map((event) => (
+              days.map((day) => (
+                <section key={day.key} className="flex w-full flex-col gap-2">
+                  <ListSectionHeader title={day.title} count={day.events.length} />
+                  {day.events.map((event) => (
                     <EventItem
                       key={event.id}
                       event={event}

@@ -14,8 +14,10 @@ vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: ({ title }: { title?: string }) => <header>{title}</header> }));
 vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id: 'me' }, refetchUserGrants }) }));
-vi.mock('@/features/events/EventInformation', () => ({
+vi.mock('@/features/events/EventInformation/EventInformationError', () => ({
   EventInformationError: () => <p>error page</p>,
+}));
+vi.mock('@/features/events/EventInformation/EventInformationSkeleton', () => ({
   EventInformationSkeleton: () => <p>loading</p>,
 }));
 vi.mock('@/tanstack/events', () => ({ useEventAccessInfo: () => ({ data: info.current, isLoading: false }) }));

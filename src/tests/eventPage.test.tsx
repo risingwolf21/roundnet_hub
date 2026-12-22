@@ -85,7 +85,7 @@ const answer = (userId: string, state: EventAttendance, lastUpdate = now) =>
 const renderPage = (changes: Partial<EventsUserView> = {}) =>
   render(
     <MemoryRouter>
-      <EventInformation event={{ ...event, ...changes }} selectedEventPlace={null} keyHolders={[]} t={undefined!} />
+      <EventInformation event={{ ...event, ...changes }} selectedEventPlace={null} keyHolders={[]} />
     </MemoryRouter>
   );
 
@@ -213,6 +213,31 @@ describe('event of a group the user is no member of', () => {
 
     renderPage({ user_group_role: null, user_state: 'AttendingAsTrainer' });
     expect(button('Absagen')).toBeEnabled();
+  });
+});
+
+describe('attendance tab', () => {
+  const openAttendance = () => fireEvent.click(screen.getByRole('tab', { name: /Teilnehmer/ }));
+
+  beforeEach(() => {
+    mocks.permissions = ['event.manage.attendees'];
+    mocks.attendance = [answer('anna', 'RequestedAttendance'), answer('ben', 'Waiting')];
+  });
+
+  test('whoever manages attendees accepts and declines other people', () => {
+    renderPage();
+    openAttendance();
+    fireEvent.click(button('anna ablehnen'));
+    expect(mocks.updateAttendance.mock.lastCall![0]).toMatchObject({ newState: 'Declined', user: { id: 'anna' } });
+    fireEvent.click(button('ben annehmen'));
+    expect(mocks.updateAttendance.mock.lastCall![0]).toMatchObject({ newState: 'Attending', user: { id: 'ben' } });
+    noButton('ben ablehnen');
+  });
+
+  test('not in an event of another group', () => {
+    renderPage({ user_group_role: null });
+    openAttendance();
+    noButton('ben annehmen');
   });
 });
 

@@ -136,12 +136,20 @@ describe('the tabs', () => {
     expect(screen.queryByText('Beantwortet')).toBeNull();
   });
 
+  test('an answer taken back again counts as open', () => {
+    mocks.myEvents = [event('Training', { user_state: 'Unanswered' })];
+    renderList();
+    openTab(/Offen/);
+    expect(row('Training').getByRole('button', { name: 'Zusagen' })).toBeInTheDocument();
+  });
+
   test('"Andere" shows events of other groups with the group and without an answer', () => {
     mocks.otherEvents = [event('Fremdes Training')];
     renderList();
     openTab(/Andere/);
     expect(row('Fremdes Training').getByText('Anfänger')).toBeInTheDocument();
     expect(row('Fremdes Training').queryByRole('button', { name: 'Zusagen' })).toBeNull();
+    expect(screen.getByText('Fremdes Training').closest('[data-slot="item"]')?.className).not.toContain('warning');
   });
 
   test.each([

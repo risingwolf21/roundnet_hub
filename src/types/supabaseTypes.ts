@@ -67,6 +67,17 @@ export function eventHasStarted(x: EventsUserView | EventWithGroup) {
   return isBefore(x.startingDateTime!, Date.now());
 }
 
+/** Nobody can change their answer: the event is cancelled, has begun, or doesn't take answers yet. */
+export const answersLocked = (event: EventsUserView) =>
+  event.isCancelled || eventInThePast(event) || eventHasStarted(event) || answerNotOpenYet(event);
+
+/** Said yes, in whatever role. */
+export const isAttending = (state: EventAttendance | null) =>
+  state === 'Attending' || state === 'AttendingAsTrainer' || state === 'AttendingAsTrial';
+
+/** On the waiting list; trial members have a list of their own. */
+export const isWaiting = (state: EventAttendance | null) => state === 'Waiting' || state === 'WaitingAsTrial';
+
 export function maxAttendeesExceeded(x: EventsUserView, attendance: Attendance[]) {
   if (!x.maxAttendees) return false;
   return attendance.filter((y) => y.state === 'Attending').length >= x.maxAttendees && x.maxAttendees > 0;

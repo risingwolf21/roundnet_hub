@@ -86,15 +86,17 @@ export const EventRepository = {
       !!updates.answerDeadline ||
       !!updates.answerStart;
 
-    const changesFor = (e: EventTable, index: number): TablesUpdate<'events'> => {
+    const newStartOf = (event: EventTable, index: number) => {
+      if (recurrenceChanged) return add(anchorNewStart, recurrenceFrom(updates.recurrence!, index));
+      const oldStart = new Date(event.startingDateTime);
+      return updates.startingDateTime ? set(add(oldStart, { days: dayShift }), timeOf(anchorNewStart)) : oldStart;
+    };
+
+    const changesFor = (event: EventTable, index: number): TablesUpdate<'events'> => {
       if (!dateFieldsChanged && !recurrenceChanged) return updates;
 
       const startChanged = !!updates.startingDateTime || recurrenceChanged;
-      const newStart = recurrenceChanged
-        ? add(anchorNewStart, recurrenceFrom(updates.recurrence!, index))
-        : updates.startingDateTime
-          ? set(add(new Date(e.startingDateTime), { days: dayShift }), timeOf(anchorNewStart))
-          : new Date(e.startingDateTime);
+      const newStart = newStartOf(event, index);
 
       return {
         ...updates,
@@ -106,7 +108,7 @@ export const EventRepository = {
       };
     };
 
-    const planned = data.map((e, index) => ({ id: e.id, changes: changesFor(e, index) }));
+    const planned = data.map((event, index) => ({ id: event.id, changes: changesFor(event, index) }));
 
     // (key, startingDateTime) is unique: when moving a series later, update the latest occurrence first
     // (and vice versa) so an occurrence never collides with the not-yet-moved next one.
