@@ -201,6 +201,13 @@ describe('HomePage', () => {
     expect(screen.getByText('Seite /notifications')).toBeInTheDocument();
   });
 
+  test('a withdrawn trainer sign-up counts as unanswered, as in the events list', () => {
+    home.events = [event('Training', '2026-12-23', { user_state: 'Unanswered' })];
+    openHome();
+    expect(screen.getByText('Antwort fehlt')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1 Termin wartet auf deine Antwort' })).toBeInTheDocument();
+  });
+
   test('says that no event is coming up, or that loading failed and can be retried', async () => {
     const { unmount } = openHome();
     expect(screen.getByText('Keine anstehenden Events')).toBeInTheDocument();

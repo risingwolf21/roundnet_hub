@@ -89,11 +89,6 @@
       "count": 4
     }
   },
-  "src/features/homepage/HomePage.tsx": {
-    "no-nested-ternary": {
-      "count": 7
-    }
-  },
   "src/features/keys/ItemHolderScreen.tsx": {
     "no-nested-ternary": {
       "count": 2
