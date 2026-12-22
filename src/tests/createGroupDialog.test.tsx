@@ -2,12 +2,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { create } = vi.hoisted(() => ({ create: vi.fn() }));
+const { create, update } = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn() }));
 
 vi.mock('@/hooks/useGrants', () => ({ Has: () => null }));
 vi.mock('@/tanstack/groups', () => ({
   useCreateGroupMutation: () => ({ mutate: create, isPending: false }),
-  useUpdateGroupMutation: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateGroupMutation: () => ({ mutate: update, isPending: false }),
 }));
 
 import { CreateOrUpdateGroupDialog } from '@/features/groups/dialogs/CreateOrUpdateGroupDialog';
@@ -53,5 +53,24 @@ describe('CreateOrUpdateGroupDialog', () => {
       'Alle aus „Roundnet Club“ sehen die Gruppe'
     );
     expect(screen.getByText('Wer die Gruppe sieht, sieht auch ihre Termine.')).toBeInTheDocument();
+  });
+
+  test('editing starts with the saved values and hands back the changed group', async () => {
+    update.mockImplementation(({ group }, { onSuccess }) => onSuccess(group));
+    const onClose = vi.fn();
+    const group = { id: 'g1', name: 'Montagstraining', description: 'Jeden Montag', color: '#112233', access: 'open' };
+    render(
+      <CreateOrUpdateGroupDialog
+        open
+        onClose={onClose}
+        payload={{ user: { id: 'me', groups: [] } as unknown as UserWithGroups, group: group as unknown as Group }}
+      />
+    );
+
+    await userEvent.type(screen.getByLabelText('Gruppen-Name'), ' neu');
+    await userEvent.click(screen.getByRole('button', { name: 'Gruppe speichern' }));
+
+    expect(update.mock.calls[0][0].group).toEqual({ ...group, name: 'Montagstraining neu' });
+    expect(onClose).toHaveBeenCalledWith({ ...group, name: 'Montagstraining neu', user_role: 'admin' });
   });
 });
