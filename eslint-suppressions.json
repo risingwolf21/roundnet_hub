@@ -19,21 +19,6 @@
       "count": 1
     }
   },
-  "src/features/challenges/ChallengeActivityList.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/challenges/ChallengeInformation.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/features/challenges/ChallengeList.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/costs/TournamentCostsPage.tsx": {
     "no-nested-ternary": {
       "count": 1
