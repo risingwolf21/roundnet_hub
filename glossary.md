@@ -42,7 +42,7 @@ A group without a parent. Leaving it also removes the user from all its subgroup
 _In the app_: Hauptgruppe / Main group. _Avoid_: root group
 
 **Subgroup**:
-A group inside another group. Full members of the parent group see the events of its public subgroups but must join the subgroup to answer or comment. Trainers are the exception: they may take a training there without joining.
+A group inside another group. Full members of the parent group see the events of its subgroups that are not hidden but must join the subgroup to answer or comment. Trainers are the exception: they may take a training there without joining.
 _In the app_: Untergruppe / Subgroup
 
 **Member**:
@@ -60,9 +60,11 @@ Who can find a group and how they get in. There are three kinds:
 
 - **Open**: people see the group and join directly.
 - **On request**: people see the group and request to join.
-- **Hidden**: people outside neither see the group nor can join it. A subgroup is hidden by switching it to not public. For a main group the app has no switch.
+- **Hidden**: people outside neither see the group nor can join it. Group admins add new members.
 
-_In the app_: the switches Öffentlichkeit and Bestätigung / Visibility and Approval, the badges Privat and Versteckt / Private and Hidden
+Everyone sees a main group that is not hidden; only full members of the parent group see such a subgroup. Every group admin can change the setting.
+
+_In the app_: Offen, Auf Anfrage, Versteckt / Open, On request, Hidden
 
 **Feature**:
 An area of the app that can be switched on, such as events, drinks or the shop. Without it, the area is locked or missing.
