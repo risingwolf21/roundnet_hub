@@ -234,6 +234,13 @@ describe('group page: join requests', () => {
     expect(toast.success).toHaveBeenCalledWith('Anfrage erfolgreich gelöscht.');
   });
 
+  test('once the last request is answered, all members are shown again', () => {
+    openPage('/groups/g1/members?view=joinRequested', 'admin');
+
+    expect(screen.getByRole('radio', { name: /^Alle/ })).toBeChecked();
+    expect(screen.getByText('Ben Berg')).toBeInTheDocument();
+  });
+
   test('normal members are not told about open requests', () => {
     page.members = [...page.members, RITA];
     openMembers('user');

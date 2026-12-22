@@ -129,11 +129,6 @@
       "count": 1
     }
   },
-  "src/features/groups/JoinGroupButton.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
   "src/features/homepage/HomePage.tsx": {
     "no-nested-ternary": {
       "count": 7

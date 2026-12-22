@@ -45,8 +45,7 @@ export type EventWithGroup = EventTable & {
 };
 
 /** Members (incl. trials) of the event's group; anyone else only views it (event of a subgroup of their group). */
-export const isMemberOfEventGroup = (x: Pick<EventsUserView, 'user_group_role'>) =>
-  x.user_group_role === 'user' || x.user_group_role === 'admin' || x.user_group_role === 'trial';
+export const isMemberOfEventGroup = (x: Pick<EventsUserView, 'user_group_role'>) => isGroupMember(x);
 
 export function answerDeadlineExpired(x: EventsUserView) {
   if (!x.answerDeadline) return false;
@@ -109,6 +108,10 @@ export type GroupWithUserRole = Group & {
 export type GroupWithMyRole = Group & {
   user_group_role: GroupRole | null;
 };
+
+/** Is in the group, in whatever role. Someone who only asked to join is not. */
+export const isGroupMember = ({ user_group_role: role }: { user_group_role: GroupRole | null }) =>
+  role === 'admin' || role === 'user' || role === 'trial';
 
 export type FullGroupFeature = Tables<'group_features'> & {
   fullGroup: Group;
