@@ -2,8 +2,6 @@
 
 What the words in Roundnet Hub mean, for everyone who plans, builds or reviews it. **In the app** gives the German and English label on screen where it differs from the term used here. _Avoid_ lists words that mean the same thing but shouldn't be used.
 
-Terms marked **(open)** are not settled yet: the text describes what the app does today.
-
 Everything about player strength (Hub index, RG index, start level, ranking, tiers) is defined in [CONTEXT.md](CONTEXT.md) and only listed [below](#player-strength).
 
 ## Community and people
@@ -48,7 +46,7 @@ A group inside another group. Full members of the parent group see the events of
 _In the app_: Untergruppe / Subgroup
 
 **Member**:
-Someone who belongs to a group. A **full member** is a normal member or a group admin; a **trial member** is only trying the group out. An open join request is not a membership.
+Someone who belongs to a group. A **full member** is a normal member or a group admin; a **trial member** is only trying the group out. An open join request is not a membership. The app does not tell club members and external players apart.
 
 **Group admin**:
 A member who runs one group: accepts join requests, manages members, creates invite links.
@@ -57,12 +55,11 @@ A member who runs one group: accepts join requests, manages members, creates inv
 A user's request to enter a group that requires approval. A group admin accepts or declines it.
 _In the app_: Beitrittsanfrage / Join request
 
-**Group access** (open):
-Who can find a group and how they get in. Four kinds are intended; the app does not fully support the last two yet:
+**Group access**:
+Who can find a group and how they get in. There are three kinds:
 
 - **Open**: people see the group and join directly.
 - **On request**: people see the group and request to join.
-- **Closed**: people see the group but can neither join nor request to; a group admin adds them. The app has no setting for this.
 - **Hidden**: people outside neither see the group nor can join it. A subgroup is hidden by switching it to not public. For a main group the app has no switch.
 
 _In the app_: the switches Öffentlichkeit and Bestätigung / Visibility and Approval, the badges Privat and Versteckt / Private and Hidden
