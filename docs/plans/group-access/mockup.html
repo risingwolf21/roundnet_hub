@@ -1,0 +1,39 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Gruppenzugang – Mockup</title>
+<style>
+:root{--p:oklch(.5661 .1131 168.53);--mf:oklch(.556 0 0);--b:oklch(.922 0 0);--m:oklch(.97 0 0)}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#e4e4e4;font:14px/1.4 system-ui,sans-serif;color:#222;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.ph{width:360px;background:#fff;border-radius:12px;overflow:hidden}.bar{height:52px;display:flex;align-items:center;padding:0 16px;font-weight:600;font-size:16px;border-bottom:1px solid var(--b)}.bar span{flex:1}
+.bd{padding:12px;display:flex;flex-direction:column;gap:12px;background:#fafafa}.card{border:1px solid var(--b);border-radius:12px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:12px}
+h3{margin:0;font-size:14px;display:flex;gap:8px;align-items:center}.chip{width:28px;height:28px;border-radius:8px;background:color-mix(in oklab,var(--p) 10%,white);color:var(--p);display:grid;place-items:center;flex:none}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+label{font-size:14px;font-weight:500;display:block;margin-bottom:6px}.in{height:36px;border:1px solid var(--b);border-radius:10px;padding:0 10px;display:flex;align-items:center;font-size:15px}
+.s{font-size:12px;color:var(--mf)}.err{color:#c62828}.bad{border-color:#c62828}
+.o{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--b);border-radius:10px;padding:12px;min-height:56px}.o.on{border-color:var(--p);background:color-mix(in oklab,var(--p) 6%,white);box-shadow:0 0 0 1px var(--p)}
+.o>div{flex:1;min-width:0}.o b{font-weight:500;display:block}.o>svg{margin-top:2px;color:var(--mf)}.on>svg{color:var(--p)}
+.r{width:18px;height:18px;border:2px solid #bbb;border-radius:50%;margin-top:1px;flex:none}.on .r{border:5px solid var(--p)}
+.btn{height:40px;border-radius:10px;background:var(--p);color:#fff;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}.ol{height:32px;padding:0 10px;background:#fff;color:#222;border:1px solid var(--b);font-size:14px;flex:none}
+.ft{padding:12px;border-top:1px solid var(--b)}.it{display:flex;gap:10px;align-items:center;border:1px solid var(--b);border-radius:10px;padding:12px;background:#fff}.it>div.t{flex:1;min-width:0}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}.bg{display:inline-flex;gap:4px;align-items:center;height:20px;border-radius:99px;padding:0 8px;font-size:12px;background:var(--m);margin-top:4px}.bg svg{width:12px;height:12px}.bg.x{background:#fff;border:1px solid var(--b)}.bg.i{background:#e1f1fa;color:#0277bd}
+.sec{font-size:12px;font-weight:600;color:var(--mf);text-transform:uppercase}
+</style>
+<svg style="display:none"><symbol id="door" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/></symbol><symbol id="lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="eye" viewBox="0 0 24 24"><path d="M10.7 5.1A10.7 10.7 0 0 1 22 12a13 13 0 0 1-1.6 2.6M6.6 6.6A13.5 13.5 0 0 0 2 12s3.500 7 10 7a9.700 9.700 0 0 0 5.400-1.600M2 2l20 20M9.900 9.900a3 3 0 0 0 4.200 4.200"/></symbol><symbol id="us" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/></symbol><symbol id="pen" viewBox="0 0 24 24"><path d="M17 3a2.800 2.800 0 0 1 4 4L7.500 20.500 2 22l1.500-5.500z"/></symbol></svg>
+
+<div class="ph" id="form"><div class="bar"><span>Gruppe bearbeiten</span>✕</div><div class="bd">
+<div class="card"><h3><i class="chip"><svg><use href="#pen"/></svg></i>Allgemein</h3>
+<div><label>Name</label><div class="in">Gruppe B</div></div>
+<div><label>Beschreibung</label><div class="in bad">Di</div><div class="s err" style="margin-top:4px">Mindestens 6 Zeichen.</div></div>
+<div><label>Farbe</label><div style="display:flex;gap:8px"><div class="in" style="flex:1;padding:4px"><i style="background:#f59e0b;border-radius:6px;width:100%;height:100%"></i></div><div class="btn ol" style="height:36px">Neue Farbe</div></div></div></div>
+<div class="card"><h3><i class="chip"><svg><use href="#us"/></svg></i>Wer kann beitreten?</h3>
+<div class="o"><svg><use href="#door"/></svg><div><b>Offen</b><span class="s">Alle aus „Roundnet Karlsruhe“ sehen die Gruppe und treten direkt bei.</span></div><i class="r"></i></div>
+<div class="o on"><svg><use href="#lock"/></svg><div><b>Auf Anfrage</b><span class="s">Alle aus „Roundnet Karlsruhe“ sehen die Gruppe. Ein Gruppen-Admin bestätigt jede Anfrage.</span></div><i class="r"></i></div>
+<div class="o"><svg><use href="#eye"/></svg><div><b>Versteckt</b><span class="s">Nur Mitglieder sehen die Gruppe. Gruppen-Admins fügen neue Mitglieder hinzu.</span></div><i class="r"></i></div>
+<div class="s">Wer die Gruppe sieht, sieht auch ihre Termine.</div></div>
+</div><div class="ft"><div class="btn">Gruppe speichern</div></div></div>
+
+<div class="ph" id="list"><div class="bar"><span>Gruppen</span>＋</div><div class="bd">
+<div class="sec">Meine Gruppen · 1</div>
+<div class="it"><i class="av" style="background:#16a34a"><svg><use href="#us"/></svg></i><div class="t"><b>Trainer</b><div class="s">Untergruppe von Roundnet Karlsruhe</div><span class="bg x"><svg><use href="#eye"/></svg>Versteckt</span></div><span class="bg i">Admin</span></div>
+<div class="sec">Gruppen entdecken · 2</div>
+<div class="it"><i class="av" style="background:#2563eb"><svg><use href="#us"/></svg></i><div class="t"><b>Serve Challenge</b><div class="s">Untergruppe von Roundnet Karlsruhe</div></div><div class="btn ol"><svg><use href="#door"/></svg>Beitreten</div></div>
+<div class="it"><i class="av" style="background:#f59e0b"><svg><use href="#us"/></svg></i><div class="t"><b>Gruppe B</b><div class="s">Untergruppe von Roundnet Karlsruhe</div><span class="bg"><svg><use href="#lock"/></svg>Auf Anfrage</span></div><div class="btn ol"><svg><use href="#door"/></svg>Anfragen</div></div>
+</div></div></html>
