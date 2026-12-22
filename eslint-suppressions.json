@@ -159,36 +159,6 @@
       "count": 1
     }
   },
-  "src/features/shop/ShopManagePage.tsx": {
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/features/shop/ShopParts.tsx": {
-    "no-nested-ternary": {
-      "count": 5
-    }
-  },
-  "src/features/shop/dialogs/ShopItemDialog.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/features/shop/dialogs/ShopRoundDialog.tsx": {
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/features/shop/shopForm.ts": {
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/features/shop/supplierCsv.ts": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
   "src/features/trials/TrialInvitePage.tsx": {
     "no-nested-ternary": {
       "count": 3

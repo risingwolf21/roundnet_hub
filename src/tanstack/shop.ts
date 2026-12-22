@@ -120,36 +120,43 @@ export const useSaveShopItem = () =>
   useMutation({
     mutationFn: async ({ draft, item, files }: { draft: ShopItemDraft; item?: ShopItem; files: ShopItemFiles }) => {
       const id = await ShopRepository.saveItem(draft, item);
-
-      const removed = (item?.images ?? []).filter((x) => !files.kept.some((k) => k.id === x.id));
-      await ShopRepository.removeImages(removed.map((x) => x.id));
-      await ShopRepository.removeFiles(removed.map((x) => x.path));
-      const paths = await Promise.all(
-        files.added.map(async (file) => ShopRepository.uploadFile(id, await compressImage(file), 'jpg'))
-      );
-      const start = files.kept.reduce((max, x) => Math.max(max, x.position + 1), 0);
-      await ShopRepository.addImages(
-        id,
-        paths.map((path, i) => ({ path, position: start + i }))
-      );
-
-      if (files.sizeChart !== undefined) {
-        const old = item?.size_chart_path;
-        const chart = files.sizeChart;
-        const path = chart
-          ? await ShopRepository.uploadFile(
-              id,
-              chart.type.startsWith('image/') ? await compressImage(chart) : chart,
-              chart.type === 'application/pdf' ? 'pdf' : 'jpg'
-            )
-          : null;
-        await ShopRepository.setSizeChart(id, path);
-        if (old) await ShopRepository.removeFiles([old]);
-      }
+      await savePhotos(id, files, item?.images ?? []);
+      await saveSizeChart(id, files.sizeChart, item?.size_chart_path);
       return id;
     },
     onSettled: invalidateAll,
   });
+
+const savePhotos = async (item: string, { kept, added }: ShopItemFiles, stored: ShopItem['images']) => {
+  const removed = stored.filter((image) => !kept.some((keptImage) => keptImage.id === image.id));
+  await ShopRepository.removeImages(removed.map((image) => image.id));
+  await ShopRepository.removeFiles(removed.map((image) => image.path));
+
+  const uploads = added.map(async (file) => ShopRepository.uploadFile(item, await compressImage(file), 'jpg'));
+  const paths = await Promise.all(uploads);
+  // New photos go after the last one that stays.
+  const firstPosition = Math.max(-1, ...kept.map((image) => image.position)) + 1;
+  await ShopRepository.addImages(
+    item,
+    paths.map((path, index) => ({ path, position: firstPosition + index }))
+  );
+};
+
+const saveSizeChart = async (
+  item: string,
+  sizeChart: ShopItemFiles['sizeChart'],
+  storedPath: string | null | undefined
+) => {
+  if (sizeChart === undefined) return;
+  await ShopRepository.setSizeChart(item, sizeChart && (await uploadSizeChart(item, sizeChart)));
+  if (storedPath) await ShopRepository.removeFiles([storedPath]);
+};
+
+const uploadSizeChart = async (item: string, file: File) => {
+  const isImage = file.type.startsWith('image/');
+  const extension = file.type === 'application/pdf' ? 'pdf' : 'jpg';
+  return ShopRepository.uploadFile(item, isImage ? await compressImage(file) : file, extension);
+};
 
 export const useArchiveShopItem = () =>
   useMutation({

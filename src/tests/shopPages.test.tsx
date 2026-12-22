@@ -222,7 +222,7 @@ describe('managing a group order', () => {
     expect(screen.getByRole('button', { name: 'Sammelbestellung öffnen' })).toBeDisabled();
     await click('Entwurf löschen');
     expect(writes.deleteRound).toHaveBeenCalledWith(shop.rounds[0]);
-    expect(screen.getByText('Shop verwalten')).toBeInTheDocument();
+    expect(await screen.findByText('Shop verwalten')).toBeInTheDocument();
   });
 
   test('a draft whose deadline has passed needs a new deadline first', async () => {
@@ -309,10 +309,14 @@ describe('ordering', () => {
     expect(toast.success).toHaveBeenCalledWith('Bestellung abgeschickt');
   });
 
-  test('a group order that is paid can no longer be changed', () => {
+  // The database refuses a second order after a paid one was cancelled.
+  test.each([
+    ['paid', {}],
+    ['paid and then cancelled', { cancelled_at: LONG_AGO }],
+  ])('a group order that is %s can no longer be changed', (_case, changes) => {
     shop.rounds = [round('r')];
     shop.items = [item('shirt', 'Trikot', { round: 'r' })];
-    shop.orders = [order('1', 'me', { round: 'r', paid_at: LONG_AGO })];
+    shop.orders = [order('1', 'me', { round: 'r', paid_at: LONG_AGO, ...changes })];
     openPage('/shop/rounds/r');
 
     expect(screen.getByText(/ist schon bezahlt und kann nicht mehr geändert werden/)).toBeInTheDocument();
