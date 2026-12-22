@@ -73,7 +73,7 @@ test.describe('Administration', () => {
     await signIn(page, BOSS.email);
     await page.goto('/admin/playerzone');
     const form = page.locator('form', { has: page.locator('#women-gap') });
-    const field = form.getByLabel('Abstand in Punkten');
+    const field = form.getByLabel('Abstand in Punkten bei Index 1350');
     await expect(field).not.toHaveValue('');
     const before = await field.inputValue();
     await field.fill('5000');

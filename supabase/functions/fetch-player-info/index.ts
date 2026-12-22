@@ -1,5 +1,5 @@
 import * as Sentry from 'sentry';
-import { parseProfile, playerIdFromRgId, PLAYERZONE } from './parse.ts';
+import { parseLastRgIndex, parseProfile, playerIdFromRgId, PLAYERZONE } from './parse.ts';
 import { initSentry, withSentry } from '../_shared/sentry.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { createAdminClient } from '../_shared/supabaseAdmin.ts';
@@ -103,12 +103,15 @@ async function fetchAndStore(player: string, rgId: string): Promise<RefreshResul
   }
   // An unrated player (no RG-Index) is a normal result: stored as null and counted as `unrated` in refresh-all.
 
+  const lastRgIndex = profile.rgIndex === null ? await findLastRgIndex(player, playerId) : null;
+
   // rg_id is the user's input and is not written here, so this update does not fire the rg_id trigger again.
   const { error } = await supabase
     .schema('games')
     .from('players')
     .update({
       rg_index: profile.rgIndex,
+      ...(lastRgIndex && { last_rg_index: lastRgIndex }),
       rg_avatar_url: profile.avatarUrl,
       pro_status: profile.pro,
       rg_fetch_error: null,
@@ -117,6 +120,32 @@ async function fetchAndStore(player: string, rgId: string): Promise<RefreshResul
   if (error) throw error;
 
   return { ok: true, rgIndex: profile.rgIndex };
+}
+
+/**
+ * RG resets the index after 18 months without a tournament. The database keeps the last one when it sees the
+ * reset; for a reset before the player joined, it comes from Playerzone's history. A failure here never blocks
+ * the profile refresh, the next one tries again.
+ */
+async function findLastRgIndex(player: string, playerId: string): Promise<number | null> {
+  try {
+    const { data, error } = await supabase
+      .schema('games')
+      .from('players')
+      .select('gender, rg_index, last_rg_index')
+      .eq('player', player)
+      .single();
+    if (error) throw error;
+    if (data.last_rg_index || data.rg_index) return null;
+    // The same ranking as the profile badge: 1 = open, 2 = women.
+    const ranking = data.gender === 'w' ? 2 : 1;
+    const response = await fetch(`${PLAYERZONE}/ranking/rg-rating/history?player_id=${playerId}&ranking_id=${ranking}`);
+    if (!response.ok) throw new RgUrlFetchError('Could not fetch playerzone history', await response.text(), response.status, response.statusText);
+    return parseLastRgIndex((await response.json()).html);
+  } catch (error) {
+    Sentry.captureException(error);
+    return null;
+  }
 }
 
 /** Refresh-all needs `playerzone.refresh` (or `supabase.admin`), checked with the caller's own JWT. */

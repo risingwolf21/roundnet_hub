@@ -110,6 +110,11 @@ describe('PlayerzoneTab', () => {
     expect(screen.getByText('profile.playerzone.startLevel')).toBeInTheDocument();
   });
 
+  test('the start level is not offered while the last RG index still counts after a reset', () => {
+    render(<PlayerzoneTab user={user} player_data={{ ...playerData!, rg_index: null, last_rg_index: 1162 }} />);
+    expect(screen.queryByText('profile.playerzone.startLevel')).not.toBeInTheDocument();
+  });
+
   test('the ranking category is only offered to people who see the ranking', () => {
     ranking.visible = false;
     render(<PlayerzoneTab user={user} player_data={playerData} />);
