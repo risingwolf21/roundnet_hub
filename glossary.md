@@ -243,7 +243,7 @@ On the constellations page, a saved round exists only on that device; publishing
 
 ## Player strength
 
-Defined in [CONTEXT.md](CONTEXT.md): RG index, women gap, Hub index, start index, start level, RG shift, rated match, ranked player, tier, form arrow, set share, team index, ranking access, opponent pair, ranking category.
+Defined in [CONTEXT.md](CONTEXT.md): RG index, women gap, last RG index, Hub index, start index, start level, RG shift, rated match, ranked player, tier, form arrow, set share, team index, ranking access, opponent pair, ranking category.
 
 ## Roundnet Germany and Bundesliga
 
