@@ -5,7 +5,12 @@ import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { FormSection, Stepper, ToggleRow } from '@/features/events/dialogs/EventFormParts';
 import { trialInviteUrl, TrialInvite } from '@/repository/TrialRepository';
-import { useCreateTrialInvite, useDeactivateTrialInvite, useGroupAllowsGuests, useTrialInvites } from '@/tanstack/trials';
+import {
+  useCreateTrialInvite,
+  useDeactivateTrialInvite,
+  useGroupAllowsGuests,
+  useTrialInvites,
+} from '@/tanstack/trials';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { formatDateToDatabase } from '@/utils';
 import { captureException } from '@sentry/react';
@@ -115,7 +120,12 @@ const GuestInvites = ({ group }: { group: Group }) => {
               <div className="text-xs text-muted-foreground">{t('trials.links.eventLimitHint')}</div>
             </div>
           </div>
-          <Stepper label={t('trials.links.eventLimit')} min={1} value={draft.event_limit} onChange={(v) => patch({ event_limit: v })} />
+          <Stepper
+            label={t('trials.links.eventLimit')}
+            min={1}
+            value={draft.event_limit}
+            onChange={(v) => patch({ event_limit: v })}
+          />
           <ToggleRow
             id="trial-link-limited"
             title={t('trials.links.limit')}
@@ -126,14 +136,24 @@ const GuestInvites = ({ group }: { group: Group }) => {
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
                 <div className="text-sm font-medium">{t('trials.links.validDays')}</div>
-                <Stepper label={t('trials.links.validDays')} min={1} value={draft.days} onChange={(v) => patch({ days: v })} />
+                <Stepper
+                  label={t('trials.links.validDays')}
+                  min={1}
+                  value={draft.days}
+                  onChange={(v) => patch({ days: v })}
+                />
                 <div className="text-xs text-muted-foreground">
                   {t('trials.links.validUntil', { date: dateFormat.format(addDays(new Date(), draft.days)) })}
                 </div>
               </div>
               <div className="flex flex-col gap-1">
                 <div className="text-sm font-medium">{t('trials.links.maxUses')}</div>
-                <Stepper label={t('trials.links.maxUses')} min={1} value={draft.max_uses} onChange={(v) => patch({ max_uses: v })} />
+                <Stepper
+                  label={t('trials.links.maxUses')}
+                  min={1}
+                  value={draft.max_uses}
+                  onChange={(v) => patch({ max_uses: v })}
+                />
               </div>
             </div>
           </ToggleRow>
@@ -182,7 +202,9 @@ const GuestInvites = ({ group }: { group: Group }) => {
                 <ItemContent>
                   <ItemTitle className="min-w-0">
                     <span className="truncate font-mono text-xs">…/probe/{invite.token.slice(0, 6)}</span>
-                    {(expired || full) && <Badge variant="warning">{expired ? t('trials.links.expired') : t('trials.links.full')}</Badge>}
+                    {(expired || full) && (
+                      <Badge variant="warning">{expired ? t('trials.links.expired') : t('trials.links.full')}</Badge>
+                    )}
                   </ItemTitle>
                   <ItemDescription>
                     {[
@@ -190,14 +212,20 @@ const GuestInvites = ({ group }: { group: Group }) => {
                       invite.max_uses !== null
                         ? t('trials.links.usesOf', { uses: invite.uses, max: invite.max_uses })
                         : t('trials.links.uses', { count: invite.uses }),
-                      invite.expires_at && t('trials.links.until', { date: dateFormat.format(new Date(invite.expires_at)) }),
+                      invite.expires_at &&
+                        t('trials.links.until', { date: dateFormat.format(new Date(invite.expires_at)) }),
                     ]
                       .filter(Boolean)
                       .join(' · ')}
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  <Button variant="ghost" size="icon-lg" aria-label={t('trials.links.share')} onClick={() => shareInvite(invite, group.name)}>
+                  <Button
+                    variant="ghost"
+                    size="icon-lg"
+                    aria-label={t('trials.links.share')}
+                    onClick={() => shareInvite(invite, group.name)}
+                  >
                     <Share2 />
                   </Button>
                   <Button

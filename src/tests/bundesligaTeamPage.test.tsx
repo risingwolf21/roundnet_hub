@@ -25,12 +25,38 @@ vi.mock('@/components/ui/appbar', () => ({ AppBar: ({ title }: { title?: string 
 vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/tanstack/user', () => ({ useProfile: () => ({ data: { player: { rg_id: state.rgId } } }) }));
 
-const team = (id: string, name: string) => ({ pz_team_id: id, pz_team_version_id: `v${id}`, name, logo_url: null, rgx_total: 11640 });
+const team = (id: string, name: string) => ({
+  pz_team_id: id,
+  pz_team_version_id: `v${id}`,
+  name,
+  logo_url: null,
+  rgx_total: 11640,
+});
 const view: LeagueView = {
   teams: [team('1', 'KA-Boom'), team('2', 'Heidelberg'), team('3', 'MRC I')],
   standings: [
-    { pz_team_id: '1', position: 1, wins: 6, draws: 0, losses: 0, sets_for: 47, sets_against: 23, points_for: 1056, points_against: 876 },
-    { pz_team_id: '2', position: 2, wins: 3, draws: 0, losses: 3, sets_for: 30, sets_against: 30, points_for: 0, points_against: 0 },
+    {
+      pz_team_id: '1',
+      position: 1,
+      wins: 6,
+      draws: 0,
+      losses: 0,
+      sets_for: 47,
+      sets_against: 23,
+      points_for: 1056,
+      points_against: 876,
+    },
+    {
+      pz_team_id: '2',
+      position: 2,
+      wins: 3,
+      draws: 0,
+      losses: 3,
+      sets_for: 30,
+      sets_against: 30,
+      points_for: 0,
+      points_against: 0,
+    },
   ],
   matchdays: [
     { pz_matchday_id: '110', number: 1 },
@@ -41,17 +67,54 @@ const view: LeagueView = {
     { pz_group_id: 'g3', pz_matchday_id: '112', name: 'Gruppe J', play_date: '2026-12-05', city: 'München' },
   ],
   encounters: [
-    { pz_game_id: 'e1', pz_group_id: 'g1', team1_id: '2', team2_id: '1', boards1: 0, boards2: 5, sets1: 0, sets2: 10, winner: 2 },
-    { pz_game_id: 'e3', pz_group_id: 'g3', team1_id: '3', team2_id: '1', boards1: null, boards2: null, sets1: null, sets2: null, winner: null },
+    {
+      pz_game_id: 'e1',
+      pz_group_id: 'g1',
+      team1_id: '2',
+      team2_id: '1',
+      boards1: 0,
+      boards2: 5,
+      sets1: 0,
+      sets2: 10,
+      winner: 2,
+    },
+    {
+      pz_game_id: 'e3',
+      pz_group_id: 'g3',
+      team1_id: '3',
+      team2_id: '1',
+      boards1: null,
+      boards2: null,
+      sets1: null,
+      sets2: null,
+      winner: null,
+    },
   ],
   games: [
-    { pz_game_id: 'x1', pz_encounter_id: 'e1', sort: 1, discipline: 'Mixed 1', pair1_name: 'Huber/Graf', pair2_name: 'Senger/Wolf',
-      pair1_players: ['5', '6'], pair2_players: ['7', '8'], sets: [[13, 17], [15, 17]], winner: 2 },
+    {
+      pz_game_id: 'x1',
+      pz_encounter_id: 'e1',
+      sort: 1,
+      discipline: 'Mixed 1',
+      pair1_name: 'Huber/Graf',
+      pair2_name: 'Senger/Wolf',
+      pair1_players: ['5', '6'],
+      pair2_players: ['7', '8'],
+      sets: [
+        [13, 17],
+        [15, 17],
+      ],
+      winner: 2,
+    },
   ],
 };
 
 vi.mock('@/features/bundesliga/useBundesliga', () => ({
-  useBundesligaSeason: () => ({ data: { id: 1, tournament_slug: 's', name: 'DRL', leagues: state.leagues }, isLoading: false, isError: false }),
+  useBundesligaSeason: () => ({
+    data: { id: 1, tournament_slug: 's', name: 'DRL', leagues: state.leagues },
+    isLoading: false,
+    isError: false,
+  }),
   useTeamsOfPlayer: () => ({ data: state.teamsOfPlayer, isLoading: false, isError: false }),
   useLeagueView: (id: number | null) => ({ data: id ? view : undefined, isLoading: false, isError: false }),
   usePublishedLineup: (...args: unknown[]) => {
@@ -59,13 +122,27 @@ vi.mock('@/features/bundesliga/useBundesliga', () => ({
     return { data: args[0] ? state.published : undefined };
   },
   useRosters: () => ({
-    data: { '1': [{ id: '7', name: 'Karl' }, { id: '8', name: 'Tom' }, { id: '9', name: 'Lena' }, { id: '10', name: 'Mia' }] },
+    data: {
+      '1': [
+        { id: '7', name: 'Karl' },
+        { id: '8', name: 'Tom' },
+        { id: '9', name: 'Lena' },
+        { id: '10', name: 'Mia' },
+      ],
+    },
   }),
 }));
 
 import BundesligaTeamPage from '@/features/bundesliga/BundesligaTeamPage';
 
-const league = { id: 1, name: '1. Bundesliga', sort: 1, teams_page_id: '2613', refreshed_at: '2026-11-22T02:00:00Z', refresh_error: null };
+const league = {
+  id: 1,
+  name: '1. Bundesliga',
+  sort: 1,
+  teams_page_id: '2613',
+  refreshed_at: '2026-11-22T02:00:00Z',
+  refresh_error: null,
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -112,7 +189,9 @@ describe('BundesligaTeamPage', () => {
   test('the published lineup of the next match day shows my games, and the whole lineup on demand', async () => {
     state.published = {
       published_at: '2026-11-28T17:04:00Z',
-      lineups: { '3': { open1: ['7', '8'], open2: [null, null], women: ['9', '10'], mixed1: ['8', '10'], mixed2: ['9', '7'] } },
+      lineups: {
+        '3': { open1: ['7', '8'], open2: [null, null], women: ['9', '10'], mixed1: ['8', '10'], mixed2: ['9', '7'] },
+      },
     };
     render(<BundesligaTeamPage />);
 

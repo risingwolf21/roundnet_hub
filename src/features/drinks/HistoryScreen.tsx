@@ -58,10 +58,7 @@ export const HistoryScreen = ({
     };
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-  const entries = useMemo(
-    () => (history?.pages.flatMap((x) => x.data) ?? []).filter((x) => x.drink),
-    [history]
-  );
+  const entries = useMemo(() => (history?.pages.flatMap((x) => x.data) ?? []).filter((x) => x.drink), [history]);
   const days = useMemo(
     () => Array.from(groupBy(entries, (x: HistoryWithPayment) => format(new Date(x.created_at ?? ''), 'yyyy-MM-dd'))),
     [entries]
@@ -74,7 +71,12 @@ export const HistoryScreen = ({
     if (diff === 0 || diff === -1) {
       return new Intl.RelativeTimeFormat(i18n.resolvedLanguage, { numeric: 'auto' }).format(diff, 'day');
     }
-    return new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+    return new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(date);
   };
 
   const editEntry = async (entry: HistoryWithPayment) => {
@@ -117,7 +119,7 @@ export const HistoryScreen = ({
                   <EmptyTitle>{t('drinks.history.empty')}</EmptyTitle>
                   <EmptyDescription>{t('drinks.history.emptyDescription')}</EmptyDescription>
                 </EmptyHeader>
-                <Button variant="outline" onClick={() => navigate("/drinks/list")}>
+                <Button variant="outline" onClick={() => navigate('/drinks/list')}>
                   {t('drinks.history.goToDrinks')}
                 </Button>
               </Empty>
@@ -131,7 +133,7 @@ export const HistoryScreen = ({
                   <AlertDescription>
                     <div className="flex flex-col items-start gap-2">
                       <span>{t('drinks.history.openDescription')}</span>
-                      <Button size="sm" onClick={() => navigate("/drinks/payments")}>
+                      <Button size="sm" onClick={() => navigate('/drinks/payments')}>
                         {t('drinks.history.payNow')}
                       </Button>
                     </div>
@@ -144,10 +146,7 @@ export const HistoryScreen = ({
               const total = rows.reduce((sum, x) => sum + (x.voucher ? 0 : (x.amount ?? 0)), 0);
               return (
                 <section key={key} className="flex flex-col gap-2">
-                  <ListSectionHeader
-                    title={dayLabel(key)}
-                    className="px-0 pt-1 first-letter:uppercase"
-                  />
+                  <ListSectionHeader title={dayLabel(key)} className="px-0 pt-1 first-letter:uppercase" />
                   {rows.map((x) => {
                     const open = x.payments?.paymentState === 'Open';
                     const paid = x.payments?.paymentState === 'Fulfilled';

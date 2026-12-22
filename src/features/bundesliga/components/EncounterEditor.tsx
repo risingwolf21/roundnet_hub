@@ -2,25 +2,20 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertTriangle, ArrowUpDown, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BOARDS, type BoardId, type BoardSeats, type Lineup, type Player, type Team, boardDef } from '../types';
 import {
-  BOARDS,
-  type BoardId,
-  type BoardSeats,
-  type Lineup,
-  type Player,
-  type Team,
-  boardDef,
-} from '../types';
-import { combinedRgx, type LineupIssue, ORDERED_PAIRS, orderWrong, type PlayerMap, swapBoards, takenForBoard, toPlayerMap } from '../lineup';
+  combinedRgx,
+  type LineupIssue,
+  ORDERED_PAIRS,
+  orderWrong,
+  type PlayerMap,
+  swapBoards,
+  takenForBoard,
+  toPlayerMap,
+} from '../lineup';
 
 const NONE = '__none__';
 
@@ -47,11 +42,7 @@ function SeatSelect({
     ...Object.fromEntries(players.map((p) => [p.id, `${p.name} (${p.rgIndex ?? '—'})`])),
   };
   return (
-    <Select
-      items={items}
-      value={value ?? NONE}
-      onValueChange={(v) => onChange(v === NONE ? null : v)}
-    >
+    <Select items={items} value={value ?? NONE} onValueChange={(v) => onChange(v === NONE ? null : v)}>
       <SelectTrigger className="w-full h-9">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
@@ -64,7 +55,9 @@ function SeatSelect({
               {p.name}
               <span className="text-muted-foreground">{p.rgIndex ?? '—'}</span>
               {taken[p.id] && (
-                <span className="text-xs text-muted-foreground">{t('bundesliga.playsAlready', { board: taken[p.id] })}</span>
+                <span className="text-xs text-muted-foreground">
+                  {t('bundesliga.playsAlready', { board: taken[p.id] })}
+                </span>
               )}
             </span>
           </SelectItem>
@@ -102,12 +95,22 @@ function BoardSide({
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
         <span className={`text-xs font-medium ${accent}`}>{label}</span>
-        <Badge variant={issues.some((i) => i.level === 'error') ? 'destructive' : 'secondary'}>
-          RGX {rgx}
-        </Badge>
+        <Badge variant={issues.some((i) => i.level === 'error') ? 'destructive' : 'secondary'}>RGX {rgx}</Badge>
       </div>
-      <SeatSelect value={seats[0]} players={players} taken={taken[0]} placeholder={t('bundesliga.player1')} onChange={(id) => onSeat(0, id)} />
-      <SeatSelect value={seats[1]} players={players} taken={taken[1]} placeholder={t('bundesliga.player2')} onChange={(id) => onSeat(1, id)} />
+      <SeatSelect
+        value={seats[0]}
+        players={players}
+        taken={taken[0]}
+        placeholder={t('bundesliga.player1')}
+        onChange={(id) => onSeat(0, id)}
+      />
+      <SeatSelect
+        value={seats[1]}
+        players={players}
+        taken={taken[1]}
+        placeholder={t('bundesliga.player2')}
+        onChange={(id) => onSeat(1, id)}
+      />
       {issues.map((i, k) => (
         <p
           key={k}
@@ -139,23 +142,11 @@ export interface EncounterEditorProps {
   onChange: (lineup: Lineup) => void;
 }
 
-export function EncounterEditor({
-  opponent,
-  myPlayers,
-  lineup,
-  issues,
-  onChange,
-}: EncounterEditorProps) {
+export function EncounterEditor({ opponent, myPlayers, lineup, issues, onChange }: EncounterEditorProps) {
   const { t } = useTranslation();
   const myMap = toPlayerMap(myPlayers);
 
-  const setSeat = (
-    current: Lineup,
-    emit: (l: Lineup) => void,
-    boardId: BoardId,
-    seat: 0 | 1,
-    id: string | null
-  ) => {
+  const setSeat = (current: Lineup, emit: (l: Lineup) => void, boardId: BoardId, seat: 0 | 1, id: string | null) => {
     const next: BoardSeats = [...current[boardId]] as BoardSeats;
     next[seat] = id;
     emit({ ...current, [boardId]: next });

@@ -9,7 +9,8 @@ import { useQuery } from '@tanstack/react-query';
 export const authKeys = {
   all: ['auth'] as const,
   currentUser: (userId?: string) => [...authKeys.all, 'current-user', userId] as const,
-  currentUserGrants: (userId: string | undefined | null) => [...authKeys.all, 'current-user', userId, 'grants'] as const,
+  currentUserGrants: (userId: string | undefined | null) =>
+    [...authKeys.all, 'current-user', userId, 'grants'] as const,
 };
 
 export const useCurrentUser = (session: Session | null) =>
@@ -46,7 +47,9 @@ export const useCurrentUserGrants = (userId?: string | null) =>
       if (!userId) return { perm: [], feat: [] };
       // After a sign-out the query can still refetch for the old user; without a session the
       // request runs as anon, which may not read group memberships.
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (session?.user.id !== userId) return { perm: [], feat: [] };
 
       const data = await GrantsRepository.fetchUserGrants(userId);

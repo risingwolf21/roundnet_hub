@@ -129,7 +129,7 @@ yarn typecheck                   # tsc --noEmit (CI runs it; Vite itself does no
 yarn lint                        # ESLint errors (CI runs it)
 yarn test --run                  # unit tests (Vitest, src/tests/*.test.ts(x))
 npx vitest run src/tests/<file>  # a single unit test file
-yarn format                      # Prettier
+yarn format                      # Prettier; run it before every commit (CI runs yarn format:check)
 yarn test:db                     # pgTAP DB tests (needs `supabase start`)
 yarn test:functions              # Deno edge function tests (needs `supabase start`)
 yarn gen-types:local             # regenerate Supabase types after a migration
@@ -176,7 +176,7 @@ the stack still can't start, run the suite in CI: Actions → "Playwright tests"
 → Run workflow on your branch (`gh workflow run playwright.yml --ref <branch>`).
 
 **Important:** Playwright does NOT run on PR checks. PR checks only run the
-type check, lint, unit tests, build, DB tests and Deno tests. Playwright runs after a merge into
+type check, lint, formatting check, unit tests, build, DB tests and Deno tests. Playwright runs after a merge into
 `production`, and a failure there blocks the deploy for everyone. So before
 asking for a merge, dispatch the Playwright workflow on your branch and link the
 green run in the PR. Reading the specs is not a check: "e2e checked" means a

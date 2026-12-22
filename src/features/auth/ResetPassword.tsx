@@ -136,7 +136,9 @@ const ResetPassword = () => {
         {phase === 'done' && (
           <div className="flex flex-col gap-4 text-center">
             <p className="text-sm">{t('auth.reset.done')}</p>
-            <Button className="w-full" onClick={() => navigate('/')}>{t('auth.reset.toApp')}</Button>
+            <Button className="w-full" onClick={() => navigate('/')}>
+              {t('auth.reset.toApp')}
+            </Button>
           </div>
         )}
 

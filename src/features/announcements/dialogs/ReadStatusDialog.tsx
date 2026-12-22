@@ -36,7 +36,12 @@ export const ReadStatusDialog = ({ payload: { id }, open, onClose }: DialogProps
       />
       {isLoading && <ListSkeleton rows={3} />}
       {error && (
-        <ListError title={t('announcements.readStatus.loadError')} description={error.message} retryLabel={t('challenge.list.retry')} onRetry={() => refetch()} />
+        <ListError
+          title={t('announcements.readStatus.loadError')}
+          description={error.message}
+          retryLabel={t('challenge.list.retry')}
+          onRetry={() => refetch()}
+        />
       )}
       {!isLoading && !error && shown.length === 0 && (
         <p className="py-6 text-center text-sm text-muted-foreground">{t('announcements.readStatus.nobody')}</p>
@@ -49,7 +54,11 @@ export const ReadStatusDialog = ({ payload: { id }, open, onClose }: DialogProps
               <AvatarFallback>{getInitials(x.display_name)}</AvatarFallback>
             </Avatar>
             <span className="min-w-0 flex-1 truncate text-sm">{x.display_name}</span>
-            {x.read_at && <span className="text-xs text-muted-foreground tabular-nums">{format(new Date(x.read_at), 'dd.MM. HH:mm')}</span>}
+            {x.read_at && (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {format(new Date(x.read_at), 'dd.MM. HH:mm')}
+              </span>
+            )}
           </li>
         ))}
       </ul>

@@ -23,7 +23,7 @@ vi.mock('@/components/ui/appbar', () => ({
   AppBar: ({ title, actions }: { title?: string; actions?: React.ReactNode }) => (
     <header>
       <h1>{title}</h1>
-      <div data-testid='appbar-actions'>{actions}</div>
+      <div data-testid="appbar-actions">{actions}</div>
     </header>
   ),
 }));

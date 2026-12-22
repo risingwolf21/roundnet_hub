@@ -26,10 +26,23 @@ const ShopOrdersPage = () => {
 
   return (
     <div>
-      <AppBar className="!border-b !shadow-sm" title={t('shop.myOrders.title')} primaryAction="back" navigateBackPath="/shop" user={user} />
+      <AppBar
+        className="!border-b !shadow-sm"
+        title={t('shop.myOrders.title')}
+        primaryAction="back"
+        navigateBackPath="/shop"
+        user={user}
+      />
       <main className="flex-1 size-full pb-safe-bottom">
-        <PullToRefresh onRefresh={async () => { await refetch(); }}>
-          <div className="mx-auto flex max-w-3xl flex-col gap-2 p-3" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
+        <PullToRefresh
+          onRefresh={async () => {
+            await refetch();
+          }}
+        >
+          <div
+            className="mx-auto flex max-w-3xl flex-col gap-2 p-3"
+            style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
+          >
             <SegmentedControl
               ariaLabel={t('shop.myOrders.title')}
               value={tab}
@@ -41,20 +54,31 @@ const ShopOrdersPage = () => {
             />
             {isLoading && <ListSkeleton rows={3} />}
             {!isLoading && error && (
-              <ListError title={t('shop.loadError')} description={error.message} retryLabel={t('challenge.list.retry')} onRetry={() => refetch()} />
+              <ListError
+                title={t('shop.loadError')}
+                description={error.message}
+                retryLabel={t('challenge.list.retry')}
+                onRetry={() => refetch()}
+              />
             )}
             {!isLoading && !error && list.length === 0 && (
               <Empty className="mt-8">
                 <EmptyHeader>
-                  <EmptyMedia variant="icon"><Receipt /></EmptyMedia>
-                  <EmptyTitle>{tab === 'open' ? t('shop.myOrders.emptyOpen') : t('shop.myOrders.emptyDone')}</EmptyTitle>
+                  <EmptyMedia variant="icon">
+                    <Receipt />
+                  </EmptyMedia>
+                  <EmptyTitle>
+                    {tab === 'open' ? t('shop.myOrders.emptyOpen') : t('shop.myOrders.emptyDone')}
+                  </EmptyTitle>
                   <EmptyDescription>{t('shop.myOrders.emptyDescription')}</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             )}
-            {!isLoading && !error && list.map((order) => (
-              <OrderRow key={order.id} order={order} onClick={() => navigate(`/shop/orders/${order.id}`)} />
-            ))}
+            {!isLoading &&
+              !error &&
+              list.map((order) => (
+                <OrderRow key={order.id} order={order} onClick={() => navigate(`/shop/orders/${order.id}`)} />
+              ))}
           </div>
         </PullToRefresh>
       </main>

@@ -7,7 +7,8 @@ import { SmilePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ReactionPickerDialog, ReactorsDialog } from './dialogs/ReactionDialogs';
 
-const chip = 'inline-flex h-10 items-center gap-1.5 rounded-full border bg-card px-3 text-sm font-semibold tabular-nums';
+const chip =
+  'inline-flex h-10 items-center gap-1.5 rounded-full border bg-card px-3 text-sm font-semibold tabular-nums';
 
 /** Emoji chips with counts (tap: who reacted) and a button to pick your reaction. */
 export const AnnouncementReactions = ({ id }: { id: string }) => {
@@ -18,7 +19,10 @@ export const AnnouncementReactions = ({ id }: { id: string }) => {
   const react = useReactToAnnouncement(id);
 
   const own = reactions.find((r) => r.user_id === user.id)?.emoji ?? null;
-  const counts = ANNOUNCEMENT_REACTIONS.map((emoji) => ({ emoji, count: reactions.filter((r) => r.emoji === emoji).length })).filter((x) => x.count > 0);
+  const counts = ANNOUNCEMENT_REACTIONS.map((emoji) => ({
+    emoji,
+    count: reactions.filter((r) => r.emoji === emoji).length,
+  })).filter((x) => x.count > 0);
 
   const showReactors = () => dialogs.open(ReactorsDialog, { id });
 
@@ -37,7 +41,10 @@ export const AnnouncementReactions = ({ id }: { id: string }) => {
             key={emoji}
             type="button"
             className={cn(chip, emoji === own && 'border-primary/50 bg-primary/10 text-primary')}
-            aria-label={t(emoji === own ? 'announcements.reactions.chipOwn' : 'announcements.reactions.chip', { name, count })}
+            aria-label={t(emoji === own ? 'announcements.reactions.chipOwn' : 'announcements.reactions.chip', {
+              name,
+              count,
+            })}
             onClick={showReactors}
           >
             <span aria-hidden>{emoji}</span>

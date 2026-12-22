@@ -1,6 +1,11 @@
 import { ListError, ListSectionHeader, ListSkeleton, sideBar } from '@/components/list/ListParts';
 import { PullToRefresh } from '@/components/PullToRefresh';
-import { useAllNotifications, useDismissNotification, useMarkAllNotificationsRead, useMarkNotificationsAsRead } from '@/tanstack/notifications';
+import {
+  useAllNotifications,
+  useDismissNotification,
+  useMarkAllNotificationsRead,
+  useMarkNotificationsAsRead,
+} from '@/tanstack/notifications';
 import { useGrants } from '../auth/GrantsContext';
 
 import { AppBar } from '@/components/ui/appbar';
@@ -16,7 +21,13 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 function hasStringUrl(value: Json): value is { url: string } {
-  return typeof value === 'object' && value !== null && !Array.isArray(value) && 'url' in value && typeof value.url === 'string';
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    'url' in value &&
+    typeof value.url === 'string'
+  );
 }
 
 const dayKey = (date: Date) =>
@@ -77,24 +88,25 @@ const NotificationScreen = () => {
 
   return (
     <div>
-      <AppBar
-        className='!border-b !shadow-sm'
-        title={t('notifications.screen.title')}
-        user={user}
-      />
+      <AppBar className="!border-b !shadow-sm" title={t('notifications.screen.title')} user={user} />
       {notifications.length > 0 && (
-        <div className='mx-auto flex max-w-5xl flex-wrap items-center gap-2 border-b px-4 py-2'>
-          <span className='text-muted-foreground flex-1 text-sm'>
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 border-b px-4 py-2">
+          <span className="text-muted-foreground flex-1 text-sm">
             {t('notifications.screen.unreadCount', { count: unread })}
           </span>
-          <Button variant='outline' size='lg' disabled={unread === 0 || readAll.isPending} onClick={() => readAll.mutate()}>
+          <Button
+            variant="outline"
+            size="lg"
+            disabled={unread === 0 || readAll.isPending}
+            onClick={() => readAll.mutate()}
+          >
             <CheckCheck />
             {t('notifications.screen.readAll')}
           </Button>
           <Button
-            variant='ghost'
-            size='lg'
-            className='text-destructive hover:text-destructive'
+            variant="ghost"
+            size="lg"
+            className="text-destructive hover:text-destructive"
             disabled={clearAll.isPending}
             onClick={confirmClearAll}
           >
@@ -103,9 +115,9 @@ const NotificationScreen = () => {
           </Button>
         </div>
       )}
-      <main className='flex-1 size-full pb-safe-bottom'>
+      <main className="flex-1 size-full pb-safe-bottom">
         <PullToRefresh onRefresh={() => refetch()}>
-          <div className='mx-auto flex w-full max-w-5xl flex-col gap-2 p-4'>
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 p-4">
             {isLoading && <ListSkeleton rows={6} />}
 
             {!isLoading && isError && (
@@ -128,53 +140,57 @@ const NotificationScreen = () => {
               </Empty>
             )}
 
-            {!isLoading && !isError && days.map(([key, list], index) => (
-              <section key={key} className="flex flex-col gap-2">
-                <ListSectionHeader
-                  title={dayLabel(key)}
-                  count={index === 0 && unread > 0 ? unread : undefined}
-                  className={index === 0 ? undefined : 'pt-4'}
-                />
-                {list.map((notification) => {
-                  const isUnread = !notification.dismissed_at;
-                  const hasLink = !!notification.data && hasStringUrl(notification.data);
-                  return (
-                    <Item
-                      key={notification.id}
-                      variant="outline"
-                      role="button"
-                      tabIndex={0}
-                      className={cn('cursor-pointer', sideBar(isUnread ? 'primary' : 'neutral'))}
-                      onClick={() => open(notification)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          open(notification);
-                        }
-                      }}
-                    >
-                      <ItemMedia variant="icon">
-                        <Bell className={cn(!isUnread && 'text-muted-foreground')} />
-                      </ItemMedia>
-                      <ItemContent>
-                        <ItemTitle className={cn(!isUnread && 'font-normal text-muted-foreground')}>
-                          {notification.title}
-                        </ItemTitle>
-                        {notification.body && <ItemDescription className="line-clamp-3">{notification.body}</ItemDescription>}
-                        <span className="text-xs text-muted-foreground">
-                          {timeFormat.format(new Date(notification.created_at))}
-                        </span>
-                      </ItemContent>
-                      {hasLink && (
-                        <ItemActions>
-                          <ChevronRight className='size-5 text-muted-foreground' />
-                        </ItemActions>
-                      )}
-                    </Item>
-                  );
-                })}
-              </section>
-            ))}
+            {!isLoading &&
+              !isError &&
+              days.map(([key, list], index) => (
+                <section key={key} className="flex flex-col gap-2">
+                  <ListSectionHeader
+                    title={dayLabel(key)}
+                    count={index === 0 && unread > 0 ? unread : undefined}
+                    className={index === 0 ? undefined : 'pt-4'}
+                  />
+                  {list.map((notification) => {
+                    const isUnread = !notification.dismissed_at;
+                    const hasLink = !!notification.data && hasStringUrl(notification.data);
+                    return (
+                      <Item
+                        key={notification.id}
+                        variant="outline"
+                        role="button"
+                        tabIndex={0}
+                        className={cn('cursor-pointer', sideBar(isUnread ? 'primary' : 'neutral'))}
+                        onClick={() => open(notification)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            open(notification);
+                          }
+                        }}
+                      >
+                        <ItemMedia variant="icon">
+                          <Bell className={cn(!isUnread && 'text-muted-foreground')} />
+                        </ItemMedia>
+                        <ItemContent>
+                          <ItemTitle className={cn(!isUnread && 'font-normal text-muted-foreground')}>
+                            {notification.title}
+                          </ItemTitle>
+                          {notification.body && (
+                            <ItemDescription className="line-clamp-3">{notification.body}</ItemDescription>
+                          )}
+                          <span className="text-xs text-muted-foreground">
+                            {timeFormat.format(new Date(notification.created_at))}
+                          </span>
+                        </ItemContent>
+                        {hasLink && (
+                          <ItemActions>
+                            <ChevronRight className="size-5 text-muted-foreground" />
+                          </ItemActions>
+                        )}
+                      </Item>
+                    );
+                  })}
+                </section>
+              ))}
           </div>
         </PullToRefresh>
       </main>

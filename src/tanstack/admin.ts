@@ -15,7 +15,8 @@ export const adminKeys = {
     list: () => [...adminKeys.all, 'payments', 'list'] as const,
   },
   simpleUsers: () => [...adminKeys.all, 'simpleUsers'] as const,
-  logs: (pageKey: string, filterKey: string, sortKey: string) => [...adminKeys.all, 'logs', pageKey, filterKey, sortKey] as const,
+  logs: (pageKey: string, filterKey: string, sortKey: string) =>
+    [...adminKeys.all, 'logs', pageKey, filterKey, sortKey] as const,
   analytics: (rpc: string, from: string, to: string) => [...adminKeys.all, 'analytics', rpc, from, to],
   unlinkedPlayers: () => [...adminKeys.all, 'unlinkedPlayers'],
   tableOptions: (table: string) => [...adminKeys.all, 'tableOptions', table],
@@ -36,20 +37,20 @@ export const useUnlinkedPlayers = () =>
     queryFn: () => AdminUsersRepository.fetchUnlinkedPlayers(),
   });
 
-export const useAdminAnalytics = (
-  rpc: RpcName | undefined,
-  params: Record<string, any>,
-  enabled: boolean = true
-) => useQuery({
-  queryKey: ['admin', 'analytics', rpc, params],
-  enabled: !!rpc && enabled,
-  queryFn: async () => {
-    if (!rpc) return [];
-    return AdminUsersRepository.runAnalytics(rpc, params);
-  }
-});
+export const useAdminAnalytics = (rpc: RpcName | undefined, params: Record<string, any>, enabled: boolean = true) =>
+  useQuery({
+    queryKey: ['admin', 'analytics', rpc, params],
+    enabled: !!rpc && enabled,
+    queryFn: async () => {
+      if (!rpc) return [];
+      return AdminUsersRepository.runAnalytics(rpc, params);
+    },
+  });
 
-export const useAnalyticsTableOptions = (table: Parameters<typeof AdminUsersRepository.fetchTableOptions>[0], labelField: string = 'name') =>
+export const useAnalyticsTableOptions = (
+  table: Parameters<typeof AdminUsersRepository.fetchTableOptions>[0],
+  labelField: string = 'name'
+) =>
   useQuery({
     queryKey: adminKeys.tableOptions(table),
     queryFn: () => AdminUsersRepository.fetchTableOptions(table, labelField),

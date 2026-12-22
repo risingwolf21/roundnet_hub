@@ -17,7 +17,12 @@ const ids: Record<string, string> = {};
 let groupId = '';
 
 const roleOf = async (userId: string) => {
-  const { data } = await admin.from('group_user_mapping').select('role').eq('group', groupId).eq('user', userId).maybeSingle();
+  const { data } = await admin
+    .from('group_user_mapping')
+    .select('role')
+    .eq('group', groupId)
+    .eq('user', userId)
+    .maybeSingle();
   return (data as { role?: string } | null)?.role ?? null;
 };
 
@@ -30,27 +35,34 @@ test.describe.configure({ mode: 'serial' });
 test.describe('Gruppenverwaltung', () => {
   test.beforeAll(async () => {
     admin = adminClient();
-    for (const [k, u] of Object.entries({ OWNER, NEWBIE, ASKER, DECLINED })) ids[k] = await ensureUser(admin, u.email, u.name);
+    for (const [k, u] of Object.entries({ OWNER, NEWBIE, ASKER, DECLINED }))
+      ids[k] = await ensureUser(admin, u.email, u.name);
     await grantUser(admin, ids.OWNER, { perms: ['groups.manage.admin'] });
   });
 
   test.afterEach(async ({ page }, testInfo) => logPageOnFailure(page, testInfo));
 
-  test('a group manager creates a group and becomes its admin', { annotation: flow('groups.create') }, async ({ page }) => {
-    await signIn(page, OWNER.email);
-    await page.goto('/groups/list');
-    await page.locator('button:has(svg.lucide-plus)').first().click();
-    await page.getByPlaceholder('Name').fill(NAME);
-    await page.getByPlaceholder('Beschreibung').fill('Gruppe aus dem E2E-Test');
-    await page.getByRole('button', { name: 'Gruppe erstellen' }).click();
+  test(
+    'a group manager creates a group and becomes its admin',
+    { annotation: flow('groups.create') },
+    async ({ page }) => {
+      await signIn(page, OWNER.email);
+      await page.goto('/groups/list');
+      await page.locator('button:has(svg.lucide-plus)').first().click();
+      await page.getByPlaceholder('Name').fill(NAME);
+      await page.getByPlaceholder('Beschreibung').fill('Gruppe aus dem E2E-Test');
+      await page.getByRole('button', { name: 'Gruppe erstellen' }).click();
 
-    await expect.poll(async () => {
-      const { data } = await admin.from('event_group').select('id').eq('name', NAME);
-      groupId = (data?.[0] as { id: string } | undefined)?.id ?? '';
-      return groupId;
-    }).not.toBe('');
-    await expect.poll(() => roleOf(ids.OWNER)).toBe('admin');
-  });
+      await expect
+        .poll(async () => {
+          const { data } = await admin.from('event_group').select('id').eq('name', NAME);
+          groupId = (data?.[0] as { id: string } | undefined)?.id ?? '';
+          return groupId;
+        })
+        .not.toBe('');
+      await expect.poll(() => roleOf(ids.OWNER)).toBe('admin');
+    }
+  );
 
   test('the admin renames the group', { annotation: flow('groups.edit') }, async ({ page }) => {
     await signIn(page, OWNER.email);
@@ -60,7 +72,9 @@ test.describe('Gruppenverwaltung', () => {
     await page.getByRole('button', { name: 'Gruppe speichern' }).click();
 
     await expect(page.getByText('Gruppe wurde erfolgreich bearbeitet.')).toBeVisible();
-    await expect.poll(async () => (await admin.from('event_group').select('name').eq('id', groupId).single()).data?.name).toBe(NAME_EDITED);
+    await expect
+      .poll(async () => (await admin.from('event_group').select('name').eq('id', groupId).single()).data?.name)
+      .toBe(NAME_EDITED);
   });
 
   test('the admin hides the group', { annotation: flow('groups.access') }, async ({ page }) => {
@@ -101,39 +115,50 @@ test.describe('Gruppenverwaltung', () => {
   test('the admin promotes a member to admin and back', { annotation: flow('groups.role') }, async ({ page }) => {
     await signIn(page, OWNER.email);
     await page.goto(`/groups/${groupId}`);
-    await memberRow(page, NEWBIE.name).getByRole('button', { name: `Aktionen für ${NEWBIE.name}` }).click();
+    await memberRow(page, NEWBIE.name)
+      .getByRole('button', { name: `Aktionen für ${NEWBIE.name}` })
+      .click();
     await page.getByRole('menuitem', { name: 'Zum Admin machen' }).click();
     await page.getByRole('button', { name: 'Bestätigen' }).click();
     await expect.poll(() => roleOf(ids.NEWBIE)).toBe('admin');
 
     // Admins can be demoted back to a regular member.
     await page.reload();
-    await memberRow(page, NEWBIE.name).getByRole('button', { name: `Aktionen für ${NEWBIE.name}` }).click();
+    await memberRow(page, NEWBIE.name)
+      .getByRole('button', { name: `Aktionen für ${NEWBIE.name}` })
+      .click();
     await page.getByRole('menuitem', { name: 'Admin-Rolle entfernen' }).click();
     await page.getByRole('button', { name: 'Bestätigen' }).click();
     await expect.poll(() => roleOf(ids.NEWBIE)).toBe('user');
   });
 
-  test('the admin accepts one join request and declines another', { annotation: flow('groups.accept', 'groups.decline') }, async ({ page }) => {
-    await admin.from('group_user_mapping').insert([
-      { user: ids.ASKER, group: groupId, role: 'joinRequested' },
-      { user: ids.DECLINED, group: groupId, role: 'joinRequested' },
-    ]).throwOnError();
-    await signIn(page, OWNER.email);
-    await page.goto(`/groups/${groupId}/members`);
-    // Join requests are listed under their own filter.
-    await page.getByRole('radio', { name: /^Anfragen/ }).click();
+  test(
+    'the admin accepts one join request and declines another',
+    { annotation: flow('groups.accept', 'groups.decline') },
+    async ({ page }) => {
+      await admin
+        .from('group_user_mapping')
+        .insert([
+          { user: ids.ASKER, group: groupId, role: 'joinRequested' },
+          { user: ids.DECLINED, group: groupId, role: 'joinRequested' },
+        ])
+        .throwOnError();
+      await signIn(page, OWNER.email);
+      await page.goto(`/groups/${groupId}/members`);
+      // Join requests are listed under their own filter.
+      await page.getByRole('radio', { name: /^Anfragen/ }).click();
 
-    await memberRow(page, ASKER.name).getByRole('button', { name: 'Bearbeiten' }).click();
-    await page.getByRole('menuitem', { name: 'Akzeptieren' }).click();
-    await page.getByRole('button', { name: 'Akzeptieren' }).click();
-    await expect.poll(() => roleOf(ids.ASKER)).toBe('user');
+      await memberRow(page, ASKER.name).getByRole('button', { name: 'Bearbeiten' }).click();
+      await page.getByRole('menuitem', { name: 'Akzeptieren' }).click();
+      await page.getByRole('button', { name: 'Akzeptieren' }).click();
+      await expect.poll(() => roleOf(ids.ASKER)).toBe('user');
 
-    await memberRow(page, DECLINED.name).getByRole('button', { name: 'Bearbeiten' }).click();
-    await page.getByRole('menuitem', { name: 'Ablehnen' }).click();
-    await page.getByRole('button', { name: 'Ablehnen' }).click();
-    await expect.poll(() => roleOf(ids.DECLINED)).toBeNull();
-  });
+      await memberRow(page, DECLINED.name).getByRole('button', { name: 'Bearbeiten' }).click();
+      await page.getByRole('menuitem', { name: 'Ablehnen' }).click();
+      await page.getByRole('button', { name: 'Ablehnen' }).click();
+      await expect.poll(() => roleOf(ids.DECLINED)).toBeNull();
+    }
+  );
 
   test('the admin removes a member', { annotation: flow('groups.remove') }, async ({ page }) => {
     await signIn(page, OWNER.email);

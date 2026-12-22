@@ -28,18 +28,35 @@ const StockRow = ({ item, onClick }: { item: ShopItem; onClick: () => void }) =>
   const stock = totalStock(item);
   const empty = item.variants.filter((v) => v.stock === 0).length;
   return (
-    <Item variant="outline" className={cn('cursor-pointer', sideBar(item.archived_at ? 'neutral' : stock === 0 ? 'error' : empty > 0 ? 'warning' : 'neutral'))} onClick={onClick}>
+    <Item
+      variant="outline"
+      className={cn(
+        'cursor-pointer',
+        sideBar(item.archived_at ? 'neutral' : stock === 0 ? 'error' : empty > 0 ? 'warning' : 'neutral')
+      )}
+      onClick={onClick}
+    >
       <ItemMedia>
         <ItemPhoto item={item} className="size-12 rounded-md" />
       </ItemMedia>
       <ItemContent>
-        <ItemTitle className="w-full"><span className="truncate">{item.name}</span></ItemTitle>
-        <ItemDescription>{itemPrice(item)} · {t('shop.manage.inStock', { count: stock })}</ItemDescription>
+        <ItemTitle className="w-full">
+          <span className="truncate">{item.name}</span>
+        </ItemTitle>
+        <ItemDescription>
+          {itemPrice(item)} · {t('shop.manage.inStock', { count: stock })}
+        </ItemDescription>
       </ItemContent>
       {!item.archived_at && empty > 0 && item.variants.length > 1 && stock > 0 && (
-        <ItemActions><Badge variant="warning">{t('shop.manage.emptyVariants', { count: empty })}</Badge></ItemActions>
+        <ItemActions>
+          <Badge variant="warning">{t('shop.manage.emptyVariants', { count: empty })}</Badge>
+        </ItemActions>
       )}
-      {!item.archived_at && stock === 0 && <ItemActions><Badge variant="error">{t('shop.soldOut')}</Badge></ItemActions>}
+      {!item.archived_at && stock === 0 && (
+        <ItemActions>
+          <Badge variant="error">{t('shop.soldOut')}</Badge>
+        </ItemActions>
+      )}
     </Item>
   );
 };
@@ -79,10 +96,18 @@ const ShopManagePage = () => {
   if (!isLoading && !error && managed.length === 0) {
     return (
       <div>
-        <AppBar className="!border-b !shadow-sm" title={t('shop.manage.title')} primaryAction="back" navigateBackPath="/shop" user={user} />
+        <AppBar
+          className="!border-b !shadow-sm"
+          title={t('shop.manage.title')}
+          primaryAction="back"
+          navigateBackPath="/shop"
+          user={user}
+        />
         <Empty className="mt-12">
           <EmptyHeader>
-            <EmptyMedia variant="icon"><Lock /></EmptyMedia>
+            <EmptyMedia variant="icon">
+              <Lock />
+            </EmptyMedia>
             <EmptyTitle>{t('shop.manage.noRights')}</EmptyTitle>
             <EmptyDescription>{t('shop.manage.noRightsDescription')}</EmptyDescription>
           </EmptyHeader>
@@ -108,15 +133,33 @@ const ShopManagePage = () => {
         }
       />
       <main className="flex-1 size-full pb-safe-bottom">
-        <PullToRefresh onRefresh={async () => { await Promise.all([groups.refetch(), items.refetch(), orders.refetch(), rounds.refetch()]); }}>
-          <div className="mx-auto flex max-w-3xl flex-col gap-2 p-3" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
+        <PullToRefresh
+          onRefresh={async () => {
+            await Promise.all([groups.refetch(), items.refetch(), orders.refetch(), rounds.refetch()]);
+          }}
+        >
+          <div
+            className="mx-auto flex max-w-3xl flex-col gap-2 p-3"
+            style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
+          >
             {!isLoading && !error && (
               <section className="mb-2 flex flex-col gap-2">
-                <ListSectionHeader icon={<ClipboardList />} title={t('shop.round.sectionTitle')} count={activeRounds.length} />
+                <ListSectionHeader
+                  icon={<ClipboardList />}
+                  title={t('shop.round.sectionTitle')}
+                  count={activeRounds.length}
+                />
                 {activeRounds.map((round) => (
-                  <Item key={round.id} variant="outline" className="cursor-pointer" onClick={() => navigate(`/shop/manage/rounds/${round.id}`)}>
+                  <Item
+                    key={round.id}
+                    variant="outline"
+                    className="cursor-pointer"
+                    onClick={() => navigate(`/shop/manage/rounds/${round.id}`)}
+                  >
                     <ItemContent>
-                      <ItemTitle className="w-full"><span className="truncate">{round.name}</span></ItemTitle>
+                      <ItemTitle className="w-full">
+                        <span className="truncate">{round.name}</span>
+                      </ItemTitle>
                       <ItemDescription>{t('shop.round.deadline', { date: deadline(round.closes_at) })}</ItemDescription>
                     </ItemContent>
                     <ItemActions>
@@ -152,28 +195,45 @@ const ShopManagePage = () => {
 
             {isLoading && <ListSkeleton rows={4} />}
             {!isLoading && error && (
-              <ListError title={t('shop.loadError')} description={error.message} retryLabel={t('challenge.list.retry')} onRetry={() => orders.refetch()} />
+              <ListError
+                title={t('shop.loadError')}
+                description={error.message}
+                retryLabel={t('challenge.list.retry')}
+                onRetry={() => orders.refetch()}
+              />
             )}
 
-            {!isLoading && !error && tab !== 'items' && (
-              orderList.length === 0 ? (
+            {!isLoading &&
+              !error &&
+              tab !== 'items' &&
+              (orderList.length === 0 ? (
                 <Empty className="mt-8">
                   <EmptyHeader>
-                    <EmptyMedia variant="icon"><Receipt /></EmptyMedia>
+                    <EmptyMedia variant="icon">
+                      <Receipt />
+                    </EmptyMedia>
                     <EmptyTitle>{t(`shop.manage.empty.${tab}`)}</EmptyTitle>
                   </EmptyHeader>
                 </Empty>
               ) : (
-                orderList.map((order) => <OrderRow key={order.id} order={order} showBuyer onClick={() => navigate(`/shop/orders/${order.id}`)} />)
-              )
-            )}
+                orderList.map((order) => (
+                  <OrderRow
+                    key={order.id}
+                    order={order}
+                    showBuyer
+                    onClick={() => navigate(`/shop/orders/${order.id}`)}
+                  />
+                ))
+              ))}
 
             {!isLoading && !error && tab === 'items' && (
               <>
                 {current.length === 0 && (
                   <Empty className="mt-8">
                     <EmptyHeader>
-                      <EmptyMedia variant="icon"><Package /></EmptyMedia>
+                      <EmptyMedia variant="icon">
+                        <Package />
+                      </EmptyMedia>
                       <EmptyTitle>{t('shop.manage.noItems')}</EmptyTitle>
                       <EmptyDescription>{t('shop.manage.noItemsDescription')}</EmptyDescription>
                     </EmptyHeader>
@@ -183,11 +243,15 @@ const ShopManagePage = () => {
                     </Button>
                   </Empty>
                 )}
-                {current.map((item) => <StockRow key={item.id} item={item} onClick={() => openItem(item)} />)}
+                {current.map((item) => (
+                  <StockRow key={item.id} item={item} onClick={() => openItem(item)} />
+                ))}
                 {archived.length > 0 && (
                   <section className="mt-2 flex flex-col gap-2">
                     <ListSectionHeader icon={<Archive />} title={t('shop.manage.archived')} count={archived.length} />
-                    {archived.map((item) => <StockRow key={item.id} item={item} onClick={() => openItem(item)} />)}
+                    {archived.map((item) => (
+                      <StockRow key={item.id} item={item} onClick={() => openItem(item)} />
+                    ))}
                   </section>
                 )}
               </>

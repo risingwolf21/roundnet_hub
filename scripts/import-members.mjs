@@ -31,7 +31,10 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 // ---- args ----
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
-const val = (f, d) => { const i = args.indexOf(f); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
+const val = (f, d) => {
+  const i = args.indexOf(f);
+  return i >= 0 && args[i + 1] ? args[i + 1] : d;
+};
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -46,35 +49,56 @@ const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: 
 function parseCsv(text) {
   text = text.replace(/^﻿/, '');
   const firstLine = text.slice(0, text.indexOf('\n') >= 0 ? text.indexOf('\n') : text.length);
-  const delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+  const delim = firstLine.split(';').length > firstLine.split(',').length ? ';' : ',';
   const rows = [];
-  let field = '', row = [], inQuotes = false;
+  let field = '',
+    row = [],
+    inQuotes = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (inQuotes) {
-      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
-      else field += c;
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else inQuotes = false;
+      } else field += c;
     } else if (c === '"') inQuotes = true;
-    else if (c === delim) { row.push(field); field = ''; }
-    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
-    else if (c === '\r') { /* ignore */ }
-    else field += c;
+    else if (c === delim) {
+      row.push(field);
+      field = '';
+    } else if (c === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else if (c === '\r') {
+      /* ignore */
+    } else field += c;
   }
-  if (field.length || row.length) { row.push(field); rows.push(row); }
+  if (field.length || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
   return rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const pick = (headers, ...cands) => {
   const n = headers.map(norm);
-  for (const c of cands) { const i = n.indexOf(c); if (i >= 0) return i; }
+  for (const c of cands) {
+    const i = n.indexOf(c);
+    if (i >= 0) return i;
+  }
   return -1;
 };
 
 const tempPassword = () =>
   // readable-ish, no ambiguous chars, 14 chars
-  randomBytes(14).toString('base64').replace(/[^a-zA-Z0-9]/g, '').slice(0, 10) +
-  Math.floor(100 + Math.random() * 900); // ensure digits + length ≥ 6
+  randomBytes(14)
+    .toString('base64')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .slice(0, 10) + Math.floor(100 + Math.random() * 900); // ensure digits + length ≥ 6
 
 const csvEscape = (v) => {
   const s = String(v ?? '');
@@ -103,7 +127,10 @@ async function existingUsersByEmail() {
 }
 
 async function run() {
-  if (has('--list-groups')) { await listGroups(); return; }
+  if (has('--list-groups')) {
+    await listGroups();
+    return;
+  }
 
   const csvPath = val('--csv');
   const groupId = val('--group');
@@ -111,8 +138,14 @@ async function run() {
   const rgLink = !has('--no-rg-link');
   const resetExisting = has('--reset-existing');
   const outPath = val('--out', 'import-result.csv');
-  if (!csvPath) { console.error('Fehlt: --csv <pfad>'); process.exit(1); }
-  if (!groupId) { console.error('Fehlt: --group <uuid>  (ermittele ihn mit --list-groups)'); process.exit(1); }
+  if (!csvPath) {
+    console.error('Fehlt: --csv <pfad>');
+    process.exit(1);
+  }
+  if (!groupId) {
+    console.error('Fehlt: --group <uuid>  (ermittele ihn mit --list-groups)');
+    process.exit(1);
+  }
 
   const rows = parseCsv(readFileSync(csvPath, 'utf8'));
   const headers = rows.shift() ?? [];
@@ -120,16 +153,26 @@ async function run() {
   const iVor = pick(headers, 'vorname', 'voname'); // tolerate the typo in the sample header
   const iNach = pick(headers, 'nachname', 'nachnae');
   const iRg = pick(headers, 'rgid');
-  if (iEmail < 0) { console.error('Keine Email-Spalte gefunden. Header:', headers.join(' | ')); process.exit(1); }
+  if (iEmail < 0) {
+    console.error('Keine Email-Spalte gefunden. Header:', headers.join(' | '));
+    process.exit(1);
+  }
 
   const existing = await existingUsersByEmail();
 
   // Write the result CSV incrementally so an interrupted run keeps what it already did.
   const cols = ['email', 'name', 'status', 'tempPassword', 'userId', 'group', 'rgLinked', 'detail'];
   if (!dryRun) writeFileSync(outPath, cols.join(',') + '\n', 'utf8');
-  const record = (r) => { if (!dryRun) appendFileSync(outPath, cols.map((c) => csvEscape(r[c])).join(',') + '\n', 'utf8'); };
+  const record = (r) => {
+    if (!dryRun) appendFileSync(outPath, cols.map((c) => csvEscape(r[c])).join(',') + '\n', 'utf8');
+  };
 
-  let created = 0, reset = 0, exists = 0, errors = 0, grouped = 0, linked = 0;
+  let created = 0,
+    reset = 0,
+    exists = 0,
+    errors = 0,
+    grouped = 0,
+    linked = 0;
 
   for (const r of rows) {
     const email = (r[iEmail] ?? '').trim().toLowerCase();
@@ -137,7 +180,12 @@ async function run() {
     const nachname = (iNach >= 0 ? r[iNach] : '').trim();
     const rgid = (iRg >= 0 ? r[iRg] : '').trim();
     if (!email || !/\S+@\S+\.\S+/.test(email)) {
-      const row = { email: email || '(leer)', name: `${vorname} ${nachname}`.trim(), status: 'error', detail: 'ungültige Email' };
+      const row = {
+        email: email || '(leer)',
+        name: `${vorname} ${nachname}`.trim(),
+        status: 'error',
+        detail: 'ungültige Email',
+      };
       record(row);
       errors++;
       continue;
@@ -146,7 +194,8 @@ async function run() {
     const name = `${vorname} ${nachname}`.trim() || email;
     const displayName = vorname || name;
     let userId = existing.get(email);
-    let status, tempPw = '';
+    let status,
+      tempPw = '';
 
     try {
       if (userId) {
@@ -202,10 +251,21 @@ async function run() {
           .eq('rg_id', rgid)
           .is('linked_user_id', null)
           .select('player');
-        if (!error && data && data.length) { rgLinked = true; linked++; }
+        if (!error && data && data.length) {
+          rgLinked = true;
+          linked++;
+        }
       }
 
-      record({ email, name, status, tempPassword: tempPw, userId, group: groupAdded ? 'ok' : '', rgLinked: rgLinked ? 'ok' : (rgid ? 'kein Treffer' : '') });
+      record({
+        email,
+        name,
+        status,
+        tempPassword: tempPw,
+        userId,
+        group: groupAdded ? 'ok' : '',
+        rgLinked: rgLinked ? 'ok' : rgid ? 'kein Treffer' : '',
+      });
     } catch (e) {
       errors++;
       record({ email, name, status: 'error', detail: e?.message ?? String(e) });
@@ -218,4 +278,7 @@ async function run() {
   console.log(`  Ergebnis-CSV: ${outPath}  (enthält temporäre Passwörter – sicher behandeln & danach löschen)`);
 }
 
-run().catch((e) => { console.error(e); process.exit(1); });
+run().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

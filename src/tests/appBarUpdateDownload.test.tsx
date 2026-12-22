@@ -18,7 +18,9 @@ const renderAppBar = (download: UpdateDownload) =>
 
 // The sidebar asks whether it runs on a phone; jsdom has no matchMedia.
 beforeAll(() => {
-  window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+  window.matchMedia = vi
+    .fn()
+    .mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
 });
 
 describe('AppBar while a new app version downloads', () => {

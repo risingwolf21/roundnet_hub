@@ -12,16 +12,7 @@ import {
 } from '@/tanstack/tournamentCosts';
 import i18n from 'i18next';
 import groupBy from 'lodash.groupby';
-import {
-  BedDouble,
-  Bus,
-  HelpCircle,
-  Plus,
-  Receipt,
-  Ticket,
-  UtensilsCrossed,
-  Wrench,
-} from 'lucide-react';
+import { BedDouble, Bus, HelpCircle, Plus, Receipt, Ticket, UtensilsCrossed, Wrench } from 'lucide-react';
 import { lazy, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FIXED_CATEGORIES } from './dialogs/AddEditCostDialog';
@@ -37,8 +28,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   other: <HelpCircle className="size-4" />,
 };
 
-const getCategoryIcon = (category: string) =>
-  CATEGORY_ICONS[category] ?? <HelpCircle className="size-4" />;
+const getCategoryIcon = (category: string) => CATEGORY_ICONS[category] ?? <HelpCircle className="size-4" />;
 
 const formatAmount = (amount: number) =>
   amount.toLocaleString(i18n.resolvedLanguage === 'en' ? 'en-GB' : 'de-DE', { style: 'currency', currency: 'EUR' });
@@ -54,22 +44,13 @@ const TournamentCostsPage = () => {
   const deleteCost = useDeleteCostMutation(user!.id);
 
   const grouped = useMemo(
-    () =>
-      Object.entries(groupBy(costs, (c) => c.tournament)).sort(([a], [b]) =>
-        a.localeCompare(b)
-      ),
+    () => Object.entries(groupBy(costs, (c) => c.tournament)).sort(([a], [b]) => a.localeCompare(b)),
     [costs]
   );
 
-  const grandTotal = useMemo(
-    () => costs.reduce((sum, c) => sum + c.amount, 0),
-    [costs]
-  );
+  const grandTotal = useMemo(() => costs.reduce((sum, c) => sum + c.amount, 0), [costs]);
 
-  const existingTournaments = useMemo(
-    () => [...new Set(costs.map((c) => c.tournament))].sort(),
-    [costs]
-  );
+  const existingTournaments = useMemo(() => [...new Set(costs.map((c) => c.tournament))].sort(), [costs]);
 
   const openAdd = () => {
     dialogs.open(AddEditCostDialog, {
@@ -122,9 +103,7 @@ const TournamentCostsPage = () => {
                     <span className="text-sm font-semibold">{formatAmount(subtotal)}</span>
                   </div>
                   {entries.map((entry) => {
-                    const catKey = FIXED_CATEGORIES.includes(entry.category as never)
-                      ? entry.category
-                      : 'other';
+                    const catKey = FIXED_CATEGORIES.includes(entry.category as never) ? entry.category : 'other';
                     const catLabel = FIXED_CATEGORIES.includes(entry.category as never)
                       ? t(`costs.categories.${entry.category}`)
                       : entry.category;
@@ -138,8 +117,7 @@ const TournamentCostsPage = () => {
                           dialogs.open(AddEditCostDialog, {
                             entry,
                             existingTournaments,
-                            onSave: (data) =>
-                              updateCost.mutate({ id: entry.id, patch: data }),
+                            onSave: (data) => updateCost.mutate({ id: entry.id, patch: data }),
                             onDelete: () => deleteCost.mutate(entry.id),
                           })
                         }
@@ -151,13 +129,9 @@ const TournamentCostsPage = () => {
                         </ItemMedia>
                         <ItemContent>
                           <ItemTitle>{catLabel}</ItemTitle>
-                          {entry.description && (
-                            <ItemDescription>{entry.description}</ItemDescription>
-                          )}
+                          {entry.description && <ItemDescription>{entry.description}</ItemDescription>}
                         </ItemContent>
-                        <span className="text-sm font-medium ml-auto pr-1 shrink-0">
-                          {formatAmount(entry.amount)}
-                        </span>
+                        <span className="text-sm font-medium ml-auto pr-1 shrink-0">{formatAmount(entry.amount)}</span>
                       </Item>
                     );
                   })}

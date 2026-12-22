@@ -8,14 +8,7 @@ import { TournamentCostInsert, TournamentCostRow } from '@/repository/Tournament
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export const FIXED_CATEGORIES = [
-  'transportation',
-  'fee',
-  'food',
-  'accommodation',
-  'equipment',
-  'other',
-] as const;
+export const FIXED_CATEGORIES = ['transportation', 'fee', 'food', 'accommodation', 'equipment', 'other'] as const;
 
 export type AddEditCostPayload = {
   entry?: TournamentCostRow;
@@ -44,9 +37,7 @@ const AddEditCostDialog = ({ open, onClose, payload }: DialogProps<AddEditCostPa
   const [description, setDescription] = useState(entry?.description ?? '');
   const [amount, setAmount] = useState(entry ? String(entry.amount) : '');
 
-  const resolvedCategory = category === 'other' && customCategory.trim()
-    ? customCategory.trim()
-    : category;
+  const resolvedCategory = category === 'other' && customCategory.trim() ? customCategory.trim() : category;
 
   const canSave =
     tournament.trim() !== '' &&
@@ -103,11 +94,7 @@ const AddEditCostDialog = ({ open, onClose, payload }: DialogProps<AddEditCostPa
 
           <Field>
             <FieldLabel>{t('costs.date')}</FieldLabel>
-            <Input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
 
           <Field>

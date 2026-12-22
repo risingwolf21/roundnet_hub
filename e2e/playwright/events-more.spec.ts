@@ -18,12 +18,18 @@ let admin: SupabaseClient;
 let userId = '';
 
 const occurrences = async (title: string) => {
-  const { data } = await admin.from('events').select('id, startingDateTime, isCancelled')
-    .eq('group', GROUP).eq('title', title).order('startingDateTime');
+  const { data } = await admin
+    .from('events')
+    .select('id, startingDateTime, isCancelled')
+    .eq('group', GROUP)
+    .eq('title', title)
+    .order('startingDateTime');
   return (data ?? []) as { id: string; startingDateTime: string; isCancelled: boolean }[];
 };
 const gapsInDays = (rows: { startingDateTime: string }[]) =>
-  rows.slice(1).map((r, i) => Math.round((+new Date(r.startingDateTime) - +new Date(rows[i].startingDateTime)) / 864e5));
+  rows
+    .slice(1)
+    .map((r, i) => Math.round((+new Date(r.startingDateTime) - +new Date(rows[i].startingDateTime)) / 864e5));
 
 async function openCreate(page: Page) {
   await page.goto('/training/list');
@@ -88,76 +94,121 @@ test.describe('Events – Prüfungen & Serien', () => {
     expect(data ?? []).toEqual([]);
   });
 
-  test('start time is picked in 5-minute steps and the end time follows', { annotation: flow('events.time') }, async ({ page }) => {
-    const title = `E2E Uhrzeit ${stamp}`;
-    await signIn(page, EMAIL);
-    await openCreate(page);
-    await page.locator('#event-title').fill(title);
-    await page.locator('#event-description').fill('Uhrzeit aus dem E2E-Test');
-    await page.getByText('Keine Gruppe gewählt').click();
-    await page.getByText(GROUP_NAME, { exact: true }).click();
+  test(
+    'start time is picked in 5-minute steps and the end time follows',
+    { annotation: flow('events.time') },
+    async ({ page }) => {
+      const title = `E2E Uhrzeit ${stamp}`;
+      await signIn(page, EMAIL);
+      await openCreate(page);
+      await page.locator('#event-title').fill(title);
+      await page.locator('#event-description').fill('Uhrzeit aus dem E2E-Test');
+      await page.getByText('Keine Gruppe gewählt').click();
+      await page.getByText(GROUP_NAME, { exact: true }).click();
 
-    const start = page.locator('[data-slot="time-picker"]').filter({ has: page.locator('#event-starttime') });
-    const minutes = start.getByLabel('Minuten');
-    await expect(minutes.locator('option')).toHaveText(['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']);
-    await page.locator('#event-starttime').selectOption('19');
-    await minutes.selectOption('45');
-    await page.getByRole('button', { name: 'Event erstellen' }).click();
-    await expect(page.getByText('Event wurde erstellt')).toBeVisible();
+      const start = page.locator('[data-slot="time-picker"]').filter({ has: page.locator('#event-starttime') });
+      const minutes = start.getByLabel('Minuten');
+      await expect(minutes.locator('option')).toHaveText([
+        '00',
+        '05',
+        '10',
+        '15',
+        '20',
+        '25',
+        '30',
+        '35',
+        '40',
+        '45',
+        '50',
+        '55',
+      ]);
+      await page.locator('#event-starttime').selectOption('19');
+      await minutes.selectOption('45');
+      await page.getByRole('button', { name: 'Event erstellen' }).click();
+      await expect(page.getByText('Event wurde erstellt')).toBeVisible();
 
-    await expect.poll(async () => (await occurrences(title)).length).toBe(1);
-    const { data } = await admin.from('events').select('startingDateTime, endDateTime').eq('group', GROUP).eq('title', title).single();
-    const startAt = new Date(data!.startingDateTime);
-    expect([startAt.getHours(), startAt.getMinutes()]).toEqual([19, 45]);
-    expect(+new Date(data!.endDateTime)).toBeGreaterThan(+startAt);
-  });
-
-  test('a fortnightly series has occurrences 14 days apart', { annotation: flow('events.create.recurring') }, async ({ page }) => {
-    await signIn(page, EMAIL);
-    await createSeries(page, BI, 'Alle 2 Wochen');
-    await expect.poll(async () => (await occurrences(BI)).length).toBeGreaterThanOrEqual(3);
-    expect(new Set(gapsInDays(await occurrences(BI)))).toEqual(new Set([14]));
-  });
-
-  test('a monthly series has one occurrence per month', { annotation: flow('events.create.recurring') }, async ({ page }) => {
-    await signIn(page, EMAIL);
-    await createSeries(page, MONTHLY, 'Monatlich');
-    // The expander looks 60 days ahead, so a monthly series created today has 1–2 occurrences:
-    // check the stored rule and that occurrences fall on the series' day of month.
-    await expect.poll(async () => (await occurrences(MONTHLY)).length).toBeGreaterThanOrEqual(1);
-    const { data: series } = await admin.from('event_series').select('rrule, dtstart').eq('group', GROUP).eq('title', MONTHLY).single();
-    const { rrule, dtstart } = series as { rrule: string; dtstart: string };
-    expect(rrule).toContain('FREQ=MONTHLY');
-    for (const o of await occurrences(MONTHLY)) {
-      expect(new Date(o.startingDateTime).getDate()).toBe(new Date(dtstart).getDate());
+      await expect.poll(async () => (await occurrences(title)).length).toBe(1);
+      const { data } = await admin
+        .from('events')
+        .select('startingDateTime, endDateTime')
+        .eq('group', GROUP)
+        .eq('title', title)
+        .single();
+      const startAt = new Date(data!.startingDateTime);
+      expect([startAt.getHours(), startAt.getMinutes()]).toEqual([19, 45]);
+      expect(+new Date(data!.endDateTime)).toBeGreaterThan(+startAt);
     }
-    for (const gap of gapsInDays(await occurrences(MONTHLY))) expect(gap).toBeGreaterThanOrEqual(28);
-  });
+  );
 
-  test('deleting "this and all following" ends the series from that occurrence', { annotation: flow('events.delete.series') }, async ({ page }) => {
-    await signIn(page, EMAIL);
-    await createSeries(page, WEEKLY, 'Wöchentlich');
-    await expect.poll(async () => (await occurrences(WEEKLY)).length).toBeGreaterThanOrEqual(4);
-    const before = await occurrences(WEEKLY);
+  test(
+    'a fortnightly series has occurrences 14 days apart',
+    { annotation: flow('events.create.recurring') },
+    async ({ page }) => {
+      await signIn(page, EMAIL);
+      await createSeries(page, BI, 'Alle 2 Wochen');
+      await expect.poll(async () => (await occurrences(BI)).length).toBeGreaterThanOrEqual(3);
+      expect(new Set(gapsInDays(await occurrences(BI)))).toEqual(new Set([14]));
+    }
+  );
 
-    await page.goto(`/training/event/${before[1].id}`);
-    await page.locator('button:has(svg.lucide-ellipsis-vertical)').click();
-    await page.getByRole('menuitem', { name: 'Löschen' }).click();
-    await page.getByText('Dieses und alle folgenden Events löschen').click();
-    await expect(page).toHaveURL(/\/training\/list/);
+  test(
+    'a monthly series has one occurrence per month',
+    { annotation: flow('events.create.recurring') },
+    async ({ page }) => {
+      await signIn(page, EMAIL);
+      await createSeries(page, MONTHLY, 'Monatlich');
+      // The expander looks 60 days ahead, so a monthly series created today has 1–2 occurrences:
+      // check the stored rule and that occurrences fall on the series' day of month.
+      await expect.poll(async () => (await occurrences(MONTHLY)).length).toBeGreaterThanOrEqual(1);
+      const { data: series } = await admin
+        .from('event_series')
+        .select('rrule, dtstart')
+        .eq('group', GROUP)
+        .eq('title', MONTHLY)
+        .single();
+      const { rrule, dtstart } = series as { rrule: string; dtstart: string };
+      expect(rrule).toContain('FREQ=MONTHLY');
+      for (const o of await occurrences(MONTHLY)) {
+        expect(new Date(o.startingDateTime).getDate()).toBe(new Date(dtstart).getDate());
+      }
+      for (const gap of gapsInDays(await occurrences(MONTHLY))) expect(gap).toBeGreaterThanOrEqual(28);
+    }
+  );
 
-    // Only the first occurrence is left as a real (not cancelled) training.
-    await expect.poll(async () => (await occurrences(WEEKLY)).filter((o) => !o.isCancelled).map((o) => o.id))
-      .toEqual([before[0].id]);
-  });
+  test(
+    'deleting "this and all following" ends the series from that occurrence',
+    { annotation: flow('events.delete.series') },
+    async ({ page }) => {
+      await signIn(page, EMAIL);
+      await createSeries(page, WEEKLY, 'Wöchentlich');
+      await expect.poll(async () => (await occurrences(WEEKLY)).length).toBeGreaterThanOrEqual(4);
+      const before = await occurrences(WEEKLY);
+
+      await page.goto(`/training/event/${before[1].id}`);
+      await page.locator('button:has(svg.lucide-ellipsis-vertical)').click();
+      await page.getByRole('menuitem', { name: 'Löschen' }).click();
+      await page.getByText('Dieses und alle folgenden Events löschen').click();
+      await expect(page).toHaveURL(/\/training\/list/);
+
+      // Only the first occurrence is left as a real (not cancelled) training.
+      await expect
+        .poll(async () => (await occurrences(WEEKLY)).filter((o) => !o.isCancelled).map((o) => o.id))
+        .toEqual([before[0].id]);
+    }
+  );
 
   test('an event gets a location picked on the map', { annotation: flow('events.place') }, async ({ page }) => {
     // External parts stubbed: OSM map tiles (empty) and Nominatim reverse geocoding (fixed answer).
     await page.route('**/*.tile.openstreetmap.org/**', (route) => route.fulfill({ status: 204, body: '' }));
-    await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({ name: 'E2E Sporthalle', address: { road: 'Teststraße', house_number: '1', postcode: '76131', city: 'Karlsruhe' } }),
-    }));
+    await page.route('https://nominatim.openstreetmap.org/**', (route) =>
+      route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          name: 'E2E Sporthalle',
+          address: { road: 'Teststraße', house_number: '1', postcode: '76131', city: 'Karlsruhe' },
+        }),
+      })
+    );
     const title = `E2E Mit Ort ${stamp}`;
     await signIn(page, EMAIL);
     await openCreate(page);
@@ -167,7 +218,10 @@ test.describe('Events – Prüfungen & Serien', () => {
     await page.getByText(GROUP_NAME, { exact: true }).click();
 
     await page.getByRole('dialog').locator('button:has(svg.lucide-map)').click();
-    await page.locator('.leaflet-container').last().click({ position: { x: 200, y: 200 } });
+    await page
+      .locator('.leaflet-container')
+      .last()
+      .click({ position: { x: 200, y: 200 } });
     const mapDialog = page.getByRole('dialog').last();
     await expect(mapDialog.getByPlaceholder('Name')).toHaveValue('E2E Sporthalle');
     await expect(mapDialog.getByPlaceholder('Beschreibung')).toHaveValue('Teststraße 1, 76131 Karlsruhe');
@@ -177,11 +231,13 @@ test.describe('Events – Prüfungen & Serien', () => {
     await page.getByRole('button', { name: 'Event erstellen' }).click();
 
     await expect(page.getByText('Event wurde erstellt')).toBeVisible();
-    await expect.poll(async () => {
-      const { data } = await admin.from('events').select('place').eq('group', GROUP).eq('title', title).maybeSingle();
-      const place = (data as { place: string | null } | null)?.place;
-      return place ? JSON.parse(place).name : null;
-    }).toBe('E2E Sporthalle');
+    await expect
+      .poll(async () => {
+        const { data } = await admin.from('events').select('place').eq('group', GROUP).eq('title', title).maybeSingle();
+        const place = (data as { place: string | null } | null)?.place;
+        return place ? JSON.parse(place).name : null;
+      })
+      .toBe('E2E Sporthalle');
   });
 
   test.afterAll(async () => {

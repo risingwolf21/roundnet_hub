@@ -43,7 +43,11 @@ export const DrinkRepository = {
     return result.data ?? [];
   },
 
-  async fetchUserHistoryPage(userId: string, count: number, pageParam: number): Promise<{ data: HistoryWithPayment[]; nextPage: number | undefined }> {
+  async fetchUserHistoryPage(
+    userId: string,
+    count: number,
+    pageParam: number
+  ): Promise<{ data: HistoryWithPayment[]; nextPage: number | undefined }> {
     const { data } = await supabase
       .from('history')
       .select('*, drinkId: drink, drink(*), user(*), payments(paymentState)')

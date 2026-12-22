@@ -76,9 +76,13 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
   const record = useMemo(() => {
     if (!currentPlayerId || matchesLoading) return null;
     const shared = playerMatches.filter(
-      (m) => m.rated && m.winner_side &&
-        (m.team_a_p1 === currentPlayerId || m.team_a_p2 === currentPlayerId ||
-          m.team_b_p1 === currentPlayerId || m.team_b_p2 === currentPlayerId)
+      (m) =>
+        m.rated &&
+        m.winner_side &&
+        (m.team_a_p1 === currentPlayerId ||
+          m.team_a_p2 === currentPlayerId ||
+          m.team_b_p1 === currentPlayerId ||
+          m.team_b_p2 === currentPlayerId)
     );
     if (shared.length === 0) return null;
 
@@ -87,7 +91,13 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
       return (onTeamA && m.winner_side === 'team_a') || (!onTeamA && m.winner_side === 'team_b');
     }).length;
     const draws = shared.filter((m) => m.winner_side === 'draw').length;
-    return { wins, draws, losses: shared.length - wins - draws, total: shared.length, rate: Math.round((wins / shared.length) * 100) };
+    return {
+      wins,
+      draws,
+      losses: shared.length - wins - draws,
+      total: shared.length,
+      rate: Math.round((wins / shared.length) * 100),
+    };
   }, [currentPlayerId, matchesLoading, playerMatches]);
 
   const rankStyle: Record<number, { color: string; label: string }> = {
@@ -126,11 +136,19 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
                     type="button"
                     className="rounded-full"
                     aria-label={t('profile.dialog.openAvatar', { name: displayName })}
-                    onClick={() => dialogs.open(ImageViewerDialog, { images: [{ id: 'avatar', url: profile.avatarUrl! }], index: 0, title: displayName })}
+                    onClick={() =>
+                      dialogs.open(ImageViewerDialog, {
+                        images: [{ id: 'avatar', url: profile.avatarUrl! }],
+                        index: 0,
+                        title: displayName,
+                      })
+                    }
                   >
                     <Avatar className="size-24">
                       <AvatarImage src={profile.avatarUrl} alt="" />
-                      <AvatarFallback className="text-2xl">{getInitials(displayName).slice(0, 2) || 'U'}</AvatarFallback>
+                      <AvatarFallback className="text-2xl">
+                        {getInitials(displayName).slice(0, 2) || 'U'}
+                      </AvatarFallback>
                     </Avatar>
                   </button>
                 ) : (
@@ -142,7 +160,9 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
                   {isSelf && <Badge variant="secondary">{t('groups.you')}</Badge>}
                   {player?.pro_status && !indexHidden && (
-                    <Badge variant="outline" className="border-black bg-black text-white">{t('profile.dialog.pro')}</Badge>
+                    <Badge variant="outline" className="border-black bg-black text-white">
+                      {t('profile.dialog.pro')}
+                    </Badge>
                   )}
                 </div>
                 {canSeeActivity && profile?.user?.last_seen_at && (
@@ -157,7 +177,7 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
           {profileError && <SectionError label={t('profile.dialog.playerData')} />}
 
           {/* Stats */}
-          {(profileLoading || rankingLoading) ? (
+          {profileLoading || rankingLoading ? (
             <div className="grid grid-cols-3 gap-2">
               <Skeleton className="h-[74px] rounded-lg" />
               <Skeleton className="h-[74px] rounded-lg" />
@@ -167,8 +187,13 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {rankingEntry?.ranked && (
                 <StatTile
-                  label={t(rankingEntry.category === 'women' ? 'profile.dialog.rankingWomen' : 'profile.dialog.rankingOpen')}
-                  value={t('profile.dialog.rankOf', { position: rankingEntry.position, count: rankingEntry.ranked_count })}
+                  label={t(
+                    rankingEntry.category === 'women' ? 'profile.dialog.rankingWomen' : 'profile.dialog.rankingOpen'
+                  )}
+                  value={t('profile.dialog.rankOf', {
+                    position: rankingEntry.position,
+                    count: rankingEntry.ranked_count,
+                  })}
                   extra={<FormArrow value={rankingEntry.form} />}
                 />
               )}
@@ -183,7 +208,10 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
                 />
               )}
               {rankingEntry?.ranked && !!rankingEntry.tier && (
-                <StatTile label={t('profile.dialog.tier')} value={<TierBadge tier={rankingEntry.tier} className="text-sm" />} />
+                <StatTile
+                  label={t('profile.dialog.tier')}
+                  value={<TierBadge tier={rankingEntry.tier} className="text-sm" />}
+                />
               )}
               {!!player?.matches_played && (
                 <StatTile label={t('profile.dialog.matchesPlayed')} value={player.matches_played.toFixed()} />
@@ -203,7 +231,9 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
           {!isSelf && record && (
             <div className="rounded-xl border bg-card p-4">
               <div className="text-sm font-semibold">{t('profile.dialog.recordTitle', { name: displayName })}</div>
-              <div className="text-xs text-muted-foreground">{t('profile.dialog.recordDescription', { count: record.total })}</div>
+              <div className="text-xs text-muted-foreground">
+                {t('profile.dialog.recordDescription', { count: record.total })}
+              </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <StatTile label={t('profile.dialog.wins')} value={record.wins} />
                 <StatTile label={t('profile.dialog.draws')} value={record.draws} />
@@ -251,7 +281,9 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
                   </ItemContent>
                   <ItemActions>
                     {player.pro_status && (
-                      <Badge variant="outline" className="border-black bg-black text-white">{t('profile.dialog.pro')}</Badge>
+                      <Badge variant="outline" className="border-black bg-black text-white">
+                        {t('profile.dialog.pro')}
+                      </Badge>
                     )}
                   </ItemActions>
                 </Item>
@@ -288,7 +320,9 @@ export const ProfileDialog = ({ payload: { userId }, onClose }: DialogProps<Prof
           ) : null}
 
           {!profileLoading && !profileError && !hasStats && !record && trophies.length === 0 && !trophiesLoading && (
-            <p className="py-4 text-center text-sm text-muted-foreground">{t('profile.dialog.noData', { name: displayName })}</p>
+            <p className="py-4 text-center text-sm text-muted-foreground">
+              {t('profile.dialog.noData', { name: displayName })}
+            </p>
           )}
         </DialogBody>
       </DialogContent>

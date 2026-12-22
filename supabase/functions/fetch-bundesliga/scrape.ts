@@ -20,13 +20,15 @@ export const PZ = 'https://playerzone.roundnetgermany.de';
 export type GetPage = (path: string) => Promise<string>;
 
 /** A GetPage on the live playerzone that pauses after every request (a league is ~40 requests). */
-export const livePlayerzone = (pauseMs: number): GetPage => async (path) => {
-  const res = await fetch(`${PZ}${path}`, { headers: { Accept: 'text/html,application/json' } });
-  const body = await res.text();
-  await new Promise((resolve) => setTimeout(resolve, pauseMs));
-  if (!res.ok) throw new Error(`Playerzone ${path}: ${res.status} ${res.statusText}`);
-  return body;
-};
+export const livePlayerzone =
+  (pauseMs: number): GetPage =>
+  async (path) => {
+    const res = await fetch(`${PZ}${path}`, { headers: { Accept: 'text/html,application/json' } });
+    const body = await res.text();
+    await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    if (!res.ok) throw new Error(`Playerzone ${path}: ${res.status} ${res.statusText}`);
+    return body;
+  };
 
 export interface LeagueRef {
   teams_page_id: string;
@@ -35,7 +37,13 @@ export interface LeagueRef {
 
 /** The p_data of bundesliga.replace_league. */
 export interface LeagueRows {
-  teams: { team_id: string; team_version_id: string; name: string; logo_url: string | null; rgx_total: number | null }[];
+  teams: {
+    team_id: string;
+    team_version_id: string;
+    name: string;
+    logo_url: string | null;
+    rgx_total: number | null;
+  }[];
   players?: {
     team_id: string;
     player_id: string;
@@ -46,7 +54,13 @@ export interface LeagueRows {
     pro: boolean;
   }[];
   matchdays: { matchday_id: string; number: number }[];
-  groups: { group_id: string; matchday_id: string; name: string | null; play_date: string | null; city: string | null }[];
+  groups: {
+    group_id: string;
+    matchday_id: string;
+    name: string | null;
+    play_date: string | null;
+    city: string | null;
+  }[];
   encounters: {
     game_id: string;
     group_id: string;
@@ -87,16 +101,33 @@ export async function findLeagues(get: GetPage, slug: string): Promise<{ name: s
 }
 
 /** Everything of one league: teams, (rosters,) all match days with every group, and the table. */
-export async function scrapeLeague(get: GetPage, slug: string, league: LeagueRef, withRosters: boolean): Promise<LeagueRows> {
+export async function scrapeLeague(
+  get: GetPage,
+  slug: string,
+  league: LeagueRef,
+  withRosters: boolean
+): Promise<LeagueRows> {
   const base = `/tournaments/${slug}`;
   const teams = new Map<string, LeagueRows['teams'][number]>();
   for (const t of parseTeams(await get(`${base}/teams/${league.teams_page_id}`))) {
-    teams.set(t.teamId, { team_id: t.teamId, team_version_id: t.teamVersionId, name: t.name, logo_url: t.logoUrl, rgx_total: t.rgxTotal });
+    teams.set(t.teamId, {
+      team_id: t.teamId,
+      team_version_id: t.teamVersionId,
+      name: t.name,
+      logo_url: t.logoUrl,
+      rgx_total: t.rgxTotal,
+    });
   }
   // Teams that only appear in the schedule or the table (e.g. withdrawn) still need a row.
   const seen = (t: EncounterTeam) => {
     if (!teams.has(t.teamId)) {
-      teams.set(t.teamId, { team_id: t.teamId, team_version_id: t.teamVersionId, name: t.name, logo_url: t.logoUrl, rgx_total: null });
+      teams.set(t.teamId, {
+        team_id: t.teamId,
+        team_version_id: t.teamVersionId,
+        name: t.name,
+        logo_url: t.logoUrl,
+        rgx_total: null,
+      });
     }
   };
 
@@ -112,7 +143,13 @@ export async function scrapeLeague(get: GetPage, slug: string, league: LeagueRef
         // Each page renders one group; the others need their own request.
         const group = parseMdGroup(page, groupId) ?? parseMdGroup(await get(`${mdPath}&md_group=${groupId}`), groupId);
         if (!group) continue;
-        rows.groups.push({ group_id: group.id, matchday_id: md.id, name: group.name, play_date: group.date, city: group.city });
+        rows.groups.push({
+          group_id: group.id,
+          matchday_id: md.id,
+          name: group.name,
+          play_date: group.date,
+          city: group.city,
+        });
         for (const e of group.encounters) {
           seen(e.team1);
           seen(e.team2);
@@ -150,7 +187,9 @@ export async function scrapeLeague(get: GetPage, slug: string, league: LeagueRef
   if (withRosters) {
     rows.players = [];
     for (const team of rows.teams) {
-      const roster = parseRoster(rosterHtmlFromResponse(await get(`/tournament/get-team-info?id=${encodeURIComponent(team.team_version_id)}`)));
+      const roster = parseRoster(
+        rosterHtmlFromResponse(await get(`/tournament/get-team-info?id=${encodeURIComponent(team.team_version_id)}`))
+      );
       for (const p of roster) {
         rows.players.push({
           team_id: team.team_id,
@@ -211,7 +250,7 @@ export async function scrapeGames(
   get: GetPage,
   encounters: EncounterRef[],
   rosters: Map<string, { id: string; name: string }[]>,
-  deadline: number,
+  deadline: number
 ): Promise<{ games: GameRow[]; done: number; pending: number }> {
   const games: GameRow[] = [];
   let done = 0;
@@ -219,9 +258,12 @@ export async function scrapeGames(
     if (Date.now() >= deadline) break;
     const playersOf = async (pair: { id: string; name: string } | null, teamId: string) => {
       if (!pair) return [];
-      return pairFromRoster(pair.name, rosters.get(teamId) ?? []) ??
-        parseRoster(rosterHtmlFromResponse(await get(`/tournament/get-team-info?id=${encodeURIComponent(pair.id)}`)))
-          .map((p) => p.id);
+      return (
+        pairFromRoster(pair.name, rosters.get(teamId) ?? []) ??
+        parseRoster(
+          rosterHtmlFromResponse(await get(`/tournament/get-team-info?id=${encodeURIComponent(pair.id)}`))
+        ).map((p) => p.id)
+      );
     };
     for (const [i, g] of parseGames(rosterHtmlFromResponse(await get(`/ajax/get-subgames/${e.game_id}`))).entries()) {
       games.push({

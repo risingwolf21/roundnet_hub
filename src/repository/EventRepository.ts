@@ -15,9 +15,8 @@ export const fetchEvents = () =>
       '*, fullGroup: event_group(id, created_at, description, name, color), attendance: event_attendance_user_mapping ( state , user(id, displayName, avatarUrl)  ), comments: event_comments ( comment, created_at, displayName, event, user ( displayName, id, avatarUrl))'
     );
 
-export const fetchEventBringPledges = () => supabase
-  .from('event_bring_pledges')
-  .select('*, user: user(*), item: event_bring_items(*)')
+export const fetchEventBringPledges = () =>
+  supabase.from('event_bring_pledges').select('*, user: user(*), item: event_bring_items(*)');
 
 const assertRowsAffected = (rows: unknown[] | null, message: string) => {
   if (!rows || rows.length === 0) {
@@ -81,7 +80,11 @@ export const EventRepository = {
     };
 
     const dateFieldsChanged =
-      !!updates.startingDateTime || !!updates.endDateTime || !!updates.meetingDateTime || !!updates.answerDeadline || !!updates.answerStart;
+      !!updates.startingDateTime ||
+      !!updates.endDateTime ||
+      !!updates.meetingDateTime ||
+      !!updates.answerDeadline ||
+      !!updates.answerStart;
 
     const changesFor = (e: EventTable, index: number): TablesUpdate<'events'> => {
       if (!dateFieldsChanged && !recurrenceChanged) return updates;
@@ -259,10 +262,13 @@ export const EventRepository = {
     const result = await query;
 
     if (result.data) {
-      return result.data.map((r) => ({
-        ...r,
-        max_attendees_trials: r.max_trial_attendees,
-      } as unknown as EventsUserView));
+      return result.data.map(
+        (r) =>
+          ({
+            ...r,
+            max_attendees_trials: r.max_trial_attendees,
+          }) as unknown as EventsUserView
+      );
     }
     return [];
   },
@@ -313,7 +319,9 @@ export const EventRepository = {
   async fetchSeriesOverview(from: Date, to: Date) {
     const result = await supabase
       .from('event_series')
-      .select('id, title, rrule, dtstart, until, fullGroup: event_group(id, name, color), occurrences: events(id, startingDateTime, endDateTime, isCancelled, detached)')
+      .select(
+        'id, title, rrule, dtstart, until, fullGroup: event_group(id, name, color), occurrences: events(id, startingDateTime, endDateTime, isCancelled, detached)'
+      )
       .eq('active', true)
       .or(`until.is.null,until.gte.'${formatDateToDatabase(from)}'`)
       .gte('occurrences.startingDateTime', formatDateToDatabase(from))
@@ -345,9 +353,7 @@ export const EventRepository = {
   },
 
   async fetchBringPledges(eventId: string) {
-    const result = await fetchEventBringPledges()
-      .eq('event', eventId)
-      .throwOnError();
+    const result = await fetchEventBringPledges().eq('event', eventId).throwOnError();
     return result.data ?? [];
   },
 
@@ -373,7 +379,11 @@ export const EventRepository = {
     return result.data ?? [];
   },
 
-  async upsertBringPledges(event: string, user: string, items: { item_id: string; quantity: number; status: string }[]) {
+  async upsertBringPledges(
+    event: string,
+    user: string,
+    items: { item_id: string; quantity: number; status: string }[]
+  ) {
     const removed = items.filter((x) => x.quantity <= 0).map((x) => x.item_id);
     const pledged = items
       .filter((x) => x.quantity > 0)
@@ -393,16 +403,26 @@ export const EventRepository = {
     }
   },
 
-  async insertEventWithBringItems(p_event: TablesInsert<'events'>, p_items: { name: string; required_qty: number; unit: string; notes: string | null; sort_order: number }[]) {
+  async insertEventWithBringItems(
+    p_event: TablesInsert<'events'>,
+    p_items: { name: string; required_qty: number; unit: string; notes: string | null; sort_order: number }[]
+  ) {
     const result = await supabase.rpc('insert_event_with_bring_items', { p_event, p_items }).throwOnError();
     return result.data;
   },
 
   async syncEventBringItems(
     eventId: string,
-    items: Array<{ id?: string | null; name: string; required_qty: number | null; unit: string; notes: string | null; sort_order: number }>
+    items: Array<{
+      id?: string | null;
+      name: string;
+      required_qty: number | null;
+      unit: string;
+      notes: string | null;
+      sort_order: number;
+    }>
   ) {
-    const keepIds = items.filter(x => x.id).map(x => x.id!);
+    const keepIds = items.filter((x) => x.id).map((x) => x.id!);
     if (keepIds.length > 0) {
       await supabase
         .from('event_bring_items')
@@ -414,18 +434,21 @@ export const EventRepository = {
       await supabase.from('event_bring_items').delete().eq('event', eventId).throwOnError();
     }
     if (items.length > 0) {
-      await supabase.from('event_bring_items').upsert(
-        items.map((item, i) => ({
-          // Every row needs the same keys: a missing id in a mixed bulk upsert is sent as null, not the column default.
-          id: item.id || crypto.randomUUID(),
-          event: eventId,
-          name: item.name,
-          required_qty: item.required_qty ?? 0,
-          unit: item.unit || 'Stk.',
-          notes: item.notes ?? null,
-          sort_order: item.sort_order ?? i,
-        }))
-      ).throwOnError();
+      await supabase
+        .from('event_bring_items')
+        .upsert(
+          items.map((item, i) => ({
+            // Every row needs the same keys: a missing id in a mixed bulk upsert is sent as null, not the column default.
+            id: item.id || crypto.randomUUID(),
+            event: eventId,
+            name: item.name,
+            required_qty: item.required_qty ?? 0,
+            unit: item.unit || 'Stk.',
+            notes: item.notes ?? null,
+            sort_order: item.sort_order ?? i,
+          }))
+        )
+        .throwOnError();
     }
   },
 
@@ -441,10 +464,7 @@ export const EventRepository = {
    * The RRULE is expanded in the browser (RecurrenceExpander); the DB only applies the slots via
    * the authorized expand_series RPC. Replaces the former edge function.
    */
-  async expandRecurrences(
-    seriesId?: string,
-    mode: 'fill' | 'sync' = 'fill'
-  ): Promise<{ processed: number }> {
+  async expandRecurrences(seriesId?: string, mode: 'fill' | 'sync' = 'fill'): Promise<{ processed: number }> {
     const { data: series } = await supabase
       .rpc('series_for_expansion', seriesId ? { p_series_id: seriesId } : {})
       .throwOnError();
@@ -463,8 +483,7 @@ export const EventRepository = {
           durationMs: Math.round((s.duration_s ?? 0) * 1000),
           meetingOffsetMs: s.meeting_offset_s != null ? Math.round(s.meeting_offset_s * 1000) : null,
           answerOffsetMs: s.answer_offset_s != null ? Math.round(s.answer_offset_s * 1000) : null,
-          answerStartOffsetMs:
-            s.answer_start_offset_s != null ? Math.round(s.answer_start_offset_s * 1000) : null,
+          answerStartOffsetMs: s.answer_start_offset_s != null ? Math.round(s.answer_start_offset_s * 1000) : null,
         },
         now,
         rangeEnd
@@ -501,12 +520,7 @@ export const EventRepository = {
    */
   async endSeriesByKey(key: string, fromIso: string): Promise<void> {
     const until = formatDateToDatabase(sub(new Date(fromIso), { seconds: 1 }));
-    const result = await supabase
-      .from('event_series')
-      .update({ until })
-      .eq('key', key)
-      .select('id')
-      .throwOnError();
+    const result = await supabase.from('event_series').update({ until }).eq('key', key).select('id').throwOnError();
     assertRowsAffected(result.data, t('events.repositoryErrors.endSeriesFailed'));
     // Ending a series must drop/cancel the now-removed future occurrences → sync.
     await EventRepository.expandRecurrences((result.data as { id: string }[])[0].id, 'sync');

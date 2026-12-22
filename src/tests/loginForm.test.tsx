@@ -13,7 +13,11 @@ vi.mock('@sentry/react', () => ({ captureException }));
 import LoginForm from '@/features/auth/LoginForm';
 
 const submit = () => {
-  render(<MemoryRouter><LoginForm /></MemoryRouter>);
+  render(
+    <MemoryRouter>
+      <LoginForm />
+    </MemoryRouter>
+  );
   fireEvent.change(document.getElementById('email')!, { target: { value: 'max@example.com' } });
   fireEvent.change(document.getElementById('password')!, { target: { value: 'secret123' } });
   fireEvent.click(screen.getByRole('button', { name: 'Login' }));
@@ -29,7 +33,11 @@ beforeEach(() => {
 
 describe('LoginForm', () => {
   test('shows the release version without a commit hash', () => {
-    render(<MemoryRouter><LoginForm /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <LoginForm />
+      </MemoryRouter>
+    );
     expect(screen.getByText(`Version ${APP_VERSION}`)).toBeInTheDocument();
   });
 

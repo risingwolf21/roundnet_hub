@@ -4,7 +4,16 @@ import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 
 import { ListError, ListSkeleton } from '@/components/list/ListParts';
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { DialogProps } from '@/contexts/DialogsProvider';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { useEventMatches } from '@/tanstack/events';
@@ -17,9 +26,11 @@ type ConstellationCreationDialogProps = {
   event: EventsUserView;
 };
 
-const Body = ({ children }: { children: ReactNode }) => <DialogBody className='bg-muted/30 p-0'>{children}</DialogBody>;
+const Body = ({ children }: { children: ReactNode }) => <DialogBody className="bg-muted/30 p-0">{children}</DialogBody>;
 const Footer = ({ children }: { children: ReactNode }) => (
-  <DialogFooter variant={'fullscreen'} className='flex-row gap-2'>{children}</DialogFooter>
+  <DialogFooter variant={'fullscreen'} className="flex-row gap-2">
+    {children}
+  </DialogFooter>
 );
 
 export const ConstellationCreationDialog = ({
@@ -76,9 +87,9 @@ export const ConstellationCreationDialog = ({
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
       <DialogContent variant={'fullscreen'}>
         <DialogHeader variant={'appbar'}>
-          <div className='flex min-w-0 flex-1 flex-col'>
+          <div className="flex min-w-0 flex-1 flex-col">
             <DialogTitle>{t('events.constellations.title')}</DialogTitle>
-            <DialogDescription className='truncate text-xs'>
+            <DialogDescription className="truncate text-xs">
               {t('events.constellations.subtitle', { title: payload.event.title, count: payload.users.length })}
             </DialogDescription>
           </div>
@@ -98,7 +109,7 @@ export const ConstellationCreationDialog = ({
           />
         ) : (
           <Body>
-            <div className='mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 pb-6'>
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 pb-6">
               {loading && <ListSkeleton rows={4} />}
               {(loadError || games.isError) && (
                 <ListError

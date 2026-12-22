@@ -125,8 +125,16 @@ describe('useLiveInvalidate', () => {
     });
     expect(captureException).not.toHaveBeenCalled();
     act(() => {
-      system({ extension: 'postgres_changes', status: 'error', message: 'Unable to subscribe to changes with given parameters' });
-      system({ extension: 'postgres_changes', status: 'error', message: 'Unable to subscribe to changes with given parameters' });
+      system({
+        extension: 'postgres_changes',
+        status: 'error',
+        message: 'Unable to subscribe to changes with given parameters',
+      });
+      system({
+        extension: 'postgres_changes',
+        status: 'error',
+        message: 'Unable to subscribe to changes with given parameters',
+      });
     });
     expect(captureException).toHaveBeenCalledTimes(1);
   });

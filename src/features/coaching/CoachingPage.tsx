@@ -45,7 +45,9 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
   // Own answer from the event (changes right away when tapping), the others from the trainer query.
   const coachesOf = (event: EventsUserView): string[] | undefined => {
     if (!trainers.data) return undefined;
-    const others = trainers.data.filter((x) => x.event === event.id && x.user.id !== user.id).map((x) => x.user.name ?? '');
+    const others = trainers.data
+      .filter((x) => x.event === event.id && x.user.id !== user.id)
+      .map((x) => x.user.name ?? '');
     return event.user_state === 'AttendingAsTrainer' ? [t('coaching.you'), ...others] : others;
   };
   const isOpen = (event: EventsUserView) => !event.isCancelled && coachesOf(event)?.length === 0;
@@ -58,7 +60,11 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
   // Same day titles as the training list, e.g. "Today · Thursday, 5 June".
   const dayTitle = (key: string) => {
     const day = parseISO(key);
-    const full = new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'long', day: 'numeric', month: 'long' }).format(day);
+    const full = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }).format(day);
     const offset = differenceInCalendarDays(day, today);
     if (Math.abs(offset) > 1) return full;
     const relative = new Intl.RelativeTimeFormat(i18n.resolvedLanguage, { numeric: 'auto' }).format(offset, 'day');
@@ -80,7 +86,11 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
       toast.success(
         t('coaching.taken', {
           title: event.title,
-          date: new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(event.startingDateTime)),
+          date: new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+          }).format(new Date(event.startingDateTime)),
         }),
         { action: { label: t('coaching.undo'), onClick: () => answer(event, previous) } }
       )
@@ -100,7 +110,12 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
     const coaches = coachesOf(event);
     if (event.isCancelled || !coaches) return null;
     return (
-      <span className={cn('flex min-w-0 items-center gap-1.5 text-xs', coaches.length ? 'text-foreground' : 'font-medium text-warning')}>
+      <span
+        className={cn(
+          'flex min-w-0 items-center gap-1.5 text-xs',
+          coaches.length ? 'text-foreground' : 'font-medium text-warning'
+        )}
+      >
         <Megaphone className={cn('size-3.5 shrink-0', coaches.length ? 'text-muted-foreground' : 'text-warning')} />
         <span className="truncate">{coaches.length ? coaches.join(', ') : t('coaching.noCoach')}</span>
       </span>
@@ -165,7 +180,12 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
             {isLoading && <ListSkeleton rows={5} />}
 
             {!isLoading && error && (
-              <ListError title={t('coaching.loadError')} description={error.message} retryLabel={t('events.list.reload')} onRetry={() => refetch()} />
+              <ListError
+                title={t('coaching.loadError')}
+                description={error.message}
+                retryLabel={t('events.list.reload')}
+                onRetry={() => refetch()}
+              />
             )}
 
             {!isLoading && !error && visibleEvents.length === 0 && (
@@ -194,7 +214,10 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
                   <TableBody>
                     {eventsByDay.map(([key, value]: [string, EventsUserView[]]) => [
                       <TableRow key={key} className="bg-muted/20 hover:bg-muted/20">
-                        <TableCell colSpan={6} className="pl-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        <TableCell
+                          colSpan={6}
+                          className="pl-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                        >
                           {dayTitle(key)} · {value.length}
                         </TableCell>
                       </TableRow>,
@@ -218,34 +241,40 @@ const CoachingPage = ({ selectedEventId }: { selectedEventId?: string }) => {
               </div>
             )}
 
-            {!isLoading && !error && !isWide && eventsByDay.map(([key, value]: [string, EventsUserView[]]) => (
-              <section key={key} className="flex w-full flex-col gap-2">
-                <ListSectionHeader title={dayTitle(key)} count={value.length} />
-                {value.map((event) => (
-                  <EventItem
-                    key={event.id}
-                    event={event}
-                    readOnly
-                    selected={event.id === selectedEventId}
-                    attendanceUpdating={busy(event)}
-                    attendEvent={() => {}}
-                    declineEvent={() => {}}
-                    tone={tone(event)}
-                    groupDetail={places(event)}
-                    extra={
-                      <>
-                        {coachLine(event)}
-                        {!event.isCancelled && !isMine(event) && event.user_state && ATTENDING.includes(event.user_state) && (
-                          <span className="text-xs text-muted-foreground">{t('coaching.playerHint')}</span>
-                        )}
-                      </>
-                    }
-                    action={action(event)}
-                    onClick={() => open(event)}
-                  />
-                ))}
-              </section>
-            ))}
+            {!isLoading &&
+              !error &&
+              !isWide &&
+              eventsByDay.map(([key, value]: [string, EventsUserView[]]) => (
+                <section key={key} className="flex w-full flex-col gap-2">
+                  <ListSectionHeader title={dayTitle(key)} count={value.length} />
+                  {value.map((event) => (
+                    <EventItem
+                      key={event.id}
+                      event={event}
+                      readOnly
+                      selected={event.id === selectedEventId}
+                      attendanceUpdating={busy(event)}
+                      attendEvent={() => {}}
+                      declineEvent={() => {}}
+                      tone={tone(event)}
+                      groupDetail={places(event)}
+                      extra={
+                        <>
+                          {coachLine(event)}
+                          {!event.isCancelled &&
+                            !isMine(event) &&
+                            event.user_state &&
+                            ATTENDING.includes(event.user_state) && (
+                              <span className="text-xs text-muted-foreground">{t('coaching.playerHint')}</span>
+                            )}
+                        </>
+                      }
+                      action={action(event)}
+                      onClick={() => open(event)}
+                    />
+                  ))}
+                </section>
+              ))}
           </div>
         </PullToRefresh>
       </main>

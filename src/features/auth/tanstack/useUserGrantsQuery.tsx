@@ -22,27 +22,27 @@ export function useUserGrantsQuery(userId: string | undefined | null) {
     !!userId
   );
 
-  const toArray = (v?: Permission | Permission[] | Feature | Feature[]) => (v == null ? [] : Array.isArray(v) ? v : [v]);
-  const ensureArray = (list: any): string[] => Array.isArray(list) ? list : [];
+  const toArray = (v?: Permission | Permission[] | Feature | Feature[]) =>
+    v == null ? [] : Array.isArray(v) ? v : [v];
+  const ensureArray = (list: any): string[] => (Array.isArray(list) ? list : []);
 
   const check = (need: string[], list: any, mode: Mode) => {
     const safeList = ensureArray(list);
 
     if (need.length === 0) return true;
 
-    return mode === 'any'
-      ? need.some((k) => safeList.includes(k))
-      : need.every((k) => safeList.includes(k));
+    return mode === 'any' ? need.some((k) => safeList.includes(k)) : need.every((k) => safeList.includes(k));
   };
 
   const has = useMemo(() => {
-    const hasPerm = (k: Permission | Permission[], mode: Mode = 'all') => check(toArray(k), q.data?.perm ?? empty.perm, mode);
+    const hasPerm = (k: Permission | Permission[], mode: Mode = 'all') =>
+      check(toArray(k), q.data?.perm ?? empty.perm, mode);
     const hasFeat = (k: Feature | Feature[], mode: Mode = 'all') => check(toArray(k), q.data?.feat ?? empty.feat, mode);
     return { hasPerm, hasFeat };
   }, [q.data]);
 
   return {
-    isEmpty: (q.data?.perm.length === 0) && (q.data?.feat.length === 0),
+    isEmpty: q.data?.perm.length === 0 && q.data?.feat.length === 0,
     refetchUserGrants: q.refetch,
     loading: q.isLoading,
     grants: q.data ?? empty,

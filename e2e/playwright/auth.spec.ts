@@ -23,35 +23,46 @@ test.describe('Auth', () => {
     await page.waitForFunction(
       () => Object.keys(window.localStorage).some((k) => k.includes('auth-token')),
       undefined,
-      { timeout: 30_000 },
+      { timeout: 30_000 }
     );
     await page.goto('/');
     await expect(page).not.toHaveURL(/\/auth\/login/);
   });
 
-  test('a wrong password keeps the user on the login page with an error', { annotation: flow('auth.login.wrong') }, async ({ page }) => {
-    await page.goto('/auth/login');
-    await page.fill('#email', email);
-    await page.fill('#password', 'definitely-the-wrong-password');
-    await page.click('button:has-text("Login")');
+  test(
+    'a wrong password keeps the user on the login page with an error',
+    { annotation: flow('auth.login.wrong') },
+    async ({ page }) => {
+      await page.goto('/auth/login');
+      await page.fill('#email', email);
+      await page.fill('#password', 'definitely-the-wrong-password');
+      await page.click('button:has-text("Login")');
 
-    await expect(page.getByText('Login fehlgeschlagen. Versuche es erneut!')).toBeVisible();
-    await expect(page).toHaveURL(/\/auth\/login/);
-  });
+      await expect(page.getByText('Login fehlgeschlagen. Versuche es erneut!')).toBeVisible();
+      await expect(page).toHaveURL(/\/auth\/login/);
+    }
+  );
 
-  test('forgot-password is reachable from login and confirms the request', { annotation: flow('auth.forgot') }, async ({ page }) => {
-    await page.goto('/auth/login');
-    await page.getByText('Passwort vergessen?').click();
-    await expect(page).toHaveURL(/\/auth\/forgot-password/);
+  test(
+    'forgot-password is reachable from login and confirms the request',
+    { annotation: flow('auth.forgot') },
+    async ({ page }) => {
+      await page.goto('/auth/login');
+      await page.getByText('Passwort vergessen?').click();
+      await expect(page).toHaveURL(/\/auth\/forgot-password/);
 
-    await page.fill('#email', email);
-    await page.getByRole('button', { name: 'Abschicken' }).click();
+      await page.fill('#email', email);
+      await page.getByRole('button', { name: 'Abschicken' }).click();
 
-    // On success the form is replaced by a confirmation card (mail goes to the local Inbucket).
-    await expect(page.getByText('Email wurde versendet')).toBeVisible();
-  });
+      // On success the form is replaced by a confirmation card (mail goes to the local Inbucket).
+      await expect(page.getByText('Email wurde versendet')).toBeVisible();
+    }
+  );
 
   test.afterAll(async () => {
-    if (userId) await adminClient().auth.admin.deleteUser(userId).catch(() => undefined);
+    if (userId)
+      await adminClient()
+        .auth.admin.deleteUser(userId)
+        .catch(() => undefined);
   });
 });

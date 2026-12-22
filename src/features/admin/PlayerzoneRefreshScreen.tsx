@@ -136,7 +136,16 @@ const PlayerzoneRefreshScreen = () => {
     if (!ok) return;
 
     stopRequested.current = false;
-    let current: Run = { running: true, total: linked, processed: 0, updated: 0, unrated: 0, failed: [], stopped: false, error: false };
+    let current: Run = {
+      running: true,
+      total: linked,
+      processed: 0,
+      updated: 0,
+      unrated: 0,
+      failed: [],
+      stopped: false,
+      error: false,
+    };
     setRun(current);
     try {
       let offset: number | null = 0;
@@ -186,7 +195,9 @@ const PlayerzoneRefreshScreen = () => {
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-sm font-semibold">{t('admin.playerzone.linked', { count: linked })}</span>
               {stats.data!.withoutIndex > 0 && (
-                <Badge variant="warning">{t('admin.playerzone.withoutIndex', { count: stats.data!.withoutIndex })}</Badge>
+                <Badge variant="warning">
+                  {t('admin.playerzone.withoutIndex', { count: stats.data!.withoutIndex })}
+                </Badge>
               )}
             </div>
             <p className="text-xs text-muted-foreground">{t('admin.playerzone.description')}</p>
@@ -213,7 +224,9 @@ const PlayerzoneRefreshScreen = () => {
               >
                 <div className="h-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
               </div>
-              <p className="text-sm tabular-nums">{t('admin.playerzone.progress', { processed: run.processed, total: run.total })}</p>
+              <p className="text-sm tabular-nums">
+                {t('admin.playerzone.progress', { processed: run.processed, total: run.total })}
+              </p>
               <p className="text-xs text-muted-foreground">{t('admin.playerzone.keepOpen')}</p>
               <Button variant="outline" className="w-full" onClick={() => (stopRequested.current = true)}>
                 {t('admin.playerzone.stop')}

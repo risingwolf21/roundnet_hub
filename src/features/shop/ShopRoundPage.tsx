@@ -10,7 +10,14 @@ import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { ShopCartLine, ShopItem, ShopOrder, ShopRound } from '@/repository/ShopRepository';
-import { useCancelShopOrder, useShopGroups, useShopItems, useShopOrders, useShopRounds, useSubmitRoundOrder } from '@/tanstack/shop';
+import {
+  useCancelShopOrder,
+  useShopGroups,
+  useShopItems,
+  useShopOrders,
+  useShopRounds,
+  useSubmitRoundOrder,
+} from '@/tanstack/shop';
 import { withProfiler } from '@sentry/react';
 import { Ban, ClipboardList, Clock, EyeOff, Plus, Send, Settings2, ShoppingCart, X } from 'lucide-react';
 import { useState } from 'react';
@@ -23,7 +30,15 @@ import { roundState, unitPrice } from './shopForm';
 
 const cartFromOrder = (order: ShopOrder | undefined): ShopCartLine[] =>
   (order && !order.cancelled_at ? order.lines : []).flatMap((line) =>
-    line.variant ? [{ variant: line.variant, quantity: line.quantity, fields: Object.fromEntries(line.fields.map((f) => [f.field, f.value])) }] : []
+    line.variant
+      ? [
+          {
+            variant: line.variant,
+            quantity: line.quantity,
+            fields: Object.fromEntries(line.fields.map((f) => [f.field, f.value])),
+          },
+        ]
+      : []
   );
 
 const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopItem[]; order?: ShopOrder }) => {
@@ -45,7 +60,17 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
   const findItem = (variant: string) => items.find((i) => i.variants.some((v) => v.id === variant));
   const total = cart.reduce((sum, line) => {
     const item = findItem(line.variant);
-    return sum + line.quantity * (item ? unitPrice(item, item.variants.find((v) => v.id === line.variant), line.fields) : 0);
+    return (
+      sum +
+      line.quantity *
+        (item
+          ? unitPrice(
+              item,
+              item.variants.find((v) => v.id === line.variant),
+              line.fields
+            )
+          : 0)
+    );
   }, 0);
   const changed = JSON.stringify(cart) !== JSON.stringify(initial);
 
@@ -64,7 +89,14 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
       .catch(() => {});
 
   const handleCancel = async () => {
-    if (!order || !(await dialogs.confirm(t('shop.order.cancelConfirm'), { message: t('shop.round.cancelDescription'), okText: t('shop.order.cancel') }))) return;
+    if (
+      !order ||
+      !(await dialogs.confirm(t('shop.order.cancelConfirm'), {
+        message: t('shop.round.cancelDescription'),
+        okText: t('shop.order.cancel'),
+      }))
+    )
+      return;
     await cancel
       .mutateAsync(order.id)
       .then(() => {
@@ -78,7 +110,10 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
 
   return (
     <>
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 p-3" style={{ paddingBottom: `calc(${canEdit ? '6.5rem' : '2rem'} + env(safe-area-inset-bottom))` }}>
+      <div
+        className="mx-auto flex w-full max-w-2xl flex-col gap-3 p-3"
+        style={{ paddingBottom: `calc(${canEdit ? '6.5rem' : '2rem'} + env(safe-area-inset-bottom))` }}
+      >
         <section className="flex items-start gap-3 rounded-xl border bg-card p-4">
           <Clock className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
@@ -100,9 +135,13 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
             <ListSectionHeader icon={<ClipboardList />} title={t('shop.round.items')} count={items.length} />
             {items.map((item) => (
               <Item key={item.id} variant="outline" className="cursor-pointer" onClick={() => editLine(item)}>
-                <ItemMedia><ItemPhoto item={item} className="size-12 rounded-md" /></ItemMedia>
+                <ItemMedia>
+                  <ItemPhoto item={item} className="size-12 rounded-md" />
+                </ItemMedia>
                 <ItemContent>
-                  <ItemTitle className="w-full"><span className="truncate">{item.name}</span></ItemTitle>
+                  <ItemTitle className="w-full">
+                    <span className="truncate">{item.name}</span>
+                  </ItemTitle>
                   <ItemDescription>{itemPrice(item)}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
@@ -125,15 +164,28 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
               const details = [
                 [variant?.value1, variant?.value2].filter(Boolean).join(' · '),
                 ...(item?.fields ?? []).flatMap((f) => (line.fields[f.id] ? [`${f.label}: ${line.fields[f.id]}`] : [])),
-              ].filter(Boolean).join(' · ');
+              ]
+                .filter(Boolean)
+                .join(' · ');
               return (
-                <Item key={index} variant="outline" className={canEdit ? 'cursor-pointer' : undefined} onClick={() => canEdit && item && editLine(item, index)}>
+                <Item
+                  key={index}
+                  variant="outline"
+                  className={canEdit ? 'cursor-pointer' : undefined}
+                  onClick={() => canEdit && item && editLine(item, index)}
+                >
                   <ItemContent>
-                    <ItemTitle className="w-full"><span className="truncate">{line.quantity}× {item?.name ?? '?'}</span></ItemTitle>
+                    <ItemTitle className="w-full">
+                      <span className="truncate">
+                        {line.quantity}× {item?.name ?? '?'}
+                      </span>
+                    </ItemTitle>
                     {details && <ItemDescription className="line-clamp-2">{details}</ItemDescription>}
                   </ItemContent>
                   <ItemActions className="gap-1">
-                    <span className="text-sm font-semibold">{money(line.quantity * (item ? unitPrice(item, variant, line.fields) : 0))}</span>
+                    <span className="text-sm font-semibold">
+                      {money(line.quantity * (item ? unitPrice(item, variant, line.fields) : 0))}
+                    </span>
                     {canEdit && (
                       <Button
                         variant="ghost"
@@ -155,30 +207,46 @@ const RoundDetail = ({ round, items, order }: { round: ShopRound; items: ShopIte
           </section>
         )}
 
-        {!isOpen && state !== 'draft' && (
-          activeOrder ? (
+        {!isOpen &&
+          state !== 'draft' &&
+          (activeOrder ? (
             <section className="flex flex-col gap-2">
               <ListSectionHeader icon={<ShoppingCart />} title={t('shop.round.yourOrder')} />
               <OrderRow order={activeOrder} onClick={() => navigate(`/shop/orders/${activeOrder.id}`)} />
             </section>
           ) : (
             <p className="px-1 text-sm text-muted-foreground">{t('shop.round.noOrder')}</p>
-          )
-        )}
+          ))}
 
         {canEdit && activeOrder && (
-          <DangerZone description={t('shop.round.cancelDescription')} actionLabel={t('shop.order.cancel')} icon={<Ban />} loading={cancel.isPending} onAction={handleCancel} />
+          <DangerZone
+            description={t('shop.round.cancelDescription')}
+            actionLabel={t('shop.order.cancel')}
+            icon={<Ban />}
+            loading={cancel.isPending}
+            onAction={handleCancel}
+          />
         )}
       </div>
 
       {canEdit && (
         <div
           className="fixed inset-x-0 z-50 border-t bg-background/95 pt-3 pr-[calc(1rem+env(safe-area-inset-right))] pl-[calc(1rem+env(safe-area-inset-left))] shadow-lg backdrop-blur"
-          style={{ bottom: 'var(--tab-bar, 0px)', paddingBottom: 'calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))' }}
+          style={{
+            bottom: 'var(--tab-bar, 0px)',
+            paddingBottom: 'calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))',
+          }}
         >
-          <Button size="lg" className="mx-auto flex w-full max-w-2xl" disabled={cart.length === 0 || !changed || submit.isPending} onClick={send}>
+          <Button
+            size="lg"
+            className="mx-auto flex w-full max-w-2xl"
+            disabled={cart.length === 0 || !changed || submit.isPending}
+            onClick={send}
+          >
             {submit.isPending ? <Spinner /> : <Send />}
-            {activeOrder ? t('shop.round.update', { total: money(total) }) : t('shop.round.submit', { total: money(total) })}
+            {activeOrder
+              ? t('shop.round.update', { total: money(total) })
+              : t('shop.round.submit', { total: money(total) })}
           </Button>
         </div>
       )}
@@ -213,7 +281,12 @@ const ShopRoundPage = () => {
         user={user}
         actions={
           canManage && (
-            <Button variant="ghost" size="icon-lg" aria-label={t('shop.round.manage')} onClick={() => navigate(`/shop/manage/rounds/${roundId}`)}>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label={t('shop.round.manage')}
+              onClick={() => navigate(`/shop/manage/rounds/${roundId}`)}
+            >
               <Settings2 />
             </Button>
           )
@@ -226,19 +299,33 @@ const ShopRoundPage = () => {
       )}
       {!isLoading && error && (
         <div className="p-3">
-          <ListError title={t('shop.loadError')} description={error.message} retryLabel={t('challenge.list.retry')} onRetry={() => rounds.refetch()} />
+          <ListError
+            title={t('shop.loadError')}
+            description={error.message}
+            retryLabel={t('challenge.list.retry')}
+            onRetry={() => rounds.refetch()}
+          />
         </div>
       )}
       {!isLoading && !error && !round && (
         <Empty className="mt-12">
           <EmptyHeader>
-            <EmptyMedia variant="icon"><ClipboardList /></EmptyMedia>
+            <EmptyMedia variant="icon">
+              <ClipboardList />
+            </EmptyMedia>
             <EmptyTitle>{t('shop.round.notFound')}</EmptyTitle>
             <EmptyDescription>{t('shop.round.notFoundDescription')}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}
-      {!isLoading && round && <RoundDetail key={`${round.id}:${order?.id}:${order?.cancelled_at}`} round={round} items={roundItems} order={order} />}
+      {!isLoading && round && (
+        <RoundDetail
+          key={`${round.id}:${order?.id}:${order?.cancelled_at}`}
+          round={round}
+          items={roundItems}
+          order={order}
+        />
+      )}
     </div>
   );
 };

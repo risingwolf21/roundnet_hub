@@ -73,7 +73,9 @@ const RecurringEvents = () => {
               ? t('events.recurring.monthlyOnDay', { day: rhythm.day })
               : t(`events.recurring.${rhythm.key}`, 'count' in rhythm ? { count: rhythm.count } : {}),
           when: `${weekday.format(from)} ${time.format(from)}${to ? `–${time.format(to)}` : ''}`,
-          until: s.until ? t('events.recurring.until', { date: date.format(new Date(s.until)) }) : t('events.recurring.noEnd'),
+          until: s.until
+            ? t('events.recurring.until', { date: date.format(new Date(s.until)) })
+            : t('events.recurring.noEnd'),
           group: s.fullGroup,
           cells: weekCells(s.occurrences, weeks),
           // Monday first, then by time of day.
@@ -97,7 +99,8 @@ const RecurringEvents = () => {
 
   const inGroup = rows.filter((row) => groupFilter === 'all' || row.group?.id === groupFilter);
   const shown = comparing && picked.length > 0 ? inGroup.filter((row) => picked.includes(row.id)) : inGroup;
-  const togglePick = (id: string) => setPicked((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
+  const togglePick = (id: string) =>
+    setPicked((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
 
   const createNext = () =>
     createNextEvents.mutate(undefined, {
@@ -109,12 +112,21 @@ const RecurringEvents = () => {
     <div>
       <AppBar className="!border-b !shadow-sm" title={t('events.recurring.title')} primaryAction="back" user={user} />
       <main className="flex-1 size-full pb-safe-bottom">
-        <PullToRefresh onRefresh={async () => { await refetch(); }}>
-          <div className="@container mx-auto flex w-full max-w-5xl flex-col gap-3 p-3" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
+        <PullToRefresh
+          onRefresh={async () => {
+            await refetch();
+          }}
+        >
+          <div
+            className="@container mx-auto flex w-full max-w-5xl flex-col gap-3 p-3"
+            style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
+          >
             <section className="flex items-start gap-3 rounded-xl border bg-card p-3">
               <CalendarClock className="mt-0.5 size-5 shrink-0 text-primary" />
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium">{t('events.recurring.summary', { count: rows.length, weeks: GRID_WEEKS })}</div>
+                <div className="text-sm font-medium">
+                  {t('events.recurring.summary', { count: rows.length, weeks: GRID_WEEKS })}
+                </div>
                 <div className="text-xs text-muted-foreground">{t('events.recurring.description')}</div>
               </div>
               <Button variant="outline" disabled={createNextEvents.isPending} onClick={createNext}>
@@ -135,7 +147,9 @@ const RecurringEvents = () => {
             ) : rows.length === 0 ? (
               <Empty className="mt-8">
                 <EmptyHeader>
-                  <EmptyMedia variant="icon"><CalendarSync /></EmptyMedia>
+                  <EmptyMedia variant="icon">
+                    <CalendarSync />
+                  </EmptyMedia>
                   <EmptyTitle>{t('events.recurring.empty')}</EmptyTitle>
                   <EmptyDescription>{t('events.recurring.emptyDescription')}</EmptyDescription>
                 </EmptyHeader>
@@ -177,13 +191,18 @@ const RecurringEvents = () => {
                               onClick={() => togglePick(row.id)}
                               className={cn(
                                 'flex h-9 max-w-full items-center gap-1.5 rounded-full border px-3 text-sm',
-                                active ? 'border-primary bg-primary/10 font-medium' : 'bg-background text-muted-foreground'
+                                active
+                                  ? 'border-primary bg-primary/10 font-medium'
+                                  : 'bg-background text-muted-foreground'
                               )}
                             >
                               {active ? (
                                 <Check className="size-3.5 shrink-0 text-primary" />
                               ) : (
-                                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: row.group?.color ?? 'var(--primary)' }} />
+                                <span
+                                  className="size-2 shrink-0 rounded-full"
+                                  style={{ backgroundColor: row.group?.color ?? 'var(--primary)' }}
+                                />
                               )}
                               <span className="truncate">{row.title}</span>
                             </button>
@@ -191,7 +210,9 @@ const RecurringEvents = () => {
                         })}
                       </div>
                       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                        <span>{t('events.recurring.compareCount', { count: shown.length, total: inGroup.length })}</span>
+                        <span>
+                          {t('events.recurring.compareCount', { count: shown.length, total: inGroup.length })}
+                        </span>
                         {picked.length > 0 && (
                           <Button variant="ghost" size="sm" onClick={() => setPicked([])}>
                             {t('events.recurring.compareReset')}
@@ -202,12 +223,20 @@ const RecurringEvents = () => {
                   </ToggleRow>
                 </section>
 
-                <section aria-label={t('events.recurring.gridLabel', { weeks: GRID_WEEKS })} className="overflow-hidden rounded-xl border bg-card">
+                <section
+                  aria-label={t('events.recurring.gridLabel', { weeks: GRID_WEEKS })}
+                  className="overflow-hidden rounded-xl border bg-card"
+                >
                   <div className="sticky top-0 z-10 border-b border-l-4 border-l-transparent bg-card/95 px-3 pt-1 backdrop-blur @3xl:pl-[calc(20rem+1.75rem)]">
                     <div className="grid grid-cols-8 text-center text-[10px] font-medium text-muted-foreground tabular-nums">
                       {weeks.map((week, i) => (
-                        <div key={week.toISOString()} className={cn('py-1', i === 0 && 'rounded-t-md bg-primary/10 font-semibold text-primary')}>
-                          {i === 0 ? t('events.recurring.thisWeek') : t('events.recurring.week', { week: getISOWeek(week) })}
+                        <div
+                          key={week.toISOString()}
+                          className={cn('py-1', i === 0 && 'rounded-t-md bg-primary/10 font-semibold text-primary')}
+                        >
+                          {i === 0
+                            ? t('events.recurring.thisWeek')
+                            : t('events.recurring.week', { week: getISOWeek(week) })}
                         </div>
                       ))}
                     </div>
@@ -244,7 +273,9 @@ const RecurringEvents = () => {
                                 <span className="shrink-0">{row.until}</span>
                               </div>
                             </div>
-                            {row.nextEventId && <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
+                            {row.nextEventId && (
+                              <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                            )}
                           </div>
                           <div className="grid w-full flex-1 grid-cols-8" aria-hidden>
                             {row.cells.map((cell, i) => (
@@ -258,10 +289,22 @@ const RecurringEvents = () => {
                 </section>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-primary" />{t('events.recurring.legendOccurrence')}</span>
-                  <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border-2 border-primary" />{t('events.recurring.legendMoved')}</span>
-                  <span className="flex items-center gap-1.5"><Ban className="size-3.5 text-destructive/70" />{t('events.recurring.legendCancelled')}</span>
-                  <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-border" />{t('events.recurring.legendNone')}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-3 rounded-full bg-primary" />
+                    {t('events.recurring.legendOccurrence')}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-3 rounded-full border-2 border-primary" />
+                    {t('events.recurring.legendMoved')}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Ban className="size-3.5 text-destructive/70" />
+                    {t('events.recurring.legendCancelled')}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-1.5 rounded-full bg-border" />
+                    {t('events.recurring.legendNone')}
+                  </span>
                 </div>
               </>
             )}

@@ -10,8 +10,8 @@ import {
   DialogContent,
   DialogFooter,
   DialogHeader,
-  DialogTitle
-} from "@/components/ui/dialog";
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { DialogProps } from '@/contexts/DialogsProvider';
 
 interface CropPayload {
@@ -41,41 +41,41 @@ const CropImageDialog = ({ open, payload: { imageUrl }, onClose }: DialogProps<C
     }
   };
 
-  return <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
-    <DialogContent variant={"fullscreen"}>
-      <DialogHeader variant={"appbar"}>
-        <DialogTitle className="flex-1">{t('cropImage.title')}</DialogTitle>
-        <DialogClose />
-      </DialogHeader>
-      <DialogBody>
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
+      <DialogContent variant={'fullscreen'}>
+        <DialogHeader variant={'appbar'}>
+          <DialogTitle className="flex-1">{t('cropImage.title')}</DialogTitle>
+          <DialogClose />
+        </DialogHeader>
+        <DialogBody>
+          {/* Container für den Cropper */}
+          <div className="relative flex-1 bg-black/90 w-full h-full">
+            {imageUrl && (
+              <Cropper
+                image={imageUrl}
+                crop={crop}
+                zoom={zoom}
+                aspect={1} // 1:1 Format
+                onCropChange={setCrop}
+                onCropComplete={onCropComplete}
+                onZoomChange={setZoom}
+              />
+            )}
+          </div>
+        </DialogBody>
 
-        {/* Container für den Cropper */}
-        <div className="relative flex-1 bg-black/90 w-full h-full">
-          {
-            imageUrl && <Cropper
-              image={imageUrl}
-              crop={crop}
-              zoom={zoom}
-              aspect={1} // 1:1 Format
-              onCropChange={setCrop}
-              onCropComplete={onCropComplete}
-              onZoomChange={setZoom}
-            />
-          }
-        </div>
-
-      </DialogBody>
-
-      <DialogFooter variant={"fullscreen"}>
-        <div className='flex w-full justify-even gap-4'>
-          <DialogClose render={<Button variant="outline">{t('common.cancel')}</Button>} />
-          <Button className="flex-1" onClick={handleSave}>
-            {t('cropImage.save')}
-          </Button>
-        </div>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+        <DialogFooter variant={'fullscreen'}>
+          <div className="flex w-full justify-even gap-4">
+            <DialogClose render={<Button variant="outline">{t('common.cancel')}</Button>} />
+            <Button className="flex-1" onClick={handleSave}>
+              {t('cropImage.save')}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 };
 
 export default CropImageDialog;

@@ -12,7 +12,9 @@ export const eventDateTimeLabels = (start: Date, end: Date | null, lang: string 
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
     if (h === 0) return t('events.information.durationMinutes', { m });
-    return m === 0 ? t('events.information.durationHours', { h }) : t('events.information.durationHoursMinutes', { h, m });
+    return m === 0
+      ? t('events.information.durationHours', { h })
+      : t('events.information.durationHoursMinutes', { h, m });
   };
 
   return {

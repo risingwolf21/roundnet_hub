@@ -10,7 +10,14 @@ import { useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { cn } from '@/lib/utils';
 import { ShopOrder, ShopRound } from '@/repository/ShopRepository';
-import { orderTotalCents, useCancelShopOrder, useSetShopOrderStatus, useShopGroups, useShopOrders, useShopRounds } from '@/tanstack/shop';
+import {
+  orderTotalCents,
+  useCancelShopOrder,
+  useSetShopOrderStatus,
+  useShopGroups,
+  useShopOrders,
+  useShopRounds,
+} from '@/tanstack/shop';
 import { withProfiler } from '@sentry/react';
 import { Ban, Check, Circle, HandCoins, PackageCheck, Receipt, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +30,12 @@ const Step = ({ done, title, date }: { done: boolean; title: string; date: strin
   const { i18n } = useTranslation();
   return (
     <li className="flex items-center gap-3">
-      <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', done ? 'bg-success text-success-foreground' : 'bg-muted text-muted-foreground')}>
+      <span
+        className={cn(
+          'flex size-6 shrink-0 items-center justify-center rounded-full',
+          done ? 'bg-success text-success-foreground' : 'bg-muted text-muted-foreground'
+        )}
+      >
         {done ? <Check className="size-3.5" /> : <Circle className="size-3" />}
       </span>
       <span className={cn('min-w-0 flex-1 text-sm', !done && 'text-muted-foreground')}>{title}</span>
@@ -52,7 +64,10 @@ const OrderDetail = ({ order, round, canManage }: { order: ShopOrder; round?: Sh
   const pending = (key: 'paid' | 'handedOut') => setStatus.isPending && setStatus.variables?.[key] !== undefined;
 
   const toggle = (key: 'paid' | 'handedOut', value: boolean) =>
-    setStatus.mutate({ order: order.id, [key]: value }, { onSuccess: () => toast.success(t(`shop.order.${key}${value ? 'Set' : 'Unset'}`)) });
+    setStatus.mutate(
+      { order: order.id, [key]: value },
+      { onSuccess: () => toast.success(t(`shop.order.${key}${value ? 'Set' : 'Unset'}`)) }
+    );
 
   const handleCancel = async () => {
     const message = order.paid_at ? t('shop.order.cancelPaidHint') : t('shop.order.cancelDescription');
@@ -66,15 +81,26 @@ const OrderDetail = ({ order, round, canManage }: { order: ShopOrder; round?: Sh
   };
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-3 p-3" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}>
+    <div
+      className="mx-auto flex max-w-2xl flex-col gap-3 p-3"
+      style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
+    >
       <section className="flex flex-col gap-3 rounded-xl border bg-card p-4">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground">{t('shop.order.total')}</p>
             <p className="text-2xl font-semibold">{money(orderTotalCents(order))}</p>
-            {canManage && !own && <p className="truncate text-sm text-muted-foreground">{order.buyer?.displayName ?? t('shop.unknownBuyer')}</p>}
+            {canManage && !own && (
+              <p className="truncate text-sm text-muted-foreground">
+                {order.buyer?.displayName ?? t('shop.unknownBuyer')}
+              </p>
+            )}
             {round && (
-              <button type="button" className="truncate text-sm text-muted-foreground underline" onClick={() => navigate(`/shop/rounds/${round.id}`)}>
+              <button
+                type="button"
+                className="truncate text-sm text-muted-foreground underline"
+                onClick={() => navigate(`/shop/rounds/${round.id}`)}
+              >
                 {t('shop.order.fromRound', { name: round.name })}
               </button>
             )}
@@ -87,9 +113,15 @@ const OrderDetail = ({ order, round, canManage }: { order: ShopOrder; round?: Sh
           {order.lines.map((line) => (
             <li key={line.id} className="flex items-center gap-3 py-2 text-sm">
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{line.quantity}× {line.item_name}</span>
-                {line.variant_label && <span className="block truncate text-xs text-muted-foreground">{line.variant_label}</span>}
-                {line.fields.length > 0 && <span className="block text-xs text-muted-foreground">{lineFieldsText(line)}</span>}
+                <span className="block truncate font-medium">
+                  {line.quantity}× {line.item_name}
+                </span>
+                {line.variant_label && (
+                  <span className="block truncate text-xs text-muted-foreground">{line.variant_label}</span>
+                )}
+                {line.fields.length > 0 && (
+                  <span className="block text-xs text-muted-foreground">{lineFieldsText(line)}</span>
+                )}
               </span>
               <span className="shrink-0">{money(line.quantity * line.unit_price_cents)}</span>
             </li>
@@ -114,11 +146,19 @@ const OrderDetail = ({ order, round, canManage }: { order: ShopOrder; round?: Sh
           {!canManage && !order.paid_at && <p className="text-xs text-muted-foreground">{t('shop.order.payHint')}</p>}
           {canManage && (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <Button variant={order.paid_at ? 'outline' : 'default'} disabled={setStatus.isPending} onClick={() => toggle('paid', !order.paid_at)}>
+              <Button
+                variant={order.paid_at ? 'outline' : 'default'}
+                disabled={setStatus.isPending}
+                onClick={() => toggle('paid', !order.paid_at)}
+              >
                 {pending('paid') ? <Spinner /> : <HandCoins />}
                 {order.paid_at ? t('shop.order.unsetPaid') : t('shop.order.setPaid')}
               </Button>
-              <Button variant={order.handed_out_at || !order.paid_at ? 'outline' : 'default'} disabled={setStatus.isPending} onClick={() => toggle('handedOut', !order.handed_out_at)}>
+              <Button
+                variant={order.handed_out_at || !order.paid_at ? 'outline' : 'default'}
+                disabled={setStatus.isPending}
+                onClick={() => toggle('handedOut', !order.handed_out_at)}
+              >
                 {pending('handedOut') ? <Spinner /> : <PackageCheck />}
                 {order.handed_out_at ? t('shop.order.unsetHandedOut') : t('shop.order.setHandedOut')}
               </Button>
@@ -136,7 +176,9 @@ const OrderDetail = ({ order, round, canManage }: { order: ShopOrder; round?: Sh
           onAction={handleCancel}
         />
       )}
-      {!canCancel && !cancelled && own && <p className="px-1 text-xs text-muted-foreground">{t('shop.order.cannotCancel')}</p>}
+      {!canCancel && !cancelled && own && (
+        <p className="px-1 text-xs text-muted-foreground">{t('shop.order.cannotCancel')}</p>
+      )}
     </div>
   );
 };
@@ -169,13 +211,20 @@ const ShopOrderPage = () => {
       )}
       {!isLoading && error && (
         <div className="p-3">
-          <ListError title={t('shop.loadError')} description={error.message} retryLabel={t('challenge.list.retry')} onRetry={() => refetch()} />
+          <ListError
+            title={t('shop.loadError')}
+            description={error.message}
+            retryLabel={t('challenge.list.retry')}
+            onRetry={() => refetch()}
+          />
         </div>
       )}
       {!isLoading && !error && !order && (
         <Empty className="mt-12">
           <EmptyHeader>
-            <EmptyMedia variant="icon"><Receipt /></EmptyMedia>
+            <EmptyMedia variant="icon">
+              <Receipt />
+            </EmptyMedia>
             <EmptyTitle>{t('shop.order.notFound')}</EmptyTitle>
             <EmptyDescription>{t('shop.order.notFoundDescription')}</EmptyDescription>
           </EmptyHeader>

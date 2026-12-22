@@ -1,5 +1,11 @@
 import { Has } from '@/hooks/useGrants';
-import { useDeleteDrinkMutation, useDrinks, useInsertDrinkMutation, useInsertHistoryEntryMutation, useUpdateDrinkMutation } from '@/tanstack/drinks';
+import {
+  useDeleteDrinkMutation,
+  useDrinks,
+  useInsertDrinkMutation,
+  useInsertHistoryEntryMutation,
+  useUpdateDrinkMutation,
+} from '@/tanstack/drinks';
 import { DrinkCounter } from '@/types/supabaseTypes';
 import { groupBy, nameOfProductType } from '@/utils';
 import { captureException } from '@sentry/react';
@@ -89,9 +95,7 @@ const DrinkListScreen = () => {
       const existingDrink = prev[drink.id];
       return {
         ...prev,
-        [drink.id]: existingDrink
-          ? { ...existingDrink, count: existingDrink.count + 1 }
-          : { ...drink, count: 1 },
+        [drink.id]: existingDrink ? { ...existingDrink, count: existingDrink.count + 1 } : { ...drink, count: 1 },
       };
     });
   };
@@ -120,9 +124,8 @@ const DrinkListScreen = () => {
     localStorage.setItem('visibleTypes', newValue.join(';'));
   };
 
-  const sortedDrinks = [...drinks].sort((a, b) =>
-    Number(b.active) - Number(a.active) ||
-    (a.name ?? "").localeCompare(b.name ?? "", "de")
+  const sortedDrinks = [...drinks].sort(
+    (a, b) => Number(b.active) - Number(a.active) || (a.name ?? '').localeCompare(b.name ?? '', 'de')
   );
   const filteredDrinks = sortedDrinks.filter((x: Drink) => visibleTypes.includes(x.type));
   // A real array: `.map` on a Map iterator needs iterator helpers (missing before Safari 18.4).
@@ -138,13 +141,13 @@ const DrinkListScreen = () => {
     if (!result) return;
     if (!drink.id) {
       insertDrink.mutate(result, {
-        onSuccess: () => toast.success(t("drinks.addSuccess")),
-        onError: (error) => toast.error(t("drinks.addError", { error: errorReason(error) })),
+        onSuccess: () => toast.success(t('drinks.addSuccess')),
+        onError: (error) => toast.error(t('drinks.addError', { error: errorReason(error) })),
       });
     } else {
       updateDrink.mutate(result, {
-        onSuccess: () => toast.success(t("drinks.updateSuccess")),
-        onError: (error) => toast.error(t("drinks.updateError", { error: errorReason(error) })),
+        onSuccess: () => toast.success(t('drinks.updateSuccess')),
+        onError: (error) => toast.error(t('drinks.updateError', { error: errorReason(error) })),
       });
     }
   };
@@ -152,17 +155,22 @@ const DrinkListScreen = () => {
   return (
     <div>
       <AppBar
-        className='!border-b !shadow-sm'
-        title={t("drinks.drinks")}
+        className="!border-b !shadow-sm"
+        title={t('drinks.drinks')}
         user={user}
         actions={
-          <Has perm={"drinks.edit"}>
-            <Button size={"icon-lg"} variant={"ghost"} aria-label={t('drinks.createDrink')} onClick={() => openEditDialog(EMPTY_DRINK)}>
+          <Has perm={'drinks.edit'}>
+            <Button
+              size={'icon-lg'}
+              variant={'ghost'}
+              aria-label={t('drinks.createDrink')}
+              onClick={() => openEditDialog(EMPTY_DRINK)}
+            >
               <Plus />
             </Button>
             <Button
-              size={"icon-lg"}
-              variant={toggleEdit ? "secondary" : "ghost"}
+              size={'icon-lg'}
+              variant={toggleEdit ? 'secondary' : 'ghost'}
               aria-label={t('drinks.editMode')}
               aria-pressed={toggleEdit}
               onClick={() => setToggleEdit(!toggleEdit)}
@@ -172,16 +180,20 @@ const DrinkListScreen = () => {
           </Has>
         }
       />
-      <main className='flex-1 size-full pb-safe-bottom'>
+      <main className="flex-1 size-full pb-safe-bottom">
         <PullToRefresh onRefresh={() => refetch()}>
-          <div className='mx-auto flex w-full max-w-5xl flex-col gap-2 p-2' style={{ paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom))' }}>
-
+          <div
+            className="mx-auto flex w-full max-w-5xl flex-col gap-2 p-2"
+            style={{ paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom))' }}
+          >
             {toggleEdit && (
               <Alert variant="info" className="mx-0">
                 <Pencil />
                 <div className="flex items-center justify-between gap-2">
                   <span>{t('drinks.editModeHint')}</span>
-                  <Button size="sm" variant="outline" onClick={() => setToggleEdit(false)}>{t('drinks.editDone')}</Button>
+                  <Button size="sm" variant="outline" onClick={() => setToggleEdit(false)}>
+                    {t('drinks.editDone')}
+                  </Button>
                 </div>
               </Alert>
             )}
@@ -229,90 +241,126 @@ const DrinkListScreen = () => {
             {!isLoading && !error && filteredDrinks.length === 0 && (
               <Empty className="mt-8">
                 <EmptyHeader>
-                  <EmptyMedia variant="icon"><CupSoda /></EmptyMedia>
-                  <EmptyTitle>{t("drinks.noDrinks")}</EmptyTitle>
-                  <EmptyDescription>{t("drinks.noDrinksDescription")}</EmptyDescription>
+                  <EmptyMedia variant="icon">
+                    <CupSoda />
+                  </EmptyMedia>
+                  <EmptyTitle>{t('drinks.noDrinks')}</EmptyTitle>
+                  <EmptyDescription>{t('drinks.noDrinksDescription')}</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             )}
 
-            {!isLoading && !error && groupedDrinks.map(([key, mappedDrinks]) => (
-              // Two drinks per row on wider screens.
-              <section key={key} className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
-                {(groupedDrinks.length > 1 || allTypes.length > 1) && (
-                  <ListSectionHeader title={nameOfProductType(key as ProductType)} count={mappedDrinks.length} className="lg:col-span-2" />
-                )}
-                {mappedDrinks.map((drink: Drink) => {
-                  const count = addedDrinks[drink.id]?.count ?? 0;
-                  return (
-                    <Item key={drink.id} variant="outline" className={cn(count > 0 && 'border-primary/40 bg-primary/5', !drink.active && 'opacity-70')}>
-                      <ItemMedia>
-                        <Avatar className="size-12">
-                          <AvatarImage src={drink.imageUrl ?? undefined} />
-                          <AvatarFallback>
-                            <Image className="text-muted-foreground/50" />
-                          </AvatarFallback>
-                        </Avatar>
-                      </ItemMedia>
-                      <ItemContent>
-                        <ItemTitle>{drink.name}</ItemTitle>
-                        <ItemDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="font-medium text-foreground">{money.format(drink.price ?? 0)}</span>
-                          <Has perm="drinks.edit">
-                            {!drink.active && <Badge variant="warning">{t('drinks.inactive')}</Badge>}
-                            {(drink.stock !== null && drink.stock > 0) && <Badge variant="outline">{t('drinks.stock', { count: drink.stock })}</Badge>}
-                          </Has>
-                        </ItemDescription>
-                      </ItemContent>
-                      <ItemActions>
-                        {toggleEdit ? (
-                          <div className='flex flex-row items-center gap-2'>
-                            <Button variant="outline" size="icon-lg" className="size-10" aria-label={t('drinks.editDrink')}
-                              onClick={(e) => {
-                                e.currentTarget.blur();
-                                openEditDialog(drink);
-                              }}>
-                              <Pencil className="size-4" />
-                            </Button>
-                            <Button variant="destructive" size="icon-lg" className="size-10" aria-label={t('common.delete')}
-                              onClick={() => {
-                                dialogs.confirm(t("drinks.confirmDrinkDeletion")).then(result => {
-                                  if (result) {
-                                    deleteDrink.mutate(drink, {
-                                      onSuccess: () => toast.success(t("drinks.deletionSuccess")),
-                                      onError: (error) => toast.error(t("drinks.deletionError", { error: errorReason(error) }))
-                                    })
-                                  }
-                                })
-                              }}>
-                              <Trash2 className="size-4" />
-                            </Button>
-                          </div>
-                        ) : (
-                          canPurchase && drink.active && (
-                            <div className='flex flex-row items-center gap-2'>
-                              {count > 0 && (
-                                <>
-                                  <Button variant="outline" size="icon-lg" className="size-10" aria-label={t('drinks.remove')}
-                                    onClick={() => onRemoveDrinkClick(drink)}>
-                                    <Minus className="size-4" />
-                                  </Button>
-                                  <span className="w-6 text-center text-xl font-semibold tabular-nums">{count}</span>
-                                </>
+            {!isLoading &&
+              !error &&
+              groupedDrinks.map(([key, mappedDrinks]) => (
+                // Two drinks per row on wider screens.
+                <section key={key} className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
+                  {(groupedDrinks.length > 1 || allTypes.length > 1) && (
+                    <ListSectionHeader
+                      title={nameOfProductType(key as ProductType)}
+                      count={mappedDrinks.length}
+                      className="lg:col-span-2"
+                    />
+                  )}
+                  {mappedDrinks.map((drink: Drink) => {
+                    const count = addedDrinks[drink.id]?.count ?? 0;
+                    return (
+                      <Item
+                        key={drink.id}
+                        variant="outline"
+                        className={cn(count > 0 && 'border-primary/40 bg-primary/5', !drink.active && 'opacity-70')}
+                      >
+                        <ItemMedia>
+                          <Avatar className="size-12">
+                            <AvatarImage src={drink.imageUrl ?? undefined} />
+                            <AvatarFallback>
+                              <Image className="text-muted-foreground/50" />
+                            </AvatarFallback>
+                          </Avatar>
+                        </ItemMedia>
+                        <ItemContent>
+                          <ItemTitle>{drink.name}</ItemTitle>
+                          <ItemDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="font-medium text-foreground">{money.format(drink.price ?? 0)}</span>
+                            <Has perm="drinks.edit">
+                              {!drink.active && <Badge variant="warning">{t('drinks.inactive')}</Badge>}
+                              {drink.stock !== null && drink.stock > 0 && (
+                                <Badge variant="outline">{t('drinks.stock', { count: drink.stock })}</Badge>
                               )}
-                              <Button variant={count > 0 ? 'default' : 'outline'} size="icon-lg" className="size-10" aria-label={t('drinks.add')}
-                                onClick={() => onAddDrinkClick(drink)}>
-                                <Plus className="size-4" />
+                            </Has>
+                          </ItemDescription>
+                        </ItemContent>
+                        <ItemActions>
+                          {toggleEdit ? (
+                            <div className="flex flex-row items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="icon-lg"
+                                className="size-10"
+                                aria-label={t('drinks.editDrink')}
+                                onClick={(e) => {
+                                  e.currentTarget.blur();
+                                  openEditDialog(drink);
+                                }}
+                              >
+                                <Pencil className="size-4" />
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                size="icon-lg"
+                                className="size-10"
+                                aria-label={t('common.delete')}
+                                onClick={() => {
+                                  dialogs.confirm(t('drinks.confirmDrinkDeletion')).then((result) => {
+                                    if (result) {
+                                      deleteDrink.mutate(drink, {
+                                        onSuccess: () => toast.success(t('drinks.deletionSuccess')),
+                                        onError: (error) =>
+                                          toast.error(t('drinks.deletionError', { error: errorReason(error) })),
+                                      });
+                                    }
+                                  });
+                                }}
+                              >
+                                <Trash2 className="size-4" />
                               </Button>
                             </div>
-                          )
-                        )}
-                      </ItemActions>
-                    </Item>
-                  );
-                })}
-              </section>
-            ))}
+                          ) : (
+                            canPurchase &&
+                            drink.active && (
+                              <div className="flex flex-row items-center gap-2">
+                                {count > 0 && (
+                                  <>
+                                    <Button
+                                      variant="outline"
+                                      size="icon-lg"
+                                      className="size-10"
+                                      aria-label={t('drinks.remove')}
+                                      onClick={() => onRemoveDrinkClick(drink)}
+                                    >
+                                      <Minus className="size-4" />
+                                    </Button>
+                                    <span className="w-6 text-center text-xl font-semibold tabular-nums">{count}</span>
+                                  </>
+                                )}
+                                <Button
+                                  variant={count > 0 ? 'default' : 'outline'}
+                                  size="icon-lg"
+                                  className="size-10"
+                                  aria-label={t('drinks.add')}
+                                  onClick={() => onAddDrinkClick(drink)}
+                                >
+                                  <Plus className="size-4" />
+                                </Button>
+                              </div>
+                            )
+                          )}
+                        </ItemActions>
+                      </Item>
+                    );
+                  })}
+                </section>
+              ))}
           </div>
         </PullToRefresh>
       </main>
@@ -322,7 +370,10 @@ const DrinkListScreen = () => {
           <div
             className="fixed inset-x-0 z-50 border-t bg-background/95 pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] pt-3 shadow-lg backdrop-blur"
             // Above the phone tab bar, which already covers the home indicator.
-            style={{ bottom: 'var(--tab-bar, 0px)', paddingBottom: 'calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))' }}
+            style={{
+              bottom: 'var(--tab-bar, 0px)',
+              paddingBottom: 'calc(0.75rem + max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px)))',
+            }}
           >
             <div className="mx-auto flex max-w-2xl items-center gap-3">
               <div className="min-w-0 flex-1">

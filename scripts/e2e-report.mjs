@@ -69,8 +69,11 @@ const areas = manifest.areas.map((area) => {
 });
 const total = areas.reduce((s, a) => s + a.total, 0);
 const sum = areas.reduce(
-  (s, a) => { for (const k of Object.keys(s)) s[k] += a.c[k]; return s; },
-  { full: 0, partial: 0, failed: 0, bug: 0, open: 0 },
+  (s, a) => {
+    for (const k of Object.keys(s)) s[k] += a.c[k];
+    return s;
+  },
+  { full: 0, partial: 0, failed: 0, bug: 0, open: 0 }
 );
 
 // ---- test counts -----------------------------------------------------------------------------
@@ -84,7 +87,11 @@ let codeSection = '_Keine Code-Coverage-Daten (Lauf ohne `E2E_COVERAGE=true`)._'
 if (existsSync(COVERAGE)) {
   const cov = JSON.parse(readFileSync(COVERAGE, 'utf8'));
   const t = cov.total;
-  const loaded = new Set(Object.keys(cov).filter((k) => k !== 'total').map((k) => path.relative(ROOT, k)));
+  const loaded = new Set(
+    Object.keys(cov)
+      .filter((k) => k !== 'total')
+      .map((k) => path.relative(ROOT, k))
+  );
   const srcFiles = [];
   const scan = (dir) => {
     for (const e of readdirSync(dir)) {
@@ -117,18 +124,28 @@ lines.push('<!-- Automatisch erzeugt von scripts/e2e-report.mjs (CI: playwright.
 lines.push('');
 lines.push(`Stand: ${date}${commit ? ` · Commit \`${commit}\`` : ''}`);
 lines.push('');
-lines.push(`**Funktionsabdeckung: ${pct(score(sum), total)}** (${sum.full} voll + ${sum.partial} teilweise von ${total} Funktionen) · ` +
-  `**E2E-Tests:** ${count(desktop, 'expected') + count(desktop, 'flaky')}/${desktop.length} Desktop` +
-  `${mobile.length ? `, ${count(mobile, 'expected') + count(mobile, 'flaky')}/${mobile.length} Mobil` : ''} bestanden`);
+lines.push(
+  `**Funktionsabdeckung: ${pct(score(sum), total)}** (${sum.full} voll + ${sum.partial} teilweise von ${total} Funktionen) · ` +
+    `**E2E-Tests:** ${count(desktop, 'expected') + count(desktop, 'flaky')}/${desktop.length} Desktop` +
+    `${mobile.length ? `, ${count(mobile, 'expected') + count(mobile, 'flaky')}/${mobile.length} Mobil` : ''} bestanden`
+);
 lines.push('');
-lines.push('| Bereich | Funktionen | ✅ voll | 🟡 teilweise | ❌ fehlgeschlagen | 🐞 bekannter Fehler | ⬜ offen | Abdeckung |');
+lines.push(
+  '| Bereich | Funktionen | ✅ voll | 🟡 teilweise | ❌ fehlgeschlagen | 🐞 bekannter Fehler | ⬜ offen | Abdeckung |'
+);
 lines.push('|---|---:|---:|---:|---:|---:|---:|---:|');
 for (const a of areas) {
-  lines.push(`| ${a.title} | ${a.total} | ${a.c.full} | ${a.c.partial} | ${a.c.failed} | ${a.c.bug} | ${a.c.open} | ${pct(score(a.c), a.total)} |`);
+  lines.push(
+    `| ${a.title} | ${a.total} | ${a.c.full} | ${a.c.partial} | ${a.c.failed} | ${a.c.bug} | ${a.c.open} | ${pct(score(a.c), a.total)} |`
+  );
 }
-lines.push(`| **Gesamt** | **${total}** | **${sum.full}** | **${sum.partial}** | **${sum.failed}** | **${sum.bug}** | **${sum.open}** | **${pct(score(sum), total)}** |`);
+lines.push(
+  `| **Gesamt** | **${total}** | **${sum.full}** | **${sum.partial}** | **${sum.failed}** | **${sum.bug}** | **${sum.open}** | **${pct(score(sum), total)}** |`
+);
 lines.push('');
-lines.push('Abdeckung = (voll + ½ · teilweise) / Funktionen. „Teilweise“: die App wird bis zur Grenze nach außen getestet (z. B. Push-Abo gespeichert, Mail-Anfrage gesendet), der externe Dienst selbst ist blockiert.');
+lines.push(
+  'Abdeckung = (voll + ½ · teilweise) / Funktionen. „Teilweise“: die App wird bis zur Grenze nach außen getestet (z. B. Push-Abo gespeichert, Mail-Anfrage gesendet), der externe Dienst selbst ist blockiert.'
+);
 lines.push('');
 lines.push('<details><summary>Alle Funktionen im Detail</summary>');
 lines.push('');

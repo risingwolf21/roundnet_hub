@@ -1,7 +1,15 @@
 import { SegmentedControl } from '@/components/list/ListParts';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
@@ -21,20 +29,30 @@ const FORM_ID = 'shop-round-form';
 type Payload = { round?: ShopRound; groups: ShopGroup[]; reopen?: boolean };
 
 /** Creates a group order round, changes its name and deadline, or opens a closed one again with a new deadline. */
-export const ShopRoundDialog = ({ payload: { round, groups, reopen }, open, onClose }: DialogProps<Payload, string>) => {
+export const ShopRoundDialog = ({
+  payload: { round, groups, reopen },
+  open,
+  onClose,
+}: DialogProps<Payload, string>) => {
   const { t } = useTranslation();
   const save = useSaveShopRound();
   const [group, setGroup] = useState(round?.group ?? groups[0]?.group ?? '');
   const [name, setName] = useState(round?.name ?? '');
   const [closesAt, setClosesAt] = useState<Date>(() =>
-    round && !reopen ? new Date(round.closes_at) : set(addDays(new Date(), 14), { hours: 20, minutes: 0, seconds: 0, milliseconds: 0 })
+    round && !reopen
+      ? new Date(round.closes_at)
+      : set(addDays(new Date(), 14), { hours: 20, minutes: 0, seconds: 0, milliseconds: 0 })
   );
   const [submitted, setSubmitted] = useState(false);
   // Checked on submit: "in the future" depends on the clock.
   const [past, setPast] = useState(false);
 
   const errors = { name: name.trim().length === 0, closesAt: past };
-  const title = reopen ? t('shop.rounds.reopenTitle') : round ? t('shop.rounds.editTitle') : t('shop.rounds.createTitle');
+  const title = reopen
+    ? t('shop.rounds.reopenTitle')
+    : round
+      ? t('shop.rounds.editTitle')
+      : t('shop.rounds.createTitle');
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -44,7 +62,11 @@ export const ShopRoundDialog = ({ payload: { round, groups, reopen }, open, onCl
     setPast(isPast);
     if (errors.name || isPast) return;
     try {
-      const id = await save.mutateAsync({ id: round?.id, reopen, draft: { group, name: name.trim(), closes_at: closesAt.toISOString() } });
+      const id = await save.mutateAsync({
+        id: round?.id,
+        reopen,
+        draft: { group, name: name.trim(), closes_at: closesAt.toISOString() },
+      });
       toast.success(reopen ? t('shop.rounds.reopened') : round ? t('shop.rounds.saved') : t('shop.rounds.created'));
       onClose(id);
     } catch {
@@ -68,12 +90,24 @@ export const ShopRoundDialog = ({ payload: { round, groups, reopen }, open, onCl
               {!round && groups.length > 1 && (
                 <Field className="gap-1.5">
                   <FieldLabel>{t('shop.form.group')}</FieldLabel>
-                  <SegmentedControl ariaLabel={t('shop.form.group')} value={group} onChange={setGroup} options={groups.map((g) => ({ value: g.group, label: g.name }))} />
+                  <SegmentedControl
+                    ariaLabel={t('shop.form.group')}
+                    value={group}
+                    onChange={setGroup}
+                    options={groups.map((g) => ({ value: g.group, label: g.name }))}
+                  />
                 </Field>
               )}
               <Field className="gap-1.5" data-invalid={submitted && errors.name}>
                 <FieldLabel htmlFor="shop-round-name">{t('shop.rounds.name')}</FieldLabel>
-                <Input id="shop-round-name" placeholder={t('shop.rounds.namePlaceholder')} maxLength={80} aria-invalid={submitted && errors.name} value={name} onChange={(e) => setName(e.target.value)} />
+                <Input
+                  id="shop-round-name"
+                  placeholder={t('shop.rounds.namePlaceholder')}
+                  maxLength={80}
+                  aria-invalid={submitted && errors.name}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
                 {submitted && errors.name && <FieldHint error>{t('shop.form.nameRequired')}</FieldHint>}
               </Field>
               <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2">
@@ -83,15 +117,26 @@ export const ShopRoundDialog = ({ payload: { round, groups, reopen }, open, onCl
                     id="shop-round-date"
                     className="w-full"
                     value={closesAt}
-                    onValueChange={(date) => date && setClosesAt(set(date, { hours: closesAt.getHours(), minutes: closesAt.getMinutes() }))}
+                    onValueChange={(date) =>
+                      date && setClosesAt(set(date, { hours: closesAt.getHours(), minutes: closesAt.getMinutes() }))
+                    }
                   />
                 </Field>
                 <Field className="gap-1.5" data-invalid={submitted && errors.closesAt}>
                   <FieldLabel htmlFor="shop-round-time">{t('shop.rounds.closesAt')}</FieldLabel>
-                  <TimePicker id="shop-round-time" className="!w-full" value={closesAt} onValueChange={(date) => date && setClosesAt(date)} />
+                  <TimePicker
+                    id="shop-round-time"
+                    className="!w-full"
+                    value={closesAt}
+                    onValueChange={(date) => date && setClosesAt(date)}
+                  />
                 </Field>
               </div>
-              {submitted && errors.closesAt ? <FieldHint error>{t('shop.rounds.deadlinePast')}</FieldHint> : <FieldHint>{t('shop.rounds.deadlineHint')}</FieldHint>}
+              {submitted && errors.closesAt ? (
+                <FieldHint error>{t('shop.rounds.deadlinePast')}</FieldHint>
+              ) : (
+                <FieldHint>{t('shop.rounds.deadlineHint')}</FieldHint>
+              )}
             </FormSection>
           </form>
         </DialogBody>

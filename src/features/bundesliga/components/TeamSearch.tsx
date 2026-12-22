@@ -41,7 +41,9 @@ export function TeamSearch({
       </InputGroup>
       {q && (
         <ul className="flex flex-col divide-y rounded-lg border" aria-label={placeholder}>
-          {hits.length === 0 && <li className="px-3 py-2 text-xs text-muted-foreground">{t('bundesliga.search.noMatch')}</li>}
+          {hits.length === 0 && (
+            <li className="px-3 py-2 text-xs text-muted-foreground">{t('bundesliga.search.noMatch')}</li>
+          )}
           {hits.slice(0, MAX_HITS).map((tm) => (
             <li key={tm.teamId}>
               <button
@@ -57,12 +59,16 @@ export function TeamSearch({
                   <AvatarFallback className="text-[10px]">{tm.name.slice(0, 2)}</AvatarFallback>
                 </Avatar>
                 <span className="min-w-0 flex-1 truncate">{tm.name}</span>
-                {tm.rgxTotal ? <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{tm.rgxTotal}</span> : null}
+                {tm.rgxTotal ? (
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{tm.rgxTotal}</span>
+                ) : null}
               </button>
             </li>
           ))}
           {hits.length > MAX_HITS && (
-            <li className="px-3 py-2 text-xs text-muted-foreground">{t('bundesliga.search.more', { count: hits.length - MAX_HITS })}</li>
+            <li className="px-3 py-2 text-xs text-muted-foreground">
+              {t('bundesliga.search.more', { count: hits.length - MAX_HITS })}
+            </li>
           )}
         </ul>
       )}

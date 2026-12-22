@@ -10,7 +10,8 @@ export const bundesligaKeys = {
   league: (leagueId: number) => [...bundesligaKeys.all, 'league', leagueId] as const,
   teamsOfPlayer: (pzPlayerId: string) => [...bundesligaKeys.all, 'teams_of_player', pzPlayerId] as const,
   rosters: (leagueId: number, teamIds: string[]) => [...bundesligaKeys.all, 'rosters', leagueId, ...teamIds] as const,
-  lineup: (leagueId: number, groupId: string, teamId: string) => [...bundesligaKeys.all, 'lineup', leagueId, groupId, teamId] as const,
+  lineup: (leagueId: number, groupId: string, teamId: string) =>
+    [...bundesligaKeys.all, 'lineup', leagueId, groupId, teamId] as const,
 };
 
 const STALE = 10 * 60 * 1000;
@@ -31,7 +32,11 @@ export const useTeamsOfPlayer = (pzPlayerId: string | null, leagues: BundesligaL
   useQuery({
     queryKey: bundesligaKeys.teamsOfPlayer(pzPlayerId ?? ''),
     enabled: !!pzPlayerId && leagues.length > 0,
-    queryFn: () => BundesligaRepository.fetchTeamsOfPlayer(pzPlayerId!, leagues.map((l) => l.id)),
+    queryFn: () =>
+      BundesligaRepository.fetchTeamsOfPlayer(
+        pzPlayerId!,
+        leagues.map((l) => l.id)
+      ),
     staleTime: STALE,
   });
 
@@ -64,7 +69,13 @@ export const useLeagueData = (teamsPageId: string | undefined) => {
           leagues: leagues.map((l) => ({ id: l.teams_page_id, name: l.name })),
           teams: [...view.data.teams]
             .sort((a, b) => (b.rgx_total ?? 0) - (a.rgx_total ?? 0))
-            .map((t) => ({ teamId: t.pz_team_id, teamVersionId: t.pz_team_version_id, name: t.name, logoUrl: t.logo_url, rgxTotal: t.rgx_total })),
+            .map((t) => ({
+              teamId: t.pz_team_id,
+              teamVersionId: t.pz_team_version_id,
+              name: t.name,
+              logoUrl: t.logo_url,
+              rgxTotal: t.rgx_total,
+            })),
           matchDays: plannerMatchDays(view.data),
         }
       : undefined;
@@ -88,7 +99,11 @@ export const useRosters = (leagueDbId: number | undefined, teamIds: string[]) =>
 };
 
 /** The published lineup of a team for a match-day group; only the team's own players get one. */
-export const usePublishedLineup = (leagueId: number | null | undefined, groupId: string | null | undefined, teamId: string | null | undefined) =>
+export const usePublishedLineup = (
+  leagueId: number | null | undefined,
+  groupId: string | null | undefined,
+  teamId: string | null | undefined
+) =>
   useQuery({
     queryKey: bundesligaKeys.lineup(leagueId ?? 0, groupId ?? '', teamId ?? ''),
     enabled: !!leagueId && !!groupId && !!teamId,
@@ -102,7 +117,8 @@ export const usePublishLineup = () =>
     meta: { suppressErrorToast: true },
     mutationFn: (v: { leagueId: number; groupId: string; teamId: string; lineups: Record<string, Lineup> }) =>
       BundesligaRepository.publishLineup(v.leagueId, v.groupId, v.teamId, v.lineups),
-    onSuccess: (_at, v) => queryClient.invalidateQueries({ queryKey: bundesligaKeys.lineup(v.leagueId, v.groupId, v.teamId) }),
+    onSuccess: (_at, v) =>
+      queryClient.invalidateQueries({ queryKey: bundesligaKeys.lineup(v.leagueId, v.groupId, v.teamId) }),
   });
 
 // ---- admin -----------------------------------------------------------------
@@ -118,11 +134,17 @@ export const useDiscoverBundesligaLeagues = () =>
   useMutation({ meta: { suppressErrorToast: true }, mutationFn: () => BundesligaRepository.discoverLeagues() });
 
 export const useRefreshBundesligaLeague = () =>
-  useMutation({ meta: { suppressErrorToast: true }, mutationFn: (leagueId: number) => BundesligaRepository.refreshLeague(leagueId) });
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: (leagueId: number) => BundesligaRepository.refreshLeague(leagueId),
+  });
 
 /** Admin: one call of the games refresh of a league; repeat while `pending` > 0. */
 export const useRefreshBundesligaGames = () =>
-  useMutation({ meta: { suppressErrorToast: true }, mutationFn: (leagueId: number) => BundesligaRepository.refreshGames(leagueId) });
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: (leagueId: number) => BundesligaRepository.refreshGames(leagueId),
+  });
 
 /** After a refresh run: show the new data everywhere. */
 export const invalidateBundesliga = () => queryClient.invalidateQueries({ queryKey: bundesligaKeys.all });

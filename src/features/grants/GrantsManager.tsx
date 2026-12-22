@@ -197,8 +197,14 @@ const UserTab = ({ search, selectedId, onSelect }: TabProps) => {
         <p className="px-4 pb-4 text-center text-xs text-muted-foreground">{t('grants.userHint')}</p>
         {/* Wide screens keep the button in the list pane so it does not cover the editor's save bar. */}
         <div
-          className={onSelect ? 'sticky bottom-6 flex justify-end pr-4' : 'fixed right-[calc(1.5rem+env(safe-area-inset-right))] z-50'}
-          style={onSelect ? undefined : { bottom: 'calc(1.5rem + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))' }}
+          className={
+            onSelect
+              ? 'sticky bottom-6 flex justify-end pr-4'
+              : 'fixed right-[calc(1.5rem+env(safe-area-inset-right))] z-50'
+          }
+          style={
+            onSelect ? undefined : { bottom: 'calc(1.5rem + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))' }
+          }
         >
           <Button
             size="icon"
@@ -228,7 +234,14 @@ const GrantsManager = () => {
 
   const list = (
     <div>
-      <AppBar primaryAction="back" navigateBackPath="/admin" searchValue={search} onSearchChange={setSearch} showSearch user={user} />
+      <AppBar
+        primaryAction="back"
+        navigateBackPath="/admin"
+        searchValue={search}
+        onSearchChange={setSearch}
+        showSearch
+        user={user}
+      />
       <main className="pb-safe-bottom size-full flex-1">
         <Tabs defaultValue="groups" className="w-full">
           <TabsList className="grid !h-12 w-full grid-cols-2 rounded-none border-b bg-white shadow-sm">

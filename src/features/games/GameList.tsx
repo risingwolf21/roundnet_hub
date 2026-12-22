@@ -58,26 +58,32 @@ const GameList = ({ selectedId }: { selectedId?: string }) => {
   );
 
   const missingCount = rows.filter((x) => x.missingScores).length;
-  const visibleRows = rows.filter((x) =>
-    view === 'all' ? true : view === 'mine' ? x.side !== null : x.missingScores
-  );
+  const visibleRows = rows.filter((x) => (view === 'all' ? true : view === 'mine' ? x.side !== null : x.missingScores));
 
-  const byDay = Object.entries(groupBy(visibleRows, (x) => format(x.match.created_at ?? '', 'yyyy-MM-dd')))
-    .sort(([key1], [key2]) => (isAfter(key1, key2) ? -1 : 1));
+  const byDay = Object.entries(groupBy(visibleRows, (x) => format(x.match.created_at ?? '', 'yyyy-MM-dd'))).sort(
+    ([key1], [key2]) => (isAfter(key1, key2) ? -1 : 1)
+  );
 
   return (
     <div>
       <AppBar
-        className='!border-b !shadow-sm'
+        className="!border-b !shadow-sm"
         title={t('games.list.title')}
         user={user}
-        actions={isWide && (
-          <Button variant="ghost" size="icon-lg" aria-label={t('games.list.add')} onClick={() => dialogs.open(ReportScore)}>
-            <Plus />
-          </Button>
-        )}
+        actions={
+          isWide && (
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label={t('games.list.add')}
+              onClick={() => dialogs.open(ReportScore)}
+            >
+              <Plus />
+            </Button>
+          )
+        }
       />
-      <main className='flex-1 size-full pb-safe-bottom'>
+      <main className="flex-1 size-full pb-safe-bottom">
         <div className="px-4 pt-3">
           <SegmentedControl<GameView>
             ariaLabel={t('games.list.title')}
@@ -110,9 +116,7 @@ const GameList = ({ selectedId }: { selectedId?: string }) => {
               <Empty className="mt-12">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">{view === 'missing' ? <CircleCheck /> : <SearchX />}</EmptyMedia>
-                  <EmptyTitle>
-                    {view === 'missing' ? t('games.list.noneMissing') : t('games.list.empty')}
-                  </EmptyTitle>
+                  <EmptyTitle>{view === 'missing' ? t('games.list.noneMissing') : t('games.list.empty')}</EmptyTitle>
                   <EmptyDescription>
                     {view === 'missing'
                       ? t('games.list.noneMissingDescription')
@@ -124,93 +128,127 @@ const GameList = ({ selectedId }: { selectedId?: string }) => {
               </Empty>
             )}
 
-            {!isLoading && !error && byDay.map(([key, value]) => (
-              <section key={key} className="flex w-full flex-col gap-2">
-                <ListSectionHeader
-                  title={intlFormatDistance(parseISO(key), new Date(), { unit: 'day', locale: i18n.resolvedLanguage })}
-                  count={value.length}
-                />
-                {[...value]
-                  .sort((a, b) => (isAfter(b.match.created_at ?? '', a.match.created_at ?? '') ? 1 : -1))
-                  .map(({ match, sets, side, missingScores }) => {
-                    const aSets = sets.filter((s) => s.aWon).length;
-                    const bSets = sets.length - aSets;
-                    const winner = aSets > bSets ? 'a' : bSets > aSets ? 'b' : null;
-                    const direction = side === 'a' ? match.direction_a : side === 'b' ? match.direction_b : null;
-                    const showDirection = side !== null && match.rated && sets.length > 0 && direction != null;
+            {!isLoading &&
+              !error &&
+              byDay.map(([key, value]) => (
+                <section key={key} className="flex w-full flex-col gap-2">
+                  <ListSectionHeader
+                    title={intlFormatDistance(parseISO(key), new Date(), {
+                      unit: 'day',
+                      locale: i18n.resolvedLanguage,
+                    })}
+                    count={value.length}
+                  />
+                  {[...value]
+                    .sort((a, b) => (isAfter(b.match.created_at ?? '', a.match.created_at ?? '') ? 1 : -1))
+                    .map(({ match, sets, side, missingScores }) => {
+                      const aSets = sets.filter((s) => s.aWon).length;
+                      const bSets = sets.length - aSets;
+                      const winner = aSets > bSets ? 'a' : bSets > aSets ? 'b' : null;
+                      const direction = side === 'a' ? match.direction_a : side === 'b' ? match.direction_b : null;
+                      const showDirection = side !== null && match.rated && sets.length > 0 && direction != null;
 
-                    return (
-                      <Item
-                        key={match.match_id}
-                        variant="outline"
-                        aria-current={match.match_id === selectedId || undefined}
-                        className={cn(sideBar(
-                          missingScores ? 'warning' : side && winner ? (winner === side ? 'success' : 'error') : 'neutral'
-                        ), match.match_id === selectedId && 'bg-primary/5 ring-1 ring-primary/40')}
-                        onClick={() => navigate(`/matches/${match.match_id}`)}
-                      >
-                        <div className="flex w-full flex-col gap-2 py-1">
-                          <div className="flex items-stretch gap-3">
-                            <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
-                              {(['a', 'b'] as const).map((team) => (
-                                <div
-                                  key={team}
-                                  className={cn(
-                                    'flex items-center gap-1.5 truncate',
-                                    winner === team ? 'font-bold' : winner ? 'text-muted-foreground' : ''
-                                  )}
-                                >
-                                  {winner === team && <Trophy className="size-3.5 shrink-0 text-warning" />}
-                                  <span className="truncate">{team === 'a' ? match.team_a_name : match.team_b_name}</span>
-                                  {side === team && <Badge variant="secondary" className="shrink-0">{t('games.list.you')}</Badge>}
-                                </div>
-                              ))}
-                            </div>
-                            {sets.length > 0 && (
-                              <div className="flex shrink-0 items-center gap-3 tabular-nums">
-                                {sets.map((set, index) => (
-                                  <div key={index} className="flex flex-col items-center gap-0.5 text-center">
-                                    <span className={cn(set.aWon ? 'font-bold' : 'text-muted-foreground')}>{set.a}</span>
-                                    <span className={cn(!set.aWon ? 'font-bold' : 'text-muted-foreground')}>{set.b}</span>
+                      return (
+                        <Item
+                          key={match.match_id}
+                          variant="outline"
+                          aria-current={match.match_id === selectedId || undefined}
+                          className={cn(
+                            sideBar(
+                              missingScores
+                                ? 'warning'
+                                : side && winner
+                                  ? winner === side
+                                    ? 'success'
+                                    : 'error'
+                                  : 'neutral'
+                            ),
+                            match.match_id === selectedId && 'bg-primary/5 ring-1 ring-primary/40'
+                          )}
+                          onClick={() => navigate(`/matches/${match.match_id}`)}
+                        >
+                          <div className="flex w-full flex-col gap-2 py-1">
+                            <div className="flex items-stretch gap-3">
+                              <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+                                {(['a', 'b'] as const).map((team) => (
+                                  <div
+                                    key={team}
+                                    className={cn(
+                                      'flex items-center gap-1.5 truncate',
+                                      winner === team ? 'font-bold' : winner ? 'text-muted-foreground' : ''
+                                    )}
+                                  >
+                                    {winner === team && <Trophy className="size-3.5 shrink-0 text-warning" />}
+                                    <span className="truncate">
+                                      {team === 'a' ? match.team_a_name : match.team_b_name}
+                                    </span>
+                                    {side === team && (
+                                      <Badge variant="secondary" className="shrink-0">
+                                        {t('games.list.you')}
+                                      </Badge>
+                                    )}
                                   </div>
                                 ))}
                               </div>
+                              {sets.length > 0 && (
+                                <div className="flex shrink-0 items-center gap-3 tabular-nums">
+                                  {sets.map((set, index) => (
+                                    <div key={index} className="flex flex-col items-center gap-0.5 text-center">
+                                      <span className={cn(set.aWon ? 'font-bold' : 'text-muted-foreground')}>
+                                        {set.a}
+                                      </span>
+                                      <span className={cn(!set.aWon ? 'font-bold' : 'text-muted-foreground')}>
+                                        {set.b}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            {(missingScores || !match.rated || !match.is_public || showDirection) && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {missingScores && (
+                                  <Badge variant="warning">
+                                    <TriangleAlert />
+                                    {t('games.list.enterScores')}
+                                  </Badge>
+                                )}
+                                {!match.rated && <Badge variant="outline">{t('games.list.unrated')}</Badge>}
+                                {!match.is_public && (
+                                  <Badge variant="outline">
+                                    <Lock />
+                                    {t('games.list.private')}
+                                  </Badge>
+                                )}
+                                {showDirection && <GameArrow value={direction} />}
+                              </div>
                             )}
                           </div>
-
-                          {(missingScores || !match.rated || !match.is_public || showDirection) && (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {missingScores && (
-                                <Badge variant="warning"><TriangleAlert />{t('games.list.enterScores')}</Badge>
-                              )}
-                              {!match.rated && <Badge variant="outline">{t('games.list.unrated')}</Badge>}
-                              {!match.is_public && <Badge variant="outline"><Lock />{t('games.list.private')}</Badge>}
-                              {showDirection && <GameArrow value={direction} />}
-                            </div>
-                          )}
-                        </div>
-                      </Item>
-                    );
-                  })}
-              </section>
-            ))}
+                        </Item>
+                      );
+                    })}
+                </section>
+              ))}
           </div>
         </PullToRefresh>
         {/* Every player may enter their own matches (add_match_with_sets checks participation). */}
         {/* Wide screens show the button in the app bar instead, so it does not float over the open match. */}
-        {!isWide && <div
-          className="fixed right-[calc(1.5rem+env(safe-area-inset-right))] z-50"
-          style={{ bottom: 'calc(1.5rem + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))' }}
-        >
-          <Button
-            size="icon"
-            className="h-14 w-14 rounded-full shadow-lg hover:shadow-xl bg-primary text-primary-foreground transition-all hover:-translate-y-1 active:translate-y-0 active:shadow-md"
-            aria-label={t('games.list.add')}
-            onClick={() => dialogs.open(ReportScore)}
+        {!isWide && (
+          <div
+            className="fixed right-[calc(1.5rem+env(safe-area-inset-right))] z-50"
+            style={{ bottom: 'calc(1.5rem + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))' }}
           >
-            <Plus className="h-6 w-6" />
-          </Button>
-        </div>}
+            <Button
+              size="icon"
+              className="h-14 w-14 rounded-full shadow-lg hover:shadow-xl bg-primary text-primary-foreground transition-all hover:-translate-y-1 active:translate-y-0 active:shadow-md"
+              aria-label={t('games.list.add')}
+              onClick={() => dialogs.open(ReportScore)}
+            >
+              <Plus className="h-6 w-6" />
+            </Button>
+          </div>
+        )}
       </main>
     </div>
   );

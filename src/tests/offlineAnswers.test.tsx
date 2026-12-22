@@ -48,7 +48,9 @@ describe('answering offline', () => {
 
     await waitFor(() => expect(result.current.isPaused).toBe(true));
     expect(queryClient.getQueryData<EventsUserView>(eventKeys.event(event.id))?.user_state).toBe('Attending');
-    expect(toastInfo).toHaveBeenCalledWith('Du bist offline. Deine Antwort wird gesendet, sobald du wieder online bist.');
+    expect(toastInfo).toHaveBeenCalledWith(
+      'Du bist offline. Deine Antwort wird gesendet, sobald du wieder online bist.'
+    );
     expect(repo.updateAttendance).not.toHaveBeenCalled();
 
     act(() => onlineManager.setOnline(true));

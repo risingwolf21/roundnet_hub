@@ -58,9 +58,23 @@ type Gate = { feat?: Feature; perm?: Permission; ranking?: boolean };
 /** Other areas of the app, gated like their sidebar entries. */
 const MORE: (Gate & { key: string; title: string; path: string; icon: LucideIcon })[] = [
   { key: 'matches', title: 'navigation.matches', path: '/matches/list', icon: Trophy, feat: 'games' },
-  { key: 'leaderboard', title: 'navigation.leaderboard', path: '/matches/leaderboard', icon: Medal, feat: 'games', ranking: true },
+  {
+    key: 'leaderboard',
+    title: 'navigation.leaderboard',
+    path: '/matches/leaderboard',
+    icon: Medal,
+    feat: 'games',
+    ranking: true,
+  },
   { key: 'challenges', title: 'navigation.challenges', path: '/challenges/list', icon: Swords, feat: 'challenges' },
-  { key: 'drinks', title: 'navigation.drinks', path: '/drinks/list', icon: Wine, feat: 'drinks', perm: 'drinks.select' },
+  {
+    key: 'drinks',
+    title: 'navigation.drinks',
+    path: '/drinks/list',
+    icon: Wine,
+    feat: 'drinks',
+    perm: 'drinks.select',
+  },
   { key: 'keys', title: 'browse.keys', path: '/keys', icon: KeyRound, feat: 'items' },
   { key: 'costs', title: 'navigation.costs', path: '/costs', icon: Receipt, feat: 'costs' },
   { key: 'bundesliga', title: 'navigation.bundesliga', path: '/bundesliga', icon: ClipboardList, feat: 'bundesliga' },
@@ -76,7 +90,13 @@ const pushState = (): PushState => {
   return Notification.permission;
 };
 
-const PUSH_BADGE = { granted: 'success', denied: 'error', default: 'secondary', off: 'secondary', unsupported: 'outline' } as const;
+const PUSH_BADGE = {
+  granted: 'success',
+  denied: 'error',
+  default: 'secondary',
+  off: 'secondary',
+  unsupported: 'outline',
+} as const;
 
 /** A help row: icon chip, short title, explanation. */
 const Tip = ({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) => (
@@ -92,7 +112,13 @@ const Tip = ({ icon: Icon, title, children }: { icon: LucideIcon; title: string;
 );
 
 /** Numbered steps; a done step shows a check instead of its number. */
-const Steps = ({ steps, doneLabel }: { steps: { text: string; title?: string; done?: boolean }[]; doneLabel?: string }) => (
+const Steps = ({
+  steps,
+  doneLabel,
+}: {
+  steps: { text: string; title?: string; done?: boolean }[];
+  doneLabel?: string;
+}) => (
   <ol className="flex flex-col gap-3">
     {steps.map((step, index) => (
       <li key={step.text} className="flex gap-3">
@@ -105,7 +131,9 @@ const Steps = ({ steps, doneLabel }: { steps: { text: string; title?: string; do
           {step.done ? <Check className="size-4" aria-label={doneLabel} /> : index + 1}
         </span>
         <div className="min-w-0 flex-1 pt-1">
-          {step.title && <p className={cn('text-sm font-medium', step.done && 'text-muted-foreground line-through')}>{step.title}</p>}
+          {step.title && (
+            <p className={cn('text-sm font-medium', step.done && 'text-muted-foreground line-through')}>{step.title}</p>
+          )}
           <p className={cn('leading-relaxed', step.title ? 'text-xs text-muted-foreground' : 'text-sm')}>{step.text}</p>
         </div>
       </li>
@@ -130,7 +158,8 @@ const AppInformation = () => {
   const installed = isInstalled();
   const push = pushState();
   const hasGroup = (user?.groups.length ?? 0) > 0;
-  const allowed = (gate: Gate) => (!gate.feat || hasFeat(gate.feat)) && (!gate.perm || hasPerm(gate.perm)) && (!gate.ranking || canSeeRanking);
+  const allowed = (gate: Gate) =>
+    (!gate.feat || hasFeat(gate.feat)) && (!gate.perm || hasPerm(gate.perm)) && (!gate.ranking || canSeeRanking);
   const more = MORE.filter(allowed);
 
   const topics: { id: string; icon: LucideIcon; show?: boolean }[] = [
@@ -156,7 +185,10 @@ const AppInformation = () => {
           {!hasGroup && (
             <section className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
               <div className="flex gap-3">
-                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                <span
+                  aria-hidden
+                  className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+                >
                   <Users className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -172,7 +204,10 @@ const AppInformation = () => {
 
           <section className="flex flex-col gap-4 rounded-xl border bg-card p-4">
             <div className="flex items-center gap-3">
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <span
+                aria-hidden
+                className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+              >
                 <CircleHelp className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -184,7 +219,9 @@ const AppInformation = () => {
                 )}
               </div>
             </div>
-            <p className="text-sm text-muted-foreground">{t('help.intro', { app: import.meta.env.VITE_WEBSITE_NAME })}</p>
+            <p className="text-sm text-muted-foreground">
+              {t('help.intro', { app: import.meta.env.VITE_WEBSITE_NAME })}
+            </p>
             <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={t('help.title')}>
               {visibleTopics.map(({ id, icon: Icon }) => (
                 <Button
@@ -200,7 +237,6 @@ const AppInformation = () => {
             </nav>
           </section>
 
-
           <Topic id="start" icon={icon('start')} title={title('start')}>
             <Steps
               doneLabel={t('help.start.done')}
@@ -208,7 +244,9 @@ const AppInformation = () => {
                 { title: t('help.start.groups.title'), text: t('help.start.groups.description'), done: hasGroup },
                 { title: t('help.start.install.title'), text: t('help.start.install.description'), done: installed },
                 { title: t('help.start.push.title'), text: t('help.start.push.description'), done: push === 'granted' },
-                ...(hasFeat('events') ? [{ title: t('help.start.events.title'), text: t('help.start.events.description') }] : []),
+                ...(hasFeat('events')
+                  ? [{ title: t('help.start.events.title'), text: t('help.start.events.description') }]
+                  : []),
               ]}
             />
           </Topic>
@@ -244,26 +282,48 @@ const AppInformation = () => {
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-medium">{t('help.push.statusLabel')}</p>
-                <Badge variant={PUSH_BADGE[push]} className="shrink-0">{t(`help.push.status.${push}`)}</Badge>
+                <Badge variant={PUSH_BADGE[push]} className="shrink-0">
+                  {t(`help.push.status.${push}`)}
+                </Badge>
               </div>
               {push === 'denied' && <p className="text-xs text-muted-foreground">{t('help.push.deniedHint')}</p>}
-              {push === 'unsupported' && <p className="text-xs text-muted-foreground">{t('help.push.unsupportedHint')}</p>}
+              {push === 'unsupported' && (
+                <p className="text-xs text-muted-foreground">{t('help.push.unsupportedHint')}</p>
+              )}
             </div>
-            <Tip icon={Bell} title={t('help.push.enable.title')}>{t('help.push.enable.description')}</Tip>
-            {iOS && <Tip icon={Smartphone} title={t('help.push.ios.title')}>{t('help.push.ios.description')}</Tip>}
-            <Tip icon={BellOff} title={t('help.push.off.title')}>{t('help.push.off.description')}</Tip>
-            <Tip icon={Inbox} title={t('help.push.inbox.title')}>{t('help.push.inbox.description')}</Tip>
+            <Tip icon={Bell} title={t('help.push.enable.title')}>
+              {t('help.push.enable.description')}
+            </Tip>
+            {iOS && (
+              <Tip icon={Smartphone} title={t('help.push.ios.title')}>
+                {t('help.push.ios.description')}
+              </Tip>
+            )}
+            <Tip icon={BellOff} title={t('help.push.off.title')}>
+              {t('help.push.off.description')}
+            </Tip>
+            <Tip icon={Inbox} title={t('help.push.inbox.title')}>
+              {t('help.push.inbox.description')}
+            </Tip>
             <Button variant="secondary" size="lg" className="w-full" onClick={() => navigate('/user')}>
               {t('help.push.action')}
             </Button>
           </Topic>
 
           <Topic id="groups" icon={icon('groups')} title={title('groups')}>
-            <Tip icon={Send} title={t('help.groups.join.title')}>{t('help.groups.join.description')}</Tip>
-            <Tip icon={CalendarCheck} title={t('help.groups.content.title')}>{t('help.groups.content.description')}</Tip>
-            <Tip icon={Users} title={t('help.groups.otherGroup.title')}>{t('help.groups.otherGroup.description')}</Tip>
+            <Tip icon={Send} title={t('help.groups.join.title')}>
+              {t('help.groups.join.description')}
+            </Tip>
+            <Tip icon={CalendarCheck} title={t('help.groups.content.title')}>
+              {t('help.groups.content.description')}
+            </Tip>
+            <Tip icon={Users} title={t('help.groups.otherGroup.title')}>
+              {t('help.groups.otherGroup.description')}
+            </Tip>
             {groups.some((group) => group.user_group_role === 'admin') && (
-              <Tip icon={Inbox} title={t('help.groups.requests.title')}>{t('help.groups.requests.description')}</Tip>
+              <Tip icon={Inbox} title={t('help.groups.requests.title')}>
+                {t('help.groups.requests.description')}
+              </Tip>
             )}
             <Button variant="secondary" size="lg" className="w-full" onClick={() => navigate('/groups/list')}>
               <Users />
@@ -273,15 +333,29 @@ const AppInformation = () => {
 
           <Has feat="events">
             <Topic id="events" icon={icon('events')} title={title('events')}>
-              <Tip icon={ThumbsUp} title={t('help.events.answer.title')}>{t('help.events.answer.description')}</Tip>
+              <Tip icon={ThumbsUp} title={t('help.events.answer.title')}>
+                {t('help.events.answer.description')}
+              </Tip>
               <Has perm="event.signup.trainer">
-                <Tip icon={Megaphone} title={t('help.events.trainer.title')}>{t('help.events.trainer.description')}</Tip>
+                <Tip icon={Megaphone} title={t('help.events.trainer.title')}>
+                  {t('help.events.trainer.description')}
+                </Tip>
               </Has>
-              <Tip icon={CalendarClock} title={t('help.events.window.title')}>{t('help.events.window.description')}</Tip>
-              <Tip icon={MousePointerClick} title={t('help.events.request.title')}>{t('help.events.request.description')}</Tip>
-              <Tip icon={Hourglass} title={t('help.events.waitingList.title')}>{t('help.events.waitingList.description')}</Tip>
-              <Tip icon={Ban} title={t('help.events.cancelled.title')}>{t('help.events.cancelled.description')}</Tip>
-              <Tip icon={CalendarCheck} title={t('help.events.calendar.title')}>{t('help.events.calendar.description')}</Tip>
+              <Tip icon={CalendarClock} title={t('help.events.window.title')}>
+                {t('help.events.window.description')}
+              </Tip>
+              <Tip icon={MousePointerClick} title={t('help.events.request.title')}>
+                {t('help.events.request.description')}
+              </Tip>
+              <Tip icon={Hourglass} title={t('help.events.waitingList.title')}>
+                {t('help.events.waitingList.description')}
+              </Tip>
+              <Tip icon={Ban} title={t('help.events.cancelled.title')}>
+                {t('help.events.cancelled.description')}
+              </Tip>
+              <Tip icon={CalendarCheck} title={t('help.events.calendar.title')}>
+                {t('help.events.calendar.description')}
+              </Tip>
 
               <div className="flex flex-col gap-2 border-t pt-4">
                 <p className="text-sm font-semibold">{t('help.events.pageTitle')}</p>
@@ -291,7 +365,9 @@ const AppInformation = () => {
                     { tab: t('events.information.tabAttendance'), text: t('help.events.tabs.people') },
                     { tab: t('events.bringItems.tab'), text: t('help.events.tabs.bring') },
                     { tab: t('events.information.tabComments'), text: t('help.events.tabs.chat') },
-                    ...(hasFeat('games') ? [{ tab: t('events.information.tabMatches'), text: t('help.events.tabs.matches') }] : []),
+                    ...(hasFeat('games')
+                      ? [{ tab: t('events.information.tabMatches'), text: t('help.events.tabs.matches') }]
+                      : []),
                   ].map(({ tab, text }) => (
                     <div key={tab} className="flex flex-col gap-0.5 px-3 py-2.5">
                       <dt className="text-sm font-medium">{tab}</dt>
@@ -300,7 +376,9 @@ const AppInformation = () => {
                   ))}
                 </dl>
               </div>
-              <Tip icon={Share2} title={t('help.events.share.title')}>{t('help.events.share.description')}</Tip>
+              <Tip icon={Share2} title={t('help.events.share.title')}>
+                {t('help.events.share.description')}
+              </Tip>
               <Button variant="secondary" size="lg" className="w-full" onClick={() => navigate('/training/list')}>
                 <Volleyball />
                 {t('help.events.action')}
@@ -335,11 +413,23 @@ const AppInformation = () => {
           )}
 
           <Topic id="tips" icon={icon('tips')} title={title('tips')}>
-            <Tip icon={RefreshCcw} title={t('help.tips.pull.title')}>{t('help.tips.pull.description')}</Tip>
-            <Tip icon={RefreshCcw} title={t('help.tips.reload.title')}>{t('help.tips.reload.description')}</Tip>
-            <Tip icon={Rocket} title={t('help.tips.updates.title')}>{t('help.tips.updates.description')}</Tip>
-            {!iOS && <Tip icon={Smartphone} title={t('help.tips.shortcuts.title')}>{t('help.tips.shortcuts.description')}</Tip>}
-            <Tip icon={Languages} title={t('help.tips.language.title')}>{t('help.tips.language.description')}</Tip>
+            <Tip icon={RefreshCcw} title={t('help.tips.pull.title')}>
+              {t('help.tips.pull.description')}
+            </Tip>
+            <Tip icon={RefreshCcw} title={t('help.tips.reload.title')}>
+              {t('help.tips.reload.description')}
+            </Tip>
+            <Tip icon={Rocket} title={t('help.tips.updates.title')}>
+              {t('help.tips.updates.description')}
+            </Tip>
+            {!iOS && (
+              <Tip icon={Smartphone} title={t('help.tips.shortcuts.title')}>
+                {t('help.tips.shortcuts.description')}
+              </Tip>
+            )}
+            <Tip icon={Languages} title={t('help.tips.language.title')}>
+              {t('help.tips.language.description')}
+            </Tip>
           </Topic>
 
           <Topic id="faq" icon={icon('faq')} title={title('faq')}>

@@ -1,18 +1,31 @@
-import { getDeviceId } from "@/hooks/useDeviceId";
-import { PUSH_OPTED_OUT_KEY } from "@/features/push/WebPushKeeper";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
-import { Switch } from "@/components/ui/switch";
-import { NotificationsRepository } from "@/repository/NotificationsRepository";
-import { useNotificationTags, useNotificationTopics, useUpdateNotificationPreferences } from "@/tanstack/notifications";
-import { UserWithGroups } from "@/types/supabaseTypes";
-import { iOS } from "@/utils";
-import { AlertTriangle, Bell, BellOff, BellRing, CalendarIcon, Info, LucideIcon, Megaphone, RefreshCw, Swords, Trophy, Users } from "lucide-react";
-import { ReactNode, useEffect, useMemo, useState } from "react";
-import i18n from "i18next";
-import { useTranslation } from "react-i18next";
+import { getDeviceId } from '@/hooks/useDeviceId';
+import { PUSH_OPTED_OUT_KEY } from '@/features/push/WebPushKeeper';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import { NotificationsRepository } from '@/repository/NotificationsRepository';
+import { useNotificationTags, useNotificationTopics, useUpdateNotificationPreferences } from '@/tanstack/notifications';
+import { UserWithGroups } from '@/types/supabaseTypes';
+import { iOS } from '@/utils';
+import {
+  AlertTriangle,
+  Bell,
+  BellOff,
+  BellRing,
+  CalendarIcon,
+  Info,
+  LucideIcon,
+  Megaphone,
+  RefreshCw,
+  Swords,
+  Trophy,
+  Users,
+} from 'lucide-react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
+import i18n from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 // --- Web Push helpers -------------------------------------------------------
 
@@ -31,7 +44,6 @@ function bufferToBase64Url(buf: ArrayBuffer) {
   for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-
 
 function detectPlatform() {
   const ua = navigator.userAgent || '';
@@ -82,20 +94,34 @@ export async function isPushActiveOnThisDevice() {
 
 // ---------------------------------------------------------------------------
 
-const isNotificationSupported =
-  'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+const isNotificationSupported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
 
 // item and payment share the "Other" card.
 const CATEGORIES: { key: string; scopes: string[]; label: string; icon: LucideIcon }[] = [
-  { key: 'announcement', scopes: ['announcement'], label: 'profile.notifications.categoryAnnouncements', icon: Megaphone },
-  { key: 'event',     scopes: ['event'],           label: 'profile.notifications.categoryEvents',     icon: CalendarIcon },
-  { key: 'challenge', scopes: ['challenge'],       label: 'profile.notifications.categoryChallenges', icon: Trophy },
-  { key: 'game',      scopes: ['game'],            label: 'profile.notifications.categoryGames',      icon: Swords },
-  { key: 'group',     scopes: ['group'],           label: 'profile.notifications.categoryGroups',     icon: Users },
-  { key: 'other',     scopes: ['item', 'payment', 'shop'], label: 'profile.notifications.categoryOther',      icon: Bell },
+  {
+    key: 'announcement',
+    scopes: ['announcement'],
+    label: 'profile.notifications.categoryAnnouncements',
+    icon: Megaphone,
+  },
+  { key: 'event', scopes: ['event'], label: 'profile.notifications.categoryEvents', icon: CalendarIcon },
+  { key: 'challenge', scopes: ['challenge'], label: 'profile.notifications.categoryChallenges', icon: Trophy },
+  { key: 'game', scopes: ['game'], label: 'profile.notifications.categoryGames', icon: Swords },
+  { key: 'group', scopes: ['group'], label: 'profile.notifications.categoryGroups', icon: Users },
+  { key: 'other', scopes: ['item', 'payment', 'shop'], label: 'profile.notifications.categoryOther', icon: Bell },
 ];
 
-const Section = ({ icon: Icon, title, badge, children }: { icon: LucideIcon; title: string; badge?: ReactNode; children: ReactNode }) => (
+const Section = ({
+  icon: Icon,
+  title,
+  badge,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  badge?: ReactNode;
+  children: ReactNode;
+}) => (
   <section className="flex flex-col gap-4 rounded-xl border bg-card p-4">
     <header className="flex items-center gap-2 text-sm font-semibold">
       <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -115,7 +141,7 @@ export const NotificationsTab = ({ user }: { user: UserWithGroups }) => {
   const updateNotificationPreferences = useUpdateNotificationPreferences(user);
 
   const [permission, setPermission] = useState<NotificationPermission>(
-    'Notification' in window ? Notification.permission : 'denied',
+    'Notification' in window ? Notification.permission : 'denied'
   );
   const [pushLoading, setPushLoading] = useState(false);
   const [pushError, setPushError] = useState<string | null>(null);
@@ -140,7 +166,7 @@ export const NotificationsTab = ({ user }: { user: UserWithGroups }) => {
       if (!VAPID) throw new Error(t('profile.notifications.vapidMissing'));
       const reg = await getSW();
       const old = await reg.pushManager.getSubscription();
-      await old?.unsubscribe().catch(() => { });
+      await old?.unsubscribe().catch(() => {});
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(VAPID),
@@ -163,7 +189,7 @@ export const NotificationsTab = ({ user }: { user: UserWithGroups }) => {
       const reg = await getSW();
       const old = await reg.pushManager.getSubscription();
       await revokeOnServer(old?.endpoint);
-      await old?.unsubscribe().catch(() => { });
+      await old?.unsubscribe().catch(() => {});
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(VAPID),
@@ -201,9 +227,7 @@ export const NotificationsTab = ({ user }: { user: UserWithGroups }) => {
         <BellOff className="size-10 text-muted-foreground" />
         <div>
           <div className="text-sm font-medium">{t('profile.notifications.notSupported')}</div>
-          <div className="mt-1 text-xs text-muted-foreground">
-            {t('profile.notifications.notSupportedDescription')}
-          </div>
+          <div className="mt-1 text-xs text-muted-foreground">{t('profile.notifications.notSupportedDescription')}</div>
         </div>
       </div>
     );
@@ -211,30 +235,45 @@ export const NotificationsTab = ({ user }: { user: UserWithGroups }) => {
 
   const active = permission === 'granted' && registered;
   const status = active
-    ? { badge: 'success' as const, label: t('profile.notifications.statusOn'), text: t('profile.notifications.statusOnDescription') }
+    ? {
+        badge: 'success' as const,
+        label: t('profile.notifications.statusOn'),
+        text: t('profile.notifications.statusOnDescription'),
+      }
     : permission === 'denied'
-    ? { badge: 'warning' as const, label: t('profile.notifications.statusBlocked'), text: t('profile.notifications.statusBlockedDescription') }
-    : { badge: 'secondary' as const, label: t('profile.notifications.statusOff'), text: t('profile.notifications.statusOffDescription') };
+      ? {
+          badge: 'warning' as const,
+          label: t('profile.notifications.statusBlocked'),
+          text: t('profile.notifications.statusBlockedDescription'),
+        }
+      : {
+          badge: 'secondary' as const,
+          label: t('profile.notifications.statusOff'),
+          text: t('profile.notifications.statusOffDescription'),
+        };
 
-  const installingHint = !isPWA && !active
-    ? iOS
-      ? t('profile.notifications.installHintIos')
-      : t('profile.notifications.installHintAndroid')
-    : undefined;
+  const installingHint =
+    !isPWA && !active
+      ? iOS
+        ? t('profile.notifications.installHintIos')
+        : t('profile.notifications.installHintAndroid')
+      : undefined;
 
   // The optimistic update appends, so the newest entry for a topic wins. Rows for a single
   // event or series (scope_id set) belong to the event page, not to these global switches.
   const isEnabled = (topic: (typeof topics)[number]) =>
-    notificationTags.findLast(tag => tag.topic === topic.topic && !tag.scope_id)?.enabled ?? topic.default_enabled ?? true;
+    notificationTags.findLast((tag) => tag.topic === topic.topic && !tag.scope_id)?.enabled ??
+    topic.default_enabled ??
+    true;
 
   const categories = [
     ...CATEGORIES,
-    ...[...new Set(topics.map(topic => topic.scope_type ?? 'other'))]
-      .filter(scope => !CATEGORIES.some(c => c.scopes.includes(scope)))
-      .map(scope => ({ key: scope, scopes: [scope], label: scope, icon: Bell })),
+    ...[...new Set(topics.map((topic) => topic.scope_type ?? 'other'))]
+      .filter((scope) => !CATEGORIES.some((c) => c.scopes.includes(scope)))
+      .map((scope) => ({ key: scope, scopes: [scope], label: scope, icon: Bell })),
   ]
-    .map(c => ({ ...c, topics: topics.filter(topic => c.scopes.includes(topic.scope_type ?? 'other')) }))
-    .filter(c => c.topics.length > 0);
+    .map((c) => ({ ...c, topics: topics.filter((topic) => c.scopes.includes(topic.scope_type ?? 'other')) }))
+    .filter((c) => c.topics.length > 0);
 
   return (
     <div className="flex flex-col gap-3">
@@ -248,7 +287,9 @@ export const NotificationsTab = ({ user }: { user: UserWithGroups }) => {
             <div className="text-sm font-medium">{t('profile.notifications.pushOnThisDevice')}</div>
             <div className="text-xs text-muted-foreground">{status.text}</div>
           </div>
-          {pushLoading ? <Spinner /> : (
+          {pushLoading ? (
+            <Spinner />
+          ) : (
             <Switch
               id="push-this-device"
               checked={active}
@@ -293,14 +334,15 @@ export const NotificationsTab = ({ user }: { user: UserWithGroups }) => {
         )}
 
         <div className="text-xs text-muted-foreground">
-          {t('profile.notifications.device')} <code className="rounded bg-muted px-1.5 py-0.5">{getDeviceId().slice(0, 8)}</code>
+          {t('profile.notifications.device')}{' '}
+          <code className="rounded bg-muted px-1.5 py-0.5">{getDeviceId().slice(0, 8)}</code>
         </div>
       </Section>
 
       {permission === 'granted' && categories.length > 0 && (
         <>
           <p className="px-1 pt-2 text-xs text-muted-foreground">{t('profile.notifications.topicsHint')}</p>
-          {categories.map(category => {
+          {categories.map((category) => {
             const enabledCount = category.topics.filter(isEnabled).length;
             return (
               <Section
@@ -313,17 +355,29 @@ export const NotificationsTab = ({ user }: { user: UserWithGroups }) => {
                   </Badge>
                 }
               >
-                {category.topics.map(topic => (
-                  <label key={topic.topic} htmlFor={`switch-${topic.topic}`} className="flex cursor-pointer items-center gap-3">
+                {category.topics.map((topic) => (
+                  <label
+                    key={topic.topic}
+                    htmlFor={`switch-${topic.topic}`}
+                    className="flex cursor-pointer items-center gap-3"
+                  >
                     <div className="min-w-0 flex-1 text-sm font-medium">
-                      {t(`profile.notifications.topics.${topic.topic.replaceAll('.', '_')}`, { defaultValue: topic.description ?? topic.topic })}
+                      {t(`profile.notifications.topics.${topic.topic.replaceAll('.', '_')}`, {
+                        defaultValue: topic.description ?? topic.topic,
+                      })}
                     </div>
-                    {isLoading ? <Spinner /> : (
+                    {isLoading ? (
+                      <Spinner />
+                    ) : (
                       <Switch
                         id={`switch-${topic.topic}`}
                         checked={isEnabled(topic)}
                         onCheckedChange={(newValue) =>
-                          updateNotificationPreferences.mutate({ topic: topic.topic, enabled: newValue, scopeType: topic.scope_type })
+                          updateNotificationPreferences.mutate({
+                            topic: topic.topic,
+                            enabled: newValue,
+                            scopeType: topic.scope_type,
+                          })
                         }
                       />
                     )}

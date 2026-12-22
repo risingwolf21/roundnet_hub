@@ -27,16 +27,26 @@ export const summarizeRequiredItems = (
   attendance: { user: { id: string } | null; state: EventAttendance | null }[],
   userId: string
 ): RequiredItemsSummary | null => {
-  const needed = (requiredIds ?? []).map((id) => allItems.find((x) => x.id === id)).filter((x): x is FullItemHolder => !!x);
+  const needed = (requiredIds ?? [])
+    .map((id) => allItems.find((x) => x.id === id))
+    .filter((x): x is FullItemHolder => !!x);
   if (needed.length === 0) return null;
   const stateOf = (holderId: string) => attendance.find((a) => a.user?.id === holderId)?.state ?? null;
   const items = needed.map((item) => {
     const holder = item.full_current_holder;
     const state = holder ? stateOf(holder.id) : null;
-    const status: RequiredItemStatus = !holder ? 'unassigned' : ATTENDING.includes(state) ? 'coming' : state === 'Declined' ? 'declined' : 'open';
+    const status: RequiredItemStatus = !holder
+      ? 'unassigned'
+      : ATTENDING.includes(state)
+        ? 'coming'
+        : state === 'Declined'
+          ? 'declined'
+          : 'open';
     return { item, status };
   });
-  const waitingHolders = [...new Set(items.filter((x) => x.status === 'open').map((x) => x.item.full_current_holder?.name ?? ''))];
+  const waitingHolders = [
+    ...new Set(items.filter((x) => x.status === 'open').map((x) => x.item.full_current_holder?.name ?? '')),
+  ];
   return {
     items,
     coming: items.find((x) => x.status === 'coming')?.item,

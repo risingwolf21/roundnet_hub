@@ -8,13 +8,27 @@ import GameList from '@/features/games/GameList';
 // new Date(...): with German month names ("März", "Mai", "Oktober", "Dezember") that is an Invalid Date and the page crashed.
 vi.mock('react-router', () => ({ useNavigate: () => vi.fn() }));
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ open: vi.fn() }) }));
-vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id: 'user-1' }, loading: false, hasPerm: () => true, hasFeat: () => true }) }));
+vi.mock('@/features/auth/GrantsContext', () => ({
+  useGrants: () => ({ user: { id: 'user-1' }, loading: false, hasPerm: () => true, hasFeat: () => true }),
+}));
 vi.mock('@/features/games/ReportScore', () => ({ default: () => null }));
-vi.mock('@/components/PullToRefresh', () => ({ PullToRefresh: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
+vi.mock('@/components/PullToRefresh', () => ({
+  PullToRefresh: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: ({ title }: { title?: string }) => <h1>{title}</h1> }));
 vi.mock('@/tanstack/games', () => ({
   useMatches: () => ({
-    data: [{ match_id: 'm1', created_at: '2026-03-05T10:00:00', team_a_name: 'Team A', team_b_name: 'Team B', set_scores: '21:15', rated: true, is_public: true }],
+    data: [
+      {
+        match_id: 'm1',
+        created_at: '2026-03-05T10:00:00',
+        team_a_name: 'Team A',
+        team_b_name: 'Team B',
+        set_scores: '21:15',
+        rated: true,
+        is_public: true,
+      },
+    ],
     error: null,
     isLoading: false,
     refetch: vi.fn(),

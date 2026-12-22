@@ -17,7 +17,11 @@ export const LoadingScreen = () => {
         <div className="app-splash__icon">
           <span className="app-splash__ring" />
           <span className="app-splash__ring" />
-          <img className="app-splash__logo" src={`/${import.meta.env.VITE_ICON_PREFIX}/android-chrome-512x512.png`} alt="" />
+          <img
+            className="app-splash__logo"
+            src={`/${import.meta.env.VITE_ICON_PREFIX}/android-chrome-512x512.png`}
+            alt=""
+          />
           <svg className="app-splash__progress" viewBox="0 0 136 136" aria-hidden>
             <rect className="app-splash__track" x="2" y="2" width="132" height="132" rx="38" pathLength="100" />
             <rect className="app-splash__arc" x="2" y="2" width="132" height="132" rx="38" pathLength="100" />

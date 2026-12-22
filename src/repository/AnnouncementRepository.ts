@@ -49,7 +49,12 @@ const signImages = async (paths: string[]): Promise<Map<string, string>> => {
   return new Map(data.filter((x) => x.signedUrl && x.path).map((x) => [x.path!, x.signedUrl]));
 };
 
-export type AnnouncementReader = { user_id: string; display_name: string; avatar_url: string | null; read_at: string | null };
+export type AnnouncementReader = {
+  user_id: string;
+  display_name: string;
+  avatar_url: string | null;
+  read_at: string | null;
+};
 
 const toAnnouncement = (row: ViewRow): Announcement => ({
   id: row.id!,
@@ -100,7 +105,12 @@ export const AnnouncementRepository = {
   },
 
   async fetchOne(id: string): Promise<Announcement | null> {
-    const { data } = await supabase.from('announcements_user_view').select('*').eq('id', id).maybeSingle().throwOnError();
+    const { data } = await supabase
+      .from('announcements_user_view')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle()
+      .throwOnError();
     return data ? toAnnouncement(data) : null;
   },
 
@@ -119,7 +129,11 @@ export const AnnouncementRepository = {
       .throwOnError();
     // create_announcement has no comments switch; turning it off is a follow-up update.
     if (!draft.comments_enabled) {
-      await supabase.from('announcements').update({ comments_enabled: false }).eq('id', data as string).throwOnError();
+      await supabase
+        .from('announcements')
+        .update({ comments_enabled: false })
+        .eq('id', data as string)
+        .throwOnError();
     }
     return data as string;
   },
@@ -128,29 +142,50 @@ export const AnnouncementRepository = {
   async update(id: string, draft: Omit<AnnouncementDraft, 'groups'>): Promise<void> {
     await supabase
       .from('announcements')
-      .update({ title: draft.title, body: draft.body, event: draft.event, pinned_until: draft.pinned_until, comments_enabled: draft.comments_enabled })
+      .update({
+        title: draft.title,
+        body: draft.body,
+        event: draft.event,
+        pinned_until: draft.pinned_until,
+        comments_enabled: draft.comments_enabled,
+      })
       .eq('id', id)
       .throwOnError();
   },
 
   /** Deletes it, then its image files (rows go with the announcement; files left behind are cleaned up nightly). */
   async remove(id: string): Promise<void> {
-    const { data: images } = await supabase.from('announcement_images').select('path').eq('announcement', id).throwOnError();
+    const { data: images } = await supabase
+      .from('announcement_images')
+      .select('path')
+      .eq('announcement', id)
+      .throwOnError();
     await supabase.from('announcements').delete().eq('id', id).throwOnError();
     await AnnouncementRepository.removeImageFiles((images ?? []).map((x) => x.path));
   },
 
   async fetchImages(id: string): Promise<AnnouncementImage[]> {
-    const { data } = await supabase.from('announcement_images').select('id, path, position').eq('announcement', id).order('position').throwOnError();
+    const { data } = await supabase
+      .from('announcement_images')
+      .select('id, path, position')
+      .eq('announcement', id)
+      .order('position')
+      .throwOnError();
     const urls = await signImages((data ?? []).map((x) => x.path));
     return (data ?? []).filter((x) => urls.has(x.path)).map((x) => ({ ...x, url: urls.get(x.path)! }));
   },
 
   /** Signed URL of the first image per announcement, for the list. */
   async fetchThumbnails(): Promise<Record<string, string>> {
-    const { data } = await supabase.from('announcement_images').select('announcement, path').eq('position', 0).throwOnError();
+    const { data } = await supabase
+      .from('announcement_images')
+      .select('announcement, path')
+      .eq('position', 0)
+      .throwOnError();
     const urls = await signImages((data ?? []).map((x) => x.path));
-    return Object.fromEntries((data ?? []).filter((x) => urls.has(x.path)).map((x) => [x.announcement, urls.get(x.path)!]));
+    return Object.fromEntries(
+      (data ?? []).filter((x) => urls.has(x.path)).map((x) => [x.announcement, urls.get(x.path)!])
+    );
   },
 
   /** Uploads a JPEG into the announcement's folder; returns its path. */
@@ -168,13 +203,23 @@ export const AnnouncementRepository = {
 
   async addImages(announcementId: string, images: { path: string; position: number }[]): Promise<void> {
     if (images.length === 0) return;
-    await supabase.from('announcement_images').insert(images.map((x) => ({ ...x, announcement: announcementId }))).throwOnError();
+    await supabase
+      .from('announcement_images')
+      .insert(images.map((x) => ({ ...x, announcement: announcementId })))
+      .throwOnError();
   },
 
   /** Deletes the rows, then the files. */
   async deleteImages(images: AnnouncementImage[]): Promise<void> {
     if (images.length === 0) return;
-    await supabase.from('announcement_images').delete().in('id', images.map((x) => x.id)).throwOnError();
+    await supabase
+      .from('announcement_images')
+      .delete()
+      .in(
+        'id',
+        images.map((x) => x.id)
+      )
+      .throwOnError();
     await AnnouncementRepository.removeImageFiles(images.map((x) => x.path));
   },
 
@@ -238,7 +283,10 @@ export const AnnouncementRepository = {
   },
 
   async addComment(id: string, userId: string, comment: string, replyTo: string | null): Promise<void> {
-    await supabase.from('announcement_comments').insert({ announcement: id, user: userId, comment, reply_to: replyTo }).throwOnError();
+    await supabase
+      .from('announcement_comments')
+      .insert({ announcement: id, user: userId, comment, reply_to: replyTo })
+      .throwOnError();
   },
 
   async removeComment(commentId: string): Promise<void> {

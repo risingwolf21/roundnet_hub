@@ -4,13 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -22,14 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { EncounterEditor } from './components/EncounterEditor';
 import { PublishLineupCard } from './components/PublishLineupCard';
 import { TeamSearch } from './components/TeamSearch';
-import {
-  emptyLineup,
-  type Encounter,
-  type Gender,
-  type Lineup,
-  type Player,
-  type Team,
-} from './types';
+import { emptyLineup, type Encounter, type Gender, type Lineup, type Player, type Team } from './types';
 import { fairShare, gameCountsForDay, hasErrors, playTimeTone, toPlayerMap, validateEncounter } from './lineup';
 import { lineupKey, usePlannerState } from './store';
 import type { ScrapedPlayer } from './repository';
@@ -63,9 +50,7 @@ const BundesligaPlannerPage = () => {
     const map = new Map<string, { teamId: string; teamVersionId: string }>();
     const add = (t: { teamId: string; teamVersionId: string }) =>
       map.set(t.teamId, { teamId: t.teamId, teamVersionId: t.teamVersionId });
-    teams
-      .filter((t) => t.teamId === state.ownTeamId || state.opponentIds.includes(t.teamId))
-      .forEach(add);
+    teams.filter((t) => t.teamId === state.ownTeamId || state.opponentIds.includes(t.teamId)).forEach(add);
     matchDays.forEach((md) => md.teams.forEach(add));
     return [...map.values()];
   }, [teams, matchDays, state.ownTeamId, state.opponentIds]);
@@ -119,7 +104,7 @@ const BundesligaPlannerPage = () => {
     [rosters, state.ownTeamId, state.genderOverrides]
   );
   // …and only the players marked present (the ones the seat selects offer).
-  const absentIds = state.ownTeamId ? state.absentByTeam[state.ownTeamId] ?? [] : [];
+  const absentIds = state.ownTeamId ? (state.absentByTeam[state.ownTeamId] ?? []) : [];
   const isPresent = (id: string) => !absentIds.includes(id);
   const myPlayers = useMemo(
     () => myRoster.filter((p) => isPresent(p.id)),
@@ -145,8 +130,7 @@ const BundesligaPlannerPage = () => {
   );
 
   const getLineup = (oppId: string): Lineup =>
-    (state.ownTeamId && state.lineups[lineupKey(state.leagueId, state.ownTeamId, oppId)]) ||
-    emptyLineup();
+    (state.ownTeamId && state.lineups[lineupKey(state.leagueId, state.ownTeamId, oppId)]) || emptyLineup();
 
   const setLineup = (oppId: string, lineup: Lineup) =>
     patch((prev) => ({
@@ -162,13 +146,11 @@ const BundesligaPlannerPage = () => {
   }));
   const counts = gameCountsForDay(encounters);
   const share = fairShare(opponents.length, myPlayers.length);
-  const issuesByOpp = Object.fromEntries(
-    opponents.map((o) => [o.id, validateEncounter(getLineup(o.id), myPlayerMap)])
-  );
+  const issuesByOpp = Object.fromEntries(opponents.map((o) => [o.id, validateEncounter(getLineup(o.id), myPlayerMap)]));
 
   const [selectedOpp, setSelectedOpp] = useState<string | null>(null);
   // Falls back to the first opponent when none is picked yet or the picked one was removed.
-  const activeOpp = opponents.some((o) => o.id === selectedOpp) ? selectedOpp : opponents[0]?.id ?? null;
+  const activeOpp = opponents.some((o) => o.id === selectedOpp) ? selectedOpp : (opponents[0]?.id ?? null);
 
   const selectLeague = (leagueId: string) =>
     patch({ leagueId, ownTeamId: null, matchDayId: null, matchDayName: null, opponentIds: [] });
@@ -203,9 +185,7 @@ const BundesligaPlannerPage = () => {
     patch((prev) => {
       if (!prev.ownTeamId) return {};
       const current = prev.absentByTeam[prev.ownTeamId] ?? [];
-      const nextAbsent = current.includes(playerId)
-        ? current.filter((x) => x !== playerId)
-        : [...current, playerId];
+      const nextAbsent = current.includes(playerId) ? current.filter((x) => x !== playerId) : [...current, playerId];
       return { absentByTeam: { ...prev.absentByTeam, [prev.ownTeamId]: nextAbsent } };
     });
 
@@ -213,11 +193,7 @@ const BundesligaPlannerPage = () => {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <AppBar
-        title={t('bundesliga.plannerTitle')}
-        user={user}
-        primaryAction="back"
-      />
+      <AppBar title={t('bundesliga.plannerTitle')} user={user} primaryAction="back" />
 
       <main className="flex-1 pb-safe-bottom px-4 pt-3 flex flex-col gap-4 max-w-2xl w-full mx-auto">
         {/* Setup */}
@@ -230,9 +206,7 @@ const BundesligaPlannerPage = () => {
               <label className="text-xs text-muted-foreground">{t('bundesliga.league')}</label>
               <Select
                 items={Object.fromEntries(
-                  (leagues.length ? leagues : [{ id: state.leagueId, name: state.leagueId }]).map(
-                    (l) => [l.id, l.name]
-                  )
+                  (leagues.length ? leagues : [{ id: state.leagueId, name: state.leagueId }]).map((l) => [l.id, l.name])
                 )}
                 value={state.leagueId}
                 onValueChange={(v) => v && selectLeague(v)}
@@ -241,13 +215,11 @@ const BundesligaPlannerPage = () => {
                   <SelectValue placeholder={t('bundesliga.selectLeague')} />
                 </SelectTrigger>
                 <SelectContent>
-                  {(leagues.length ? leagues : [{ id: state.leagueId, name: state.leagueId }]).map(
-                    (l) => (
-                      <SelectItem key={l.id} value={l.id}>
-                        {l.name}
-                      </SelectItem>
-                    )
-                  )}
+                  {(leagues.length ? leagues : [{ id: state.leagueId, name: state.leagueId }]).map((l) => (
+                    <SelectItem key={l.id} value={l.id}>
+                      {l.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -265,7 +237,9 @@ const BundesligaPlannerPage = () => {
 
             {!isLoading && !isError && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-muted-foreground" htmlFor="bl-own-team">{t('bundesliga.myTeam')}</label>
+                <label className="text-xs text-muted-foreground" htmlFor="bl-own-team">
+                  {t('bundesliga.myTeam')}
+                </label>
                 {ownTeamCard && (
                   <div className="flex min-w-0 items-center gap-2 rounded-lg border bg-primary/5 px-3 py-2 text-sm font-medium">
                     <Avatar className="size-6 shrink-0">
@@ -273,7 +247,11 @@ const BundesligaPlannerPage = () => {
                       <AvatarFallback className="text-[10px]">{ownTeamCard.name.slice(0, 2)}</AvatarFallback>
                     </Avatar>
                     <span className="min-w-0 flex-1 truncate">{ownTeamCard.name}</span>
-                    {ownTeamCard.rgxTotal ? <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{ownTeamCard.rgxTotal}</span> : null}
+                    {ownTeamCard.rgxTotal ? (
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {ownTeamCard.rgxTotal}
+                      </span>
+                    ) : null}
                   </div>
                 )}
                 <TeamSearch
@@ -288,7 +266,10 @@ const BundesligaPlannerPage = () => {
             {state.ownTeamId && (
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs text-muted-foreground" htmlFor="bl-opponents">
-                  {t('bundesliga.opponents')} {state.matchDayName ? `· ${state.matchDayId === 'manual' ? t('bundesliga.manual') : state.matchDayName}` : ''}
+                  {t('bundesliga.opponents')}{' '}
+                  {state.matchDayName
+                    ? `· ${state.matchDayId === 'manual' ? t('bundesliga.manual') : state.matchDayName}`
+                    : ''}
                 </label>
                 {opponents.length > 0 && (
                   <div className="flex flex-wrap gap-2">
@@ -343,9 +324,7 @@ const BundesligaPlannerPage = () => {
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <CardContent className="flex flex-col gap-2">
-                  <p className="text-xs text-muted-foreground">
-                    {t('bundesliga.squadHint')}
-                  </p>
+                  <p className="text-xs text-muted-foreground">{t('bundesliga.squadHint')}</p>
                   {myRoster.map((p) => {
                     const present = isPresent(p.id);
                     return (
@@ -360,9 +339,7 @@ const BundesligaPlannerPage = () => {
                             <AvatarFallback>{p.name.slice(0, 2)}</AvatarFallback>
                           </Avatar>
                           <span className="truncate">{p.name}</span>
-                          <span className="text-muted-foreground text-sm shrink-0">
-                            {p.rgIndex ?? '—'}
-                          </span>
+                          <span className="text-muted-foreground text-sm shrink-0">{p.rgIndex ?? '—'}</span>
                         </label>
                         <div className="flex gap-1 shrink-0">
                           {GENDERS.map((g) => (
@@ -422,9 +399,7 @@ const BundesligaPlannerPage = () => {
               {opponents.map((o) => (
                 <TabsTrigger key={o.id} value={o.id} className="flex-1">
                   {o.name}
-                  {hasErrors(issuesByOpp[o.id] ?? []) && (
-                    <AlertTriangle className="size-3 ml-1 text-destructive" />
-                  )}
+                  {hasErrors(issuesByOpp[o.id] ?? []) && <AlertTriangle className="size-3 ml-1 text-destructive" />}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -464,9 +439,7 @@ const BundesligaPlannerPage = () => {
         )}
 
         {!isLoading && !isError && myPlayers.length === 0 && (
-          <p className="text-sm text-muted-foreground text-center py-8">
-            {t('bundesliga.chooseLeagueAndTeam')}
-          </p>
+          <p className="text-sm text-muted-foreground text-center py-8">{t('bundesliga.chooseLeagueAndTeam')}</p>
         )}
       </main>
     </div>

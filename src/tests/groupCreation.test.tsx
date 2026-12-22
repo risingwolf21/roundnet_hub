@@ -74,7 +74,9 @@ describe.skipIf(!hasLocalSupabase)('groups (integration)', () => {
   test('users cannot add other users to a group', async () => {
     const { client } = await newUser();
     const { user: other } = await newUser();
-    const { error } = await client.from('group_user_mapping').insert({ user: other.id, group: openGroupId, role: 'user' });
+    const { error } = await client
+      .from('group_user_mapping')
+      .insert({ user: other.id, group: openGroupId, role: 'user' });
 
     expect(error?.code).toBe('42501');
   });

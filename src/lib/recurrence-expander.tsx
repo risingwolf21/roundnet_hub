@@ -43,11 +43,7 @@ const pad = (value: number): string => String(value).padStart(2, '0');
  * can run in the frontend and be unit-tested with Vitest.
  */
 export class RecurrenceExpander {
-  static expand(
-    input: RecurrenceSeriesInput,
-    rangeStart: Date,
-    rangeEnd: Date,
-  ): RecurrenceSlot[] {
+  static expand(input: RecurrenceSeriesInput, rangeStart: Date, rangeEnd: Date): RecurrenceSlot[] {
     if (Number.isNaN(rangeStart.getTime()) || Number.isNaN(rangeEnd.getTime())) {
       throw new TypeError('rangeStart and rangeEnd must be valid dates');
     }
@@ -63,18 +59,12 @@ export class RecurrenceExpander {
 
     const floatingDtstart = this.instantToFloating(dtstartInstant, timezone);
     const rule = rrulestr(
-      `DTSTART:${this.floatingDtstartString(floatingDtstart)}\nRRULE:${this.stripUntil(input.rrule)}`,
+      `DTSTART:${this.floatingDtstartString(floatingDtstart)}\nRRULE:${this.stripUntil(input.rrule)}`
     );
 
     // Pad by one day in floating space, then filter using actual instants below.
-    const fromFloating = this.instantToFloating(
-      new Date(rangeStart.getTime() - DAY_MS),
-      timezone,
-    );
-    const toFloating = this.instantToFloating(
-      new Date(rangeEnd.getTime() + DAY_MS),
-      timezone,
-    );
+    const fromFloating = this.instantToFloating(new Date(rangeStart.getTime() - DAY_MS), timezone);
+    const toFloating = this.instantToFloating(new Date(rangeEnd.getTime() + DAY_MS), timezone);
 
     const untilMs = input.until ? new Date(input.until).getTime() : null;
     const rangeStartMs = rangeStart.getTime();
@@ -91,18 +81,10 @@ export class RecurrenceExpander {
         occurrence_date: `${naive.getUTCFullYear()}-${pad(naive.getUTCMonth() + 1)}-${pad(naive.getUTCDate())}`,
         starting: start.toISOString(),
         ending: new Date(startMs + input.durationMs).toISOString(),
-        meeting:
-          input.meetingOffsetMs != null
-            ? new Date(startMs + input.meetingOffsetMs).toISOString()
-            : null,
-        deadline:
-          input.answerOffsetMs != null
-            ? new Date(startMs + input.answerOffsetMs).toISOString()
-            : null,
+        meeting: input.meetingOffsetMs != null ? new Date(startMs + input.meetingOffsetMs).toISOString() : null,
+        deadline: input.answerOffsetMs != null ? new Date(startMs + input.answerOffsetMs).toISOString() : null,
         answer_start:
-          input.answerStartOffsetMs != null
-            ? new Date(startMs + input.answerStartOffsetMs).toISOString()
-            : null,
+          input.answerStartOffsetMs != null ? new Date(startMs + input.answerStartOffsetMs).toISOString() : null,
       });
     }
 
@@ -131,7 +113,7 @@ export class RecurrenceExpander {
       Number(parts.day),
       hour,
       Number(parts.minute),
-      Number(parts.second),
+      Number(parts.second)
     );
     return wallAsUtc - date.getTime();
   }

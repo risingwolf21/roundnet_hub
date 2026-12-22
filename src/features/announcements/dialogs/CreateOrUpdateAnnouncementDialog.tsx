@@ -1,7 +1,15 @@
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
@@ -21,7 +29,18 @@ import {
 import { useEvents } from '@/tanstack/events';
 import { useGroups } from '@/tanstack/groups';
 import { addDays, endOfDay, format } from 'date-fns';
-import { CalendarDays, ChevronRight, ImageIcon, Info, Plus, Send, SlidersHorizontal, Type, Users, X } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronRight,
+  ImageIcon,
+  Info,
+  Plus,
+  Send,
+  SlidersHorizontal,
+  Type,
+  Users,
+  X,
+} from 'lucide-react';
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -37,7 +56,11 @@ type FormImage = { key: string; url: string; stored?: AnnouncementImage; file?: 
 type Payload = { announcement?: Announcement };
 
 /** Creates an announcement (and sends its push) or edits one; returns its id. Groups are fixed once sent. */
-export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, open, onClose }: DialogProps<Payload, string>) => {
+export const CreateOrUpdateAnnouncementDialog = ({
+  payload: { announcement },
+  open,
+  onClose,
+}: DialogProps<Payload, string>) => {
   const { t } = useTranslation();
   const dialogs = useDialogs();
   const { hasPerm } = useGrants();
@@ -53,7 +76,9 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
   const [groupIds, setGroupIds] = useState<string[]>(announcement?.groups ?? []);
   const [linkEvent, setLinkEvent] = useState(!!announcement?.event);
   const [eventId, setEventId] = useState<string | null>(announcement?.event ?? null);
-  const [pinnedUntil, setPinnedUntil] = useState<Date | null>(() => (announcement?.pinned_until ? new Date(announcement.pinned_until) : null));
+  const [pinnedUntil, setPinnedUntil] = useState<Date | null>(() =>
+    announcement?.pinned_until ? new Date(announcement.pinned_until) : null
+  );
   const [commentsEnabled, setCommentsEnabled] = useState(announcement?.comments_enabled ?? true);
   const [submitted, setSubmitted] = useState(false);
   const { data: storedImages = [] } = useAnnouncementImages(announcement?.id ?? '', !!announcement);
@@ -105,7 +130,14 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
     e.preventDefault();
     if (saving) return;
     setSubmitted(true);
-    if (title.trim().length === 0 || title.length > TITLE_MAX || bodyError || (!editing && groupIds.length === 0) || (linkEvent && !eventId)) return;
+    if (
+      title.trim().length === 0 ||
+      title.length > TITLE_MAX ||
+      bodyError ||
+      (!editing && groupIds.length === 0) ||
+      (linkEvent && !eventId)
+    )
+      return;
 
     const draft = {
       title: title.trim(),
@@ -139,7 +171,9 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
         className="md:inset-auto md:top-1/2 md:left-1/2 md:h-[min(92dvh,52rem)] md:w-[min(calc(100%-3rem),40rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-hidden md:rounded-xl md:ring-1 md:ring-foreground/10"
       >
         <DialogHeader variant="appbar">
-          <DialogTitle className="flex-1">{editing ? t('announcements.form.titleEdit') : t('announcements.form.titleCreate')}</DialogTitle>
+          <DialogTitle className="flex-1">
+            {editing ? t('announcements.form.titleEdit') : t('announcements.form.titleCreate')}
+          </DialogTitle>
           <DialogClose />
         </DialogHeader>
         <DialogBody className="bg-muted/30 p-0">
@@ -157,7 +191,10 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
                 {groupIds.map((id) => {
                   const group = allGroups.find((g) => g.id === id);
                   return (
-                    <span key={id} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted pr-1 pl-3 text-sm font-medium">
+                    <span
+                      key={id}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted pr-1 pl-3 text-sm font-medium"
+                    >
                       <span className="size-2 rounded-full" style={{ backgroundColor: group?.color }} />
                       {group?.name ?? '…'}
                       {!editing && (
@@ -174,7 +211,13 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
                   );
                 })}
                 {!editing && (
-                  <Button type="button" variant="outline" size="sm" className={cn('h-8 rounded-full border-dashed', groupError && 'border-destructive')} onClick={addGroup}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className={cn('h-8 rounded-full border-dashed', groupError && 'border-destructive')}
+                    onClick={addGroup}
+                  >
                     <Plus />
                     {t('announcements.form.addGroup')}
                   </Button>
@@ -209,15 +252,24 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                 />
-                <FieldHint error={bodyError}>{t('announcements.form.bodyHint', { count: body.length, max: BODY_MAX })}</FieldHint>
+                <FieldHint error={bodyError}>
+                  {t('announcements.form.bodyHint', { count: body.length, max: BODY_MAX })}
+                </FieldHint>
               </Field>
             </FormSection>
 
-            <FormSection icon={ImageIcon} title={t('announcements.images.title', { count: images.length, max: MAX_IMAGES })}>
+            <FormSection
+              icon={ImageIcon}
+              title={t('announcements.images.title', { count: images.length, max: MAX_IMAGES })}
+            >
               <div className="flex flex-wrap gap-2">
                 {images.map((image, i) => (
                   <div key={image.key} className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-                    <img src={image.url} alt={t('announcements.images.alt', { index: i + 1 })} className="size-full object-cover" />
+                    <img
+                      src={image.url}
+                      alt={t('announcements.images.alt', { index: i + 1 })}
+                      className="size-full object-cover"
+                    />
                     <button
                       type="button"
                       className="absolute top-0.5 right-0.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white"
@@ -232,7 +284,14 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
                   <label className="flex size-16 shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed bg-muted/40 text-[11px] font-semibold focus-within:ring-2 focus-within:ring-ring">
                     <Plus className="size-4" />
                     {t('announcements.images.add')}
-                    <input id="announcement-images" type="file" accept="image/*" multiple className="sr-only" onChange={addImages} />
+                    <input
+                      id="announcement-images"
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="sr-only"
+                      onChange={addImages}
+                    />
                   </label>
                 )}
               </div>
@@ -249,12 +308,17 @@ export const CreateOrUpdateAnnouncementDialog = ({ payload: { announcement }, op
               >
                 <button
                   type="button"
-                  className={cn('flex items-center gap-3 rounded-lg border bg-background px-3 py-2.5 text-left', eventError && 'border-destructive')}
+                  className={cn(
+                    'flex items-center gap-3 rounded-lg border bg-background px-3 py-2.5 text-left',
+                    eventError && 'border-destructive'
+                  )}
                   onClick={pickEvent}
                 >
                   <CalendarDays className="size-4 text-muted-foreground" />
                   <span className={cn('flex-1 truncate text-sm', !eventId && 'text-muted-foreground')}>
-                    {eventId ? (linkedEvent?.title ?? t('announcements.form.eventChosen')) : t('announcements.form.chooseEvent')}
+                    {eventId
+                      ? (linkedEvent?.title ?? t('announcements.form.eventChosen'))
+                      : t('announcements.form.chooseEvent')}
                   </span>
                   <ChevronRight className="size-4 text-muted-foreground" />
                 </button>

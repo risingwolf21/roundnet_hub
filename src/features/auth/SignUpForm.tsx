@@ -17,19 +17,18 @@ import { EyeIcon, EyeOffIcon, InfoIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-
 const SignUpForm = () => {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [repeatPassword, setRepeatPassword] = useState('')
-  const [name, setName] = useState('')
-  const [surname, setSurname] = useState('')
-  const [rgId, setRgId] = useState('')
-  const [startLevel, setStartLevel] = useState<StartLevel | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [alreadyRegistered, setAlreadyRegistered] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const [hidePassword, setHidePassword] = useState(true)
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [repeatPassword, setRepeatPassword] = useState('');
+  const [name, setName] = useState('');
+  const [surname, setSurname] = useState('');
+  const [rgId, setRgId] = useState('');
+  const [startLevel, setStartLevel] = useState<StartLevel | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hidePassword, setHidePassword] = useState(true);
 
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -116,146 +115,144 @@ const SignUpForm = () => {
     }
   };
 
-
-  return <Card className='z-1 w-full border-none shadow-md sm:max-w-lg'>
-    <CardHeader className='gap-6'>
-      <div className={'flex justify-center gap-2.5'}>
-        <img src={TENANT_LOGO} className='max-w-32 max-h-32 object-cover' />
-      </div>
-      <div>
-        <CardTitle className="text-2xl">
-          {t('auth.signup.titleAt')} {' '} <strong>{BRANDING.title}</strong>
-        </CardTitle>
-      </div>
-    </CardHeader>
-    <CardContent>
-      <form onSubmit={signUp}>
-        <div className="flex flex-col gap-6">
-          <div className="grid gap-2">
-            <Label htmlFor="email">{t('auth.email')}</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="m@example.com"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="grid gap-2">
-            <div className="flex items-center">
-              <Label htmlFor="repeat-password">{t('profile.account.firstName')}</Label>
-            </div>
-            <Input
-              id="name"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
-          <div className="grid gap-2">
-            <div className="flex items-center">
-              <Label htmlFor="repeat-password">{t('profile.account.lastName')}</Label>
-            </div>
-            <Input
-              id="surname"
-              required
-              value={surname}
-              onChange={(e) => setSurname(e.target.value)}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="rgId">{t('auth.signup.rgIdLabel')}</Label>
-            <Input
-              id="rgId"
-              autoCapitalize="characters"
-              autoComplete="off"
-              placeholder={t('profile.playerzone.rgIdPlaceholder')}
-              value={rgId}
-              onChange={(e) => setRgId(e.target.value)}
-              aria-describedby="rgId-hint"
-            />
-            <p id="rgId-hint" className="text-xs text-muted-foreground">{t('auth.signup.rgIdHint')}</p>
-          </div>
-          {rgId.trim() === '' && (
+  return (
+    <Card className="z-1 w-full border-none shadow-md sm:max-w-lg">
+      <CardHeader className="gap-6">
+        <div className={'flex justify-center gap-2.5'}>
+          <img src={TENANT_LOGO} className="max-w-32 max-h-32 object-cover" />
+        </div>
+        <div>
+          <CardTitle className="text-2xl">
+            {t('auth.signup.titleAt')} <strong>{BRANDING.title}</strong>
+          </CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={signUp}>
+          <div className="flex flex-col gap-6">
             <div className="grid gap-2">
-              <Label htmlFor="startLevel">{t('auth.signup.startLevelLabel')}</Label>
-              <StartLevelSelect id="startLevel" value={startLevel} onChange={setStartLevel} describedBy="startLevel-hint" />
-              <p id="startLevel-hint" className="text-xs text-muted-foreground">{t('auth.signup.startLevelHint')}</p>
-            </div>
-          )}
-          <div className="grid gap-2">
-            <div className="flex items-center">
-              <Label htmlFor="password">{t('auth.password')}</Label>
-            </div>
-            <InputGroup>
-              <InputGroupInput
-                type={hidePassword ? 'password' : 'text'}
-                id="password"
+              <Label htmlFor="email">{t('auth.email')}</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="m@example.com"
                 required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
-              <InputGroupAddon align="inline-end">
-                <Button variant="ghost" size="icon" onClick={() => setHidePassword(!hidePassword)}>
-                  {hidePassword ? <EyeOffIcon /> : <EyeIcon />}
-                </Button>
-              </InputGroupAddon>
-            </InputGroup>
-          </div>
-          <div className="grid gap-2">
-            <div className="flex items-center">
-              <Label htmlFor="repeat-password">{t('auth.repeatPassword')}</Label>
             </div>
-            <InputGroup>
-              <InputGroupInput
-                type={hidePassword ? 'password' : 'text'}
-                id="repeat-password"
-                required
-                value={repeatPassword}
-                onChange={(e) => setRepeatPassword(e.target.value)}
+            <div className="grid gap-2">
+              <div className="flex items-center">
+                <Label htmlFor="repeat-password">{t('profile.account.firstName')}</Label>
+              </div>
+              <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="grid gap-2">
+              <div className="flex items-center">
+                <Label htmlFor="repeat-password">{t('profile.account.lastName')}</Label>
+              </div>
+              <Input id="surname" required value={surname} onChange={(e) => setSurname(e.target.value)} />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="rgId">{t('auth.signup.rgIdLabel')}</Label>
+              <Input
+                id="rgId"
+                autoCapitalize="characters"
+                autoComplete="off"
+                placeholder={t('profile.playerzone.rgIdPlaceholder')}
+                value={rgId}
+                onChange={(e) => setRgId(e.target.value)}
+                aria-describedby="rgId-hint"
               />
-              <InputGroupAddon align="inline-end">
-                <Button variant="ghost" size="icon" onClick={() => setHidePassword(!hidePassword)}>
-                  {hidePassword ? <EyeOffIcon /> : <EyeIcon />}
-                </Button>
-              </InputGroupAddon>
-            </InputGroup>
-          </div>
+              <p id="rgId-hint" className="text-xs text-muted-foreground">
+                {t('auth.signup.rgIdHint')}
+              </p>
+            </div>
+            {rgId.trim() === '' && (
+              <div className="grid gap-2">
+                <Label htmlFor="startLevel">{t('auth.signup.startLevelLabel')}</Label>
+                <StartLevelSelect
+                  id="startLevel"
+                  value={startLevel}
+                  onChange={setStartLevel}
+                  describedBy="startLevel-hint"
+                />
+                <p id="startLevel-hint" className="text-xs text-muted-foreground">
+                  {t('auth.signup.startLevelHint')}
+                </p>
+              </div>
+            )}
+            <div className="grid gap-2">
+              <div className="flex items-center">
+                <Label htmlFor="password">{t('auth.password')}</Label>
+              </div>
+              <InputGroup>
+                <InputGroupInput
+                  type={hidePassword ? 'password' : 'text'}
+                  id="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <InputGroupAddon align="inline-end">
+                  <Button variant="ghost" size="icon" onClick={() => setHidePassword(!hidePassword)}>
+                    {hidePassword ? <EyeOffIcon /> : <EyeIcon />}
+                  </Button>
+                </InputGroupAddon>
+              </InputGroup>
+            </div>
+            <div className="grid gap-2">
+              <div className="flex items-center">
+                <Label htmlFor="repeat-password">{t('auth.repeatPassword')}</Label>
+              </div>
+              <InputGroup>
+                <InputGroupInput
+                  type={hidePassword ? 'password' : 'text'}
+                  id="repeat-password"
+                  required
+                  value={repeatPassword}
+                  onChange={(e) => setRepeatPassword(e.target.value)}
+                />
+                <InputGroupAddon align="inline-end">
+                  <Button variant="ghost" size="icon" onClick={() => setHidePassword(!hidePassword)}>
+                    {hidePassword ? <EyeOffIcon /> : <EyeIcon />}
+                  </Button>
+                </InputGroupAddon>
+              </InputGroup>
+            </div>
 
-          {alreadyRegistered && (
-            <Alert variant="warning">
-              <InfoIcon />
-              <AlertTitle>{t('auth.signup.alreadyRegistered')}</AlertTitle>
-              <AlertDescription>
-                <p>{t('auth.signup.alreadyRegisteredDescription')}</p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <Button type="button" variant="outline" size="sm" onClick={() => navigate('/auth/login')}>
-                    {t('auth.signup.toLogin')}
-                  </Button>
-                  <Button type="button" variant="outline" size="sm" onClick={() => navigate('/auth/forgot-password')}>
-                    {t('auth.signup.toResetPassword')}
-                  </Button>
-                </div>
-              </AlertDescription>
-            </Alert>
-          )}
-          {error && <p className="text-sm text-red-500">{error}</p>}
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? t('auth.signup.submitting') : t('auth.signup.submit')}
-          </Button>
-        </div>
-        <div className="mt-4 text-center text-sm">
-          <a href="#" className="underline underline-offset-4" onClick={() => navigate('/auth/login')}>
-            {t('auth.haveAccount')}
-          </a>
-        </div>
-      </form>
-      <Separator className={"my-4"} />
-      <div className='flex justify-center'>
-        {t('auth.version', { version: APP_VERSION })}
-      </div>
-    </CardContent>
-  </Card>
+            {alreadyRegistered && (
+              <Alert variant="warning">
+                <InfoIcon />
+                <AlertTitle>{t('auth.signup.alreadyRegistered')}</AlertTitle>
+                <AlertDescription>
+                  <p>{t('auth.signup.alreadyRegisteredDescription')}</p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button type="button" variant="outline" size="sm" onClick={() => navigate('/auth/login')}>
+                      {t('auth.signup.toLogin')}
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => navigate('/auth/forgot-password')}>
+                      {t('auth.signup.toResetPassword')}
+                    </Button>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
+            {error && <p className="text-sm text-red-500">{error}</p>}
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? t('auth.signup.submitting') : t('auth.signup.submit')}
+            </Button>
+          </div>
+          <div className="mt-4 text-center text-sm">
+            <a href="#" className="underline underline-offset-4" onClick={() => navigate('/auth/login')}>
+              {t('auth.haveAccount')}
+            </a>
+          </div>
+        </form>
+        <Separator className={'my-4'} />
+        <div className="flex justify-center">{t('auth.version', { version: APP_VERSION })}</div>
+      </CardContent>
+    </Card>
+  );
 };
 export default SignUpForm;

@@ -34,7 +34,13 @@ export const UserRepository = {
   },
 
   async fetchProfile(userId: string) {
-    const result = await supabase.schema('public').from('user').select('*').eq('id', userId).maybeSingle().throwOnError();
+    const result = await supabase
+      .schema('public')
+      .from('user')
+      .select('*')
+      .eq('id', userId)
+      .maybeSingle()
+      .throwOnError();
     return result?.data ?? null;
   },
 
@@ -45,7 +51,13 @@ export const UserRepository = {
   },
 
   async fetchLinkedPlayer(userId: string) {
-    const result = await supabase.schema('games').from('players').select('*').eq('linked_user_id', userId).maybeSingle().throwOnError();
+    const result = await supabase
+      .schema('games')
+      .from('players')
+      .select('*')
+      .eq('linked_user_id', userId)
+      .maybeSingle()
+      .throwOnError();
     return result?.data ?? null;
   },
 
@@ -67,8 +79,13 @@ export const UserRepository = {
   },
 
   async updateProfile(userId: string, update: TablesUpdate<'user'>) {
-    const { data } = await supabase.from('user').update(update).eq('id', userId).select('*').maybeSingle().throwOnError();
+    const { data } = await supabase
+      .from('user')
+      .update(update)
+      .eq('id', userId)
+      .select('*')
+      .maybeSingle()
+      .throwOnError();
     return data;
   },
-
 };

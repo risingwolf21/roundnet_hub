@@ -6,7 +6,7 @@ import { createAdminClient } from '../_shared/supabaseAdmin.ts';
 import { isWorkerCall, notAWorkerCall } from '../_shared/worker.ts';
 import { createClient } from 'supabase';
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 
 const supabase = createAdminClient();
 
@@ -29,7 +29,6 @@ class ProfileParseError extends Error {
 }
 
 class RgUrlFetchError extends Error {
-
   body: string;
   status: number;
   statusText: string;
@@ -71,7 +70,11 @@ async function refreshPlayer(player: string, rgId: string): Promise<RefreshResul
   const result = await fetchAndStore(player, rgId);
   if (!result.ok) {
     // Shown on the user's profile page so they can correct their RG ID.
-    const { error } = await supabase.schema('games').from('players').update({ rg_fetch_error: result.code }).eq('player', player);
+    const { error } = await supabase
+      .schema('games')
+      .from('players')
+      .update({ rg_fetch_error: result.code })
+      .eq('player', player);
     if (error) throw error;
   }
   return result;
@@ -87,7 +90,9 @@ async function fetchAndStore(player: string, rgId: string): Promise<RefreshResul
   const response = await fetch(`${PLAYERZONE}/players/${playerId}`);
   if (!response.ok) {
     const body = await response.text();
-    Sentry.captureException(new RgUrlFetchError("Could not fetch playerzone profile", body, response.status, response.statusText));
+    Sentry.captureException(
+      new RgUrlFetchError('Could not fetch playerzone profile', body, response.status, response.statusText)
+    );
     return {
       ok: false,
       status: response.status,
@@ -140,7 +145,13 @@ async function findLastRgIndex(player: string, playerId: string): Promise<number
     // The same ranking as the profile badge: 1 = open, 2 = women.
     const ranking = data.gender === 'w' ? 2 : 1;
     const response = await fetch(`${PLAYERZONE}/ranking/rg-rating/history?player_id=${playerId}&ranking_id=${ranking}`);
-    if (!response.ok) throw new RgUrlFetchError('Could not fetch playerzone history', await response.text(), response.status, response.statusText);
+    if (!response.ok)
+      throw new RgUrlFetchError(
+        'Could not fetch playerzone history',
+        await response.text(),
+        response.status,
+        response.statusText
+      );
     return parseLastRgIndex((await response.json()).html);
   } catch (error) {
     Sentry.captureException(error);
@@ -197,59 +208,61 @@ async function refreshBatch(offset: number) {
   return { total, processed, updated, unrated, failed, next: rows.length > 0 && processed < total ? processed : null };
 }
 
-Deno.serve(withSentry(Sentry, async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+Deno.serve(
+  withSentry(Sentry, async (req) => {
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-  const payload = await req.json();
-  try {
-    if (payload.all === true) {
-      if (!(await canRefreshAll(req.headers.get('Authorization') ?? ''))) {
-        return json({ error: 'Keine Berechtigung (playerzone.refresh)' }, 403);
+    const payload = await req.json();
+    try {
+      if (payload.all === true) {
+        if (!(await canRefreshAll(req.headers.get('Authorization') ?? ''))) {
+          return json({ error: 'Keine Berechtigung (playerzone.refresh)' }, 403);
+        }
+        const offset = Number.isInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
+        return json(await refreshBatch(offset));
       }
-      const offset = Number.isInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
-      return json(await refreshBatch(offset));
-    }
 
-    // Single player, called by the rg_id trigger and the daily refresh. The rg_id is read from
-    // the player's own row and never taken from the request.
-    if (!(await isWorkerCall(req))) return notAWorkerCall();
-    const { player } = payload;
-    const { data: row, error: rowError } = player
-      ? await supabase.schema('games').from('players').select('rg_id').eq('player', player).maybeSingle()
-      : { data: null, error: null };
-    if (rowError) throw rowError;
-    if (!row?.rg_id) {
-      return new Response(JSON.stringify({ error: 'Spieler mit rg_id nicht gefunden' }), {
-        status: 404,
+      // Single player, called by the rg_id trigger and the daily refresh. The rg_id is read from
+      // the player's own row and never taken from the request.
+      if (!(await isWorkerCall(req))) return notAWorkerCall();
+      const { player } = payload;
+      const { data: row, error: rowError } = player
+        ? await supabase.schema('games').from('players').select('rg_id').eq('player', player).maybeSingle()
+        : { data: null, error: null };
+      if (rowError) throw rowError;
+      if (!row?.rg_id) {
+        return new Response(JSON.stringify({ error: 'Spieler mit rg_id nicht gefunden' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      const result = await refreshPlayer(player, row.rg_id);
+      if (!result.ok) {
+        return new Response(JSON.stringify({ error: result.reason }), {
+          status: result.status,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('Successfully updated user with index ' + result.rgIndex, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    } catch (error: unknown) {
+      Sentry.captureException(
+        new UpdatePlayerError(
+          JSON.stringify({
+            error,
+            payload,
+          })
+        )
+      );
+      return new Response(JSON.stringify({ error: 'Interner Serverfehler', details: JSON.stringify(error) }), {
+        status: 500,
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    const result = await refreshPlayer(player, row.rg_id);
-    if (!result.ok) {
-      return new Response(JSON.stringify({ error: result.reason }), {
-        status: result.status,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-    return new Response('Successfully updated user with index ' + result.rgIndex, {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (error: unknown) {
-    Sentry.captureException(
-      new UpdatePlayerError(
-        JSON.stringify({
-          error,
-          payload,
-        })
-      )
-    );
-    return new Response(JSON.stringify({ error: 'Interner Serverfehler', details: JSON.stringify(error) }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-}));
+  })
+);
 /* To invoke locally:
 
   1. Run `supabase start` (see: https://supabase.com/docs/reference/cli/supabase-start)

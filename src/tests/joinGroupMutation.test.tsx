@@ -31,7 +31,10 @@ describe('useJoinGroup', () => {
   });
 
   test('treats an existing membership (23505 duplicate key) as success', async () => {
-    repo.addUserToGroup.mockRejectedValue({ code: '23505', message: 'duplicate key value violates unique constraint "group_user_mapping_pkey"' });
+    repo.addUserToGroup.mockRejectedValue({
+      code: '23505',
+      message: 'duplicate key value violates unique constraint "group_user_mapping_pkey"',
+    });
     const { result } = renderHook(() => useJoinGroup('group-1', user, 'joinRequested'), { wrapper });
 
     await act(async () => {

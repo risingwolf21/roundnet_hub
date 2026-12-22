@@ -100,23 +100,48 @@ Deno.test('parseStandings: rank, record, sets and points per team', () => {
       name: 'KA-Boom',
       logoUrl: 'https://pstaassets.blob.core.windows.net/assets/clubs/logos/Karlsruhe_Kojoten_Logo.png',
     },
-    wins: 6, draws: 0, losses: 0, setsFor: 47, setsAgainst: 23, pointsFor: 1056, pointsAgainst: 876,
+    wins: 6,
+    draws: 0,
+    losses: 0,
+    setsFor: 47,
+    setsAgainst: 23,
+    pointsFor: 1056,
+    pointsAgainst: 876,
   });
-  assertEquals(rows.map((r) => r.position), [...rows.keys()].map((i) => i + 1));
+  assertEquals(
+    rows.map((r) => r.position),
+    [...rows.keys()].map((i) => i + 1)
+  );
 });
 
 Deno.test('parseGames: the five games of an encounter with pairs, sets and winner', () => {
   const games = parseGames(rosterHtmlFromResponse(read('games.json')));
-  assertEquals(games.map((g) => g.discipline), ['Open 1', 'Open 2', 'Women', 'Mixed 1', 'Mixed 2']);
+  assertEquals(
+    games.map((g) => g.discipline),
+    ['Open 1', 'Open 2', 'Women', 'Mixed 1', 'Mixed 2']
+  );
   assertEquals(games[0], {
     gameId: '419768',
     discipline: 'Open 1',
     pair1: { id: '68785', name: 'Anderle/Mareschal' },
     pair2: { id: '68833', name: 'Härtling/Hansen' },
-    sets: [[15, 17], [14, 17]],
+    sets: [
+      [15, 17],
+      [14, 17],
+    ],
     winner: 2,
   });
-  assertEquals([games[1].pair1?.name, games[1].sets, games[1].winner], ['Wimmer/Wolf', [[17, 13], [17, 15]], 1]);
+  assertEquals(
+    [games[1].pair1?.name, games[1].sets, games[1].winner],
+    [
+      'Wimmer/Wolf',
+      [
+        [17, 13],
+        [17, 15],
+      ],
+      1,
+    ]
+  );
   // 4:1 for side 1, as the encounter says.
   assertEquals(games.filter((g) => g.winner === 1).length, 4);
 });
@@ -150,7 +175,10 @@ Deno.test('parseRoster: reads name, rgx, gender and avatar; gender from show_his
   assertEquals(wiebke!.rgIndex, null);
 
   // Gender signal is consistent: every player resolves to male/female here.
-  assert(players.every((p) => p.gender === 'male' || p.gender === 'female'), 'all genders resolved');
+  assert(
+    players.every((p) => p.gender === 'male' || p.gender === 'female'),
+    'all genders resolved'
+  );
 });
 
 Deno.test('rosterHtmlFromResponse: unwraps {html} JSON and passes raw HTML through', () => {

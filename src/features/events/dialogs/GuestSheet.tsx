@@ -124,7 +124,9 @@ export const GuestSheet = ({
           />
           <div id="constellations-guest-index-hint">
             <FieldHint error={index === null}>
-              {index === null ? t('events.constellations.indexInvalid') : t('events.constellations.guestSheet.indexHint')}
+              {index === null
+                ? t('events.constellations.indexInvalid')
+                : t('events.constellations.guestSheet.indexHint')}
             </FieldHint>
           </div>
         </div>

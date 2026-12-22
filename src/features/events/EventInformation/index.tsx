@@ -1,35 +1,47 @@
-import { PullToRefresh } from "@/components/PullToRefresh";
-import { ShareButton } from "@/components/ShareButton";
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert";
-import { AppBar } from "@/components/ui/appbar";
+import { PullToRefresh } from '@/components/PullToRefresh';
+import { ShareButton } from '@/components/ShareButton';
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AppBar } from '@/components/ui/appbar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useDialogs } from "@/contexts/DialogsProvider";
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useDialogs } from '@/contexts/DialogsProvider';
 import { trialAttendanceError } from '@/features/trials/trialErrors';
-import { useIsWide } from "@/hooks/use-mobile";
+import { useIsWide } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
-import { Has } from "@/hooks/useGrants";
-import { useAttendance, useBringItems, useCancelTrainingMutation, useComments, useDeleteTrainingMutation, useEvent, useEventMatches, useUpdateAttendanceMutation } from "@/tanstack/events";
-import { answerDeadlineExpired, answerNotOpenYet, eventHasStarted, eventInThePast, EventsUserView, isMemberOfEventGroup, maxAttendeesExceeded } from '@/types/supabaseTypes';
-import { formatSafeDateFromDatabase } from "@/utils";
-import { captureException } from "@sentry/react";
+import { Has } from '@/hooks/useGrants';
+import {
+  useAttendance,
+  useBringItems,
+  useCancelTrainingMutation,
+  useComments,
+  useDeleteTrainingMutation,
+  useEvent,
+  useEventMatches,
+  useUpdateAttendanceMutation,
+} from '@/tanstack/events';
+import {
+  answerDeadlineExpired,
+  answerNotOpenYet,
+  eventHasStarted,
+  eventInThePast,
+  EventsUserView,
+  isMemberOfEventGroup,
+  maxAttendeesExceeded,
+} from '@/types/supabaseTypes';
+import { formatSafeDateFromDatabase } from '@/utils';
+import { captureException } from '@sentry/react';
 import { isBefore } from 'date-fns';
 import {
   Ban,
@@ -50,28 +62,28 @@ import {
   Trash2,
   Volleyball,
   XCircle,
-  type LucideIcon
-} from "lucide-react";
+  type LucideIcon,
+} from 'lucide-react';
 import { TFunction } from 'node_modules/i18next/typescript/t';
-import { Trans, useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import { toast } from "sonner";
-import { useGrants } from "../../auth/GrantsContext";
-import { ConstellationCreationDialog } from "../dialogs/ConstellationsCreationDialog";
-import { CreateOrUpdateEventDialog } from "../dialogs/CreateOrUpdateEventDialog";
-import { DeleteEventDialog } from "../dialogs/DeleteEventDialog";
-import { EditEventOptionsDialog } from "../dialogs/EditEventOptionsDialog";
+import { Trans, useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { toast } from 'sonner';
+import { useGrants } from '../../auth/GrantsContext';
+import { ConstellationCreationDialog } from '../dialogs/ConstellationsCreationDialog';
+import { CreateOrUpdateEventDialog } from '../dialogs/CreateOrUpdateEventDialog';
+import { DeleteEventDialog } from '../dialogs/DeleteEventDialog';
+import { EditEventOptionsDialog } from '../dialogs/EditEventOptionsDialog';
 import { PlaceType } from '../types';
-import { AttendanceSummary } from "./AttendanceSummary";
-import { eventDateTimeLabels } from "./eventDateTime";
-import { InfoRow } from "./InfoRow";
-import { summarizeRequiredItems } from "../requiredItems";
-import { RequiredItems } from "./RequiredItems";
-import AttendanceTab from "./tabs/AttendanceTab";
-import BringItemsTab from "./tabs/BringItemsTab";
-import CommentsTab from "./tabs/CommentsTab";
-import EventDetailsTab, { EventWeatherData } from "./tabs/EventDetailsTab";
-import MatchesTab from "./tabs/MatchesTab";
+import { AttendanceSummary } from './AttendanceSummary';
+import { eventDateTimeLabels } from './eventDateTime';
+import { InfoRow } from './InfoRow';
+import { summarizeRequiredItems } from '../requiredItems';
+import { RequiredItems } from './RequiredItems';
+import AttendanceTab from './tabs/AttendanceTab';
+import BringItemsTab from './tabs/BringItemsTab';
+import CommentsTab from './tabs/CommentsTab';
+import EventDetailsTab, { EventWeatherData } from './tabs/EventDetailsTab';
+import MatchesTab from './tabs/MatchesTab';
 import { userErrorMessage } from '@/lib/userError';
 
 const routeUrl = (place: string, parsed: PlaceType | null) =>
@@ -105,7 +117,15 @@ const statusOf = (state: EventsUserView['user_state']) => {
 };
 
 /** The chosen answer, shown in place of its button: a full-width chip in the button's colour. */
-const AnswerChip = ({ variant, icon: Icon, label }: { variant: 'success' | 'error' | 'info'; icon: LucideIcon; label: string }) => (
+const AnswerChip = ({
+  variant,
+  icon: Icon,
+  label,
+}: {
+  variant: 'success' | 'error' | 'info';
+  icon: LucideIcon;
+  label: string;
+}) => (
   <Badge variant={variant} className="h-8 w-auto min-w-0 flex-1 gap-1.5 text-sm [&>svg]:size-4!">
     <Icon aria-hidden="true" />
     <span className="truncate">{label}</span>
@@ -131,17 +151,17 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
       {
         onError: (error) => {
           // Trial rules already get their own message from the mutation.
-          if (!trialAttendanceError(error)) toast.error(userErrorMessage(error, 'events.information.attendanceUpdateError'));
+          if (!trialAttendanceError(error))
+            toast.error(userErrorMessage(error, 'events.information.attendanceUpdateError'));
         },
       }
     );
   };
 
-  const waitingState = event.user_state === 'Waiting' || event.user_state === 'WaitingAsTrial' ? event.user_state : null;
+  const waitingState =
+    event.user_state === 'Waiting' || event.user_state === 'WaitingAsTrial' ? event.user_state : null;
   const waitingList = waitingState
-    ? attendance
-      .filter((x) => x.state === waitingState)
-      .sort((a, b) => (isBefore(a.lastUpdate, b.lastUpdate) ? -1 : 1))
+    ? attendance.filter((x) => x.state === waitingState).sort((a, b) => (isBefore(a.lastUpdate, b.lastUpdate) ? -1 : 1))
     : [];
 
   const full = maxAttendeesExceeded(event, attendance);
@@ -184,10 +204,11 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
         {!isOver && (
           <Has perm={'event.signup'}>
             <div className="flex gap-2">
-              {full && !deadlinePassed && !attendingNow
-                ? waitingState
-                  ? <AnswerChip variant="info" icon={Hourglass} label={t('events.information.waitingList')} />
-                  : <Button
+              {full && !deadlinePassed && !attendingNow ? (
+                waitingState ? (
+                  <AnswerChip variant="info" icon={Hourglass} label={t('events.information.waitingList')} />
+                ) : (
+                  <Button
                     onClick={() => changeAttendance('Waiting')}
                     variant="outline"
                     className="flex-1"
@@ -196,33 +217,38 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
                     {pendingState === 'Waiting' ? <Spinner /> : <Hourglass className="size-4" />}
                     {t('events.information.waitingList')}
                   </Button>
-                : deadlinePassed && !attendingNow
-                  ? event.user_state === 'RequestedAttendance'
-                    ? <AnswerChip variant="info" icon={Send} label={t('events.information.statusRequested')} />
-                    : <Button
-                      onClick={() => changeAttendance('RequestedAttendance')}
-                      variant="outline"
-                      className="flex-1"
-                      disabled={busy || locked}
-                    >
-                      {pendingState === 'RequestedAttendance' ? <Spinner /> : <Send className="size-4" />}
-                      {t('events.information.requestAttendance')}
-                    </Button>
-                  : attendingNow
-                    ? <AnswerChip variant="success" icon={CheckCircle2} label={t('events.information.statusAttending')} />
-                    : <Button
-                      onClick={() => changeAttendance('Attending')}
-                      variant="outline"
-                      className="flex-1"
-                      disabled={busy || locked}
-                    >
-                      {pendingState === 'Attending' ? <Spinner /> : <CheckCircle2 className="size-4" />}
-                      {t('events.information.attend')}
-                    </Button>
-              }
-              {event.user_state === 'Declined'
-                ? <AnswerChip variant="error" icon={XCircle} label={t('events.information.statusDeclined')} />
-                : <Button
+                )
+              ) : deadlinePassed && !attendingNow ? (
+                event.user_state === 'RequestedAttendance' ? (
+                  <AnswerChip variant="info" icon={Send} label={t('events.information.statusRequested')} />
+                ) : (
+                  <Button
+                    onClick={() => changeAttendance('RequestedAttendance')}
+                    variant="outline"
+                    className="flex-1"
+                    disabled={busy || locked}
+                  >
+                    {pendingState === 'RequestedAttendance' ? <Spinner /> : <Send className="size-4" />}
+                    {t('events.information.requestAttendance')}
+                  </Button>
+                )
+              ) : attendingNow ? (
+                <AnswerChip variant="success" icon={CheckCircle2} label={t('events.information.statusAttending')} />
+              ) : (
+                <Button
+                  onClick={() => changeAttendance('Attending')}
+                  variant="outline"
+                  className="flex-1"
+                  disabled={busy || locked}
+                >
+                  {pendingState === 'Attending' ? <Spinner /> : <CheckCircle2 className="size-4" />}
+                  {t('events.information.attend')}
+                </Button>
+              )}
+              {event.user_state === 'Declined' ? (
+                <AnswerChip variant="error" icon={XCircle} label={t('events.information.statusDeclined')} />
+              ) : (
+                <Button
                   onClick={() => changeAttendance('Declined')}
                   variant="outline"
                   className="flex-1"
@@ -231,23 +257,25 @@ const EventInformationAttendanceState = ({ event }: Pick<EventInformationProps, 
                   {pendingState === 'Declined' && !waitingState ? <Spinner /> : <XCircle className="size-4" />}
                   {t('events.information.decline')}
                 </Button>
-              }
+              )}
             </div>
           </Has>
         )}
 
         {!isOver && (
           <Has perm={'event.signup.trainer'}>
-            {event.user_state === 'AttendingAsTrainer'
-              ? <AnswerChip variant="success" icon={Megaphone} label={t('events.information.statusTrainer')} />
-              : <Button
+            {event.user_state === 'AttendingAsTrainer' ? (
+              <AnswerChip variant="success" icon={Megaphone} label={t('events.information.statusTrainer')} />
+            ) : (
+              <Button
                 onClick={() => changeAttendance('AttendingAsTrainer')}
                 variant="outline"
                 disabled={busy || locked}
               >
                 {pendingState === 'AttendingAsTrainer' ? <Spinner /> : <Megaphone className="size-4" />}
                 {t('events.information.attendAsTrainer')}
-              </Button>}
+              </Button>
+            )}
           </Has>
         )}
 
@@ -286,14 +314,26 @@ const CoachAttendanceState = ({ event }: Pick<EventInformationProps, 'event'>) =
           <p className="text-xs text-muted-foreground">{t('coaching.eventCardHint')}</p>
         </div>
         <div className="flex gap-2">
-          {trainer
-            ? <AnswerChip variant="success" icon={Megaphone} label={t('events.information.statusTrainer')} />
-            : <Button onClick={() => changeAttendance('AttendingAsTrainer')} variant="outline" className="flex-1" disabled={busy || locked}>
+          {trainer ? (
+            <AnswerChip variant="success" icon={Megaphone} label={t('events.information.statusTrainer')} />
+          ) : (
+            <Button
+              onClick={() => changeAttendance('AttendingAsTrainer')}
+              variant="outline"
+              className="flex-1"
+              disabled={busy || locked}
+            >
               {pendingState === 'AttendingAsTrainer' ? <Spinner /> : <Megaphone className="size-4" />}
               {t('events.information.attendAsTrainer')}
-            </Button>}
+            </Button>
+          )}
           {trainer && (
-            <Button onClick={() => changeAttendance('Declined')} variant="outline" className="flex-1" disabled={busy || locked}>
+            <Button
+              onClick={() => changeAttendance('Declined')}
+              variant="outline"
+              className="flex-1"
+              disabled={busy || locked}
+            >
               {pendingState === 'Declined' ? <Spinner /> : <XCircle className="size-4" />}
               {t('events.information.decline')}
             </Button>
@@ -342,7 +382,8 @@ export const EventInformation = ({ event, selectedEventPlace, keyHolders }: Even
       {
         onError: (error) => {
           // Trial rules already get their own message from the mutation.
-          if (!trialAttendanceError(error)) toast.error(userErrorMessage(error, 'events.information.attendanceUpdateError'));
+          if (!trialAttendanceError(error))
+            toast.error(userErrorMessage(error, 'events.information.attendanceUpdateError'));
         },
       }
     );
@@ -359,111 +400,148 @@ export const EventInformation = ({ event, selectedEventPlace, keyHolders }: Even
   return (
     <div>
       <AppBar
-        className='!border-b !shadow-sm'
+        className="!border-b !shadow-sm"
         title={t('events.information.title')}
-        primaryAction={isWide ? null : "back"}
+        primaryAction={isWide ? null : 'back'}
         navigateBackPath="/training"
         user={user}
-        actions={<>
-          <ShareButton
-            title={event.title}
-          />
-          {!readOnly && <Has perm={['event.delete', 'event.edit', 'event.transform', 'event.cancel']} any>
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="ghost" size={"icon-lg"}>
-                <EllipsisVertical />
-              </Button>} />
-              <DropdownMenuContent className={"w-full"}>
-                <Has perm={'event.edit'}>
-                  <DropdownMenuItem className={"text-base"} onClick={async () => {
-                    const result = await dialogs.open(EditEventOptionsDialog);
-                    if (result) {
-                      await dialogs.open(CreateOrUpdateEventDialog, {
-                        event: {
-                          ...event,
-                          items_enabled: false,
-                          group: event.group?.id ?? null,
-                          reminder_before: null,
-                          reminder_sent_at: null,
-                        } as unknown as EventTable,
-                        eventGroup: event.group,
-                        option: result,
-                        items: allItems,
-                      });
+        actions={
+          <>
+            <ShareButton title={event.title} />
+            {!readOnly && (
+              <Has perm={['event.delete', 'event.edit', 'event.transform', 'event.cancel']} any>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button variant="ghost" size={'icon-lg'}>
+                        <EllipsisVertical />
+                      </Button>
                     }
-                  }}>
-                    <Pencil />
-                    {t('events.editEvent')}
-                  </DropdownMenuItem>
-                </Has>
+                  />
+                  <DropdownMenuContent className={'w-full'}>
+                    <Has perm={'event.edit'}>
+                      <DropdownMenuItem
+                        className={'text-base'}
+                        onClick={async () => {
+                          const result = await dialogs.open(EditEventOptionsDialog);
+                          if (result) {
+                            await dialogs.open(CreateOrUpdateEventDialog, {
+                              event: {
+                                ...event,
+                                items_enabled: false,
+                                group: event.group?.id ?? null,
+                                reminder_before: null,
+                                reminder_sent_at: null,
+                              } as unknown as EventTable,
+                              eventGroup: event.group,
+                              option: result,
+                              items: allItems,
+                            });
+                          }
+                        }}
+                      >
+                        <Pencil />
+                        {t('events.editEvent')}
+                      </DropdownMenuItem>
+                    </Has>
 
-                <Has perm={'event.transform'}>
-                  <DropdownMenuItem disabled className={"text-base"}>
-                    <Pencil />
-                    {t('events.transformEventSeries')}
-                  </DropdownMenuItem>
-                </Has>
+                    <Has perm={'event.transform'}>
+                      <DropdownMenuItem disabled className={'text-base'}>
+                        <Pencil />
+                        {t('events.transformEventSeries')}
+                      </DropdownMenuItem>
+                    </Has>
 
-                <Has perm={'event.cancel'}>
-                  <DropdownMenuItem className={"text-base"} onClick={async () => {
-                    const result = await dialogs.confirm(event.isCancelled ? t('events.information.reinstateTrainingTitle') : t('events.information.cancelTrainingTitle'), {
-                      title: event.isCancelled ? t('events.information.reinstateTrainingTitle') : t('events.information.cancelTrainingTitle'),
-                      message: event.isCancelled ? t('events.information.reinstateTrainingMessage') : t('events.information.cancelTrainingMessage')
-                    });
-                    if (result)
-                      cancelTrainingMutation.mutate(
-                        { event, isCancelled: !event.isCancelled },
-                        {
-                          onError: (error) => {
-                            captureException(error);
-                            toast.error(userErrorMessage(error, 'errors.mutation'));
-                          },
-                        }
-                      );
-                  }}>
-                    {event.isCancelled ? <CircleCheck /> : <Ban />}
-                    {event.isCancelled ? t('events.information.reinstateAction') : t('events.information.cancelAction')}
-                  </DropdownMenuItem>
-                </Has>
+                    <Has perm={'event.cancel'}>
+                      <DropdownMenuItem
+                        className={'text-base'}
+                        onClick={async () => {
+                          const result = await dialogs.confirm(
+                            event.isCancelled
+                              ? t('events.information.reinstateTrainingTitle')
+                              : t('events.information.cancelTrainingTitle'),
+                            {
+                              title: event.isCancelled
+                                ? t('events.information.reinstateTrainingTitle')
+                                : t('events.information.cancelTrainingTitle'),
+                              message: event.isCancelled
+                                ? t('events.information.reinstateTrainingMessage')
+                                : t('events.information.cancelTrainingMessage'),
+                            }
+                          );
+                          if (result)
+                            cancelTrainingMutation.mutate(
+                              { event, isCancelled: !event.isCancelled },
+                              {
+                                onError: (error) => {
+                                  captureException(error);
+                                  toast.error(userErrorMessage(error, 'errors.mutation'));
+                                },
+                              }
+                            );
+                        }}
+                      >
+                        {event.isCancelled ? <CircleCheck /> : <Ban />}
+                        {event.isCancelled
+                          ? t('events.information.reinstateAction')
+                          : t('events.information.cancelAction')}
+                      </DropdownMenuItem>
+                    </Has>
 
-                <Has perm={'event.delete'}>
-                  <DropdownMenuItem variant="destructive" className={"text-base"} onClick={async () => {
-                    const result = await dialogs.open(DeleteEventDialog);
-                    if (result)
-                      deleteTrainingMutation.mutate(
-                        { event, type: result, currentUser: user },
-                        {
-                          onSuccess: () => {
-                            navigate('/training/list', { replace: true });
-                          },
-                          onError: (error) => {
-                            captureException(error);
-                            toast.error(userErrorMessage(error, 'errors.mutation'));
-                          },
-                        }
-                      );
-                  }}>
-                    <Trash2 />
-                    {t('common.delete')}
-                  </DropdownMenuItem>
-                </Has>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </Has>}
-        </>}
+                    <Has perm={'event.delete'}>
+                      <DropdownMenuItem
+                        variant="destructive"
+                        className={'text-base'}
+                        onClick={async () => {
+                          const result = await dialogs.open(DeleteEventDialog);
+                          if (result)
+                            deleteTrainingMutation.mutate(
+                              { event, type: result, currentUser: user },
+                              {
+                                onSuccess: () => {
+                                  navigate('/training/list', { replace: true });
+                                },
+                                onError: (error) => {
+                                  captureException(error);
+                                  toast.error(userErrorMessage(error, 'errors.mutation'));
+                                },
+                              }
+                            );
+                        }}
+                      >
+                        <Trash2 />
+                        {t('common.delete')}
+                      </DropdownMenuItem>
+                    </Has>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </Has>
+            )}
+          </>
+        }
       />
-      <main className='flex-1 size-full pb-safe-bottom'>
+      <main className="flex-1 size-full pb-safe-bottom">
         <PullToRefresh onRefresh={() => refetch()}>
-          <div className={cn("mx-auto w-full p-4 space-y-4", !isWide && "max-w-2xl")}>
-            <Card className="border-t-4 border-t-[color:var(--group-color)]"
-              style={{ "--group-color": event.group?.color ?? 'var(--primary)' } as React.CSSProperties}>
+          <div className={cn('mx-auto w-full p-4 space-y-4', !isWide && 'max-w-2xl')}>
+            <Card
+              className="border-t-4 border-t-[color:var(--group-color)]"
+              style={{ '--group-color': event.group?.color ?? 'var(--primary)' } as React.CSSProperties}
+            >
               <CardContent className="flex flex-col gap-4">
                 <div className="flex flex-col items-start gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge variant="outline" className="font-medium border-[color:var(--group-color)] bg-[color:var(--group-color)]/5 text-[color:var(--group-color)]">
+                    <Badge
+                      variant="outline"
+                      className="font-medium border-[color:var(--group-color)] bg-[color:var(--group-color)]/5 text-[color:var(--group-color)]"
+                    >
                       {event.group?.name || t('events.information.general')}
                     </Badge>
-                    {event.isCancelled && <Badge variant="error"><Ban />{t('events.information.cancelledBadge')}</Badge>}
+                    {event.isCancelled && (
+                      <Badge variant="error">
+                        <Ban />
+                        {t('events.information.cancelledBadge')}
+                      </Badge>
+                    )}
                     {isFull && !event.isCancelled && <Badge variant="warning">{t('events.information.full')}</Badge>}
                   </div>
                   <CardTitle className="text-xl sm:text-2xl font-semibold leading-tight break-words">
@@ -487,7 +565,9 @@ export const EventInformation = ({ event, selectedEventPlace, keyHolders }: Even
                       href={routeUrl(event.place, selectedEventPlace)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={t('events.detailsTab.planRouteTo', { place: selectedEventPlace?.name || event.place })}
+                      aria-label={t('events.detailsTab.planRouteTo', {
+                        place: selectedEventPlace?.name || event.place,
+                      })}
                       className="rounded-lg outline-none transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/50 active:opacity-70"
                     >
                       <InfoRow
@@ -503,14 +583,19 @@ export const EventInformation = ({ event, selectedEventPlace, keyHolders }: Even
                   {requiredItems && <RequiredItems event={event} summary={requiredItems} />}
 
                   {selectedEventPlace && (
-                    <EventWeatherData place={selectedEventPlace} date={formatSafeDateFromDatabase(event?.startingDateTime)} />
+                    <EventWeatherData
+                      place={selectedEventPlace}
+                      date={formatSafeDateFromDatabase(event?.startingDateTime)}
+                    />
                   )}
                 </div>
 
                 {event.isCancelled && (
-                  <Alert variant={"error"}>
+                  <Alert variant={'error'}>
                     <InfoIcon />
-                    <AlertTitle><Trans i18nKey="events.information.eventCancelled" components={{ strong: <strong /> }} /></AlertTitle>
+                    <AlertTitle>
+                      <Trans i18nKey="events.information.eventCancelled" components={{ strong: <strong /> }} />
+                    </AlertTitle>
                   </Alert>
                 )}
                 {readOnly && (
@@ -547,27 +632,36 @@ export const EventInformation = ({ event, selectedEventPlace, keyHolders }: Even
             )}
 
             {!readOnly && event.constellations_enabled && (
-              <Has perm={"event.create.constellations"}>
-                <Button className={"w-full"} onClick={async () => {
-                  dialogs.open(ConstellationCreationDialog, {
-                    users: attendance.filter(x => x.state === "Attending").map(x => x.user),
-                    event
-                  });
-                }}>
+              <Has perm={'event.create.constellations'}>
+                <Button
+                  className={'w-full'}
+                  onClick={async () => {
+                    dialogs.open(ConstellationCreationDialog, {
+                      users: attendance.filter((x) => x.state === 'Attending').map((x) => x.user),
+                      event,
+                    });
+                  }}
+                >
                   <Volleyball />
                   {t('events.information.createConstellations')}
                 </Button>
               </Has>
             )}
 
-            <Tabs defaultValue={"information"} className="w-full mt-3">
+            <Tabs defaultValue={'information'} className="w-full mt-3">
               <TabsList className="flex !h-12 w-full justify-start gap-1 overflow-x-auto overscroll-y-none rounded-xl p-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 <TabsTrigger value="information" className="h-10 flex-none grow px-3 font-semibold">
                   {t('events.information.tabInformation')}
                 </TabsTrigger>
                 <TabsTrigger value="attendance" className="h-10 flex-none grow px-3 font-semibold">
                   {t('events.information.tabAttendance')}
-                  <span className="font-normal tabular-nums text-muted-foreground">{attendance.filter(x => ["Attending", "AttendingAsTrainer", "AttendingAsTrial"].includes(x.state)).length}</span>
+                  <span className="font-normal tabular-nums text-muted-foreground">
+                    {
+                      attendance.filter((x) =>
+                        ['Attending', 'AttendingAsTrainer', 'AttendingAsTrial'].includes(x.state)
+                      ).length
+                    }
+                  </span>
                 </TabsTrigger>
                 {allItems.length > 0 && (
                   <TabsTrigger value="bring-items" className="h-10 flex-none grow px-3 font-semibold">
@@ -577,9 +671,11 @@ export const EventInformation = ({ event, selectedEventPlace, keyHolders }: Even
                 )}
                 <TabsTrigger value="comments" className="h-10 flex-none grow px-3 font-semibold">
                   {t('events.information.tabComments')}
-                  <span className="font-normal tabular-nums text-muted-foreground">{comments.reduce((a, c) => a + c.replies.length + 1, 0)}</span>
+                  <span className="font-normal tabular-nums text-muted-foreground">
+                    {comments.reduce((a, c) => a + c.replies.length + 1, 0)}
+                  </span>
                 </TabsTrigger>
-                <Has feat={"games"}>
+                <Has feat={'games'}>
                   <TabsTrigger value="matches" className="h-10 flex-none grow px-3 font-semibold">
                     {t('events.information.tabMatches')}
                     <span className="font-normal tabular-nums text-muted-foreground">{matches.length}</span>
@@ -588,7 +684,12 @@ export const EventInformation = ({ event, selectedEventPlace, keyHolders }: Even
               </TabsList>
               <div className="pt-1">
                 <EventDetailsTab event={event} selectedEventPlace={selectedEventPlace} />
-                <AttendanceTab event={event} attendance={attendance} changeAttendance={changeAttendance} readOnly={readOnly} />
+                <AttendanceTab
+                  event={event}
+                  attendance={attendance}
+                  changeAttendance={changeAttendance}
+                  readOnly={readOnly}
+                />
                 <CommentsTab event={event} user={user} comments={comments} readOnly={readOnly} />
                 <MatchesTab matches={matches} event={event} readOnly={readOnly} />
                 {allItems.length > 0 && <BringItemsTab eventId={event.id} />}
@@ -607,9 +708,7 @@ export const EventInformation = ({ event, selectedEventPlace, keyHolders }: Even
                 <CardContent className="text-sm space-y-2 text-foreground/90">
                   <div>
                     <h4 className="font-semibold text-foreground">Key</h4>
-                    <p className="whitespace-pre-wrap leading-relaxed text-muted-foreground">
-                      {event.key}
-                    </p>
+                    <p className="whitespace-pre-wrap leading-relaxed text-muted-foreground">{event.key}</p>
                   </div>
 
                   <Separator />
@@ -628,18 +727,17 @@ export const EventInformationSkeleton = () => {
   return (
     <div className="flex flex-col h-full w-full bg-background text-foreground overscroll-none min-h-0">
       <div className="shrink-0 bg-background relative z-10">
-        <AppBar
-          className='!border-b !shadow-sm'
-          title={""}
-          primaryAction={isWide ? null : "back"}
-          user={null as any}
-        />
+        <AppBar className="!border-b !shadow-sm" title={''} primaryAction={isWide ? null : 'back'} user={null as any} />
       </div>
 
-      <main className='flex-1 relative flex flex-col min-h-0 overflow-hidden'>
+      <main className="flex-1 relative flex flex-col min-h-0 overflow-hidden">
         <div className="flex-1 overflow-y-auto overscroll-none w-full relative min-h-0">
-          <div className={cn("mx-auto w-full p-4 space-y-4 pb-[calc(2rem+env(safe-area-inset-bottom))]", !isWide && "max-w-2xl")}>
-
+          <div
+            className={cn(
+              'mx-auto w-full p-4 space-y-4 pb-[calc(2rem+env(safe-area-inset-bottom))]',
+              !isWide && 'max-w-2xl'
+            )}
+          >
             <Card className="border-t-4 border-t-muted">
               <CardHeader className="pb-4">
                 <div className="space-y-3">
@@ -724,7 +822,6 @@ export const EventInformationSkeleton = () => {
                 </CardContent>
               </Card>
             </div>
-
           </div>
         </div>
       </main>
@@ -742,26 +839,24 @@ export const EventInformationError = () => {
     <div className="flex flex-col h-full w-full bg-background text-foreground overscroll-none min-h-0">
       <div className="shrink-0 bg-background relative z-10">
         <AppBar
-          className='!border-b !shadow-sm'
+          className="!border-b !shadow-sm"
           title={t('events.information.errorTitle')}
-          primaryAction={isWide ? null : "back"}
+          primaryAction={isWide ? null : 'back'}
           user={user}
         />
       </div>
 
-      <main className='flex-1 relative flex flex-col min-h-0 overflow-hidden'>
+      <main className="flex-1 relative flex flex-col min-h-0 overflow-hidden">
         <Empty className="border border-dashed">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <CircleAlert />
             </EmptyMedia>
             <EmptyTitle>{t('events.information.notLoaded')}</EmptyTitle>
-            <EmptyDescription>
-              {t('events.information.notLoadedDescription')}
-            </EmptyDescription>
+            <EmptyDescription>{t('events.information.notLoadedDescription')}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" size="sm" onClick={() => navigate("/training/list")}>
+            <Button variant="outline" size="sm" onClick={() => navigate('/training/list')}>
               {t('events.information.backToOverview')}
             </Button>
           </EmptyContent>

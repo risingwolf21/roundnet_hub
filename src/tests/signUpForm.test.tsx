@@ -23,7 +23,12 @@ const fillAndSubmit = (rgId = '') => {
   fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }));
 };
 
-const renderForm = () => render(<MemoryRouter><SignUpForm /></MemoryRouter>);
+const renderForm = () =>
+  render(
+    <MemoryRouter>
+      <SignUpForm />
+    </MemoryRouter>
+  );
 
 beforeEach(() => {
   signUp.mockReset();
@@ -41,7 +46,10 @@ describe('SignUpForm', () => {
   });
 
   test('a failed sign-up keeps the error visible instead of navigating away', async () => {
-    signUp.mockResolvedValue({ data: { user: null, session: null }, error: { code: 'over_email_send_rate_limit', message: 'rate limit' } });
+    signUp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: { code: 'over_email_send_rate_limit', message: 'rate limit' },
+    });
     renderForm();
     fillAndSubmit();
 

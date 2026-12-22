@@ -2,3 +2,7 @@ node_modules
 # Ignore artifacts:
 build
 Coverage
+# Ready-made parts and generated files stay as they came
+src/components/ui
+src/generated
+*generated*

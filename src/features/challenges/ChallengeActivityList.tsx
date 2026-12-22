@@ -32,15 +32,22 @@ export const ChallengeCalendar = ({ user_challenge_stats }: { user_challenge_sta
   const hasEntry = (date: Date) => activeDates.some((activeDate) => isSameDay(activeDate, date));
 
   return (
-    <Item variant={"outline"} className="flex flex-col flex-nowrap shrink-0 gap-0">
-      <ItemHeader className='flex justify-between w-full pb-2' onClick={() => {
-        setIsOpen(!isOpen);
-        setMonth(new Date());
-      }}>
-        <ItemTitle className='font-semibold'>
+    <Item variant={'outline'} className="flex flex-col flex-nowrap shrink-0 gap-0">
+      <ItemHeader
+        className="flex justify-between w-full pb-2"
+        onClick={() => {
+          setIsOpen(!isOpen);
+          setMonth(new Date());
+        }}
+      >
+        <ItemTitle className="font-semibold">
           {isOpen ? t('challenge.activity.month') : t('challenge.activity.week')}
         </ItemTitle>
-        <Button variant={"ghost"} size={"icon-lg"} aria-label={isOpen ? t('challenge.activity.week') : t('challenge.activity.month')}>
+        <Button
+          variant={'ghost'}
+          size={'icon-lg'}
+          aria-label={isOpen ? t('challenge.activity.week') : t('challenge.activity.month')}
+        >
           {isOpen ? <ChevronUp /> : <ChevronDown />}
         </Button>
       </ItemHeader>
@@ -56,42 +63,41 @@ export const ChallengeCalendar = ({ user_challenge_stats }: { user_challenge_sta
           components={{
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
             Nav: ({ ...props }) => {
-              if (!isOpen) return <></>
-              return <Nav {...props} />
+              if (!isOpen) return <></>;
+              return <Nav {...props} />;
             },
 
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
             MonthCaption: ({ ...props }) => {
-              if (!isOpen) return <></>
-              return <MonthCaption {...props} />
+              if (!isOpen) return <></>;
+              return <MonthCaption {...props} />;
             },
 
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
             Week: ({ children, week, ...props }) => {
-              if (!isOpen && !week.days.some((d) => isToday(d.date)))
-                return <></>
+              if (!isOpen && !week.days.some((d) => isToday(d.date))) return <></>;
 
-              return <Week week={week} {...props}>
-                {children}
-              </Week>
+              return (
+                <Week week={week} {...props}>
+                  {children}
+                </Week>
+              );
             },
 
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
             Day: ({ ...props }) => {
-              return <Day {...props} className='h-10 w-full' />
+              return <Day {...props} className="h-10 w-full" />;
             },
 
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
             DayButton: ({ children, modifiers, day, ...props }) => {
               const isActive = hasEntry(day.date);
-              return <CalendarDayButton day={day} modifiers={modifiers} {...props} disabled
-                className='!opacity-100 h-10'>
-                {
-                  isActive ? <BadgeCheck className="size-8 text-success" /> : children
-                }
-              </CalendarDayButton>
-            }
-
+              return (
+                <CalendarDayButton day={day} modifiers={modifiers} {...props} disabled className="!opacity-100 h-10">
+                  {isActive ? <BadgeCheck className="size-8 text-success" /> : children}
+                </CalendarDayButton>
+              );
+            },
           }}
         />
       </ItemContent>
@@ -106,7 +112,13 @@ type ChallengeActivityListProps = {
 
 export const ChallengeActivityList = ({ challenge, user_challenge_stats }: ChallengeActivityListProps) => {
   const { t, i18n } = useTranslation();
-  const { data: stats, fetchNextPage, isFetchingNextPage, hasNextPage, isLoading } = useInfiniteChallengeStats(challenge.id);
+  const {
+    data: stats,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+    isLoading,
+  } = useInfiniteChallengeStats(challenge.id);
 
   const days = useMemo(() => {
     const entries = (stats?.pages.flatMap((x) => x.data) ?? []) as ChallengeStatWithUser[];
@@ -152,7 +164,9 @@ export const ChallengeActivityList = ({ challenge, user_challenge_stats }: Chall
                       <AvatarImage src={x.fullUser.avatarUrl || undefined} alt={x.fullUser.displayName || undefined} />
                       <AvatarFallback>{x.fullUser.displayName?.[0] ?? 'U'}</AvatarFallback>
                     </Avatar>
-                    <span className="min-w-0 flex-1 truncate font-semibold">{x.fullUser.displayName || x.fullUser.name}</span>
+                    <span className="min-w-0 flex-1 truncate font-semibold">
+                      {x.fullUser.displayName || x.fullUser.name}
+                    </span>
                     <Badge variant="success">+{x.count}</Badge>
                   </div>
                   {(x.meta?.category || x.meta?.comment) && (
@@ -162,16 +176,13 @@ export const ChallengeActivityList = ({ challenge, user_challenge_stats }: Chall
                           <Badge variant="secondary">{x.meta.category}</Badge>
                         </div>
                       )}
-                      {x.meta.comment && <ItemDescription className="line-clamp-none">{x.meta.comment}</ItemDescription>}
+                      {x.meta.comment && (
+                        <ItemDescription className="line-clamp-none">{x.meta.comment}</ItemDescription>
+                      )}
                     </div>
                   )}
                   {x.image_url && (
-                    <img
-                      src={x.image_url}
-                      alt=""
-                      loading="lazy"
-                      className="max-h-72 w-full rounded-lg object-cover"
-                    />
+                    <img src={x.image_url} alt="" loading="lazy" className="max-h-72 w-full rounded-lg object-cover" />
                   )}
                 </Item>
               ))}

@@ -21,14 +21,31 @@ export const supplierCsv = (items: ShopItem[], orders: ShopOrder[], headers: Hea
         const item = line.item ? byId.get(line.item) : undefined;
         const variant = item?.variants.find((v) => v.id === line.variant);
         const axisValues = axes.map((axis) =>
-          !variant ? (axis === axes[0] ? line.variant_label : '') : axis === item?.axis1 ? variant.value1 : axis === item?.axis2 ? variant.value2 : ''
+          !variant
+            ? axis === axes[0]
+              ? line.variant_label
+              : ''
+            : axis === item?.axis1
+              ? variant.value1
+              : axis === item?.axis2
+                ? variant.value2
+                : ''
         );
         const fieldValues = fields.map((label) => line.fields.find((f) => f.label === label)?.value ?? '');
-        const row = { sort: [line.item_name, String(variant?.position ?? 999).padStart(3, '0'), order.buyer?.displayName ?? ''], cells: [line.item_name, ...axisValues, ...fieldValues, order.buyer?.displayName ?? ''] };
+        const row = {
+          sort: [line.item_name, String(variant?.position ?? 999).padStart(3, '0'), order.buyer?.displayName ?? ''],
+          cells: [line.item_name, ...axisValues, ...fieldValues, order.buyer?.displayName ?? ''],
+        };
         return Array.from({ length: line.quantity }, () => row);
       })
     )
     .sort((a, b) => a.sort.join('\u0000').localeCompare(b.sort.join('\u0000')));
 
-  return '﻿' + [[headers.item, ...axes, ...fields, headers.buyer], ...rows.map((r) => r.cells)].map((r) => r.map(cell).join(';')).join('\r\n') + '\r\n';
+  return (
+    '﻿' +
+    [[headers.item, ...axes, ...fields, headers.buyer], ...rows.map((r) => r.cells)]
+      .map((r) => r.map(cell).join(';'))
+      .join('\r\n') +
+    '\r\n'
+  );
 };

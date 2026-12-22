@@ -14,16 +14,16 @@ type TableConfig = {
 };
 
 const tables: TableConfig[] = [
-  { name: 'permissions', rowName: "name", typeName: 'Permission' },
-  { name: 'features', rowName: "name", typeName: 'Feature' },
+  { name: 'permissions', rowName: 'name', typeName: 'Permission' },
+  { name: 'features', rowName: 'name', typeName: 'Feature' },
 ];
 
 async function generateTypes() {
   const typeStrings: string[] = [];
 
   for (const { name, typeName, rowName } of tables) {
-    const { data, error } = await supabase.schema("public").from(name).select("*");
-    console.log(data, error)
+    const { data, error } = await supabase.schema('public').from(name).select('*');
+    console.log(data, error);
     if (error) {
       console.error(`Fehler beim Abrufen der Tabelle "${name}":`, error.message);
       continue;
@@ -34,7 +34,7 @@ async function generateTypes() {
       continue;
     }
 
-    const typeDef = `export type ${typeName} = ${data.map(x => `"${x[rowName]}"`).join('|\n')};`;
+    const typeDef = `export type ${typeName} = ${data.map((x) => `"${x[rowName]}"`).join('|\n')};`;
     typeStrings.push(typeDef);
   }
 

@@ -28,14 +28,18 @@ export const test = base.extend<{ collectCoverage: void }>({
         window.addEventListener('beforeunload', () => {
           const w = window as unknown as { __coverage__?: unknown; __e2eSaveCoverage?: (j: string) => void };
           if (w.__coverage__) w.__e2eSaveCoverage?.(JSON.stringify(w.__coverage__));
-        }),
+        })
       );
       await use();
       for (const page of context.pages()) {
-        save(await page.evaluate(() => {
-          const c = (window as unknown as { __coverage__?: unknown }).__coverage__;
-          return c ? JSON.stringify(c) : undefined;
-        }).catch(() => undefined));
+        save(
+          await page
+            .evaluate(() => {
+              const c = (window as unknown as { __coverage__?: unknown }).__coverage__;
+              return c ? JSON.stringify(c) : undefined;
+            })
+            .catch(() => undefined)
+        );
       }
     },
     { auto: true },

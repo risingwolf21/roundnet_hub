@@ -1,20 +1,20 @@
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
-import { DangerZone } from "@/components/DangerZone";
-import { SegmentedControl } from "@/components/list/ListParts";
-import { FormSection } from "@/features/events/dialogs/EventFormParts";
-import { cn } from "@/lib/utils";
-import { useDialogs } from "@/contexts/DialogsProvider";
-import { useCalendarFeedToken, useResetCalendarFeedToken } from "@/tanstack/user";
-import { iOS } from "@/utils";
-import { CalendarDays, CalendarSync, Copy, RotateCcw } from "lucide-react";
-import { useCallback, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Day } from "react-day-picker";
-import { isSameDay } from "date-fns";
-import { de, enGB } from "date-fns/locale";
-import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Calendar, CalendarDayButton } from '@/components/ui/calendar';
+import { DangerZone } from '@/components/DangerZone';
+import { SegmentedControl } from '@/components/list/ListParts';
+import { FormSection } from '@/features/events/dialogs/EventFormParts';
+import { cn } from '@/lib/utils';
+import { useDialogs } from '@/contexts/DialogsProvider';
+import { useCalendarFeedToken, useResetCalendarFeedToken } from '@/tanstack/user';
+import { iOS } from '@/utils';
+import { CalendarDays, CalendarSync, Copy, RotateCcw } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Day } from 'react-day-picker';
+import { isSameDay } from 'date-fns';
+import { de, enGB } from 'date-fns/locale';
+import { toast } from 'sonner';
 
 // webcal:// links only open in Apple Calendar (iPhone, iPad, Mac); elsewhere they do nothing.
 const appleDevice = iOS || (typeof navigator !== 'undefined' && /Macintosh/.test(navigator.userAgent));
@@ -32,7 +32,9 @@ export const CalendarTab = ({ userAttendance }: { userAttendance: Date[] }) => {
     [userAttendance]
   );
 
-  const feedUrl = token ? `webcal://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.functions.supabase.co/ical/${token}/${scope === 'all' ? 'all' : 'calendar'}.ics` : null;
+  const feedUrl = token
+    ? `webcal://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.functions.supabase.co/ical/${token}/${scope === 'all' ? 'all' : 'calendar'}.ics`
+    : null;
 
   const openApple = () => {
     if (feedUrl) window.location.href = feedUrl;
@@ -72,14 +74,18 @@ export const CalendarTab = ({ userAttendance }: { userAttendance: Date[] }) => {
   };
 
   const attendedCount = new Set(userAttendance.map((date) => date.toDateString())).size;
-  const monthTitle = new Intl.DateTimeFormat(i18n.resolvedLanguage, { month: 'long', year: 'numeric' }).format(new Date());
+  const monthTitle = new Intl.DateTimeFormat(i18n.resolvedLanguage, { month: 'long', year: 'numeric' }).format(
+    new Date()
+  );
 
   return (
     <div className="flex flex-col gap-3">
       <FormSection icon={CalendarDays} title={monthTitle}>
         <div className="flex items-center gap-3">
           <span className="text-2xl font-semibold tabular-nums">{attendedCount}</span>
-          <span className="text-xs text-muted-foreground">{t('profile.calendar.attendedThisMonth', { count: attendedCount })}</span>
+          <span className="text-xs text-muted-foreground">
+            {t('profile.calendar.attendedThisMonth', { count: attendedCount })}
+          </span>
         </div>
         <Calendar
           mode="single"
@@ -88,14 +94,14 @@ export const CalendarTab = ({ userAttendance }: { userAttendance: Date[] }) => {
           month={new Date()}
           className="w-full p-0"
           classNames={{
-            root: "w-full",
-            months: "w-full",
-            month_grid: "w-full",
-            month: "w-full",
-            weekdays: "flex w-full",
-            weekday: "flex-1 text-center text-xs font-medium text-muted-foreground",
-            week: "flex w-full mt-2",
-            day: "flex-1 aspect-square p-0",
+            root: 'w-full',
+            months: 'w-full',
+            month_grid: 'w-full',
+            month: 'w-full',
+            weekdays: 'flex w-full',
+            weekday: 'flex-1 text-center text-xs font-medium text-muted-foreground',
+            week: 'flex w-full mt-2',
+            day: 'flex-1 aspect-square p-0',
           }}
           components={{
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
@@ -103,7 +109,7 @@ export const CalendarTab = ({ userAttendance }: { userAttendance: Date[] }) => {
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
             MonthCaption: () => <></>,
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
-            Day: ({ ...props }) => <Day {...props} className='w-full' />,
+            Day: ({ ...props }) => <Day {...props} className="w-full" />,
             // eslint-disable-next-line @eslint-react/no-nested-component-definitions
             DayButton: ({ modifiers, day, ...props }) => (
               <CalendarDayButton
@@ -112,10 +118,10 @@ export const CalendarTab = ({ userAttendance }: { userAttendance: Date[] }) => {
                 {...props}
                 disabled
                 className={cn(
-                  "!opacity-100 !h-auto !w-full aspect-square rounded-full",
-                  modifiers.outside && "text-muted-foreground/50",
-                  modifiers.today && "font-semibold ring-2 ring-primary ring-inset",
-                  hasEntry(day.date) && "bg-primary text-primary-foreground",
+                  '!opacity-100 !h-auto !w-full aspect-square rounded-full',
+                  modifiers.outside && 'text-muted-foreground/50',
+                  modifiers.today && 'font-semibold ring-2 ring-primary ring-inset',
+                  hasEntry(day.date) && 'bg-primary text-primary-foreground'
                 )}
               />
             ),
@@ -130,10 +136,10 @@ export const CalendarTab = ({ userAttendance }: { userAttendance: Date[] }) => {
       <FormSection icon={CalendarSync} title={t('profile.calendar.subscribeTitle')}>
         <p className="-mt-2 text-xs text-muted-foreground">{t('profile.calendar.description')}</p>
         {isError ? (
-          <Alert variant={"warning"}>
+          <Alert variant={'warning'}>
             <AlertTitle>{t('profile.calendar.loadError')}</AlertTitle>
             <AlertDescription>
-              <Button variant={"outline"} size={"sm"} onClick={() => refetch()}>
+              <Button variant={'outline'} size={'sm'} onClick={() => refetch()}>
                 {t('profile.calendar.retry')}
               </Button>
             </AlertDescription>
@@ -158,11 +164,16 @@ export const CalendarTab = ({ userAttendance }: { userAttendance: Date[] }) => {
                 {t('profile.calendar.apple')}
               </Button>
             )}
-            <Button variant={appleDevice ? "outline" : "default"} className="w-full" disabled={!feedUrl} onClick={openGoogle}>
+            <Button
+              variant={appleDevice ? 'outline' : 'default'}
+              className="w-full"
+              disabled={!feedUrl}
+              onClick={openGoogle}
+            >
               <CalendarSync />
               {t('profile.calendar.google')}
             </Button>
-            <Button variant={"outline"} className="w-full" disabled={!feedUrl} onClick={copyLink}>
+            <Button variant={'outline'} className="w-full" disabled={!feedUrl} onClick={copyLink}>
               <Copy />
               {t('profile.calendar.copy')}
             </Button>

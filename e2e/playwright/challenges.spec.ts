@@ -30,41 +30,62 @@ test.describe('Challenges', () => {
     await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['challenges'], perms: ['challenges.stats.write'] });
     await grantUser(admin, ids.HOST, { perms: ['challenge.create'] });
-    await admin.from('group_user_mapping').upsert([
-      { user: ids.HOST, group: GROUP, role: 'admin' },
-      { user: ids.ATHLETE, group: GROUP, role: 'user' },
-    ]).throwOnError();
+    await admin
+      .from('group_user_mapping')
+      .upsert([
+        { user: ids.HOST, group: GROUP, role: 'admin' },
+        { user: ids.ATHLETE, group: GROUP, role: 'user' },
+      ])
+      .throwOnError();
     // A challenge that runs from a week ago until next week.
-    const { data } = await admin.from('challenge').insert({
-      name: RUNNING, description: 'Läuft gerade', group: GROUP, max_points_per_day: 5,
-      start_date: new Date(Date.now() - 7 * 864e5).toISOString(),
-      end_date: new Date(Date.now() + 7 * 864e5).toISOString(),
-    }).select('id').single().throwOnError();
+    const { data } = await admin
+      .from('challenge')
+      .insert({
+        name: RUNNING,
+        description: 'Läuft gerade',
+        group: GROUP,
+        max_points_per_day: 5,
+        start_date: new Date(Date.now() - 7 * 864e5).toISOString(),
+        end_date: new Date(Date.now() + 7 * 864e5).toISOString(),
+      })
+      .select('id')
+      .single()
+      .throwOnError();
     runningId = (data as { id: string }).id;
   });
 
   test.afterEach(async ({ page }, testInfo) => logPageOnFailure(page, testInfo));
 
-  test('a member with challenge.create starts a new challenge', { annotation: flow('challenges.create') }, async ({ page }) => {
-    await signIn(page, HOST.email);
-    await page.goto('/challenges/list');
-    await page.locator('button:has(svg.lucide-plus)').first().click();
-    await page.locator('#challenge-title').fill(TITLE);
-    await page.locator('#challenge-description').fill('Jeden Tag Liegestütze');
-    await page.locator('#challenge-group').click();
-    await page.getByRole('option', { name: GROUP_NAME }).click();
-    await page.getByRole('button', { name: 'Erstellen' }).click();
+  test(
+    'a member with challenge.create starts a new challenge',
+    { annotation: flow('challenges.create') },
+    async ({ page }) => {
+      await signIn(page, HOST.email);
+      await page.goto('/challenges/list');
+      await page.locator('button:has(svg.lucide-plus)').first().click();
+      await page.locator('#challenge-title').fill(TITLE);
+      await page.locator('#challenge-description').fill('Jeden Tag Liegestütze');
+      await page.locator('#challenge-group').click();
+      await page.getByRole('option', { name: GROUP_NAME }).click();
+      await page.getByRole('button', { name: 'Erstellen' }).click();
 
-    await expect(page.getByText('Challenge wurde erfolgreich erstellt.')).toBeVisible();
-    await expect(page).toHaveURL(/\/challenges\/[0-9a-f-]{36}/);
-    await expect.poll(async () => (await admin.from('challenge').select('id').eq('name', TITLE)).data?.length).toBe(1);
-  });
+      await expect(page.getByText('Challenge wurde erfolgreich erstellt.')).toBeVisible();
+      await expect(page).toHaveURL(/\/challenges\/[0-9a-f-]{36}/);
+      await expect
+        .poll(async () => (await admin.from('challenge').select('id').eq('name', TITLE)).data?.length)
+        .toBe(1);
+    }
+  );
 
-  test('the challenge list shows the group’s challenges @mobile', { annotation: flow('challenges.list') }, async ({ page }) => {
-    await signIn(page, ATHLETE.email);
-    await page.goto('/challenges/list');
-    await expect(page.getByText(RUNNING).first()).toBeVisible();
-  });
+  test(
+    'the challenge list shows the group’s challenges @mobile',
+    { annotation: flow('challenges.list') },
+    async ({ page }) => {
+      await signIn(page, ATHLETE.email);
+      await page.goto('/challenges/list');
+      await expect(page.getByText(RUNNING).first()).toBeVisible();
+    }
+  );
 
   test('a member enters points in a running challenge', { annotation: flow('challenges.points') }, async ({ page }) => {
     await signIn(page, ATHLETE.email);

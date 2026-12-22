@@ -6,7 +6,7 @@ const HistoryScreenProvider = () => {
   const { user } = useGrants();
   const history = useInfiniteUserHistory(user.id);
 
-  return <HistoryScreen user={user} {...history} />
+  return <HistoryScreen user={user} {...history} />;
 };
 
 export default HistoryScreenProvider;

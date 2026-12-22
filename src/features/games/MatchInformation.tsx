@@ -55,7 +55,10 @@ const TeamColumn = ({ slots, winner, mine }: { slots: Slot[]; winner: boolean; m
       </div>
       <div className="flex w-full flex-col items-center">
         {slots.map((slot, i) => (
-          <span key={slot.player?.player ?? i} className={cn('w-full truncate text-center text-sm', winner ? 'font-bold' : 'font-medium')}>
+          <span
+            key={slot.player?.player ?? i}
+            className={cn('w-full truncate text-center text-sm', winner ? 'font-bold' : 'font-medium')}
+          >
             {slotName(slot)}
           </span>
         ))}
@@ -95,7 +98,22 @@ const MatchInformation = () => {
   // Form arrows follow the ranking rule (games.can_see_ranking).
   const canSeeRanking = useCanSeeRanking();
 
-  const appBar = <AppBar className="!border-b !shadow-sm" title={t('games.information.title')} user={user} primaryAction={isWide ? null : "back"} actions={match && <ShareButton title={t('games.information.title')} text={match.team_a_name && match.team_b_name ? `${match.team_a_name} – ${match.team_b_name}` : undefined} />} />;
+  const appBar = (
+    <AppBar
+      className="!border-b !shadow-sm"
+      title={t('games.information.title')}
+      user={user}
+      primaryAction={isWide ? null : 'back'}
+      actions={
+        match && (
+          <ShareButton
+            title={t('games.information.title')}
+            text={match.team_a_name && match.team_b_name ? `${match.team_a_name} – ${match.team_b_name}` : undefined}
+          />
+        )
+      }
+    />
+  );
 
   if (isLoading) {
     return (
@@ -146,7 +164,9 @@ const MatchInformation = () => {
   const hasEloHistory = match.elo_history.length > 0;
 
   const dateLabel = match.created_at
-    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(match.created_at))
+    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' }).format(
+        new Date(match.created_at)
+      )
     : null;
 
   const editScores = () =>
@@ -166,8 +186,18 @@ const MatchInformation = () => {
   };
 
   const setRows = [
-    { key: 'a', name: match.team_a_name, scores: normalSets.map((x) => x.team_a_score), other: normalSets.map((x) => x.team_b_score) },
-    { key: 'b', name: match.team_b_name, scores: normalSets.map((x) => x.team_b_score), other: normalSets.map((x) => x.team_a_score) },
+    {
+      key: 'a',
+      name: match.team_a_name,
+      scores: normalSets.map((x) => x.team_a_score),
+      other: normalSets.map((x) => x.team_b_score),
+    },
+    {
+      key: 'b',
+      name: match.team_b_name,
+      scores: normalSets.map((x) => x.team_b_score),
+      other: normalSets.map((x) => x.team_a_score),
+    },
   ];
 
   return (
@@ -230,13 +260,21 @@ const MatchInformation = () => {
                     <tbody>
                       {setRows.map((row) => (
                         <tr key={row.key} className="border-t">
-                          <td className={cn('max-w-0 truncate py-2 pr-2', winner === row.key ? 'font-bold' : 'text-muted-foreground')}>
+                          <td
+                            className={cn(
+                              'max-w-0 truncate py-2 pr-2',
+                              winner === row.key ? 'font-bold' : 'text-muted-foreground'
+                            )}
+                          >
                             {row.name}
                           </td>
                           {row.scores.map((score, i) => (
                             <td
                               key={normalSets[i].id}
-                              className={cn('px-3 py-2 text-center', score > row.other[i] ? 'font-bold' : 'text-muted-foreground')}
+                              className={cn(
+                                'px-3 py-2 text-center',
+                                score > row.other[i] ? 'font-bold' : 'text-muted-foreground'
+                              )}
                             >
                               {score}
                             </td>

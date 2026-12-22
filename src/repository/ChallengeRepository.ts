@@ -58,7 +58,13 @@ export const ChallengeRepository = {
       .throwOnError();
     return (data ?? []).map((podium) => ({
       ...podium,
-      podium: podium.podium as unknown as { user_id: string; name: string; score: number; rank: number; image_url: string }[],
+      podium: podium.podium as unknown as {
+        user_id: string;
+        name: string;
+        score: number;
+        rank: number;
+        image_url: string;
+      }[],
     }));
   },
 
@@ -129,7 +135,9 @@ export const ChallengeRepository = {
         group: challenge.group,
         comments_enabled: challenge.comments_enabled,
         category_enabled: challenge.category_enabled,
-        category_options: Array.isArray(challenge.category_options) ? challenge.category_options.filter((s) => s !== '') : [],
+        category_options: Array.isArray(challenge.category_options)
+          ? challenge.category_options.filter((s) => s !== '')
+          : [],
         show_all_members: challenge.show_all_members,
       })
       .select('*')

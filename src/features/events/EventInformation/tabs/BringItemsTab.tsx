@@ -25,9 +25,11 @@ const BringItemsTab = ({ eventId }: { eventId: string }) => {
 
   // Saved pledges of the user, and the changes made here since; only differing values count as changes.
   const saved: PledgeMap = {};
-  pledges.filter((p) => p.user?.id === user?.id).forEach((p) => {
-    if (p.item?.id) saved[p.item.id] = p.qty ?? 0;
-  });
+  pledges
+    .filter((p) => p.user?.id === user?.id)
+    .forEach((p) => {
+      if (p.item?.id) saved[p.item.id] = p.qty ?? 0;
+    });
   const [edits, setEdits] = useState<PledgeMap>({});
   const myQty = (itemId: string) => edits[itemId] ?? saved[itemId] ?? 0;
   const changed = Object.keys(edits).filter((id) => edits[id] !== (saved[id] ?? 0));
@@ -49,7 +51,7 @@ const BringItemsTab = ({ eventId }: { eventId: string }) => {
           toast.success(t('events.bringItems.saveSuccess'));
         },
         onError: () => toast.error(t('events.bringItems.saveError')),
-      },
+      }
     );
   };
 
@@ -62,7 +64,7 @@ const BringItemsTab = ({ eventId }: { eventId: string }) => {
     <TabsContent value="bring-items" className="m-0 flex flex-col gap-3">
       <Card>
         <CardContent className="flex flex-col gap-1">
-          {(overviewLoading || pledgesLoading) ? (
+          {overviewLoading || pledgesLoading ? (
             <div className="space-y-3">
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-24 w-full" />
@@ -110,9 +112,14 @@ const BringItemsTab = ({ eventId }: { eventId: string }) => {
                             : t('events.bringItems.pledgedNoNeed', { pledged, unit })}
                         </p>
                       </div>
-                      {required > 0 && (done
-                        ? <Badge variant="success">{t('events.bringItems.isCovered')}</Badge>
-                        : <span className="shrink-0 text-xs font-semibold tabular-nums">{t('events.bringItems.missing', { count: required - pledged, unit })}</span>)}
+                      {required > 0 &&
+                        (done ? (
+                          <Badge variant="success">{t('events.bringItems.isCovered')}</Badge>
+                        ) : (
+                          <span className="shrink-0 text-xs font-semibold tabular-nums">
+                            {t('events.bringItems.missing', { count: required - pledged, unit })}
+                          </span>
+                        ))}
                     </div>
                     {required > 0 && (
                       <div
@@ -123,7 +130,10 @@ const BringItemsTab = ({ eventId }: { eventId: string }) => {
                         aria-valuenow={Math.min(pledged, required)}
                         className="h-1.5 overflow-hidden rounded-full bg-muted"
                       >
-                        <div className={cn('h-full rounded-full', done ? 'bg-success' : 'bg-primary')} style={{ width: `${Math.min(pledged / required, 1) * 100}%` }} />
+                        <div
+                          className={cn('h-full rounded-full', done ? 'bg-success' : 'bg-primary')}
+                          style={{ width: `${Math.min(pledged / required, 1) * 100}%` }}
+                        />
                       </div>
                     )}
                     {who.length > 0 && <p className="line-clamp-2 text-xs text-muted-foreground">{who.join(' · ')}</p>}
@@ -145,12 +155,19 @@ const BringItemsTab = ({ eventId }: { eventId: string }) => {
 
       {overview.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <Button size="lg" className="w-full" onClick={handleSave} disabled={changed.length === 0 || upsertPledges.isPending}>
+          <Button
+            size="lg"
+            className="w-full"
+            onClick={handleSave}
+            disabled={changed.length === 0 || upsertPledges.isPending}
+          >
             <Save className="size-4" />
             {t('events.bringItems.save')}
           </Button>
           {changed.length > 0 && (
-            <p className="text-center text-xs text-muted-foreground">{t('events.bringItems.unsaved', { count: changed.length })}</p>
+            <p className="text-center text-xs text-muted-foreground">
+              {t('events.bringItems.unsaved', { count: changed.length })}
+            </p>
           )}
         </div>
       )}

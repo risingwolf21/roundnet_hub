@@ -18,13 +18,22 @@ let adminId = '';
 let trialId = '';
 
 async function roleOf(userId: string) {
-  const { data } = await admin.from('group_user_mapping').select('role').eq('user', userId).eq('group', GROUP).maybeSingle();
+  const { data } = await admin
+    .from('group_user_mapping')
+    .select('role')
+    .eq('user', userId)
+    .eq('group', GROUP)
+    .maybeSingle();
   return (data as { role?: string } | null)?.role ?? null;
 }
 
 async function attendanceOf(userId: string) {
   const { data } = await admin
-    .from('event_attendance_user_mapping').select('state').eq('event', EVENT).eq('user', userId).maybeSingle();
+    .from('event_attendance_user_mapping')
+    .select('state')
+    .eq('event', EVENT)
+    .eq('user', userId)
+    .maybeSingle();
   return (data as { state?: string } | null)?.state ?? null;
 }
 
@@ -44,28 +53,35 @@ test.describe('Trial membership', () => {
     adminId = await ensureUser(admin, ADMIN_EMAIL, `E2E Trial Admin ${stamp}`);
     trialId = await ensureUser(admin, TRIAL_EMAIL, TRIAL_NAME);
 
-    await admin.from('event_group')
+    await admin
+      .from('event_group')
       .upsert({ id: GROUP, name: `E2E Trial Group ${stamp}`, access: 'request' })
       .throwOnError();
     // `events.trials` unlocks the "Probenutzer" action; trials get `events` + `event.signup`
     // through the group (see user_grants_view).
     await grantGroup(admin, GROUP, { feats: ['events', 'events.trials'], perms: ['event.signup'] });
-    await admin.from('group_user_mapping').upsert([
-      { user: adminId, group: GROUP, role: 'admin' },
-      { user: trialId, group: GROUP, role: 'joinRequested' },
-    ]).throwOnError();
+    await admin
+      .from('group_user_mapping')
+      .upsert([
+        { user: adminId, group: GROUP, role: 'admin' },
+        { user: trialId, group: GROUP, role: 'joinRequested' },
+      ])
+      .throwOnError();
 
     const now = Date.now();
-    await admin.from('events').upsert({
-      id: EVENT,
-      title: EVENT_TITLE,
-      description: '—',
-      startingDateTime: new Date(now + 2 * 864e5).toISOString(),
-      endDateTime: new Date(now + 2 * 864e5 + 2 * 36e5).toISOString(),
-      answerDeadline: new Date(now + 864e5).toISOString(),
-      group: GROUP,
-      trials_open: true,
-    }).throwOnError();
+    await admin
+      .from('events')
+      .upsert({
+        id: EVENT,
+        title: EVENT_TITLE,
+        description: '—',
+        startingDateTime: new Date(now + 2 * 864e5).toISOString(),
+        endDateTime: new Date(now + 2 * 864e5 + 2 * 36e5).toISOString(),
+        answerDeadline: new Date(now + 864e5).toISOString(),
+        group: GROUP,
+        trials_open: true,
+      })
+      .throwOnError();
     await admin.from('event_attendance_user_mapping').delete().eq('event', EVENT);
   });
 

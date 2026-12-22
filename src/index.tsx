@@ -34,18 +34,20 @@ const SplashReady = () => {
 };
 
 // The splash stays until the texts of the user's language are loaded (they are no longer part of the start-up code).
-i18nReady.finally(() => root.render(
-  <>
-    <SplashReady />
-    <Sentry.ErrorBoundary fallback={Fallback}>
-      <div aria-hidden className="top-edge bg-background" />
-      <Suspense fallback={<LoadingScreen />}>
-        <ThemeProvider>
-          <FeatureToggleProvider>
-            <App />
-          </FeatureToggleProvider>
-        </ThemeProvider>
-      </Suspense>
-    </Sentry.ErrorBoundary>
-  </>
-));
+i18nReady.finally(() =>
+  root.render(
+    <>
+      <SplashReady />
+      <Sentry.ErrorBoundary fallback={Fallback}>
+        <div aria-hidden className="top-edge bg-background" />
+        <Suspense fallback={<LoadingScreen />}>
+          <ThemeProvider>
+            <FeatureToggleProvider>
+              <App />
+            </FeatureToggleProvider>
+          </ThemeProvider>
+        </Suspense>
+      </Sentry.ErrorBoundary>
+    </>
+  )
+);

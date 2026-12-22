@@ -37,9 +37,15 @@ export const ChallengePodium = ({ challenge_points }: { challenge_points: Challe
           <div
             key={place}
             role="listitem"
-            className={cn('flex min-w-0 flex-col items-center gap-1 rounded-lg bg-muted/50 px-1 py-2 text-center', place === 0 && 'bg-primary/10 pb-4')}
+            className={cn(
+              'flex min-w-0 flex-col items-center gap-1 rounded-lg bg-muted/50 px-1 py-2 text-center',
+              place === 0 && 'bg-primary/10 pb-4'
+            )}
           >
-            <span className={cn('leading-none', place === 0 ? 'text-3xl' : 'text-2xl')} aria-label={t('challenge.info.place', { place: place + 1 })}>
+            <span
+              className={cn('leading-none', place === 0 ? 'text-3xl' : 'text-2xl')}
+              aria-label={t('challenge.info.place', { place: place + 1 })}
+            >
               {MEDALS[place]}
             </span>
             <AvatarGroup>
@@ -50,8 +56,12 @@ export const ChallengePodium = ({ challenge_points }: { challenge_points: Challe
                 </Avatar>
               ))}
             </AvatarGroup>
-            <span className="line-clamp-2 w-full text-xs font-medium break-words">{entries.map((x) => x.displayName).join(', ')}</span>
-            <span className="text-xs text-muted-foreground tabular-nums">{t('challenge.info.points', { count: entries[0].total_points })}</span>
+            <span className="line-clamp-2 w-full text-xs font-medium break-words">
+              {entries.map((x) => x.displayName).join(', ')}
+            </span>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {t('challenge.info.points', { count: entries[0].total_points })}
+            </span>
           </div>
         );
       })}
@@ -94,7 +104,9 @@ export const ChallengeLeaderboard = ({
         return (
           <Item key={entry.user} variant="outline" className={cn(isMe && 'border-primary/50 bg-primary/5')}>
             <ItemMedia>
-              <div className={cn('w-8 text-center text-sm font-semibold text-muted-foreground', place < 3 && 'text-xl')}>
+              <div
+                className={cn('w-8 text-center text-sm font-semibold text-muted-foreground', place < 3 && 'text-xl')}
+              >
                 {place < 3 ? MEDALS[place] : `${place + 1}.`}
               </div>
             </ItemMedia>

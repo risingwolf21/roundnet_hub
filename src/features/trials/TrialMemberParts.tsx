@@ -38,7 +38,10 @@ export const TrialLimitDialog = ({ open, onClose, payload }: DialogProps<LimitPa
   const setLimit = useSetTrialEventLimit(groupId);
   // null = not touched yet: show the stored value.
   const [draft, setDraft] = useState<{ limited: boolean; limit: number } | null>(null);
-  const current = draft ?? { limited: status?.event_limit != null, limit: status?.event_limit ?? Math.max(3, status?.events_used ?? 0) };
+  const current = draft ?? {
+    limited: status?.event_limit != null,
+    limit: status?.event_limit ?? Math.max(3, status?.events_used ?? 0),
+  };
   const used = status?.events_used ?? 0;
   const changed = !!status && (current.limited ? current.limit : null) !== status.event_limit;
 
@@ -80,7 +83,12 @@ export const TrialLimitDialog = ({ open, onClose, payload }: DialogProps<LimitPa
                 checked={current.limited}
                 onCheckedChange={(limited) => setDraft({ ...current, limited })}
               >
-                <Stepper label={t('trials.member.limitTotal')} min={1} value={current.limit} onChange={(limit) => setDraft({ ...current, limit })} />
+                <Stepper
+                  label={t('trials.member.limitTotal')}
+                  min={1}
+                  value={current.limit}
+                  onChange={(limit) => setDraft({ ...current, limit })}
+                />
                 <p className="text-xs text-muted-foreground">
                   {current.limit > used
                     ? t('trials.member.canStillSignUp', { count: current.limit - used })

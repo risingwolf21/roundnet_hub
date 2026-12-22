@@ -37,7 +37,10 @@ export type Rhythm =
 /** The rhythm of a series, read from its RRULE (e.g. "FREQ=WEEKLY;INTERVAL=3;BYDAY=SA"). */
 export const rhythmOf = (rrule: string): Rhythm => {
   const parts = Object.fromEntries(
-    rrule.replace(/^RRULE:/, '').split(';').map((part) => part.split('=') as [string, string])
+    rrule
+      .replace(/^RRULE:/, '')
+      .split(';')
+      .map((part) => part.split('=') as [string, string])
   );
   const interval = Number(parts.INTERVAL ?? 1);
   if (parts.FREQ === 'WEEKLY') return interval === 1 ? { key: 'weekly' } : { key: 'everyNWeeks', count: interval };

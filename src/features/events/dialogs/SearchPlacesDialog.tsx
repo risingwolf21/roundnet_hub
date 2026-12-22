@@ -84,47 +84,45 @@ const SearchPlacesDialog = ({ open, onClose }: DialogProps<PlaceType, PlaceType 
     return null;
   }
 
-  return <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
-    <DialogContent variant={"fullscreen"}>
-      <DialogBody className='p-0'>
-        <Map
-          className='size-full'
-          center={[defaultLocation.latitude, defaultLocation.longitude]}>
-          <MapTileLayer />
-          <MapLocateControl
-            className="absolute bottom-4 right-4"
-            onLocationFound={(location) =>
-              setUserLocation(location.latlng)
-            }
-            onLocationError={(error) => toast.error(error.message)}
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
+      <DialogContent variant={'fullscreen'}>
+        <DialogBody className="p-0">
+          <Map className="size-full" center={[defaultLocation.latitude, defaultLocation.longitude]}>
+            <MapTileLayer />
+            <MapLocateControl
+              className="absolute bottom-4 right-4"
+              onLocationFound={(location) => setUserLocation(location.latlng)}
+              onLocationError={(error) => toast.error(error.message)}
+              watch
+            />
+            <MapSearchControl
+              className="w-full left-0 top-0 p-2 bg-white"
+              onPlaceSelect={(place) => {
+                const addr = place.properties;
+                const street =
+                  addr.street && addr.housenumber ? `${addr.street} ${addr.housenumber}` : addr.street || null;
+                const cityInfo = addr.postcode && addr.city ? `${addr.postcode} ${addr.city}` : addr.city || '';
 
-            watch />
-          <MapSearchControl
-            className="w-full left-0 top-0 p-2 bg-white"
-            onPlaceSelect={(place) => {
+                const address = street && cityInfo ? `${street}, ${cityInfo}` : street || cityInfo || '';
+                const name = addr.name || street || address || t('events.searchPlaces.unnamedPlace');
 
-              const addr = place.properties;
-              const street = addr.street && addr.housenumber ? `${addr.street} ${addr.housenumber}` : addr.street || null;
-              const cityInfo = addr.postcode && addr.city ? `${addr.postcode} ${addr.city}` : addr.city || '';
+                setSelectedPlace({
+                  x: place.geometry.coordinates[0],
+                  y: place.geometry.coordinates[1],
+                  name,
+                  description: address,
+                });
+              }}
+            />
 
-              const address = street && cityInfo ? `${street}, ${cityInfo}` : street || cityInfo || '';
-              const name = addr.name || street || address || t('events.searchPlaces.unnamedPlace');
+            {selectedPlace && <Marker key={selectedPlace.name} position={[selectedPlace.y, selectedPlace.x]} />}
 
-              setSelectedPlace({ x: place.geometry.coordinates[0], y: place.geometry.coordinates[1], name, description: address });
-            }} />
+            <MapFlyTo target={selectedPlace ? { lat: selectedPlace.y, lng: selectedPlace.x } : null} />
 
-          {
-            selectedPlace && (
-              <Marker key={selectedPlace.name} position={[selectedPlace.y, selectedPlace.x]} />
-            )
-          }
+            <MapEvents />
 
-          <MapFlyTo target={selectedPlace ? { lat: selectedPlace.y, lng: selectedPlace.x } : null} />
-
-          <MapEvents />
-
-          {
-            userLocation && (
+            {userLocation && (
               <Marker
                 position={[userLocation.lat, userLocation.lng]}
                 icon={L.divIcon({
@@ -135,57 +133,57 @@ const SearchPlacesDialog = ({ open, onClose }: DialogProps<PlaceType, PlaceType 
                 })}
                 zIndexOffset={1000} // Sorgt dafür, dass der Punkt immer über anderen Markern liegt
               />
-            )
-          }
-        </Map>
-      </DialogBody>
-      <DialogFooter variant={"fullscreen"} className='flex flex-col w-full max-w-lg mx-auto p-4'>
-        <div className='w-full max-w-lg'>
-          <div>
-            {
-              selectedPlace ? (
-                <div className='flex flex-col gap-2'>
+            )}
+          </Map>
+        </DialogBody>
+        <DialogFooter variant={'fullscreen'} className="flex flex-col w-full max-w-lg mx-auto p-4">
+          <div className="w-full max-w-lg">
+            <div>
+              {selectedPlace ? (
+                <div className="flex flex-col gap-2">
                   <Input
                     placeholder={t('events.searchPlaces.name')}
                     value={selectedPlace.name}
                     onChange={(e) => setSelectedPlace({ ...selectedPlace, name: e.target.value })}
-                    className='text-base font-semibold'
+                    className="text-base font-semibold"
                   />
 
                   <Input
                     placeholder={t('costs.description')}
                     value={selectedPlace.description ?? ''}
                     onChange={(e) => setSelectedPlace({ ...selectedPlace, description: e.target.value })}
-                    className='text-base text-muted-foreground'
+                    className="text-base text-muted-foreground"
                   />
                 </div>
               ) : (
-                <p className='text-center text-muted-foreground'>{t('events.searchPlaces.hint')}</p>
-              )
-            }
-          </div>
-          <div className='flex flex-row gap-2 w-full mt-4'>
-            <Button variant={"outline"} className={"flex-1"} onClick={() => onClose(null)}>
-              {t('common.cancel')}
-            </Button>
-            {
-              selectedPlace && <Button className={"flex-1"} onClick={() =>
-                onClose({
-                  description: selectedPlace.description,
-                  name: selectedPlace.name,
-                  lat: selectedPlace.y,
-                  lon: selectedPlace.x,
-                })
-              }>
-                {t('common.save')}
+                <p className="text-center text-muted-foreground">{t('events.searchPlaces.hint')}</p>
+              )}
+            </div>
+            <div className="flex flex-row gap-2 w-full mt-4">
+              <Button variant={'outline'} className={'flex-1'} onClick={() => onClose(null)}>
+                {t('common.cancel')}
               </Button>
-            }
+              {selectedPlace && (
+                <Button
+                  className={'flex-1'}
+                  onClick={() =>
+                    onClose({
+                      description: selectedPlace.description,
+                      name: selectedPlace.name,
+                      lat: selectedPlace.y,
+                      lon: selectedPlace.x,
+                    })
+                  }
+                >
+                  {t('common.save')}
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      </DialogFooter>
-
-    </DialogContent>
-  </Dialog >
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 
   // return (
   //   <Dialog fullScreen open={open} onClose={handleClose}>

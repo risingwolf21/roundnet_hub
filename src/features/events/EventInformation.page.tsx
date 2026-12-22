@@ -1,9 +1,7 @@
-import {
-  useEvent
-} from '@/tanstack/events';
+import { useEvent } from '@/tanstack/events';
 import { useAllItems } from '@/tanstack/items';
 import { captureException } from '@sentry/react';
-import { useMemo } from "react";
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { PlaceType } from './types';
@@ -45,21 +43,15 @@ const EventInformation = () => {
   }, [event]);
 
   if (isLoading || keyHoldersLoading) {
-    return <EventInformationSkeleton />
+    return <EventInformationSkeleton />;
   }
 
   if (!event) {
     // Not found: either it doesn't exist or the user is not in its group.
-    return <EventNoAccess eventId={selectedEventId} />
+    return <EventNoAccess eventId={selectedEventId} />;
   }
 
-  return <EventInformationComp
-    event={event}
-    selectedEventPlace={selectedEventPlace}
-    t={t}
-    keyHolders={keyHolders}
-  />
-
+  return <EventInformationComp event={event} selectedEventPlace={selectedEventPlace} t={t} keyHolders={keyHolders} />;
 };
 
 export default EventInformation;

@@ -142,11 +142,7 @@ const Leaderboard = () => {
 
   return (
     <div>
-      <AppBar
-        className="!border-b !shadow-sm"
-        title={t('matches.leaderboard')}
-        user={user}
-      />
+      <AppBar className="!border-b !shadow-sm" title={t('matches.leaderboard')} user={user} />
       <main className="flex-1 size-full pb-safe-bottom">
         <PullToRefresh onRefresh={() => refetch()}>
           <div className="flex flex-col gap-3 p-4">
@@ -186,10 +182,16 @@ const Leaderboard = () => {
             {!isLoading && !error && inCategory.length > 0 && (
               <>
                 {mineHere?.ranked ? (
-                  <Item variant="outline" className="border-primary/40 bg-primary/5" onClick={() => openHistory(mineHere)}>
+                  <Item
+                    variant="outline"
+                    className="border-primary/40 bg-primary/5"
+                    onClick={() => openHistory(mineHere)}
+                  >
                     <div className="flex w-full items-center gap-3">
                       <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                        <span className="text-[10px] uppercase leading-none opacity-80">{t('games.leaderboard.rank')}</span>
+                        <span className="text-[10px] uppercase leading-none opacity-80">
+                          {t('games.leaderboard.rank')}
+                        </span>
                         <span className="text-lg font-bold leading-tight">{mineHere.position}</span>
                       </div>
                       <div className="min-w-0 flex-1">
@@ -204,10 +206,14 @@ const Leaderboard = () => {
                       </div>
                     </div>
                   </Item>
-                ) : (mineHere || !mine) && (
-                  <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-                    {mineHere ? t('games.ranking.provisionalHint', { count: rankedMatches }) : t('games.leaderboard.notRankedHint')}
-                  </div>
+                ) : (
+                  (mineHere || !mine) && (
+                    <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
+                      {mineHere
+                        ? t('games.ranking.provisionalHint', { count: rankedMatches })
+                        : t('games.leaderboard.notRankedHint')}
+                    </div>
+                  )
                 )}
 
                 {showPodium && <Podium entries={podium} onOpen={openHistory} />}
@@ -223,8 +229,14 @@ const Leaderboard = () => {
 
                 {provisional.length > 0 && (
                   <section className="flex flex-col gap-2">
-                    <ListSectionHeader title={t('games.leaderboard.provisional')} count={provisional.length} className="px-0 pt-0" />
-                    <p className="text-xs text-muted-foreground">{t('games.ranking.provisionalDescription', { count: rankedMatches })}</p>
+                    <ListSectionHeader
+                      title={t('games.leaderboard.provisional')}
+                      count={provisional.length}
+                      className="px-0 pt-0"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {t('games.ranking.provisionalDescription', { count: rankedMatches })}
+                    </p>
                     {provisional.map((entry) => (
                       <PlayerRow key={entry.player_id} entry={entry} me={isMe(entry)} onOpen={openHistory} />
                     ))}

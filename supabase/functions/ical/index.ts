@@ -2,40 +2,42 @@ import * as Sentry from 'sentry';
 import { initSentry, withSentry } from '../_shared/sentry.ts';
 import { createAdminClient } from '../_shared/supabaseAdmin.ts';
 
-
 const supabase = createAdminClient();
 
 initSentry(Sentry, [Sentry.supabaseIntegration({ supabaseClient: supabase })]);
 
 function icsEscape(text: string) {
-  return (text ?? "")
-    .replaceAll("\\", "\\\\")
-    .replaceAll(";", "\\;")
-    .replaceAll(",", "\\,")
-    .replaceAll("\r", "")
-    .replaceAll("\n", "\\n");
+  return (text ?? '')
+    .replaceAll('\\', '\\\\')
+    .replaceAll(';', '\\;')
+    .replaceAll(',', '\\,')
+    .replaceAll('\r', '')
+    .replaceAll('\n', '\\n');
 }
 
 function foldLines(s: string) {
   // iCal: maximal 75 octets pro Zeile; simpel: auf 74 Zeichen umbrechen mit CRLF + Space
-  const lines = s.split("\r\n");
+  const lines = s.split('\r\n');
   const out: string[] = [];
   for (const line of lines) {
-    if (line.length <= 74) { out.push(line); continue; }
+    if (line.length <= 74) {
+      out.push(line);
+      continue;
+    }
     let rest = line;
     while (rest.length > 74) {
       out.push(rest.slice(0, 74));
-      rest = " " + rest.slice(74);
+      rest = ' ' + rest.slice(74);
     }
     out.push(rest);
   }
-  return out.join("\r\n");
+  return out.join('\r\n');
 }
 
 function formatDateUTC(d: string | Date) {
-  const dt = typeof d === "string" ? new Date(d) : d;
+  const dt = typeof d === 'string' ? new Date(d) : d;
   // YYYYMMDDTHHMMSSZ
-  const pad = (n: number) => String(n).padStart(2, "0");
+  const pad = (n: number) => String(n).padStart(2, '0');
   return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}${pad(dt.getUTCSeconds())}Z`;
 }
 
@@ -61,85 +63,91 @@ function icsLocationLines(loc: any): string[] {
   return lines;
 }
 
-Deno.serve(withSentry(Sentry, async (req) => {
-  const url = new URL(req.url);
+Deno.serve(
+  withSentry(Sentry, async (req) => {
+    const url = new URL(req.url);
 
-  const pathParts = url.pathname.split("/");
+    const pathParts = url.pathname.split('/');
 
-  // The feed is addressed by the user's secret feed token, never by the user id.
-  const token = pathParts[pathParts.length - 2];
-  const fileName = pathParts[pathParts.length - 1];
+    // The feed is addressed by the user's secret feed token, never by the user id.
+    const token = pathParts[pathParts.length - 2];
+    const fileName = pathParts[pathParts.length - 1];
 
-  // calendar.ics: only events the user attends; all.ics: every event in their groups they haven't declined.
-  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (!token || !UUID.test(token) || (fileName !== "calendar.ics" && fileName !== "all.ics")) {
-    return new Response("Not Found", { status: 404 });
-  }
-  const all = fileName === "all.ics";
-
-  const { data: feed, error: feedError } = await supabase
-    .from("calendar_feed_tokens")
-    .select("user")
-    .eq("token", token)
-    .maybeSingle();
-
-  if (feedError) return new Response("DB error", { status: 500 });
-  if (!feed) return new Response("Not Found", { status: 404 });
-
-  const { data: rows, error } = await supabase.rpc("calendar_feed_events", { p_token: token, p_all: all });
-
-  if (error) {
-    Sentry.captureException(error);
-    return new Response("DB error", { status: 500 });
-  }
-
-  const now = new Date();
-  const dtstamp = formatDateUTC(now);
-
-  // ICS bauen (UTC-Variante; am stabilsten und ohne VTIMEZONE-Probleme)
-  let ics = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//yourdomain//user-ical//DE",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
-    all ? "X-WR-CALNAME:Roundnet Events (alle)" : "X-WR-CALNAME:Roundnet Events",
-    "X-WR-TIMEZONE:UTC"
-  ].join("\r\n") + "\r\n";
-
-  for (const e of rows ?? []) {
-    const uid = `${e.id}@yourdomain`;
-    const dtStart = formatDateUTC(e.startingDateTime);
-    const dtEnd = formatDateUTC(e.endDateTime);
-
-    const locLines = icsLocationLines(JSON.parse(e.place));
-
-    ics += [
-      "BEGIN:VEVENT",
-      `UID:${uid}`,
-      `DTSTAMP:${dtstamp}`,
-      `DTSTART:${dtStart}`,
-      `DTEND:${dtEnd}`,
-      `SUMMARY:${icsEscape(e.title ?? "Event")}`,
-      ...locLines,
-      e.description ? `DESCRIPTION:${icsEscape(e.description)}` : null,
-      `LAST-MODIFIED:${dtstamp}`,
-      "END:VEVENT"
-    ].filter(Boolean).join("\r\n") + "\r\n";
-  }
-
-  ics += "END:VCALENDAR\r\n";
-  ics = foldLines(ics);
-
-  return new Response(ics, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/calendar; charset=utf-8",
-      // Clients (v. a. Google) cachen stark; 5–15 Min sind ok
-      "Cache-Control": "public, max-age=600",
+    // calendar.ics: only events the user attends; all.ics: every event in their groups they haven't declined.
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!token || !UUID.test(token) || (fileName !== 'calendar.ics' && fileName !== 'all.ics')) {
+      return new Response('Not Found', { status: 404 });
     }
-  });
-}));
+    const all = fileName === 'all.ics';
+
+    const { data: feed, error: feedError } = await supabase
+      .from('calendar_feed_tokens')
+      .select('user')
+      .eq('token', token)
+      .maybeSingle();
+
+    if (feedError) return new Response('DB error', { status: 500 });
+    if (!feed) return new Response('Not Found', { status: 404 });
+
+    const { data: rows, error } = await supabase.rpc('calendar_feed_events', { p_token: token, p_all: all });
+
+    if (error) {
+      Sentry.captureException(error);
+      return new Response('DB error', { status: 500 });
+    }
+
+    const now = new Date();
+    const dtstamp = formatDateUTC(now);
+
+    // ICS bauen (UTC-Variante; am stabilsten und ohne VTIMEZONE-Probleme)
+    let ics =
+      [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//yourdomain//user-ical//DE',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        all ? 'X-WR-CALNAME:Roundnet Events (alle)' : 'X-WR-CALNAME:Roundnet Events',
+        'X-WR-TIMEZONE:UTC',
+      ].join('\r\n') + '\r\n';
+
+    for (const e of rows ?? []) {
+      const uid = `${e.id}@yourdomain`;
+      const dtStart = formatDateUTC(e.startingDateTime);
+      const dtEnd = formatDateUTC(e.endDateTime);
+
+      const locLines = icsLocationLines(JSON.parse(e.place));
+
+      ics +=
+        [
+          'BEGIN:VEVENT',
+          `UID:${uid}`,
+          `DTSTAMP:${dtstamp}`,
+          `DTSTART:${dtStart}`,
+          `DTEND:${dtEnd}`,
+          `SUMMARY:${icsEscape(e.title ?? 'Event')}`,
+          ...locLines,
+          e.description ? `DESCRIPTION:${icsEscape(e.description)}` : null,
+          `LAST-MODIFIED:${dtstamp}`,
+          'END:VEVENT',
+        ]
+          .filter(Boolean)
+          .join('\r\n') + '\r\n';
+    }
+
+    ics += 'END:VCALENDAR\r\n';
+    ics = foldLines(ics);
+
+    return new Response(ics, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/calendar; charset=utf-8',
+        // Clients (v. a. Google) cachen stark; 5–15 Min sind ok
+        'Cache-Control': 'public, max-age=600',
+      },
+    });
+  })
+);
 
 /* To invoke locally:
 

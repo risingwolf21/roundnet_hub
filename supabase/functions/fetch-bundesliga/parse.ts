@@ -154,7 +154,10 @@ export function rosterHtmlFromResponse(body: string): string {
 
 /** "https://playerzone…/tournaments/793-…-2026-2027/overview" (or the bare slug) → "793-…-2026-2027". */
 export const tournamentSlug = (link: string): string | null =>
-  link.trim().match(/(?:^|\/tournaments\/)(\d+-[a-z0-9-]+?)(?:\/|$|\?|#)/i)?.[1]?.toLowerCase() ?? null;
+  link
+    .trim()
+    .match(/(?:^|\/tournaments\/)(\d+-[a-z0-9-]+?)(?:\/|$|\?|#)/i)?.[1]
+    ?.toLowerCase() ?? null;
 
 const TEAM_INFO = /load_team_info\(\s*(\d+)\s*,\s*(\d+)/;
 
@@ -207,7 +210,12 @@ export function parseScheduleNav(html: string): ScheduleNav {
     const md = href.match(/[?&]md=(\d+)/)?.[1];
     if (!md || seen.has(md)) return;
     groupId ??= href.match(/[?&]group_id=(\d+)/)?.[1] ?? null;
-    const n = Number($(el).text().trim().match(/^(\d+)/)?.[1] ?? NaN);
+    const n = Number(
+      $(el)
+        .text()
+        .trim()
+        .match(/^(\d+)/)?.[1] ?? NaN
+    );
     seen.set(md, Number.isFinite(n) ? n : seen.size + 1);
   });
   return { groupId, matchDays: [...seen.entries()].map(([id, number]) => ({ id, number })) };
@@ -297,12 +305,15 @@ export function parseGames(html: string): ScrapedGame[] {
       return m ? { id: m[2], name: a.find('.name').first().text().trim() } : null;
     };
     const sets: [number, number][] = [];
-    card.children('.scores').children('.set').each((_j, s) => {
-      const scores = $(s).find('.score');
-      const a = num(scores.eq(0).text());
-      const b = num(scores.eq(1).text());
-      if (a !== null && b !== null) sets.push([a, b]);
-    });
+    card
+      .children('.scores')
+      .children('.set')
+      .each((_j, s) => {
+        const scores = $(s).find('.score');
+        const a = num(scores.eq(0).text());
+        const b = num(scores.eq(1).text());
+        if (a !== null && b !== null) sets.push([a, b]);
+      });
     games.push({
       gameId: card.attr('data-game-id')!,
       discipline: card.children('[slot="tags"]').text().trim() || null,
@@ -324,7 +335,12 @@ export function parseStandings(html: string): ScrapedStanding[] {
     const a = row.find('.team-name a').first();
     const m = (a.attr('onclick') ?? '').match(TEAM_INFO);
     const position = num(row.find('.cell-pos').first().text());
-    const record = row.find('.cell-record').first().text().trim().match(/^(\d+)-(\d+)-(\d+)$/);
+    const record = row
+      .find('.cell-record')
+      .first()
+      .text()
+      .trim()
+      .match(/^(\d+)-(\d+)-(\d+)$/);
     const sets = pair(row.find('.cell-sets').first().text());
     const points = pair(row.find('.cell-points').first().text());
     if (!m || position === null || !record || !sets || !points) return;

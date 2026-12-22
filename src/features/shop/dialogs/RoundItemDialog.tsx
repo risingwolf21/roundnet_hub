@@ -1,5 +1,13 @@
 import { buttonVariants, Button } from '@/components/ui/button';
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { DialogProps } from '@/contexts/DialogsProvider';
 import { FieldHint, Stepper } from '@/features/events/dialogs/EventFormParts';
 import { cn } from '@/lib/utils';
@@ -39,7 +47,9 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
     e.preventDefault();
     setSubmitted(true);
     if (!valid || !variant) return;
-    const values = Object.fromEntries(item.fields.flatMap((f) => (fields[f.id]?.trim() ? [[f.id, fields[f.id].trim()]] : [])));
+    const values = Object.fromEntries(
+      item.fields.flatMap((f) => (fields[f.id]?.trim() ? [[f.id, fields[f.id].trim()]] : []))
+    );
     onClose({ variant: variant.id, quantity, fields: values });
   };
 
@@ -58,16 +68,27 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
             {item.images.length > 0 && <ItemGallery item={item} />}
             <div>
               <p className="font-semibold">{money(unitPrice(item, priced, {}))}</p>
-              {item.description && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>}
+              {item.description && (
+                <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{item.description}</p>
+              )}
             </div>
             {item.size_chart_path && (
-              <a href={shopFileUrl(item.size_chart_path)} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 self-start px-3')}>
+              <a
+                href={shopFileUrl(item.size_chart_path)}
+                target="_blank"
+                rel="noreferrer"
+                className={cn(buttonVariants({ variant: 'outline' }), 'h-10 self-start px-3')}
+              >
                 <FileText />
                 {t('shop.item.sizeChart')}
               </a>
             )}
-            {item.axis1 && values1.length > 1 && <AxisOptions label={item.axis1} options={values1} value={value1} onChange={setValue1} />}
-            {item.axis2 && values2.length > 1 && <AxisOptions label={item.axis2} options={values2} value={value2} onChange={setValue2} />}
+            {item.axis1 && values1.length > 1 && (
+              <AxisOptions label={item.axis1} options={values1} value={value1} onChange={setValue1} />
+            )}
+            {item.axis2 && values2.length > 1 && (
+              <AxisOptions label={item.axis2} options={values2} value={value2} onChange={setValue2} />
+            )}
             {submitted && !variant && <FieldHint error>{t('shop.round.chooseVariant')}</FieldHint>}
             {item.fields.map((field) => (
               <FieldInput
@@ -81,14 +102,21 @@ export const RoundItemDialog = ({ payload: { item, line }, open, onClose }: Dial
             {item.fields.length > 0 && <FieldHint>{t('shop.round.fieldsPerPiece')}</FieldHint>}
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-medium">{t('shop.item.quantity')}</p>
-              <Stepper label={t('shop.item.quantity')} min={1} value={quantity} onChange={(value) => setQuantity(Math.min(Math.max(1, value), 99))} />
+              <Stepper
+                label={t('shop.item.quantity')}
+                min={1}
+                value={quantity}
+                onChange={(value) => setQuantity(Math.min(Math.max(1, value), 99))}
+              />
             </div>
           </form>
         </DialogBody>
         <DialogFooter variant="fullscreen">
           <Button type="submit" form={FORM_ID} size="lg" className="w-full">
             <ShoppingCart />
-            {line ? t('shop.round.updateLine', { total: money(unitPrice(item, priced, fields) * quantity) }) : t('shop.round.addToCart', { total: money(unitPrice(item, priced, fields) * quantity) })}
+            {line
+              ? t('shop.round.updateLine', { total: money(unitPrice(item, priced, fields) * quantity) })
+              : t('shop.round.addToCart', { total: money(unitPrice(item, priced, fields) * quantity) })}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -22,7 +22,10 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 // ---- args ----
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
-const val = (f, d) => { const i = args.indexOf(f); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
+const val = (f, d) => {
+  const i = args.indexOf(f);
+  return i >= 0 && args[i + 1] ? args[i + 1] : d;
+};
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -37,21 +40,37 @@ const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: 
 function parseCsv(text) {
   text = text.replace(/^﻿/, '');
   const firstLine = text.slice(0, text.indexOf('\n') >= 0 ? text.indexOf('\n') : text.length);
-  const delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+  const delim = firstLine.split(';').length > firstLine.split(',').length ? ';' : ',';
   const rows = [];
-  let field = '', row = [], inQuotes = false;
+  let field = '',
+    row = [],
+    inQuotes = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (inQuotes) {
-      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
-      else field += c;
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else inQuotes = false;
+      } else field += c;
     } else if (c === '"') inQuotes = true;
-    else if (c === delim) { row.push(field); field = ''; }
-    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
-    else if (c === '\r') { /* ignore */ }
-    else field += c;
+    else if (c === delim) {
+      row.push(field);
+      field = '';
+    } else if (c === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else if (c === '\r') {
+      /* ignore */
+    } else field += c;
   }
-  if (field.length || row.length) { row.push(field); rows.push(row); }
+  if (field.length || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
   return rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
@@ -97,25 +116,44 @@ const UNLINK = [
 
 // A table from the list may not exist in every project (older/newer schema): skip it.
 const missingTable = (error) =>
-  ['42P01', 'PGRST205', 'PGRST106'].includes(error?.code) || /does not exist|could not find the table/i.test(error?.message ?? '');
+  ['42P01', 'PGRST205', 'PGRST106'].includes(error?.code) ||
+  /does not exist|could not find the table/i.test(error?.message ?? '');
 
-const label = (schema, table, col) => `${schema === 'public' ? '' : schema + '.'}${table}${col === 'user' ? '' : '.' + col}`;
+const label = (schema, table, col) =>
+  `${schema === 'public' ? '' : schema + '.'}${table}${col === 'user' ? '' : '.' + col}`;
 
 async function count(schema, table, col, id) {
-  const { count: n, error } = await admin.schema(schema).from(table).select('*', { count: 'exact', head: true }).eq(col, id);
-  if (error) { if (missingTable(error)) return 0; throw new Error(`${label(schema, table, col)}: ${error.message}`); }
+  const { count: n, error } = await admin
+    .schema(schema)
+    .from(table)
+    .select('*', { count: 'exact', head: true })
+    .eq(col, id);
+  if (error) {
+    if (missingTable(error)) return 0;
+    throw new Error(`${label(schema, table, col)}: ${error.message}`);
+  }
   return n ?? 0;
 }
 
 async function remove(schema, table, col, id) {
   const { count: n, error } = await admin.schema(schema).from(table).delete({ count: 'exact' }).eq(col, id);
-  if (error) { if (missingTable(error)) return 0; throw new Error(`${label(schema, table, col)}: ${error.message}`); }
+  if (error) {
+    if (missingTable(error)) return 0;
+    throw new Error(`${label(schema, table, col)}: ${error.message}`);
+  }
   return n ?? 0;
 }
 
 async function unlink(schema, table, col, id) {
-  const { count: n, error } = await admin.schema(schema).from(table).update({ [col]: null }, { count: 'exact' }).eq(col, id);
-  if (error) { if (missingTable(error)) return 0; throw new Error(`${label(schema, table, col)}: ${error.message}`); }
+  const { count: n, error } = await admin
+    .schema(schema)
+    .from(table)
+    .update({ [col]: null }, { count: 'exact' })
+    .eq(col, id);
+  if (error) {
+    if (missingTable(error)) return 0;
+    throw new Error(`${label(schema, table, col)}: ${error.message}`);
+  }
   return n ?? 0;
 }
 
@@ -123,19 +161,27 @@ async function run() {
   const csvPath = val('--csv');
   const dryRun = has('--dry-run');
   const outPath = val('--out', 'delete-result.csv');
-  if (!csvPath) { console.error('Fehlt: --csv <pfad>'); process.exit(1); }
+  if (!csvPath) {
+    console.error('Fehlt: --csv <pfad>');
+    process.exit(1);
+  }
 
   const rows = parseCsv(readFileSync(csvPath, 'utf8'));
   const headers = (rows.shift() ?? []).map((h) => h.trim().toLowerCase());
   const iId = headers.indexOf('id');
   const iName = headers.indexOf('name');
-  if (iId < 0) { console.error('Keine Spalte "id" gefunden. Header:', headers.join(' | ')); process.exit(1); }
+  if (iId < 0) {
+    console.error('Keine Spalte "id" gefunden. Header:', headers.join(' | '));
+    process.exit(1);
+  }
 
   const cols = ['id', 'name', 'status', 'details', 'error'];
   writeFileSync(outPath, cols.join(',') + '\n', 'utf8');
   const record = (r) => appendFileSync(outPath, cols.map((c) => csvEscape(r[c])).join(',') + '\n', 'utf8');
 
-  let deleted = 0, missing = 0, errors = 0;
+  let deleted = 0,
+    missing = 0,
+    errors = 0;
 
   for (const r of rows) {
     const id = (r[iId] ?? '').trim();
@@ -158,21 +204,36 @@ async function run() {
       }
 
       // Matches keep their players (ON DELETE RESTRICT): stop before anything is deleted.
-      const { count: matches, error: mErr } = await admin.schema('games').from('match').select('id', { count: 'exact', head: true })
+      const { count: matches, error: mErr } = await admin
+        .schema('games')
+        .from('match')
+        .select('id', { count: 'exact', head: true })
         .or(`a_player_1.eq.${id},a_player_2.eq.${id},b_player_1.eq.${id},b_player_2.eq.${id}`);
       if (mErr) throw new Error(`games.match: ${mErr.message}`);
       if (matches) throw new Error(`hat ${matches} Spiele in games.match – nicht gelöscht`);
 
       if (dryRun) {
-        for (const [s, t, c] of DELETE) { const n = await count(s, t, c, id); if (n) details.push(`${label(s, t, c)}: ${n}`); }
-        for (const [s, t, c] of UNLINK) { const n = await count(s, t, c, id); if (n) details.push(`${label(s, t, c)} (Verweis): ${n}`); }
+        for (const [s, t, c] of DELETE) {
+          const n = await count(s, t, c, id);
+          if (n) details.push(`${label(s, t, c)}: ${n}`);
+        }
+        for (const [s, t, c] of UNLINK) {
+          const n = await count(s, t, c, id);
+          if (n) details.push(`${label(s, t, c)} (Verweis): ${n}`);
+        }
         record({ id, name, status: 'dry-run', details: details.join(' | ') });
         console.log(`· ${name || id}: ${details.join(', ') || 'keine weiteren Daten'}`);
         continue;
       }
 
-      for (const [s, t, c] of UNLINK) { const n = await unlink(s, t, c, id); if (n) details.push(`${label(s, t, c)} (Verweis): ${n}`); }
-      for (const [s, t, c] of DELETE) { const n = await remove(s, t, c, id); if (n) details.push(`${label(s, t, c)}: ${n}`); }
+      for (const [s, t, c] of UNLINK) {
+        const n = await unlink(s, t, c, id);
+        if (n) details.push(`${label(s, t, c)} (Verweis): ${n}`);
+      }
+      for (const [s, t, c] of DELETE) {
+        const n = await remove(s, t, c, id);
+        if (n) details.push(`${label(s, t, c)}: ${n}`);
+      }
 
       if (profile) {
         const { error } = await admin.from('user').delete().eq('id', id);
@@ -198,4 +259,7 @@ async function run() {
   console.log(`  Ergebnis-CSV: ${outPath}`);
 }
 
-run().catch((e) => { console.error(e); process.exit(1); });
+run().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -30,7 +30,11 @@ const NO_GUESTS: { id: string; name: string }[] = [];
 
 const userName = (u: Pick<User, 'displayName' | 'name'>) => u.displayName || u.name || '?';
 
-const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, onlyUsers, option, guests = NO_GUESTS } }: SearchAndSelectUserDialogProps) => {
+const SearchAndSelectUserDialog = ({
+  open,
+  onClose,
+  payload: { usersToFilter, onlyUsers, option, guests = NO_GUESTS },
+}: SearchAndSelectUserDialogProps) => {
   const { t, i18n } = useTranslation();
   const { hasPerm } = useGrants();
   const multiple = option === 'multiple';
@@ -55,7 +59,9 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
       byLetter.set(letter, [...(byLetter.get(letter) ?? []), u]);
     }
     const lang = i18n.resolvedLanguage;
-    const matchingGuests = guests.filter((g) => !q || g.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name, lang));
+    const matchingGuests = guests
+      .filter((g) => !q || g.name.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name, lang));
     return { letters: [...byLetter.entries()], guests: matchingGuests, total: sorted.length + matchingGuests.length };
   }, [users, guests, search, i18n.resolvedLanguage]);
 
@@ -68,7 +74,9 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
       <DialogContent variant="fullscreen">
         <DialogHeader variant="appbar">
-          <DialogTitle className="flex-1">{t(multiple ? 'search.picker.titleMultiple' : 'search.picker.title')}</DialogTitle>
+          <DialogTitle className="flex-1">
+            {t(multiple ? 'search.picker.titleMultiple' : 'search.picker.title')}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="shrink-0 border-b bg-background px-3 py-2">
@@ -102,7 +110,9 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
           {!isLoading && !isError && users.length === 0 && guests.length === 0 && (
             <Empty className="mt-12">
               <EmptyHeader>
-                <EmptyMedia variant="icon"><Users /></EmptyMedia>
+                <EmptyMedia variant="icon">
+                  <Users />
+                </EmptyMedia>
                 <EmptyTitle>{t('search.noUsers')}</EmptyTitle>
                 <EmptyDescription>{t('search.picker.noUsersDescription')}</EmptyDescription>
               </EmptyHeader>
@@ -112,58 +122,71 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
           {!isLoading && !isError && users.length + guests.length > 0 && sections.total === 0 && (
             <Empty className="mt-8">
               <EmptyHeader>
-                <EmptyMedia variant="icon"><SearchX /></EmptyMedia>
+                <EmptyMedia variant="icon">
+                  <SearchX />
+                </EmptyMedia>
                 <EmptyTitle>{t('search.noResults')}</EmptyTitle>
                 <EmptyDescription>{t('search.noResultsDescription')}</EmptyDescription>
               </EmptyHeader>
-              <Button variant="outline" onClick={() => setSearch('')}>{t('search.clear')}</Button>
+              <Button variant="outline" onClick={() => setSearch('')}>
+                {t('search.clear')}
+              </Button>
             </Empty>
           )}
 
-          {!isLoading && !isError && sections.letters.map(([letter, list]) => (
-            <section key={letter} className="flex flex-col gap-2">
-              <ListSectionHeader title={letter} count={list.length} />
-              {list.map((user) => {
-                const name = userName(user);
-                const selected = selectedIds.includes(user.id);
-                return (
-                  <Item
-                    key={user.id}
-                    variant="outline"
-                    role={multiple ? 'checkbox' : 'button'}
-                    aria-checked={multiple ? selected : undefined}
-                    tabIndex={0}
-                    className={cn('cursor-pointer', selected && 'border-primary bg-primary/5')}
-                    onClick={() => pick(user)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        pick(user);
-                      }
-                    }}
-                  >
-                    <ItemMedia>
-                      <Avatar className="size-11">
-                        {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-                        <AvatarFallback>{getInitials(name).slice(0, 2)}</AvatarFallback>
-                      </Avatar>
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle className="min-w-0"><span className="truncate">{name}</span></ItemTitle>
-                      {canSeeEmail && user.email && (
-                        <ItemDescription className="line-clamp-1 break-all">{user.email}</ItemDescription>
+          {!isLoading &&
+            !isError &&
+            sections.letters.map(([letter, list]) => (
+              <section key={letter} className="flex flex-col gap-2">
+                <ListSectionHeader title={letter} count={list.length} />
+                {list.map((user) => {
+                  const name = userName(user);
+                  const selected = selectedIds.includes(user.id);
+                  return (
+                    <Item
+                      key={user.id}
+                      variant="outline"
+                      role={multiple ? 'checkbox' : 'button'}
+                      aria-checked={multiple ? selected : undefined}
+                      tabIndex={0}
+                      className={cn('cursor-pointer', selected && 'border-primary bg-primary/5')}
+                      onClick={() => pick(user)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          pick(user);
+                        }
+                      }}
+                    >
+                      <ItemMedia>
+                        <Avatar className="size-11">
+                          {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
+                          <AvatarFallback>{getInitials(name).slice(0, 2)}</AvatarFallback>
+                        </Avatar>
+                      </ItemMedia>
+                      <ItemContent>
+                        <ItemTitle className="min-w-0">
+                          <span className="truncate">{name}</span>
+                        </ItemTitle>
+                        {canSeeEmail && user.email && (
+                          <ItemDescription className="line-clamp-1 break-all">{user.email}</ItemDescription>
+                        )}
+                      </ItemContent>
+                      {multiple && (
+                        <ItemActions>
+                          <Checkbox
+                            checked={selected}
+                            tabIndex={-1}
+                            aria-hidden
+                            className="pointer-events-none size-5"
+                          />
+                        </ItemActions>
                       )}
-                    </ItemContent>
-                    {multiple && (
-                      <ItemActions>
-                        <Checkbox checked={selected} tabIndex={-1} aria-hidden className="pointer-events-none size-5" />
-                      </ItemActions>
-                    )}
-                  </Item>
-                );
-              })}
-            </section>
-          ))}
+                    </Item>
+                  );
+                })}
+              </section>
+            ))}
 
           {!isLoading && !isError && sections.guests.length > 0 && (
             <section className="flex flex-col gap-2">
@@ -193,7 +216,9 @@ const SearchAndSelectUserDialog = ({ open, onClose, payload: { usersToFilter, on
                       </Avatar>
                     </ItemMedia>
                     <ItemContent>
-                      <ItemTitle className="min-w-0"><span className="truncate">{guest.name}</span></ItemTitle>
+                      <ItemTitle className="min-w-0">
+                        <span className="truncate">{guest.name}</span>
+                      </ItemTitle>
                       <ItemDescription>{t('search.picker.guest')}</ItemDescription>
                     </ItemContent>
                     {multiple && (

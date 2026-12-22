@@ -41,8 +41,16 @@ describe('describePlainError', () => {
   });
 
   it('keeps the hint and details of the error', () => {
-    const error = { code: '23505', details: 'Key (id)=(1) already exists.', hint: 'Use another id', message: 'duplicate key value' };
-    expect(describePlainError(eventFor(), hintFor(error)).extra?.error).toMatchObject({ details: error.details, hint: error.hint });
+    const error = {
+      code: '23505',
+      details: 'Key (id)=(1) already exists.',
+      hint: 'Use another id',
+      message: 'duplicate key value',
+    };
+    expect(describePlainError(eventFor(), hintFor(error)).extra?.error).toMatchObject({
+      details: error.details,
+      hint: error.hint,
+    });
   });
 
   it('works for an object without a code (e.g. an Edge Function body used as error)', () => {
@@ -74,7 +82,10 @@ describe('describePlainError', () => {
 });
 
 // Initialises the real SDK with a transport that collects the events instead of sending them.
-const captureWithRealSdk = async (integrations: ReturnType<typeof Sentry.extraErrorDataIntegration>[], error: unknown) => {
+const captureWithRealSdk = async (
+  integrations: ReturnType<typeof Sentry.extraErrorDataIntegration>[],
+  error: unknown
+) => {
   const sent: ErrorEvent[] = [];
   Sentry.init({
     dsn: 'https://public@example.ingest.sentry.io/1',
@@ -97,22 +108,43 @@ const captureWithRealSdk = async (integrations: ReturnType<typeof Sentry.extraEr
 describe('with the real Sentry SDK', () => {
   it('sends the PostgREST error from a failed query as a readable exception', async () => {
     // The failure of GET /rest/v1/user_grants_view, thrown by `if (error) throw error` and captured by React Query.
-    const sent = await captureWithRealSdk([], { code: '42501', details: null, hint: null, message: 'permission denied for view user_grants_view' });
+    const sent = await captureWithRealSdk([], {
+      code: '42501',
+      details: null,
+      hint: null,
+      message: 'permission denied for view user_grants_view',
+    });
 
     expect(sent).toHaveLength(1);
-    expect(sent[0].exception?.values?.[0]).toMatchObject({ type: 'PostgrestError', value: 'permission denied for view user_grants_view (42501)' });
-    expect(sent[0].extra?.error).toMatchObject({ code: '42501', message: 'permission denied for view user_grants_view' });
+    expect(sent[0].exception?.values?.[0]).toMatchObject({
+      type: 'PostgrestError',
+      value: 'permission denied for view user_grants_view (42501)',
+    });
+    expect(sent[0].extra?.error).toMatchObject({
+      code: '42501',
+      message: 'permission denied for view user_grants_view',
+    });
     expect(sent[0].tags).toMatchObject({ error_code: '42501' });
   });
 
   // `.throwOnError()` throws a real PostgrestError (an Error subclass), but Sentry drops its code/details/hint by default.
-  const thrown = () => new PostgrestError({ code: '23505', details: 'Key (id)=(1) already exists.', hint: 'Use another id', message: 'duplicate key value' });
+  const thrown = () =>
+    new PostgrestError({
+      code: '23505',
+      details: 'Key (id)=(1) already exists.',
+      hint: 'Use another id',
+      message: 'duplicate key value',
+    });
 
   it('keeps code, details and hint of a thrown PostgrestError with extraErrorDataIntegration', async () => {
     const [event] = await captureWithRealSdk([Sentry.extraErrorDataIntegration()], thrown());
 
     expect(event.exception?.values?.[0]).toMatchObject({ type: 'PostgrestError', value: 'duplicate key value' });
-    expect(event.contexts?.PostgrestError).toMatchObject({ code: '23505', details: 'Key (id)=(1) already exists.', hint: 'Use another id' });
+    expect(event.contexts?.PostgrestError).toMatchObject({
+      code: '23505',
+      details: 'Key (id)=(1) already exists.',
+      hint: 'Use another id',
+    });
   });
 
   it('(without the integration those fields are lost)', async () => {
@@ -124,7 +156,12 @@ describe('with the real Sentry SDK', () => {
 
 describe('network failures', () => {
   // What supabase-js returns when the request never reaches the server (offline, flaky mobile network).
-  const failedFetch = (message: string) => ({ code: '', details: '@https://app/assets/index.js:19:44178', hint: '', message });
+  const failedFetch = (message: string) => ({
+    code: '',
+    details: '@https://app/assets/index.js:19:44178',
+    hint: '',
+    message,
+  });
 
   it.each([
     'TypeError: Load failed (uxmhiczxchtriikyetao.supabase.co)',
@@ -137,8 +174,13 @@ describe('network failures', () => {
   // A lazy page whose file is gone (e.g. after a deploy) and that lazyWithRetry could not recover is an app problem,
   // not a flaky network: it must reach Sentry, also through the ignoreErrors filter of instrument.tsx.
   it('do not hide a failed chunk load', async () => {
-    const chunkError = new TypeError('Failed to fetch dynamically imported module: https://app/assets/ErrorRouteElement-Be765HaO.js');
-    const sent = await captureWithRealSdk([Sentry.eventFiltersIntegration({ ignoreErrors: NETWORK_FAILURES })], chunkError);
+    const chunkError = new TypeError(
+      'Failed to fetch dynamically imported module: https://app/assets/ErrorRouteElement-Be765HaO.js'
+    );
+    const sent = await captureWithRealSdk(
+      [Sentry.eventFiltersIntegration({ ignoreErrors: NETWORK_FAILURES })],
+      chunkError
+    );
 
     expect(sent).toHaveLength(1);
   });
@@ -146,7 +188,12 @@ describe('network failures', () => {
 
 describe('aborted requests', () => {
   // What supabase-js returns when the fetch is aborted (Sentry ROUNDNET-KARLSRUHE-212).
-  const abortedFetch = (message: string) => ({ code: '', details: 'AbortError: signal is aborted without reason\n    at https://app/assets/vendor.js:535:16664', hint: '', message });
+  const abortedFetch = (message: string) => ({
+    code: '',
+    details: 'AbortError: signal is aborted without reason\n    at https://app/assets/vendor.js:535:16664',
+    hint: '',
+    message,
+  });
 
   it.each(['AbortError: signal is aborted without reason', 'AbortError: The operation was aborted.'])(
     'are not sent: %s',

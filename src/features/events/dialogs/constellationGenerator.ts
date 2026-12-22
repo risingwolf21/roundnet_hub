@@ -168,9 +168,18 @@ export function generateRound(options: GenerateOptions): Draw {
   const split = (g: string[]): { match: Match; cost: number } => {
     const [p, q, r, s] = g;
     const options: Match[] = [
-      [[p, q], [r, s]],
-      [[p, r], [q, s]],
-      [[p, s], [q, r]],
+      [
+        [p, q],
+        [r, s],
+      ],
+      [
+        [p, r],
+        [q, s],
+      ],
+      [
+        [p, s],
+        [q, r],
+      ],
     ];
     const together = (m: Match, x: string, y: string) => m.some((t) => t.includes(x) && t.includes(y));
     const valid = options.filter(
@@ -220,7 +229,8 @@ export function generateRound(options: GenerateOptions): Draw {
     const groups: string[][] = [];
     let group: string[] = [];
     let kinds = new Set<Unit['kind']>();
-    const clash = (u: Unit) => (u.kind === 'fixed' && kinds.has('opponents')) || (u.kind === 'opponents' && kinds.has('fixed'));
+    const clash = (u: Unit) =>
+      (u.kind === 'fixed' && kinds.has('opponents')) || (u.kind === 'opponents' && kinds.has('fixed'));
     while (seq.length) {
       const fits = (u: Unit) => group.length + u.ids.length <= 4;
       let i = seq.findIndex((u) => fits(u) && !clash(u));

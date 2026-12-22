@@ -55,7 +55,9 @@ describe('useDeclineRequestMutation', () => {
 
     await vi.waitFor(() => expect(repo.declineJoinRequest).toHaveBeenCalledWith(group.id, asker.id));
     expect(
-      testQueryClient.current.getQueryData<GroupUserMapping[]>(groupKeys.joinRequested())!.map((x) => `${x.group}/${x.user}`)
+      testQueryClient.current
+        .getQueryData<GroupUserMapping[]>(groupKeys.joinRequested())!
+        .map((x) => `${x.group}/${x.user}`)
     ).toEqual(['group-2/user-1', 'group-1/user-3']);
 
     pending.resolve();

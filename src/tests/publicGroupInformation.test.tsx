@@ -3,7 +3,11 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { members, myRole, groupAccess } = vi.hoisted(() => ({ members: { current: [] as unknown[] }, myRole: { current: 'user' as string | null }, groupAccess: { current: 'open' } }));
+const { members, myRole, groupAccess } = vi.hoisted(() => ({
+  members: { current: [] as unknown[] },
+  myRole: { current: 'user' as string | null },
+  groupAccess: { current: 'open' },
+}));
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
@@ -36,7 +40,13 @@ vi.mock('@/components/PullToRefresh', () => ({
 }));
 vi.mock('@/tanstack/groups', () => ({
   useGroup: () => ({
-    data: { id: 'g1', name: 'Montagstraining', color: '#d9480f', user_group_role: myRole.current, access: groupAccess.current },
+    data: {
+      id: 'g1',
+      name: 'Montagstraining',
+      color: '#d9480f',
+      user_group_role: myRole.current,
+      access: groupAccess.current,
+    },
     isLoading: false,
     error: null,
     refetch: vi.fn(),

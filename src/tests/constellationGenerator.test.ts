@@ -10,7 +10,11 @@ import {
 } from '@/features/events/dialogs/constellationGenerator';
 
 const players = (n: number, women = 0): GenPlayer[] =>
-  Array.from({ length: n }, (_, i) => ({ id: `p${i}`, rating: 800 + ((i * 137) % 700), gender: i < women ? 'w' : 'm' }));
+  Array.from({ length: n }, (_, i) => ({
+    id: `p${i}`,
+    rating: 800 + ((i * 137) % 700),
+    gender: i < women ? 'w' : 'm',
+  }));
 
 const ids = (m: Match[]) => m.flat(2);
 
@@ -74,7 +78,12 @@ describe('generateRound', () => {
     expect(draw.bench).toHaveLength(6);
     expect([...ids(draw.matches), ...draw.bench].sort()).toEqual(ps.map((p) => p.id).sort());
 
-    const pinned: Match[] = [[['p0', 'p1'], ['p2', 'p3']]];
+    const pinned: Match[] = [
+      [
+        ['p0', 'p1'],
+        ['p2', 'p3'],
+      ],
+    ];
     const withPin = generateRound({ players: ps, level: 'mixed', maxCourts: 2, pinned });
     expect(withPin.matches).toHaveLength(2);
     expect(withPin.matches[0]).toEqual(pinned[0]);
@@ -106,7 +115,8 @@ describe('generateRound', () => {
     const spread = (m: Match) => Math.max(...m.flat().map(rating)) - Math.min(...m.flat().map(rating));
     const avgSpread = (level: 'homogeneous' | 'mixed') => {
       let sum = 0;
-      for (let i = 0; i < 20; i++) sum += generateRound({ players: ps, level }).matches.reduce((s, m) => s + spread(m), 0);
+      for (let i = 0; i < 20; i++)
+        sum += generateRound({ players: ps, level }).matches.reduce((s, m) => s + spread(m), 0);
       return sum / 20;
     };
     expect(avgSpread('homogeneous')).toBeLessThan(avgSpread('mixed') * 0.6);
@@ -116,19 +126,28 @@ describe('generateRound', () => {
     const ps = players(16);
     const rating = (id: string) => ps.find((p) => p.id === id)!.rating;
     for (const level of ['homogeneous', 'mixed'] as const) {
-      generateRound({ players: ps, level }).matches.forEach((m) => expect(matchStats(m, rating).delta).toBeLessThan(120));
+      generateRound({ players: ps, level }).matches.forEach((m) =>
+        expect(matchStats(m, rating).delta).toBeLessThan(120)
+      );
     }
   });
 
   test('draws differ between generations', () => {
     const ps = players(16);
-    const draws = new Set(Array.from({ length: 5 }, () => JSON.stringify(generateRound({ players: ps, level: 'homogeneous' }).matches)));
+    const draws = new Set(
+      Array.from({ length: 5 }, () => JSON.stringify(generateRound({ players: ps, level: 'homogeneous' }).matches))
+    );
     expect(draws.size).toBeGreaterThan(1);
   });
 
   test('keeps fixed teams together and pinned matches unchanged', () => {
     const ps = players(13);
-    const pinned: Match[] = [[['p0', 'p1'], ['p2', 'p3']]];
+    const pinned: Match[] = [
+      [
+        ['p0', 'p1'],
+        ['p2', 'p3'],
+      ],
+    ];
     for (let i = 0; i < 20; i++) {
       const draw = generateRound({ players: ps, level: 'mixed', fixedTeams: [['p4', 'p9']], pinned });
       expect(draw.matches[0]).toEqual(pinned[0]);
@@ -141,7 +160,10 @@ describe('generateRound', () => {
 
   test('opponent pairs play in the same match on opposite teams and never sit out', () => {
     const ps = players(13);
-    const opponents: Match[0][] = [['p1', 'p7'], ['p3', 'p11']];
+    const opponents: Match[0][] = [
+      ['p1', 'p7'],
+      ['p3', 'p11'],
+    ];
     for (let i = 0; i < 30; i++) {
       const draw = generateRound({ players: ps, level: 'homogeneous', opponents, fixedTeams: [['p4', 'p9']] });
       for (const [x, y] of opponents) {
@@ -157,7 +179,12 @@ describe('generateRound', () => {
   test('a fixed team plays against the fixed opponent of one of its players', () => {
     const ps = players(13);
     for (let i = 0; i < 30; i++) {
-      const draw = generateRound({ players: ps, level: 'homogeneous', fixedTeams: [['p0', 'p1']], opponents: [['p0', 'p5']] });
+      const draw = generateRound({
+        players: ps,
+        level: 'homogeneous',
+        fixedTeams: [['p0', 'p1']],
+        opponents: [['p0', 'p5']],
+      });
       expect(draw.bench).not.toContain('p0');
       const match = draw.matches.find((m) => m.flat().includes('p0'))!;
       expect(match.some((t) => t.includes('p0') && t.includes('p1'))).toBe(true);
@@ -172,10 +199,18 @@ describe('generateRound', () => {
         players: ps,
         level: 'mixed',
         fixedTeams: [['p0', 'p1']],
-        opponents: [['p0', 'p5'], ['p6', 'p1']],
+        opponents: [
+          ['p0', 'p5'],
+          ['p6', 'p1'],
+        ],
       });
       const match = draw.matches.find((m) => m.flat().includes('p0'))!;
-      expect(match.map((t) => [...t].sort())).toEqual(expect.arrayContaining([['p0', 'p1'], ['p5', 'p6']]));
+      expect(match.map((t) => [...t].sort())).toEqual(
+        expect.arrayContaining([
+          ['p0', 'p1'],
+          ['p5', 'p6'],
+        ])
+      );
     }
   });
 
@@ -184,8 +219,14 @@ describe('generateRound', () => {
     const draw = generateRound({
       players: ps,
       level: 'mixed',
-      fixedTeams: [['p0', 'p1'], ['p2', 'p3']],
-      opponents: [['p0', 'p1'], ['p0', 'p2']],
+      fixedTeams: [
+        ['p0', 'p1'],
+        ['p2', 'p3'],
+      ],
+      opponents: [
+        ['p0', 'p1'],
+        ['p0', 'p2'],
+      ],
     });
     expect(draw.matches.some((m) => m.some((t) => t.includes('p0') && t.includes('p1')))).toBe(true);
     expect(draw.matches.some((m) => m.some((t) => t.includes('p2') && t.includes('p3')))).toBe(true);
@@ -209,7 +250,20 @@ describe('generateRound', () => {
 
 describe('historyStats', () => {
   test('counts games, partners and opponents', () => {
-    const s = historyStats([[[['a', 'b'], ['c', 'd']]], [[['a', 'c'], ['b', 'd']]]]);
+    const s = historyStats([
+      [
+        [
+          ['a', 'b'],
+          ['c', 'd'],
+        ],
+      ],
+      [
+        [
+          ['a', 'c'],
+          ['b', 'd'],
+        ],
+      ],
+    ]);
     expect(s.games.get('a')).toBe(2);
     expect(s.partners.get(pairKey('a', 'b'))).toBe(1);
     expect(s.lastPartners.has(pairKey('a', 'c'))).toBe(true);
@@ -219,7 +273,13 @@ describe('historyStats', () => {
 
 describe('roundsFromGames', () => {
   test('groups games saved close together into one round', () => {
-    const m = (at: string): { created_at: string; teams: Match } => ({ created_at: at, teams: [['a', 'b'], ['c', 'd']] });
+    const m = (at: string): { created_at: string; teams: Match } => ({
+      created_at: at,
+      teams: [
+        ['a', 'b'],
+        ['c', 'd'],
+      ],
+    });
     const rounds = roundsFromGames([
       m('2026-12-01T18:20:00Z'),
       m('2026-12-01T18:00:00Z'),

@@ -35,8 +35,13 @@ export function PublishLineupCard({
   const publish = usePublishLineup();
   const upToDate = !!published.data && sameLineups(lineups, published.data.lineups);
   const publishedAt = published.data
-    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-        .format(new Date(published.data.published_at))
+    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(published.data.published_at))
     : null;
 
   const onPublish = () =>
@@ -52,7 +57,10 @@ export function PublishLineupCard({
   return (
     <section className={cn('flex flex-col gap-3 rounded-xl border bg-card p-4', sideBar('primary'))}>
       <div className="text-sm font-semibold">{t('bundesliga.publish.title')}</div>
-      <Has perm="bundesliga.captain" fallback={<p className="text-xs text-muted-foreground">{t('bundesliga.publish.noCaptain')}</p>}>
+      <Has
+        perm="bundesliga.captain"
+        fallback={<p className="text-xs text-muted-foreground">{t('bundesliga.publish.noCaptain')}</p>}
+      >
         {!groupId ? (
           <p className="text-xs text-muted-foreground">{t('bundesliga.publish.noMatchDay')}</p>
         ) : published.isLoading ? (

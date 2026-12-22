@@ -18,7 +18,13 @@ export const Linkified = ({ text }: { text: string }) => (
   <>
     {splitLinks(text).map((part, i) =>
       part.href ? (
-        <a key={i} href={part.href} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline underline-offset-2">
+        <a
+          key={i}
+          href={part.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="break-all text-primary underline underline-offset-2"
+        >
           {part.text}
         </a>
       ) : (

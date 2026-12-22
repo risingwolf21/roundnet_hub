@@ -24,7 +24,7 @@ export function BundesligaHomeRow() {
   const team = myTeams.data?.[0] ?? null;
   const view = useLeagueView(team?.league_id);
   const next = useMemo(
-    () => (view.data && team ? teamOverview(view.data, team.pz_team_id, myPlayerId)?.next ?? null : null),
+    () => (view.data && team ? (teamOverview(view.data, team.pz_team_id, myPlayerId)?.next ?? null) : null),
     [view.data, team, myPlayerId]
   );
   const published = usePublishedLineup(team?.league_id, next?.group.pz_group_id, team?.pz_team_id);
@@ -36,11 +36,17 @@ export function BundesligaHomeRow() {
 
   // "Open 1, Mixed 2 · Open 2": my boards, per opponent.
   const boards = opponentIds
-    .map((id) => games.filter((g) => g.opponentTeamId === id).map((g) => boardDef(g.board).label).join(', '))
+    .map((id) =>
+      games
+        .filter((g) => g.opponentTeamId === id)
+        .map((g) => boardDef(g.board).label)
+        .join(', ')
+    )
     .filter(Boolean)
     .join(' · ');
   const date = next.group.play_date ? new Date(`${next.group.play_date}T12:00:00`) : null;
-  const part = (options: Intl.DateTimeFormatOptions) => (date ? new Intl.DateTimeFormat(i18n.resolvedLanguage, options).format(date) : null);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    date ? new Intl.DateTimeFormat(i18n.resolvedLanguage, options).format(date) : null;
 
   return (
     <button

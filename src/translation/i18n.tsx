@@ -10,7 +10,10 @@ const lazyTranslations = {
   init: () => undefined,
   read: (lng: string, _ns: string, callback: (error: unknown, data: Record<string, unknown> | null) => void) => {
     const load = lng === 'en' ? import('./locales/translation.en.json') : import('./locales/translation.de.json');
-    load.then((module) => callback(null, module.default), (error) => callback(error, null));
+    load.then(
+      (module) => callback(null, module.default),
+      (error) => callback(error, null)
+    );
   },
 };
 

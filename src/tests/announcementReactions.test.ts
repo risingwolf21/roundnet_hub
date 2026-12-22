@@ -31,17 +31,44 @@ describe('AnnouncementRepository.react', () => {
 
   test('a first reaction is inserted', async () => {
     await AnnouncementRepository.react('ann-1', 'me', '👍', null);
-    expect(calls).toEqual([{ table: 'announcement_reactions', op: 'insert', args: [{ announcement: 'ann-1', user: 'me', emoji: '👍' }], filters: [] }]);
+    expect(calls).toEqual([
+      {
+        table: 'announcement_reactions',
+        op: 'insert',
+        args: [{ announcement: 'ann-1', user: 'me', emoji: '👍' }],
+        filters: [],
+      },
+    ]);
   });
 
   test('picking another emoji replaces your reaction', async () => {
     await AnnouncementRepository.react('ann-1', 'me', '🎉', '👍');
-    expect(calls).toEqual([{ table: 'announcement_reactions', op: 'update', args: [{ emoji: '🎉' }], filters: [['announcement', 'ann-1'], ['user', 'me']] }]);
+    expect(calls).toEqual([
+      {
+        table: 'announcement_reactions',
+        op: 'update',
+        args: [{ emoji: '🎉' }],
+        filters: [
+          ['announcement', 'ann-1'],
+          ['user', 'me'],
+        ],
+      },
+    ]);
   });
 
   test('tapping your own emoji again removes it', async () => {
     await AnnouncementRepository.react('ann-1', 'me', '👍', '👍');
-    expect(calls).toEqual([{ table: 'announcement_reactions', op: 'delete', args: [], filters: [['announcement', 'ann-1'], ['user', 'me']] }]);
+    expect(calls).toEqual([
+      {
+        table: 'announcement_reactions',
+        op: 'delete',
+        args: [],
+        filters: [
+          ['announcement', 'ann-1'],
+          ['user', 'me'],
+        ],
+      },
+    ]);
   });
 });
 
@@ -56,6 +83,8 @@ describe('AnnouncementRepository.create', () => {
 
   test('comments off is a follow-up update of the new announcement', async () => {
     expect(await AnnouncementRepository.create({ ...draft, comments_enabled: false })).toBe('ann-1');
-    expect(calls).toEqual([{ table: 'announcements', op: 'update', args: [{ comments_enabled: false }], filters: [['id', 'ann-1']] }]);
+    expect(calls).toEqual([
+      { table: 'announcements', op: 'update', args: [{ comments_enabled: false }], filters: [['id', 'ann-1']] },
+    ]);
   });
 });

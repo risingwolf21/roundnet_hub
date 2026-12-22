@@ -11,7 +11,20 @@ describe('TimePicker', () => {
   it('offers minutes in 5-minute steps', () => {
     render(<TimePicker value={new Date(2026, 11, 17, 18, 30)} onValueChange={vi.fn()} />);
 
-    expect(optionTexts(minuteSelect())).toEqual(['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']);
+    expect(optionTexts(minuteSelect())).toEqual([
+      '00',
+      '05',
+      '10',
+      '15',
+      '20',
+      '25',
+      '30',
+      '35',
+      '40',
+      '45',
+      '50',
+      '55',
+    ]);
   });
 
   it('keeps an existing off-grid minute selectable', () => {

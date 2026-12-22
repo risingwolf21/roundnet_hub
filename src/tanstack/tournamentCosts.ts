@@ -32,10 +32,7 @@ export const useAddCostMutation = (userId: string) =>
         created_at: new Date().toISOString(),
         ...row,
       };
-      queryClient.setQueryData<TournamentCostRow[]>(costKeys.byUser(userId), (old = []) => [
-        optimistic,
-        ...old,
-      ]);
+      queryClient.setQueryData<TournamentCostRow[]>(costKeys.byUser(userId), (old = []) => [optimistic, ...old]);
       return { previous };
     },
     onError: (_error, _vars, context) => {

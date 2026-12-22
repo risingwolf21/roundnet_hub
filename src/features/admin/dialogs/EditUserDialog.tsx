@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { groupSideBar } from "@/components/list/ListParts";
+import { groupSideBar } from '@/components/list/ListParts';
 import { UserWithGroups } from '../../../types/supabaseTypes';
 
 import { Button } from '@/components/ui/button';
@@ -51,7 +51,11 @@ const StartLevelField = ({ user }: { user: UserWithGroups }) => {
 };
 
 /** The edit form: inside the dialog on phones, in the side panel of the user list on wide screens. */
-export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps & { onSave: (result: UserEdited) => void }) => {
+export const EditUserForm = ({
+  user,
+  pushDevices,
+  onSave,
+}: EditUserDialogProps & { onSave: (result: UserEdited) => void }) => {
   const { t, i18n } = useTranslation();
   const [password, setPassword] = useState('');
 
@@ -68,11 +72,8 @@ export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps 
   return (
     <form noValidate onSubmit={handleSubmit}>
       <div className="no-scrollbar overflow-y-auto flex flex-col gap-4">
-
-        <Field key={"displayName"}>
-          <FieldLabel htmlFor="displayName">
-            {t('profile.account.displayName')}
-          </FieldLabel>
+        <Field key={'displayName'}>
+          <FieldLabel htmlFor="displayName">{t('profile.account.displayName')}</FieldLabel>
           <Input
             id="displayName"
             name="displayName"
@@ -81,41 +82,36 @@ export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps 
           />
         </Field>
 
-        <Field key={"email"}>
-          <FieldLabel htmlFor="email">
-            {t('admin.users.email')}
-          </FieldLabel>
-          <Input
-            id="email"
-            name="email"
-            defaultValue={user?.email}
-            disabled
-          />
+        <Field key={'email'}>
+          <FieldLabel htmlFor="email">{t('admin.users.email')}</FieldLabel>
+          <Input id="email" name="email" defaultValue={user?.email} disabled />
         </Field>
 
-        <Field key={"password"}>
-          <FieldLabel htmlFor="password">
-            {t('admin.users.password')}
-          </FieldLabel>
-          <div className='flex flex-row gap-2'>
+        <Field key={'password'}>
+          <FieldLabel htmlFor="password">{t('admin.users.password')}</FieldLabel>
+          <div className="flex flex-row gap-2">
             <Input
-              className='flex-1'
+              className="flex-1"
               id="password"
               name="password"
               placeholder={t('profile.password.title')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <Button className={"flex-shrink"} variant={"outline"} onClick={async () => {
-              try {
-                await AdminUsersRepository.resetUserPassword(user.id, password, i18n.resolvedLanguage ?? 'de');
-                toast.success(t('admin.users.passwordResetSuccess'));
-                setPassword('');
-              } catch (error: any) {
-                captureException(error);
-                toast.error(t('admin.users.passwordResetError', { error: error.message }));
-              }
-            }}>
+            <Button
+              className={'flex-shrink'}
+              variant={'outline'}
+              onClick={async () => {
+                try {
+                  await AdminUsersRepository.resetUserPassword(user.id, password, i18n.resolvedLanguage ?? 'de');
+                  toast.success(t('admin.users.passwordResetSuccess'));
+                  setPassword('');
+                } catch (error: any) {
+                  captureException(error);
+                  toast.error(t('admin.users.passwordResetError', { error: error.message }));
+                }
+              }}
+            >
               {t('common.save')}
             </Button>
           </div>
@@ -125,36 +121,44 @@ export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps 
           <StartLevelField user={user} />
         </Has>
 
-        <div className='flex flex-col gap-4'>
-          <div className='text-base font-semibold'>{t('navigation.groups')}</div>
-          {
-            user.groups.map(x => (
-              <Item key={x.id} variant={"outline"} className={groupSideBar(x.color).className} style={groupSideBar(x.color).style}>
-                <div className='w-full h-full flex flex-row justify-between gap-4 py-1 text-sm'>
-                  <ItemContent>
-                    <ItemTitle>{x.name}</ItemTitle>
-
-                  </ItemContent>
-                  <ItemActions>
-                    <ChevronRight />
-                  </ItemActions>
-                </div>
-              </Item>
-            ))
-          }
+        <div className="flex flex-col gap-4">
+          <div className="text-base font-semibold">{t('navigation.groups')}</div>
+          {user.groups.map((x) => (
+            <Item
+              key={x.id}
+              variant={'outline'}
+              className={groupSideBar(x.color).className}
+              style={groupSideBar(x.color).style}
+            >
+              <div className="w-full h-full flex flex-row justify-between gap-4 py-1 text-sm">
+                <ItemContent>
+                  <ItemTitle>{x.name}</ItemTitle>
+                </ItemContent>
+                <ItemActions>
+                  <ChevronRight />
+                </ItemActions>
+              </div>
+            </Item>
+          ))}
         </div>
 
         {pushDevices && (
-          <div className='flex flex-col gap-4'>
-            <div className='text-base font-semibold'>{t('admin.users.pushSection')}</div>
+          <div className="flex flex-col gap-4">
+            <div className="text-base font-semibold">{t('admin.users.pushSection')}</div>
             {pushDevices.length === 0 && (
-              <div className='text-sm text-muted-foreground'>{t('admin.users.pushNone')}</div>
+              <div className="text-sm text-muted-foreground">{t('admin.users.pushNone')}</div>
             )}
             {pushDevices.map((device) => (
-              <Item key={`${device.platform}-${device.last_seen}`} variant={"outline"}>
+              <Item key={`${device.platform}-${device.last_seen}`} variant={'outline'}>
                 <ItemContent>
-                  <ItemTitle>{t(`admin.users.platform.${device.platform ?? 'unknown'}`, { defaultValue: t('admin.users.platform.unknown') })}</ItemTitle>
-                  <ItemDescription>{t('admin.users.deviceLastSeen', { date: new Date(device.last_seen) })}</ItemDescription>
+                  <ItemTitle>
+                    {t(`admin.users.platform.${device.platform ?? 'unknown'}`, {
+                      defaultValue: t('admin.users.platform.unknown'),
+                    })}
+                  </ItemTitle>
+                  <ItemDescription>
+                    {t('admin.users.deviceLastSeen', { date: new Date(device.last_seen) })}
+                  </ItemDescription>
                 </ItemContent>
               </Item>
             ))}
@@ -172,13 +176,17 @@ export const EditUserForm = ({ user, pushDevices, onSave }: EditUserDialogProps 
   );
 };
 
-const EditUserDialog = ({ open, onClose, payload: { user, pushDevices } }: DialogProps<EditUserDialogProps, UserEdited | null>) => {
+const EditUserDialog = ({
+  open,
+  onClose,
+  payload: { user, pushDevices },
+}: DialogProps<EditUserDialogProps, UserEdited | null>) => {
   const { t } = useTranslation();
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose(null)}>
-      <DialogContent variant={"fullscreen"}>
-        <DialogHeader variant={"appbar"}>
+      <DialogContent variant={'fullscreen'}>
+        <DialogHeader variant={'appbar'}>
           <DialogTitle className="flex-1">{t('admin.users.edit')}</DialogTitle>
           <DialogClose />
         </DialogHeader>
@@ -186,7 +194,7 @@ const EditUserDialog = ({ open, onClose, payload: { user, pushDevices } }: Dialo
           <EditUserForm user={user} pushDevices={pushDevices} onSave={onClose} />
         </DialogBody>
       </DialogContent>
-    </Dialog >
+    </Dialog>
   );
 };
 

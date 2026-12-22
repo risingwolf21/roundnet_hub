@@ -37,17 +37,27 @@ export const CommentMessage = ({
     <button type="button" className="shrink-0 self-start" aria-label={name ?? ''} onClick={onOpenProfile}>
       <Avatar>
         <AvatarImage src={avatarUrl || ''} />
-        <AvatarFallback className="bg-primary text-xs text-primary-foreground">{getInitials(avatarName)}</AvatarFallback>
+        <AvatarFallback className="bg-primary text-xs text-primary-foreground">
+          {getInitials(avatarName)}
+        </AvatarFallback>
       </Avatar>
     </button>
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <div className="flex flex-wrap items-baseline gap-x-2">
         <p className="min-w-0 break-words text-sm font-semibold">{name}</p>
-        <time className="shrink-0 text-xs text-muted-foreground" dateTime={createdAt}>{time}</time>
+        <time className="shrink-0 text-xs text-muted-foreground" dateTime={createdAt}>
+          {time}
+        </time>
       </div>
       <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">{text}</p>
       {onReply && (
-        <Button type="button" variant="ghost" size="sm" className="-ml-2 self-start text-muted-foreground" onClick={onReply}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="-ml-2 self-start text-muted-foreground"
+          onClick={onReply}
+        >
           {replyLabel}
         </Button>
       )}
@@ -95,13 +105,21 @@ export const CommentComposer = ({
           {replyingTo && (
             <div className="flex items-center gap-2 rounded-lg bg-muted py-1 pr-1 pl-2.5">
               <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{replyingTo}</span>
-              <Button type="button" variant="ghost" size="icon-lg" aria-label={cancelReplyLabel} onClick={onCancelReply}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-lg"
+                aria-label={cancelReplyLabel}
+                onClick={onCancelReply}
+              >
                 <X />
               </Button>
             </div>
           )}
           <div className="flex items-end gap-2">
-            <label htmlFor={id} className="sr-only">{placeholder}</label>
+            <label htmlFor={id} className="sr-only">
+              {placeholder}
+            </label>
             <Textarea
               id={id}
               name="comment"
