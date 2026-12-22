@@ -12,6 +12,7 @@ import {
   parseStandings,
   parseTeams,
   rosterHtmlFromResponse,
+  type ScrapedGame,
 } from './parse.ts';
 
 export const PZ = 'https://playerzone.roundnetgermany.de';
@@ -108,103 +109,120 @@ export async function scrapeLeague(
   withRosters: boolean
 ): Promise<LeagueRows> {
   const base = `/tournaments/${slug}`;
-  const teams = new Map<string, LeagueRows['teams'][number]>();
-  for (const t of parseTeams(await get(`${base}/teams/${league.teams_page_id}`))) {
-    teams.set(t.teamId, {
-      team_id: t.teamId,
-      team_version_id: t.teamVersionId,
-      name: t.name,
-      logo_url: t.logoUrl,
-      rgx_total: t.rgxTotal,
-    });
-  }
-  // Teams that only appear in the schedule or the table (e.g. withdrawn) still need a row.
-  const seen = (t: EncounterTeam) => {
-    if (!teams.has(t.teamId)) {
-      teams.set(t.teamId, {
-        team_id: t.teamId,
-        team_version_id: t.teamVersionId,
-        name: t.name,
-        logo_url: t.logoUrl,
-        rgx_total: null,
-      });
-    }
-  };
+  const teams = teamCollector();
+  for (const team of parseTeams(await get(`${base}/teams/${league.teams_page_id}`))) teams.add(team, team.rgxTotal);
 
   const rows: LeagueRows = { teams: [], matchdays: [], groups: [], encounters: [], standings: [] };
   if (league.schedule_slug) {
     const schedule = `${base}/schedule/${league.schedule_slug}`;
-    const nav = parseScheduleNav(await get(schedule));
-    for (const md of nav.matchDays) {
-      rows.matchdays.push({ matchday_id: md.id, number: md.number });
-      const mdPath = `${schedule}?type=games${nav.groupId ? `&group_id=${nav.groupId}` : ''}&md=${md.id}`;
-      const page = await get(mdPath);
-      for (const groupId of parseMdGroupIds(page)) {
-        // Each page renders one group; the others need their own request.
-        const group = parseMdGroup(page, groupId) ?? parseMdGroup(await get(`${mdPath}&md_group=${groupId}`), groupId);
-        if (!group) continue;
-        rows.groups.push({
+    await scrapeMatchdays(get, schedule, rows, teams);
+    await scrapeStandings(get, schedule, rows, teams);
+  }
+  rows.teams = teams.rows();
+  if (withRosters) rows.players = await scrapeRosters(get, rows.teams);
+  return rows;
+}
+
+/**
+ * Collects one row per team. The teams page comes first and knows the RGX total; teams that only appear
+ * in the schedule or the table (e.g. withdrawn) still need a row.
+ */
+function teamCollector() {
+  const teams = new Map<string, LeagueRows['teams'][number]>();
+  return {
+    add: (team: EncounterTeam, rgxTotal: number | null = null) => {
+      if (teams.has(team.teamId)) return;
+      teams.set(team.teamId, {
+        team_id: team.teamId,
+        team_version_id: team.teamVersionId,
+        name: team.name,
+        logo_url: team.logoUrl,
+        rgx_total: rgxTotal,
+      });
+    },
+    rows: () => [...teams.values()],
+  };
+}
+type TeamCollector = ReturnType<typeof teamCollector>;
+
+/** Adds every match day with its groups and encounters to the rows. */
+async function scrapeMatchdays(get: GetPage, schedule: string, rows: LeagueRows, teams: TeamCollector) {
+  const { groupId: scheduleGroupId, matchDays } = parseScheduleNav(await get(schedule));
+  const groupParam = scheduleGroupId ? `&group_id=${scheduleGroupId}` : '';
+  for (const matchDay of matchDays) {
+    rows.matchdays.push({ matchday_id: matchDay.id, number: matchDay.number });
+    const path = `${schedule}?type=games${groupParam}&md=${matchDay.id}`;
+    const page = await get(path);
+    for (const groupId of parseMdGroupIds(page)) {
+      // Each page renders one group; the others need their own request.
+      const group = parseMdGroup(page, groupId) ?? parseMdGroup(await get(`${path}&md_group=${groupId}`), groupId);
+      if (!group) continue;
+      rows.groups.push({
+        group_id: group.id,
+        matchday_id: matchDay.id,
+        name: group.name,
+        play_date: group.date,
+        city: group.city,
+      });
+      for (const encounter of group.encounters) {
+        teams.add(encounter.team1);
+        teams.add(encounter.team2);
+        rows.encounters.push({
+          game_id: encounter.gameId,
           group_id: group.id,
-          matchday_id: md.id,
-          name: group.name,
-          play_date: group.date,
-          city: group.city,
+          team1_id: encounter.team1.teamId,
+          team2_id: encounter.team2.teamId,
+          boards1: encounter.boards?.[0] ?? null,
+          boards2: encounter.boards?.[1] ?? null,
+          sets1: encounter.sets?.[0] ?? null,
+          sets2: encounter.sets?.[1] ?? null,
+          winner: encounter.winner,
         });
-        for (const e of group.encounters) {
-          seen(e.team1);
-          seen(e.team2);
-          rows.encounters.push({
-            game_id: e.gameId,
-            group_id: group.id,
-            team1_id: e.team1.teamId,
-            team2_id: e.team2.teamId,
-            boards1: e.boards?.[0] ?? null,
-            boards2: e.boards?.[1] ?? null,
-            sets1: e.sets?.[0] ?? null,
-            sets2: e.sets?.[1] ?? null,
-            winner: e.winner,
-          });
-        }
       }
     }
-    for (const s of parseStandings(await get(`${schedule}?type=ranking`))) {
-      seen(s.team);
-      rows.standings.push({
-        team_id: s.team.teamId,
-        position: s.position,
-        wins: s.wins,
-        draws: s.draws,
-        losses: s.losses,
-        sets_for: s.setsFor,
-        sets_against: s.setsAgainst,
-        points_for: s.pointsFor,
-        points_against: s.pointsAgainst,
+  }
+}
+
+/** Adds the league table to the rows. */
+async function scrapeStandings(get: GetPage, schedule: string, rows: LeagueRows, teams: TeamCollector) {
+  for (const standing of parseStandings(await get(`${schedule}?type=ranking`))) {
+    teams.add(standing.team);
+    rows.standings.push({
+      team_id: standing.team.teamId,
+      position: standing.position,
+      wins: standing.wins,
+      draws: standing.draws,
+      losses: standing.losses,
+      sets_for: standing.setsFor,
+      sets_against: standing.setsAgainst,
+      points_for: standing.pointsFor,
+      points_against: standing.pointsAgainst,
+    });
+  }
+}
+
+/** The players of every team, one request per team. */
+async function scrapeRosters(get: GetPage, teams: LeagueRows['teams']) {
+  const players: NonNullable<LeagueRows['players']> = [];
+  for (const team of teams) {
+    for (const player of await fetchRoster(get, team.team_version_id)) {
+      players.push({
+        team_id: team.team_id,
+        player_id: player.id,
+        name: player.name,
+        gender: player.gender,
+        rg_index: player.rgIndex,
+        avatar_url: player.avatarUrl,
+        pro: player.pro,
       });
     }
   }
-
-  rows.teams = [...teams.values()];
-  if (withRosters) {
-    rows.players = [];
-    for (const team of rows.teams) {
-      const roster = parseRoster(
-        rosterHtmlFromResponse(await get(`/tournament/get-team-info?id=${encodeURIComponent(team.team_version_id)}`))
-      );
-      for (const p of roster) {
-        rows.players.push({
-          team_id: team.team_id,
-          player_id: p.id,
-          name: p.name,
-          gender: p.gender,
-          rg_index: p.rgIndex,
-          avatar_url: p.avatarUrl,
-          pro: p.pro,
-        });
-      }
-    }
-  }
-  return rows;
+  return players;
 }
+
+/** The players of a team version; a game's pair is one too, with two players. */
+const fetchRoster = async (get: GetPage, teamVersionId: string) =>
+  parseRoster(rosterHtmlFromResponse(await get(`/tournament/get-team-info?id=${encodeURIComponent(teamVersionId)}`)));
 
 /** A played encounter whose games are not stored yet. */
 export interface EncounterRef {
@@ -228,14 +246,19 @@ export interface GameRow {
   winner: 1 | 2 | null;
 }
 
+type RosterPlayer = { id: string; name: string };
+
+/** Playerzone team id → its players. */
+export type Rosters = Map<string, RosterPlayer[]>;
+
 /**
  * The players of a pair named "Wimmer/Wolf": each surname that fits exactly one player of the team's
  * roster ("Karl Wolf"), else null (then the pair's own roster on playerzone decides).
  */
-export function pairFromRoster(pairName: string, roster: { id: string; name: string }[]): string[] | null {
+export function pairFromRoster(pairName: string, roster: RosterPlayer[]): string[] | null {
   const ids: string[] = [];
-  for (const surname of pairName.split('/').map((s) => s.trim().toLowerCase())) {
-    const hits = roster.filter((p) => p.name.toLowerCase() === surname || p.name.toLowerCase().endsWith(` ${surname}`));
+  for (const surname of pairName.split('/').map((part) => part.trim().toLowerCase())) {
+    const hits = roster.filter(({ name }) => ` ${name.toLowerCase()}`.endsWith(` ${surname}`));
     if (!surname || hits.length !== 1 || ids.includes(hits[0].id)) return null;
     ids.push(hits[0].id);
   }
@@ -249,37 +272,41 @@ export function pairFromRoster(pairName: string, roster: { id: string; name: str
 export async function scrapeGames(
   get: GetPage,
   encounters: EncounterRef[],
-  rosters: Map<string, { id: string; name: string }[]>,
+  rosters: Rosters,
   deadline: number
 ): Promise<{ games: GameRow[]; done: number; pending: number }> {
   const games: GameRow[] = [];
   let done = 0;
-  for (const e of encounters) {
+  for (const encounter of encounters) {
     if (Date.now() >= deadline) break;
-    const playersOf = async (pair: { id: string; name: string } | null, teamId: string) => {
-      if (!pair) return [];
-      return (
-        pairFromRoster(pair.name, rosters.get(teamId) ?? []) ??
-        parseRoster(
-          rosterHtmlFromResponse(await get(`/tournament/get-team-info?id=${encodeURIComponent(pair.id)}`))
-        ).map((p) => p.id)
-      );
-    };
-    for (const [i, g] of parseGames(rosterHtmlFromResponse(await get(`/ajax/get-subgames/${e.game_id}`))).entries()) {
-      games.push({
-        game_id: g.gameId,
-        encounter_id: e.game_id,
-        sort: i + 1,
-        discipline: g.discipline,
-        pair1_name: g.pair1?.name ?? null,
-        pair2_name: g.pair2?.name ?? null,
-        pair1_players: await playersOf(g.pair1, e.team1_id),
-        pair2_players: await playersOf(g.pair2, e.team2_id),
-        sets: g.sets,
-        winner: g.winner,
-      });
-    }
+    games.push(...(await scrapeEncounterGames(get, encounter, rosters)));
     done++;
   }
   return { games, done, pending: encounters.length - done };
+}
+
+async function scrapeEncounterGames(get: GetPage, encounter: EncounterRef, rosters: Rosters): Promise<GameRow[]> {
+  const page = rosterHtmlFromResponse(await get(`/ajax/get-subgames/${encounter.game_id}`));
+  const rows: GameRow[] = [];
+  for (const [index, game] of parseGames(page).entries()) {
+    rows.push({
+      game_id: game.gameId,
+      encounter_id: encounter.game_id,
+      sort: index + 1,
+      discipline: game.discipline,
+      pair1_name: game.pair1?.name ?? null,
+      pair2_name: game.pair2?.name ?? null,
+      pair1_players: await playersOfPair(get, game.pair1, rosters.get(encounter.team1_id)),
+      pair2_players: await playersOfPair(get, game.pair2, rosters.get(encounter.team2_id)),
+      sets: game.sets,
+      winner: game.winner,
+    });
+  }
+  return rows;
+}
+
+/** The ids of a pair's players: from the team's roster when its names are clear, else from playerzone. */
+async function playersOfPair(get: GetPage, pair: ScrapedGame['pair1'], roster: RosterPlayer[] = []): Promise<string[]> {
+  if (!pair) return [];
+  return pairFromRoster(pair.name, roster) ?? (await fetchRoster(get, pair.id)).map((player) => player.id);
 }

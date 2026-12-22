@@ -141,7 +141,7 @@ async function invokeEdge<T>(body: Record<string, unknown>): Promise<T> {
     const context = (error as { context?: Response }).context;
     const message = await context
       ?.json?.()
-      .then((b: { error?: string }) => b?.error)
+      .then((answer: { error?: string }) => answer?.error)
       .catch(() => undefined);
     throw new Error(message ?? error.message);
   }
@@ -213,14 +213,14 @@ export const BundesligaRepository = {
       .in('pz_team_id', teamIds);
     if (error) throw error;
     const rosters: Record<string, ScrapedPlayer[]> = {};
-    for (const p of data ?? []) {
-      (rosters[p.pz_team_id] ??= []).push({
-        id: p.pz_player_id,
-        name: p.name,
-        gender: p.gender,
-        rgIndex: p.rg_index,
-        avatarUrl: p.avatar_url,
-        pro: p.pro,
+    for (const row of data ?? []) {
+      (rosters[row.pz_team_id] ??= []).push({
+        id: row.pz_player_id,
+        name: row.name,
+        gender: row.gender,
+        rgIndex: row.rg_index,
+        avatarUrl: row.avatar_url,
+        pro: row.pro,
       });
     }
     return rosters;
