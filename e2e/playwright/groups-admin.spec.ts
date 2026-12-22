@@ -7,6 +7,7 @@ import { adminClient, ensureUser, grantUser, logPageOnFailure, signIn } from './
 const stamp = Date.now();
 const NAME = `E2E Verwaltete Gruppe ${stamp}`;
 const NAME_EDITED = `E2E Umbenannte Gruppe ${stamp}`;
+const NAME_VISIBLE = `E2E Sichtbare Gruppe ${stamp}`;
 const OWNER = { email: `e2e_ga_owner_${stamp}@test.com`, name: `E2E Gruppenchefin ${stamp}` };
 const NEWBIE = { email: `e2e_ga_new_${stamp}@test.com`, name: `E2E Neuling ${stamp}` };
 const ASKER = { email: `e2e_ga_ask_${stamp}@test.com`, name: `E2E Anfragerin ${stamp}` };
@@ -92,9 +93,12 @@ test.describe('Gruppenverwaltung', () => {
   });
 
   test('others neither find nor open the hidden group', { annotation: flow('groups.access') }, async ({ page }) => {
+    // Without a group to discover the list has no "Gruppen entdecken" section.
+    await admin.from('event_group').insert({ name: NAME_VISIBLE, access: 'request' }).throwOnError();
     await signIn(page, DECLINED.email);
     await page.goto('/groups/list');
     await expect(page.getByText('Gruppen entdecken')).toBeVisible();
+    await expect(page.getByText(NAME_VISIBLE)).toBeVisible();
     await expect(page.getByText(NAME_EDITED)).toBeHidden();
     await page.goto(`/groups/${groupId}`);
     await expect(page.getByText('Gruppe nicht gefunden')).toBeVisible();
@@ -173,6 +177,7 @@ test.describe('Gruppenverwaltung', () => {
 
   test.afterAll(async () => {
     try {
+      await admin.from('event_group').delete().eq('name', NAME_VISIBLE);
       if (groupId) {
         await admin.from('group_user_mapping').delete().eq('group', groupId);
         await admin.from('event_group').delete().eq('id', groupId);
