@@ -2189,6 +2189,27 @@
     "versus": "gegen",
     "we": "Wir",
     "issuePrefixed": "{{team}}: {{message}}",
+    "quota": {
+      "count": "{{regular}} von {{total}} · {{percent}} %",
+      "external": {
+        "flag": "Extern",
+        "meaning": "kein Mitglied im Verein.",
+        "countLabel": "Vereinsmitglieder",
+        "brokenTitle": "Zu wenige Vereinsmitglieder",
+        "broken": "Nur {{regular}} von {{total}} eingesetzten Spielern sind im Verein ({{percent}} %, nötig sind 70 %).",
+        "max_one": "Höchstens {{count}} Externer ist erlaubt.",
+        "max_other": "Höchstens {{count}} Externe sind erlaubt."
+      },
+      "legionnaire": {
+        "flag": "Legionär",
+        "meaning": "weder Erstwohnsitz in Deutschland noch deutsche Staatsbürgerschaft.",
+        "countLabel": "Keine Legionäre",
+        "brokenTitle": "Zu viele Legionäre",
+        "broken": "Nur {{regular}} von {{total}} eingesetzten Spielern wohnen in Deutschland oder sind Deutsche ({{percent}} %, nötig sind 70 %).",
+        "max_one": "Höchstens {{count}} Legionär ist erlaubt.",
+        "max_other": "Höchstens {{count}} Legionäre sind erlaubt."
+      }
+    },
     "issues": {
       "incomplete": "{{label}}: noch nicht vollständig besetzt.",
       "duplicate": "{{label}}: ein Spieler ist doppelt eingetragen.",
@@ -2537,9 +2558,7 @@
         },
         {
           "title": "8. Kontakt",
-          "body": [
-            "Fragen oder Beschwerden zu Inhalten oder diesen Bedingungen: siehe Kontaktangaben im Impressum."
-          ]
+          "body": ["Fragen oder Beschwerden zu Inhalten oder diesen Bedingungen: siehe Kontaktangaben im Impressum."]
         }
       ]
     },

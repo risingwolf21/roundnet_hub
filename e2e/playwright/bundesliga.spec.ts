@@ -13,7 +13,8 @@ const TEAM_B = { team_id: `b${stamp}`, team_version_id: `vb${stamp}`, name: `E2E
 const PLAYER_1 = `E2E Spielerin ${stamp}`;
 const PLAYER_2 = `E2E Spieler ${stamp}`;
 const OPP_PLAYER = `E2E Gegner ${stamp}`;
-const LEAGUE_NAME = `E2E Liga ${stamp}`;
+// The name decides which of the league's 70 % rules the planner checks.
+const LEAGUE_NAME = `1. Bundesliga E2E ${stamp}`;
 const EMAIL = `e2e_bundesliga_${stamp}@test.com`;
 
 let admin: SupabaseClient;
@@ -256,6 +257,31 @@ test.describe('Bundesliga', () => {
       await page.getByRole('combobox').filter({ hasText: '— frei —' }).first().click();
       await page.getByRole('option').filter({ hasText: PLAYER_1 }).first().click();
       await expect(page.getByText(`${PLAYER_1}: 1`)).toHaveAttribute('data-variant', 'warning');
+      expect(liveCalls).toEqual([]);
+    }
+  );
+
+  test(
+    'a player marked as external counts against the 70 % rule and stays marked',
+    { annotation: flow('bundesliga.quota') },
+    async ({ page }) => {
+      const liveCalls = await forbidLiveScrape(page);
+      await signIn(page, EMAIL);
+      await page.goto('/bundesliga/planner');
+      await page.getByRole('searchbox', { name: 'Mein Team' }).fill(TEAM_A.name);
+      await page.getByRole('button', { name: TEAM_A.name }).click();
+
+      const externalButton = page.getByRole('button', { name: `Extern: ${PLAYER_1}` });
+      await externalButton.click();
+      await page.getByRole('combobox').filter({ hasText: '— frei —' }).first().click();
+      const option = page.getByRole('option').filter({ hasText: PLAYER_1 }).first();
+      await expect(option).toContainText('Extern');
+      await option.click();
+      await expect(page.getByText('0 von 1 · 0 %')).toBeVisible();
+      await expect(page.getByText('1 von 1 · 100 %')).toBeVisible(); // the legionnaire rule
+
+      await page.reload();
+      await expect(externalButton).toHaveAttribute('aria-pressed', 'true');
       expect(liveCalls).toEqual([]);
     }
   );

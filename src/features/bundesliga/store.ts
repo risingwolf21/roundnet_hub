@@ -1,7 +1,7 @@
 // Local-only persistence for the Bundesliga planner. Everything the user plans lives in
 // localStorage on their device (no DB tables) — a single JSON blob, read/written defensively.
 import { useCallback, useEffect, useState } from 'react';
-import type { Gender, Lineup } from './types';
+import type { Exception, Gender, Lineup } from './types';
 
 const KEY = 'bundesliga-planner-v1';
 
@@ -14,6 +14,8 @@ export interface PlannerState {
   opponentIds: string[];
   /** playerId -> gender override (the scrape guesses gender; the user can correct it). */
   genderOverrides: Record<string, Gender>;
+  /** Players marked as external or legionnaire, by player id. */
+  exceptionIds: Record<Exception, string[]>;
   /** teamId -> player ids NOT present at the match day (present = roster minus these). */
   absentByTeam: Record<string, string[]>;
   /** `${leagueId}:${ownTeamId}:${opponentTeamId}` -> our lineup. */
@@ -27,6 +29,7 @@ export const defaultState: PlannerState = {
   matchDayName: null,
   opponentIds: [],
   genderOverrides: {},
+  exceptionIds: { external: [], legionnaire: [] },
   absentByTeam: {},
   lineups: {},
 };

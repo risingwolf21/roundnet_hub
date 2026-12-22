@@ -288,6 +288,14 @@ _In the app_: Kader / Squad, Roster
 Which player plays on which board on a match day. It stays a draft on the captain's device until it is published for the team.
 _In the app_: Aufstellung / Lineup
 
+**External player**:
+A player who is not a member of the club they play for. In the 1. Bundesliga at least 70 % of the different players used in an encounter must be club members.
+_In the app_: Extern / External
+
+**Legionnaire**:
+A player with neither main residence in Germany nor German citizenship. In the 1. and 2. Bundesliga at most 30 % of the different players used in an encounter may be legionnaires.
+_In the app_: Legionär / Legionnaire
+
 **Captain**:
 A player with the right to publish their own team's lineup.
 

@@ -2,21 +2,25 @@ import { useTranslation } from 'react-i18next';
 import { XCircle } from 'lucide-react';
 import { TeamLogo } from '../components/TeamLogo';
 import type { LineupIssue } from '../lineup';
+import type { Quota } from '../quota';
 import { BOARDS, type Lineup, type Opponent, type Player } from '../types';
 import { BoardCard } from './BoardCard';
+import { QuotaSummary } from './QuotaSummary';
 
-/** Our lineup against one opponent: a card per board, then the issues that concern several boards. */
+/** Our lineup against one opponent: the 70 % rules, a card per board, then the issues that concern several boards. */
 export const EncounterEditor = ({
   opponent,
   myPlayers,
   lineup,
   issues,
+  quotas,
   onChange,
 }: {
   opponent: Opponent;
   myPlayers: Player[];
   lineup: Lineup;
   issues: LineupIssue[];
+  quotas: Quota[];
   onChange: (lineup: Lineup) => void;
 }) => {
   const { t } = useTranslation();
@@ -27,6 +31,7 @@ export const EncounterEditor = ({
         <span className="text-sm text-muted-foreground">{t('bundesliga.versus')}</span>
         <span className="font-semibold">{opponent.name}</span>
       </div>
+      <QuotaSummary quotas={quotas} />
       {BOARDS.map((board) => (
         <BoardCard
           key={board.id}

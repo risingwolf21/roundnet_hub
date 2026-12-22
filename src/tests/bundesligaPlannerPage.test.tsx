@@ -56,6 +56,7 @@ const player = (id: string, name: string, gender: ScrapedPlayer['gender'], rgInd
 const teams = [team('1', 'KA-Boom'), team('2', 'Heidelberg'), team('3', 'MRC I'), team('4', 'Köln')];
 const league: PlannerLeagueData = {
   leagueDbId: 5,
+  leagueName: '1. Bundesliga',
   leagues: [
     { id: '2613', name: '1. Bundesliga' },
     { id: '2614', name: '2. Bundesliga' },
@@ -196,6 +197,39 @@ describe('BundesligaPlannerPage', () => {
     expect(storedPlan().lineups['2613:1:3']).toEqual(emptyBoards());
   });
 
+  test('too many external players: big warning and a mark on the tab, but publishing stays possible', async () => {
+    useSixPlayers();
+    render(<BundesligaPlannerPage />);
+    expect(screen.getAllByText('6 von 6 · 100 %')).toHaveLength(2); // club members and legionnaires
+
+    await userEvent.click(screen.getByRole('button', { name: 'Extern: Karl' }));
+    expect(screen.getByText('5 von 6 · 83 %')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Extern: Lena' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Nur 4 von 6 eingesetzten Spielern sind im Verein (67 %, nötig sind 70 %). Höchstens 1 Externer ist erlaubt.'
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Extern: Karl, Lena');
+    expect(screen.getByRole('tab', { name: 'Heidelberg' }).querySelector('svg')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aufstellung veröffentlichen' })).toBeEnabled();
+    expect(storedPlan().exceptionIds).toEqual({ external: ['7', '9'], legionnaire: [] });
+  });
+
+  test('the 2. Bundesliga only limits legionnaires, lower leagues nothing', () => {
+    useSixPlayers();
+    state.league = { ...league, leagueName: '2. Bundesliga' };
+    const { unmount } = render(<BundesligaPlannerPage />);
+    expect(screen.getByRole('button', { name: 'Legionär: Karl' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Extern: Karl' })).not.toBeInTheDocument();
+    unmount();
+
+    state.league = { ...league, leagueName: '3. Liga' };
+    render(<BundesligaPlannerPage />);
+    expect(screen.getByText('Mein Kader (6/6 dabei)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Legionär: Karl' })).not.toBeInTheDocument();
+  });
+
   test('the captain publishes the lineups of all opponents', async () => {
     render(<BundesligaPlannerPage />);
     await pickOwnTeam('KA-Boom');
@@ -243,6 +277,35 @@ describe('BundesligaPlannerPage', () => {
     expect(screen.queryByRole('button', { name: /Team \d/ })).not.toBeInTheDocument();
   });
 });
+
+/** Karl's example: six players fill all five boards against Heidelberg. */
+function useSixPlayers() {
+  state.rosters['1'] = [
+    player('8', 'Tom', 'male', 1200),
+    player('7', 'Karl', 'male', 1000),
+    player('11', 'Ben', 'male', 950),
+    player('12', 'Jan', 'male', 940),
+    player('9', 'Lena', 'female', 900),
+    player('10', 'Mia', 'female', 800),
+  ];
+  localStorage.setItem(
+    'bundesliga-planner-v1',
+    JSON.stringify({
+      ownTeamId: '1',
+      matchDayId: 'g3',
+      opponentIds: ['2'],
+      lineups: {
+        '2613:1:2': {
+          open1: ['8', '7'],
+          open2: ['11', '12'],
+          women: ['9', '10'],
+          mixed1: ['8', '9'],
+          mixed2: ['7', '10'],
+        },
+      },
+    })
+  );
+}
 
 function emptyBoards() {
   return {
