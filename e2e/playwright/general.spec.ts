@@ -20,7 +20,7 @@ test.describe('Allgemein', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ ME, MATE })) ids[k] = await ensureUser(admin, u.email, u.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Allgemein Gruppe ${stamp}`, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Allgemein Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events'], perms: ['event.signup'] });
     await admin.from('group_user_mapping').upsert([
       { user: ids.ME, group: GROUP, role: 'user' },

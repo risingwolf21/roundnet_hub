@@ -71,7 +71,7 @@ test.describe('Live-Aktualisierung', () => {
       const { data } = await admin.schema('games').from('players').select('player').eq('linked_user_id', ids[k]).single();
       players[k] = (data as { player: string }).player;
     }
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Live Gruppe ${stamp}`, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Live Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events', 'games'] });
     await admin.from('group_user_mapping').upsert(Object.values(ids).map((user) => ({ user, group: GROUP, role: 'user' }))).throwOnError();
     await admin.from('events').insert({

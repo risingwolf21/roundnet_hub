@@ -805,17 +805,29 @@
     "colorLabel": "Group color",
     "newColor": "New color",
     "colorHint": "A color that stands out from the existing groups is suggested automatically.",
-    "publicLabel": "Visibility",
-    "publicHint": "Should the group be publicly visible?",
-    "confirmLabel": "Approval",
-    "confirmHint": "Do users need to be approved?",
+    "access": {
+      "title": "Who can join?",
+      "eventsHint": "Whoever sees the group also sees its events.",
+      "open": {
+        "title": "Open",
+        "hint": "Everyone sees the group and joins directly.",
+        "hintSubgroup": "Everyone in “{{group}}” sees the group and joins directly."
+      },
+      "request": {
+        "title": "On request",
+        "hint": "Everyone sees the group. A group admin approves each request.",
+        "hintSubgroup": "Everyone in “{{group}}” sees the group. A group admin approves each request."
+      },
+      "hidden": {
+        "title": "Hidden",
+        "hint": "Only members see the group. Group admins add new members."
+      }
+    },
+    "basics": "General",
     "nameTooShort": "The group name must be at least 6 characters long.",
     "descriptionTooShort": "The group description must be at least 6 characters long.",
     "loadError": "Groups could not be loaded",
     "subgroupOf": "Subgroup of {{group}}",
-    "approvalRequired": "Approval required",
-    "hidden": "Hidden",
-    "private": "Private",
     "openRequests_one": "{{count}} request",
     "openRequests_other": "{{count}} requests",
     "openRequestsAlert_one": "{{count}} join request is waiting for your decision.",
@@ -1994,6 +2006,7 @@
         "trial_event_limit": "Trial trainings",
         "trial_started_at": "Trial since",
         "visible": "Visible",
+        "access": "Access",
         "is_public": "Public"
       }
     }

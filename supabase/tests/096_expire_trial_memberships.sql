@@ -18,7 +18,7 @@ FROM unnest(ARRAY['tx_old','tx_new','tx_null','tx_adm']) n;
 
 \set grp '00000000-0000-0000-0000-0000000000e1'
 
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'grp','ExpireGrp', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES (:'grp','ExpireGrp', 'open');
 
 -- Pin the trial window so the test doesn't depend on the environment's configured value.
 DELETE FROM public.app_config WHERE key = 'trial_duration_days';

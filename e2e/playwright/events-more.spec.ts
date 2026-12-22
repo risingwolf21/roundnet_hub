@@ -48,7 +48,7 @@ test.describe('Events – Prüfungen & Serien', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     userId = await ensureUser(admin, EMAIL, `E2E Serienplaner ${stamp}`);
-    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events'], perms: ['event.signup'] });
     await grantUser(admin, userId, { perms: ['event.edit', 'event.delete'] });
     await admin.from('group_user_mapping').upsert({ user: userId, group: GROUP, role: 'admin' }).throwOnError();

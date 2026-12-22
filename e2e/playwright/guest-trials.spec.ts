@@ -45,7 +45,7 @@ test.describe('Gast-Probetraining', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     ids.ADMIN = await ensureUser(admin, ADMIN.email, ADMIN.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, visible: true, is_public: true, need_request_to_join: true }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, access: 'request' }).throwOnError();
     // Only the trial features: guests get `events` and `event.signup` implied by events.trials.
     await grantGroup(admin, GROUP, { feats: ['events.trials', 'events.trials.guests'] });
     await grantGroup(admin, GROUP, { feats: ['events'] }); // for the admin's own event pages

@@ -32,7 +32,7 @@ SELECT is(
   'machine noise and secrets are not audited');
 
 \set grp '00000000-0000-0000-0000-0000000011d1'
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'grp', 'AuditGrp', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES (:'grp', 'AuditGrp', 'open');
 SELECT tests.create_supabase_user('au_user', 'au_user@audit.test');
 
 INSERT INTO public.events("key","title","description","startingDateTime","endDateTime","group")

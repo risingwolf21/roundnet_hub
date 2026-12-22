@@ -27,7 +27,7 @@ test.describe.configure({ mode: 'serial' });
 test.describe('Shop group orders', () => {
   test.beforeAll(async () => {
     admin = adminClient();
-    await admin.from('event_group').insert({ id: GROUP, name: `Runden Gruppe ${stamp}`, visible: true, is_public: false }).throwOnError();
+    await admin.from('event_group').insert({ id: GROUP, name: `Runden Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['shop'] });
     const adminId = await ensureUser(admin, adminEmail, 'Trikotwart');
     const memberId = await ensureUser(admin, memberEmail, memberName);

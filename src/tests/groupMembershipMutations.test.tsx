@@ -17,7 +17,6 @@ vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/repository/GroupsRepository', () => ({ GroupsRepository: repo }));
 
 import { groupKeys, useAddUsersMutation, useDeclineRequestMutation } from '@/tanstack/groups';
-import { GroupWithUserMappings } from '@/types/supabaseTypes';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <QueryClientProvider client={testQueryClient.current}>{children}</QueryClientProvider>
@@ -42,13 +41,6 @@ describe('useDeclineRequestMutation', () => {
   test('optimistically removes only the declined request', async () => {
     const pending = deferred();
     repo.declineJoinRequest.mockReturnValue(pending.promise);
-    testQueryClient.current.setQueryData<GroupWithUserMappings>(groupKeys.single(group.id), {
-      id: group.id,
-      users: [
-        { user: asker, map: { group: group.id, user: asker.id, role: 'joinRequested' } },
-        { user: member, map: { group: group.id, user: member.id, role: 'user' } },
-      ],
-    } as unknown as GroupWithUserMappings);
     testQueryClient.current.setQueryData<GroupUserMapping[]>(groupKeys.joinRequested(), [
       { group: group.id, user: asker.id, role: 'joinRequested' },
       { group: 'group-2', user: asker.id, role: 'joinRequested' },
@@ -62,8 +54,6 @@ describe('useDeclineRequestMutation', () => {
     });
 
     await vi.waitFor(() => expect(repo.declineJoinRequest).toHaveBeenCalledWith(group.id, asker.id));
-    const users = testQueryClient.current.getQueryData<GroupWithUserMappings>(groupKeys.single(group.id))!.users;
-    expect(users.map((x) => x.user.id)).toEqual([member.id]);
     expect(
       testQueryClient.current.getQueryData<GroupUserMapping[]>(groupKeys.joinRequested())!.map((x) => `${x.group}/${x.user}`)
     ).toEqual(['group-2/user-1', 'group-1/user-3']);

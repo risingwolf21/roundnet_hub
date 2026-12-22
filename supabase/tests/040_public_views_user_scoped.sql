@@ -6,7 +6,7 @@ SELECT plan(4);
 \set g '00000000-0000-0000-0000-000000000002'
 
 INSERT INTO public."user"("id","displayName") VALUES (tests.get_supabase_uid('user_1b'),'Viewer') ON CONFLICT DO NOTHING;
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'g','ViewGrp', true, true) ON CONFLICT DO NOTHING;
+INSERT INTO public.event_group(id, name, access) VALUES (:'g','ViewGrp', 'open') ON CONFLICT DO NOTHING;
 INSERT INTO public.group_user_mapping("user","group","role") VALUES (tests.get_supabase_uid('user_1b'), :'g', 'user') ON CONFLICT DO NOTHING;
 
 INSERT INTO public.events("key","title","startingDateTime","endDateTime","group","recurrence")

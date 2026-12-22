@@ -318,6 +318,10 @@
           "title": "Gruppe bearbeiten"
         },
         {
+          "id": "groups.access",
+          "title": "Zugang festlegen (offen, auf Anfrage, versteckt)"
+        },
+        {
           "id": "groups.role",
           "title": "Rolle eines Mitglieds ändern"
         },

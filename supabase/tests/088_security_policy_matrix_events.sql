@@ -29,9 +29,9 @@ CREATE FUNCTION pg_temp.u(text) RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT te
 CREATE FUNCTION pg_temp.rows(q text) RETURNS int LANGUAGE plpgsql AS $$
 DECLARE n int; BEGIN EXECUTE q; GET DIAGNOSTICS n = ROW_COUNT; RETURN n; END $$;
 
-INSERT INTO public.event_group(id, name, visible, is_public, need_request_to_join) VALUES
-  ('a1000000-0000-0000-0000-000000000001', 'SM G', true, true, false),
-  ('a1000000-0000-0000-0000-000000000002', 'SM H', true, true, false);
+INSERT INTO public.event_group(id, name, access) VALUES
+  ('a1000000-0000-0000-0000-000000000001', 'SM G', 'open'),
+  ('a1000000-0000-0000-0000-000000000002', 'SM H', 'open');
 
 INSERT INTO public.permissions(name)
 SELECT unnest(ARRAY['event.comment','event.signup','event.edit','event.delete','event.manage.attendees','supabase.admin'])

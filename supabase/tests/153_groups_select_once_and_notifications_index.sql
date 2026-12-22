@@ -13,10 +13,10 @@ FROM unnest(ARRAY['go_full','go_trial','go_out']) n;
 \set pub    '00000000-0000-0000-0000-0000000015d2'
 \set priv   '00000000-0000-0000-0000-0000000015d3'
 
-INSERT INTO public.event_group(id, name, visible, is_public, parent_group) VALUES (:'parent', 'GO Parent', true, true, NULL);
-INSERT INTO public.event_group(id, name, visible, is_public, parent_group) VALUES
-  (:'pub',  'GO Public Sub',  false, true,  :'parent'),
-  (:'priv', 'GO Private Sub', false, false, :'parent');
+INSERT INTO public.event_group(id, name, access, parent_group) VALUES (:'parent', 'GO Parent', 'open', NULL);
+INSERT INTO public.event_group(id, name, access, parent_group) VALUES
+  (:'pub',  'GO Public Sub',  'open',   :'parent'),
+  (:'priv', 'GO Private Sub', 'hidden', :'parent');
 
 INSERT INTO public.group_user_mapping("user","group",role) VALUES
   (tests.get_supabase_uid('go_full'),  :'parent', 'user'),

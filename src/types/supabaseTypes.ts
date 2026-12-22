@@ -95,14 +95,8 @@ export type GroupWithUserRole = Group & {
   user_role: Enums<'GroupRole'>;
 };
 
-export type FullUserMapping = {
-  user: User;
-  map: GroupUserMapping;
-};
-
-export type GroupWithUserMappings = Group & {
+export type GroupWithMyRole = Group & {
   user_group_role: GroupRole | null;
-  users: FullUserMapping[];
 };
 
 export type FullGroupFeature = Tables<'group_features'> & {
@@ -143,11 +137,9 @@ export type EventGroupsView = {
   created_at: string;
   description: string;
   id: string;
-  is_public: boolean;
+  access: Database['public']['Enums']['group_access'];
   name: string;
-  need_request_to_join: boolean;
   parent_group: string | null;
-  visible: boolean;
   role: Database['public']['Enums']['GroupRole'] | null;
 };
 

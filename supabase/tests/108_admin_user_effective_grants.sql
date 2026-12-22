@@ -12,8 +12,8 @@ FROM unnest(ARRAY['eg_manager', 'eg_member', 'eg_trial', 'eg_plain']) n;
 
 CREATE FUNCTION pg_temp.u(text) RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT tests.get_supabase_uid($1) $$;
 
-INSERT INTO public.event_group(id, name, visible, is_public, need_request_to_join)
-VALUES ('b3000000-0000-0000-0000-000000000001', 'EG Group', true, true, false);
+INSERT INTO public.event_group(id, name, access)
+VALUES ('b3000000-0000-0000-0000-000000000001', 'EG Group', 'open');
 
 INSERT INTO public.permissions(name) VALUES ('event.signup'), ('drinks.select') ON CONFLICT DO NOTHING;
 INSERT INTO public.features(name) VALUES ('events') ON CONFLICT DO NOTHING;

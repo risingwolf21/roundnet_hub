@@ -14,10 +14,9 @@ import { Has } from "@/hooks/useGrants";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/lib/queryClient";
 import { authKeys } from "@/tanstack/auth";
-import { useGroups, useJoinGroup, useRequestedUsersPerGroup } from "@/tanstack/groups";
+import { useGroups, useRequestedUsersPerGroup } from "@/tanstack/groups";
 import { useExpiredTrialGroupIds } from "@/tanstack/notifications";
-import { GroupWithUserMappings } from "@/types/supabaseTypes";
-import { captureException } from "@sentry/react";
+import { GroupWithMyRole } from "@/types/supabaseTypes";
 import { Clock, CornerDownRight, EyeOff, Info, Lock, Plus, SearchX, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,36 +24,9 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useGrants } from "../auth/GrantsContext";
 import { CreateOrUpdateGroupDialog } from "./dialogs/CreateOrUpdateGroupDialog";
+import { JoinGroupButton } from "./JoinGroupButton";
 
 const SEARCH_THRESHOLD = 8;
-
-const JoinGroupButton = ({ group, user }: { group: Group; user: User }) => {
-  const { t } = useTranslation();
-  const { refetchUserGrants } = useGrants();
-  const joinGroup = useJoinGroup(group.id, user, group.need_request_to_join ? "joinRequested" : "user");
-
-  return (
-    <Button
-      variant="outline"
-      disabled={joinGroup.isPending}
-      onClick={(event) => {
-        joinGroup.mutate(undefined, {
-          onError: (e) => {
-            captureException(e);
-            toast.error(t('groups.joinError'));
-          },
-          onSuccess: () => {
-            refetchUserGrants();
-          },
-        });
-        event.stopPropagation();
-      }}
-    >
-      <UserPlus className="size-4" />
-      {joinGroup.isPending ? t('groups.joining') : group.need_request_to_join ? t('groups.requests') : t('groups.join')}
-    </Button>
-  );
-}
 
 /** `selectedId` marks the group open next to the list on wide screens. */
 const PublicGroupList = ({ selectedId }: { selectedId?: string }) => {
@@ -77,12 +49,11 @@ const PublicGroupList = ({ selectedId }: { selectedId?: string }) => {
 
   const pendingRequests = (groupId: string) => requested_group_joins.filter((y) => y.group === groupId).length;
 
-  const parentName = (group: GroupWithUserMappings) =>
+  const parentName = (group: GroupWithMyRole) =>
     group.parent_group ? groups.find((x) => x.id === group.parent_group)?.name : undefined;
 
   const query = search.trim().toLowerCase();
   const visibleGroups = groups
-    .filter((x) => x.visible || x.user_group_role !== null || isPlatformAdmin)
     .filter((x) => !query || x.name.toLowerCase().includes(query) || x.description?.toLowerCase().includes(query))
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -94,7 +65,7 @@ const PublicGroupList = ({ selectedId }: { selectedId?: string }) => {
     .filter((x) => x.user_group_role === 'admin')
     .reduce((sum, x) => sum + pendingRequests(x.id), 0);
 
-  const renderGroup = (x: GroupWithUserMappings) => {
+  const renderGroup = (x: GroupWithMyRole) => {
     const isGroupAdmin = x.user_group_role === 'admin';
     const requests = isGroupAdmin ? pendingRequests(x.id) : 0;
     const parent = parentName(x);
@@ -127,19 +98,16 @@ const PublicGroupList = ({ selectedId }: { selectedId?: string }) => {
           )}
           <ItemDescription className="line-clamp-2">{x.description}</ItemDescription>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            {!x.user_group_role && x.need_request_to_join && (
-              <Badge variant="secondary"><Lock />{t('groups.approvalRequired')}</Badge>
+            {!x.user_group_role && x.access === 'request' && (
+              <Badge variant="secondary"><Lock />{t('groups.access.request.title')}</Badge>
             )}
-            {(isGroupAdmin || isPlatformAdmin) && !x.visible && (
-              <Badge variant="outline"><EyeOff />{t('groups.hidden')}</Badge>
-            )}
-            {(isGroupAdmin || isPlatformAdmin) && !x.is_public && (
-              <Badge variant="outline"><Lock />{t('groups.private')}</Badge>
+            {(isGroupAdmin || isPlatformAdmin) && x.access === 'hidden' && (
+              <Badge variant="outline"><EyeOff />{t('groups.access.hidden.title')}</Badge>
             )}
           </div>
         </ItemContent>
         <ItemActions>
-          {!x.user_group_role && <JoinGroupButton group={x} user={user} />}
+          {!x.user_group_role && <JoinGroupButton group={x} />}
           {isGroupAdmin && (
             <div className="flex flex-col items-end gap-1">
               <Badge variant="info"><ShieldCheck />{t('groups.admin')}</Badge>

@@ -13,7 +13,7 @@ INSERT INTO public.permissions(name) VALUES ('event.edit') ON CONFLICT DO NOTHIN
 INSERT INTO public.features(name) VALUES ('items') ON CONFLICT DO NOTHING;
 
 \set grp '00000000-0000-0000-0000-0000000015b1'
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES (:'grp', 'GS Group', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES (:'grp', 'GS Group', 'open');
 
 -- Direct grant added and removed.
 INSERT INTO public.user_direct_grants("user", kind, key) VALUES (tests.get_supabase_uid('gs_a'), 'feat', 'items');

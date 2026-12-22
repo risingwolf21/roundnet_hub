@@ -51,7 +51,7 @@ test.describe('Events verwalten', () => {
     admin = adminClient();
     userId = await ensureUser(admin, EMAIL, `E2E Event Editor ${stamp}`);
     await admin.from('event_group')
-      .upsert({ id: GROUP, name: GROUP_NAME, visible: true, is_public: true, need_request_to_join: false })
+      .upsert({ id: GROUP, name: GROUP_NAME, access: 'open' })
       .throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events'], perms: ['event.signup'] });
     await grantUser(admin, userId, { perms: ['event.edit', 'event.cancel', 'event.delete'] });

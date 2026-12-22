@@ -18,7 +18,7 @@ test.describe('Native app feel', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     userId = await ensureUser(admin, ME.email, ME.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Native Gruppe ${stamp}`, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Native Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events'], perms: ['event.signup'] });
     await admin.from('group_user_mapping').upsert({ user: userId, group: GROUP, role: 'user' }).throwOnError();
     // Enough events that the list scrolls on a phone.

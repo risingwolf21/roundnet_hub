@@ -10,10 +10,10 @@ SELECT set_config('request.jwt.claims', NULL, true);
 \set open_grp '00000000-0000-0000-0000-0000000149a1'
 \set req_grp '00000000-0000-0000-0000-0000000149a2'
 \set hidden_grp '00000000-0000-0000-0000-0000000149a3'
-INSERT INTO public.event_group(id, name, visible, is_public, need_request_to_join) VALUES
-  (:'open_grp', 'EAI Open', true, true, false),
-  (:'req_grp', 'EAI Request', true, true, true),
-  (:'hidden_grp', 'EAI Hidden', false, false, false);
+INSERT INTO public.event_group(id, name, access) VALUES
+  (:'open_grp', 'EAI Open', 'open'),
+  (:'req_grp', 'EAI Request', 'request'),
+  (:'hidden_grp', 'EAI Hidden', 'hidden');
 INSERT INTO public.group_user_mapping("user", "group", role) VALUES
   (tests.get_supabase_uid('user_1a'), :'open_grp', 'admin'),
   (tests.get_supabase_uid('user_1a'), :'req_grp', 'admin'),

@@ -30,8 +30,8 @@ test.describe('Announcements', () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ POSTER, MEMBER })) ids[k] = await ensureUser(admin, u.email, u.name);
     await admin.from('event_group').upsert([
-      { id: GROUP, name: GROUP_NAME, visible: false },
-      { id: GROUP_OFF, name: GROUP_OFF_NAME, visible: false },
+      { id: GROUP, name: GROUP_NAME, access: 'hidden' },
+      { id: GROUP_OFF, name: GROUP_OFF_NAME, access: 'hidden' },
     ]).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['announcements'] });
     await grantUser(admin, ids.POSTER, { perms: ['announcements.create'] });

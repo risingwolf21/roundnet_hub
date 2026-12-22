@@ -66,7 +66,7 @@ WITH g AS (
     (SELECT gname FROM _v),
     'Testgruppe user_grants/all',
     '#000000',
-    TRUE, FALSE,
+    'open',
     (SELECT uidA FROM _v),
     'admin',            -- << casing fix
     NULL

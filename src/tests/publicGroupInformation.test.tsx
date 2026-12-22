@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { members, myRole } = vi.hoisted(() => ({ members: { current: [] as unknown[] }, myRole: { current: 'user' } }));
+const { members, myRole, groupAccess } = vi.hoisted(() => ({ members: { current: [] as unknown[] }, myRole: { current: 'user' as string | null }, groupAccess: { current: 'open' } }));
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 vi.mock('@sentry/react', () => ({ captureException: vi.fn() }));
@@ -36,7 +36,7 @@ vi.mock('@/components/PullToRefresh', () => ({
 }));
 vi.mock('@/tanstack/groups', () => ({
   useGroup: () => ({
-    data: { id: 'g1', name: 'Montagstraining', color: '#d9480f', user_group_role: myRole.current, visible: true, is_public: true },
+    data: { id: 'g1', name: 'Montagstraining', color: '#d9480f', user_group_role: myRole.current, access: groupAccess.current },
     isLoading: false,
     error: null,
     refetch: vi.fn(),
@@ -79,6 +79,7 @@ const memberRows = () => screen.queryAllByText(/^Person \d+$/);
 
 beforeEach(() => {
   myRole.current = 'user';
+  groupAccess.current = 'open';
 });
 
 describe('PublicGroupInformation overview', () => {
@@ -135,5 +136,27 @@ describe('PublicGroupInformation members screen', () => {
 
     expect(screen.getByText('Anfragende Person')).toBeInTheDocument();
     expect(memberRows()).toHaveLength(0);
+  });
+});
+
+describe('PublicGroupInformation for non-members', () => {
+  test.each([
+    ['open', 'Beitreten'],
+    ['request', 'Beitritt anfragen'],
+  ])('a group with access "%s" offers "%s"', (access, label) => {
+    myRole.current = null;
+    groupAccess.current = access;
+    renderAt('/groups/g1');
+
+    expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+  });
+
+  // Platform admins see hidden groups without being a member.
+  test('a hidden group offers no way to join', () => {
+    myRole.current = null;
+    groupAccess.current = 'hidden';
+    renderAt('/groups/g1');
+
+    expect(screen.queryByRole('button', { name: /Beitr/ })).toBeNull();
   });
 });

@@ -53,7 +53,7 @@ test.describe('Spiele', () => {
       await grantUser(admin, ids[k], { feats: ['games'] });
     }
     // An event of a group with games, for the event's "Spiele" tab.
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Spiele Gruppe ${stamp}`, visible: false }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Spiele Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
     await admin.from('group_features').insert([{ group: GROUP, feature: 'events' }, { group: GROUP, feature: 'games' }]).throwOnError();
     await admin.from('group_user_mapping').upsert(Object.values(ids).map((user) => ({ user, group: GROUP, role: 'user' }))).throwOnError();
     await admin.from('events').insert({

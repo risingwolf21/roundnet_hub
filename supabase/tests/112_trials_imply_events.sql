@@ -14,9 +14,9 @@ UPDATE auth.users SET is_anonymous = true WHERE id = tests.get_supabase_uid('ti_
 \set open   '00000000-0000-0000-0000-0000000011c1'
 \set closed '00000000-0000-0000-0000-0000000011c2'
 
-INSERT INTO public.event_group(id, name, visible, is_public) VALUES
-  (:'open', 'Main Group', true, true),
-  (:'closed', 'Ohne Probetraining', true, true);
+INSERT INTO public.event_group(id, name, access) VALUES
+  (:'open', 'Main Group', 'open'),
+  (:'closed', 'Ohne Probetraining', 'open');
 -- Features the test needs, whatever the seed contains.
 INSERT INTO public.features(name) VALUES ('events'), ('events.trials'), ('events.trials.guests'), ('items') ON CONFLICT DO NOTHING;
 -- Like the reported setup: trials on, but no `events` feature on the group itself.

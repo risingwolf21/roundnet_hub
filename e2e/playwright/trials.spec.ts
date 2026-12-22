@@ -31,7 +31,7 @@ test.describe('Probetraining', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ ADMIN, TRIAL_A, TRIAL_B })) ids[k] = await ensureUser(admin, u.email, u.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Probe Gruppe ${stamp}`, visible: true, is_public: true, need_request_to_join: true }).throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Probe Gruppe ${stamp}`, access: 'request' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events', 'events.trials'], perms: ['event.signup'] });
     await admin.from('group_user_mapping').upsert([
       { user: ids.ADMIN, group: GROUP, role: 'admin' },

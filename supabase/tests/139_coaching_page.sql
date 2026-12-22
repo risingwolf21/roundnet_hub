@@ -17,11 +17,11 @@ CREATE FUNCTION pg_temp.u(text) RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT te
 \set sub     '00000000-0000-0000-0000-0000000013c2'
 \set private '00000000-0000-0000-0000-0000000013c3'
 
-INSERT INTO public.event_group(id, name, visible, is_public, parent_group) VALUES
-  (:'parent', 'CO Parent', true, true, NULL);
-INSERT INTO public.event_group(id, name, visible, is_public, parent_group) VALUES
-  (:'sub',     'CO Sub',     true, true,  :'parent'),
-  (:'private', 'CO Private', true, false, :'parent');
+INSERT INTO public.event_group(id, name, access, parent_group) VALUES
+  (:'parent', 'CO Parent', 'open', NULL);
+INSERT INTO public.event_group(id, name, access, parent_group) VALUES
+  (:'sub',     'CO Sub',     'open',  :'parent'),
+  (:'private', 'CO Private', 'hidden', :'parent');
 
 INSERT INTO public.group_user_mapping("user","group",role) VALUES
   (pg_temp.u('co_coach'),  :'parent', 'user'),
