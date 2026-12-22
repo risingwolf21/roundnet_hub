@@ -9,7 +9,7 @@ import { Receipt } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { OrderRow } from './ShopParts';
+import { OrderRow } from './OrderRow';
 
 /** /shop/orders: the member's own orders, open and done. */
 const ShopOrdersPage = () => {
@@ -20,9 +20,9 @@ const ShopOrdersPage = () => {
   const [tab, setTab] = useState<'open' | 'done'>('open');
 
   // Managers also get the orders of others here; this page is about one's own.
-  const mine = data.filter((x) => x.user === user.id);
+  const mine = data.filter((order) => order.user === user.id);
   const open = mine.filter(isOrderOpen);
-  const list = tab === 'open' ? open : mine.filter((x) => !isOrderOpen(x));
+  const list = tab === 'open' ? open : mine.filter((order) => !isOrderOpen(order));
 
   return (
     <div>
