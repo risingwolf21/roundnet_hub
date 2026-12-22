@@ -9,16 +9,6 @@
       "count": 3
     }
   },
-  "src/features/admin/AdminAnalytics.tsx": {
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/features/admin/AdminDashboard.tsx": {
-    "no-nested-ternary": {
-      "count": 6
-    }
-  },
   "src/features/admin/AdminUserList.tsx": {
     "no-nested-ternary": {
       "count": 1
