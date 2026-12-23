@@ -67,4 +67,58 @@ describe('ReportSetsDialog', () => {
 
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  const save = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'Speichern' }));
+    return mutation.mutate.mock.calls[0][0].sets as MatchSet[];
+  };
+  const type = (index: number, value: string) =>
+    fireEvent.change(screen.getAllByRole('spinbutton')[index], { target: { value } });
+
+  test('starts with one empty set for a match without scores', async () => {
+    render(<ReportSetsDialog payload={{ ...payload, sets: [] }} open onClose={vi.fn()} />);
+    type(1, '21');
+    expect(await save()).toMatchObject([
+      { set_number: 1, match: 'match-1', team_a_score: 0, team_b_score: 21, type: 'normal' },
+    ]);
+  });
+
+  test('sets can be added and removed, and are numbered again', async () => {
+    const secondSet = { ...existingSet, id: 'set-2', set_number: 2, team_a_score: 11 };
+    render(<ReportSetsDialog payload={{ ...payload, sets: [existingSet, secondSet] }} open onClose={vi.fn()} />);
+
+    const [removeFirst, , add] = screen.getAllByRole('button', { name: '' });
+    fireEvent.click(add);
+    fireEvent.click(removeFirst);
+
+    expect(await save()).toMatchObject([
+      { id: 'set-2', set_number: 1, team_a_score: 11 },
+      { set_number: 2, team_a_score: 0, team_b_score: 0 },
+    ]);
+  });
+
+  test('saves spezi points as their own set', async () => {
+    render(<ReportSetsDialog payload={payload} open onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Spezi-Punkte erfassen' }));
+    type(3, '3');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Spezi-Satz zugesprochen' }));
+
+    expect((await save())[1]).toMatchObject({
+      type: 'spezi',
+      match: 'match-1',
+      team_a_score: 0,
+      team_b_score: 3,
+      set_awarded: true,
+    });
+  });
+
+  test('switching spezi points off removes their set', async () => {
+    const speziSet = { ...existingSet, id: 'spezi-1', type: 'spezi', team_a_score: 3, set_awarded: true } as MatchSet;
+    render(<ReportSetsDialog payload={{ ...payload, sets: [existingSet, speziSet] }} open onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Spezi-Punkte erfassen' }));
+
+    expect(await save()).toMatchObject([{ id: 'set-1' }]);
+  });
 });

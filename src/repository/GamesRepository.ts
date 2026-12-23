@@ -68,19 +68,18 @@ export const GamesRepository = {
     // Older accounts happen to have player = user id, but players created by trg_user_to_player
     // get a random player id — keyed by `player`, such users showed up twice in the picker: once as
     // "Unknown" (their real player) and once as a bare user without player data.
-    const byUserId = new Map<string, object>(linkedPlayers?.map((p) => [p.linked_user_id!, p]));
-    simpleUsers?.forEach((u) => byUserId.set(u.id, { ...byUserId.get(u.id), ...u }));
+    const byUserId = new Map<string, object>(linkedPlayers?.map((player) => [player.linked_user_id!, player]));
+    simpleUsers?.forEach((user) => byUserId.set(user.id, { ...byUserId.get(user.id), ...user }));
     const merged = [...byUserId.values()] as PlayerWithSimpleUser[];
 
     const guests: Player[] = guestPlayers ?? [];
 
-    return [...merged, ...guests].sort((x, y) => {
-      const nameX = 'name' in x ? (x.name as string) : (x.display_name ?? '');
-      const nameY = 'name' in y ? (y.name as string) : (y.display_name ?? '');
-      return nameX.localeCompare(nameY);
-    });
+    const nameOf = (player: PlayerWithSimpleUser | Player) =>
+      'name' in player ? player.name : (player.display_name ?? '');
+    return [...merged, ...guests].sort((first, second) => nameOf(first).localeCompare(nameOf(second)));
   },
 
+  /** Saves a new match with its sets; returns its id. Guests among the players are created with it. */
   async reportScores({
     sets,
     team_a,
@@ -92,6 +91,7 @@ export const GamesRepository = {
     player_names,
     player_genders,
     player_indexes,
+    spezi_set,
   }: {
     sets: { team_a_score: number; team_b_score: number }[];
     team_a: MatchTeam;
@@ -105,11 +105,12 @@ export const GamesRepository = {
     player_genders?: { [key: string]: string };
     /** Start index of new guests, typed in by people who build constellations (others are ignored). */
     player_indexes?: { [key: string]: number };
+    spezi_set?: { team_a_score: number; team_b_score: number; set_awarded: boolean } | null;
   }): Promise<PostgrestSingleResponse<string>> {
     return supabase
       .schema('games')
       .rpc('add_match_with_sets', {
-        match_sets: sets.map((x) => ({ team_a_score: x.team_a_score, team_b_score: x.team_b_score })),
+        match_sets: sets.map(({ team_a_score, team_b_score }) => ({ team_a_score, team_b_score })),
         player_1a: team_a.player_1,
         player_1a_level: team_a.player_1_level ?? null,
         player_2a: team_a.player_2,
@@ -125,6 +126,7 @@ export const GamesRepository = {
         player_names,
         player_genders,
         player_indexes,
+        spezi_set,
       })
       .throwOnError();
   },
@@ -139,7 +141,7 @@ export const GamesRepository = {
   async fetchHubIndexes(playerIds: string[]) {
     if (playerIds.length === 0) return new Map<string, number>();
     const result = await supabase.schema('games').rpc('hub_indexes', { p_players: playerIds }).throwOnError();
-    return new Map((result.data ?? []).map((x) => [x.player, Number(x.hub_index)]));
+    return new Map((result.data ?? []).map((row) => [row.player, Number(row.hub_index)]));
   },
 
   async adminSetStartLevel(playerId: string, level: StartLevel | null) {
@@ -211,7 +213,7 @@ export const GamesRepository = {
       match.b_player_2_info,
     ] as any[];
 
-    const userIds = playerInfos.map((p) => p?.linked_user_id).filter((id): id is string => Boolean(id));
+    const userIds = playerInfos.map((player) => player?.linked_user_id).filter((id): id is string => Boolean(id));
 
     const { data: users } =
       userIds.length > 0
@@ -220,8 +222,8 @@ export const GamesRepository = {
 
     const getUser = (playerId: string | null) => {
       if (!playerId) return { player: null, user: null };
-      const player = playerInfos.find((p) => p?.player === playerId) ?? null;
-      const user = users?.find((u) => u.id === player?.linked_user_id) ?? null;
+      const player = playerInfos.find((info) => info?.player === playerId) ?? null;
+      const user = users?.find((linkedUser) => linkedUser.id === player?.linked_user_id) ?? null;
       return { player, user };
     };
 
@@ -255,39 +257,6 @@ export const GamesRepository = {
     return result.data ?? [];
   },
 
-  async createMatchWithSets(params: {
-    sets: { team_a_score: number; team_b_score: number }[];
-    team_a: MatchTeam;
-    team_b: MatchTeam;
-    event?: string;
-    rated: boolean;
-    is_public: boolean;
-    created_by?: string;
-    player_names: { [key: string]: string };
-    spezi_set?: { team_a_score: number; team_b_score: number; set_awarded: boolean } | null;
-  }): Promise<PostgrestSingleResponse<string>> {
-    return supabase
-      .schema('games')
-      .rpc('add_match_with_sets', {
-        match_sets: params.sets.map((x) => ({ team_a_score: x.team_a_score, team_b_score: x.team_b_score })),
-        player_1a: params.team_a.player_1,
-        player_1a_level: params.team_a.player_1_level ?? null,
-        player_2a: params.team_a.player_2,
-        player_2a_level: params.team_a.player_2_level ?? null,
-        player_1b: params.team_b.player_1,
-        player_1b_level: params.team_b.player_1_level ?? null,
-        player_2b: params.team_b.player_2,
-        player_2b_level: params.team_b.player_2_level ?? null,
-        event: params.event,
-        rated: params.rated,
-        is_public: params.is_public,
-        created_by: params.created_by,
-        player_names: params.player_names,
-        spezi_set: params.spezi_set ?? null,
-      })
-      .throwOnError();
-  },
-
   async upsertSetsToMatch(matchId: string, sets: GamesTable<'sets'>[]) {
     const upserted =
       sets.length > 0
@@ -295,7 +264,7 @@ export const GamesRepository = {
         : [];
 
     // Remove all sets of this match that are no longer part of the list.
-    const keepIds = upserted.map((x) => x.id);
+    const keepIds = upserted.map((set) => set.id);
     let deleteQuery = supabase.schema('games').from('sets').delete().eq('match', matchId);
     if (keepIds.length > 0) {
       deleteQuery = deleteQuery.not('id', 'in', `(${keepIds.join(',')})`);
@@ -332,8 +301,8 @@ export const GamesRepository = {
     const { data: deleted } = ids.length
       ? await supabase.schema('games').from('match').delete().in('id', ids).select('id').throwOnError()
       : { data: [] };
-    const deletedIds = new Set((deleted ?? []).map((m) => m.id));
-    return round.filter((_, i) => found[i] && !deletedIds.has(found[i]!));
+    const deletedIds = new Set((deleted ?? []).map((match) => match.id));
+    return round.filter((_, index) => found[index] && !deletedIds.has(found[index]!));
   },
 
   async deleteMatch(matchId: string) {

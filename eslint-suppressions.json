@@ -89,26 +89,6 @@
       "count": 4
     }
   },
-  "src/features/games/GameList.tsx": {
-    "no-nested-ternary": {
-      "count": 8
-    }
-  },
-  "src/features/games/MatchInformation.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/games/RankingParts.tsx": {
-    "no-nested-ternary": {
-      "count": 4
-    }
-  },
-  "src/features/games/dialogs/GameHistoryDialog.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/homepage/HomePage.tsx": {
     "no-nested-ternary": {
       "count": 7
