@@ -1541,7 +1541,6 @@
       "deniedAlert": "Notifications are disabled. Open Settings → Notifications → App and allow notifications. If the app doesn't appear there: uninstall the app, open the page in Safari, add it to the Home Screen and activate here again.",
       "rebind": "Reconnect",
       "vapidMissing": "VAPID public key missing.",
-      "serviceWorkerNotSupported": "Service worker is not supported",
       "thisDevice": "This device",
       "pushOnThisDevice": "Push on this device",
       "statusOn": "On",

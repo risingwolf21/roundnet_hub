@@ -1541,7 +1541,6 @@
       "deniedAlert": "Mitteilungen sind deaktiviert. Öffne die Einstellungen → Mitteilungen → App und erlaube Mitteilungen. Falls die App dort nicht erscheint: App deinstallieren, Seite in Safari öffnen, 'Zum Home-Bildschirm' hinzufügen und hier erneut aktivieren.",
       "rebind": "Neu koppeln",
       "vapidMissing": "VAPID Public Key fehlt.",
-      "serviceWorkerNotSupported": "Service Worker wird nicht unterstützt",
       "thisDevice": "Dieses Gerät",
       "pushOnThisDevice": "Push auf diesem Gerät",
       "statusOn": "An",

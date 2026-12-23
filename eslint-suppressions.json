@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "src/components/ProfileDialog.tsx": {
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
   "src/features/announcements/AnnouncementList.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -20,21 +15,6 @@
     }
   },
   "src/features/auth/tanstack/useUserGrantsQuery.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/challenges/ChallengeActivityList.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/challenges/ChallengeInformation.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/features/challenges/ChallengeList.tsx": {
     "no-nested-ternary": {
       "count": 1
     }
@@ -57,26 +37,6 @@
   "src/features/keys/dialogs/KeyHandOverDialog.tsx": {
     "no-nested-ternary": {
       "count": 1
-    }
-  },
-  "src/features/profile/tabs/AccountTab.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/profile/tabs/NotificationsTab.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/features/push/WebPushKeeper.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/trials/TrialInvitePage.tsx": {
-    "no-nested-ternary": {
-      "count": 3
     }
   }
 }

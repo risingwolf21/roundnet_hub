@@ -31,6 +31,8 @@ vi.mock('@/tanstack/player_data', () => ({
 vi.mock('@/tanstack/events', () => ({ useUserAttendanceInMonth: () => ({ data: [] }) }));
 vi.mock('@/features/profile/tabs/NotificationsTab', () => ({
   NotificationsTab: () => <div>notifications section</div>,
+}));
+vi.mock('@/features/push/pushSubscription', () => ({
   isPushActiveOnThisDevice: () => Promise.resolve(state.pushActive),
 }));
 vi.mock('@/features/profile/tabs/AccountTab', () => ({ AccountTab: () => <div>account section</div> }));
