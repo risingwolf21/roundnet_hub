@@ -91,10 +91,94 @@ The variants can be combined freely. Source: `mockup.html`.
 ![Seeing wishes](6-wuensche-admin.png)
 ![Someone takes a break while a round is drawn](7-pause-waehrend-auslosen.png)
 
+## How it is built
+
+Checked against `master` on 2026-12-23. File names are proposals.
+
+### Database: three migrations
+
+All new tables are in the `games` schema, with plain ids as primary keys.
+
+1. **`…_constellation_sessions.sql`**
+   - `constellation_sessions`: event (unique) or group + title, created by, ended at, changed at.
+     - Nothing is created ahead for events. The row appears with the first join, break, wish or draw.
+     - No nightly job: a session counts as closed once it was ended or midnight (Berlin) after the event's last day, or
+       after the day it was created, has passed. One SQL function decides that and every write checks it.
+   - `constellation_participants`: session, user or guest player, state (playing / break / left). Only differences are
+     stored: someone attending the event without a row is playing.
+   - `constellation_rounds`: session, number, rated, published at, draft pairings and who sat out. Knowing who sat out
+     separates sitting out from a break, and replaces guessing rounds from a 2 minute gap between saved matches.
+   - `games.match.constellation_round`: new nullable column, so a match knows its round. Older matches stay as they are.
+   - Access rules: a session is visible to whoever can see its event or is in its group. Players change only their own
+     state. Drafts are visible to admins only. Admin means `event.create.constellations` for event sessions and
+     `constellations.use` for the others.
+2. **`…_constellation_functions.sql`**
+   - `constellation_session_players(session)`: attending people + joined people + guests, with their state.
+   - `publish_constellation_round(round)`: in one step, checks that nobody in the round left or is on a break, creates
+     the matches through the existing `games.add_match_with_sets` (push as today) and marks the round as published. All
+     matches or none, instead of single ones failing.
+   - Live updates: triggers on participants, rounds and the event's attendance set `changed_at` of the session, and only
+     the sessions table is published to Realtime. So no deleted key can reveal who did what.
+3. **`…_constellation_wishes.sql`** (second PR)
+   - `constellation_wishes`: session, user, kind (with / against), wished person. One per kind.
+   - Only the player and admins can read them. They are left out of the change log, which would show them to others.
+   - `publish_constellation_round` deletes the fulfilled ones.
+
+Nothing existing is changed or deleted, so no data has to be written by hand.
+
+### App: new files
+
+| File                                                  | Job                                                                                           |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/repository/ConstellationsRepository.ts`          | All reads and writes of sessions, participants, rounds, wishes                                |
+| `src/tanstack/constellations.ts`                      | Queries, mutations and live updates                                                           |
+| `src/features/constellations/SessionPage.tsx`         | `/constellations/:sessionId` and `/events/:id/constellations`, shows the player or admin view |
+| `src/features/constellations/player/*`                | Own match, taking part, wishes, participants, rounds                                          |
+| `src/features/constellations/admin/*`                 | Draw, rules sheet, players sheet, wishes overview, break notice                               |
+| `src/features/constellations/CreateSessionDialog.tsx` | New session without an event (group, title)                                                   |
+| `src/features/constellations/SessionCard.tsx`         | Card for the event page and the home page                                                     |
+
+### App: changed files
+
+| File                                                      | Change                                                                            |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `events/dialogs/constellations/*`                         | Moves to `src/features/constellations/draw/`, in a commit of its own              |
+| `drawSettings.ts`, `generateRound.ts`, `rounds.ts`        | Breaks give no priority: neither by "sat out must play" nor by having fewer games |
+| `matchCosts.ts`, `generateRound.ts`                       | Wishes as a bonus, and drafts that try them on purpose (second PR)                |
+| `RulesSection.tsx`, `PlayersSection.tsx`, `MatchList.tsx` | Fit into the new admin view, "Wünsche berücksichtigen", wish badge                |
+| `ConstellationsPage.tsx`                                  | Becomes the admin's list of sessions, no longer stores anything on the device     |
+| `EventInformation/index.tsx`                              | Card for everyone instead of the admin-only button                                |
+| `HomePage.tsx`                                            | Card while a session is open                                                      |
+| `AppRoutes.tsx`, `lazy-components.ts`                     | New routes                                                                        |
+| `translation.de.json`, `translation.en.json`              | New texts, "Pausieren" becomes "Aussetzen"                                        |
+| `supabase-types`, `dev_seed.sql`, `glossary.md`           | Regenerated types, demo session, new terms                                        |
+
+Removed: `ConstellationsCreationDialog.tsx`, `ConstellationsBoard.tsx`, `saveRoundMatches.ts` and the round guessing in
+`rounds.ts`.
+
+### Tests
+
+- Database: who may see and change what, publishing, closing at midnight, wishes stay secret. The lists in
+  `085_security_hardening`, `110_guest_trials`, `122_audit_everything` and `151_realtime_publication` get the new tables
+  and functions.
+- Unit: breaks without priority, wishes against level and variety, player and admin view. The tests of the old dialog
+  and page are rewritten.
+- Playwright: the constellation tests in `games.spec.ts` move to a new `constellations.spec.ts`. New: join and take a
+  break, admin publishes and the player sees the match, wish fulfilled and gone.
+
+### Risks
+
+- **Wishes in the draw** are the hardest part. The draw picks the best of 300 random drafts, and a given pair rarely comes
+  up in one by chance. The drafts have to build in wishes on purpose, and a simulation has to show that level still wins.
+- **On release day**, rounds kept only on an admin's device disappear. Published matches stay.
+- Typed indexes stay on the admin's device for the session, because the index is hidden from players.
+
 ## Steps
 
 1. Karl picks the screens.
-2. Database: sessions, participants, wishes and rounds, with access rules and tests.
-3. Session page for players: take part, break, wishes, rounds.
-4. Session page for admins: draw with wishes, publish, end. Remove the old dialog and the device-only page.
-5. Entry on the event page and home page, closing at midnight, Playwright tests.
+2. **PR 1, sessions:** migrations 1 and 2, session page for players and admins, taking part and breaks, cards on event and
+   home page, old dialog and device-only page removed.
+3. **PR 2, wishes:** migration 3, entering wishes, wishes in the draw, wishes for admins.
+
+After the release, "Konstellationen" has to be switched on for the events or series that should have a session. Rights
+stay as they are.
