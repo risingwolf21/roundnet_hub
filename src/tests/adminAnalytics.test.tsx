@@ -54,7 +54,7 @@ describe('AdminAnalytics', () => {
     expect(within(row('Trainereinsätze')).getByText('25')).toBeInTheDocument();
     expect(within(row('Trainingsbesuche')).getByText('612')).toBeInTheDocument();
     expect(within(row('Getränke')).getByText('231')).toBeInTheDocument();
-    expect(calls.find((c) => c.rpc === 'admin_challenge_zero_points_candidates')?.enabled).toBe(false);
+    expect(calls.some((c) => c.rpc === 'admin_challenge_zero_points_candidates' && c.enabled)).toBe(false);
   });
 
   test('trainer report shows tiles and the ranking, and filters by group', () => {

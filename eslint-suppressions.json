@@ -9,36 +9,6 @@
       "count": 3
     }
   },
-  "src/features/admin/AdminAnalytics.tsx": {
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/features/admin/AdminDashboard.tsx": {
-    "no-nested-ternary": {
-      "count": 6
-    }
-  },
-  "src/features/admin/AdminUserList.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/admin/AuditLogScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/admin/BundesligaAdminScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/admin/PlayerzoneRefreshScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
   "src/features/announcements/AnnouncementList.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -69,11 +39,6 @@
       "count": 1
     }
   },
-  "src/features/coaching/CoachingPage.tsx": {
-    "no-nested-ternary": {
-      "count": 4
-    }
-  },
   "src/features/costs/TournamentCostsPage.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -82,16 +47,6 @@
   "src/features/costs/dialogs/AddEditCostDialog.tsx": {
     "no-nested-ternary": {
       "count": 1
-    }
-  },
-  "src/features/drinks/HistoryScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 4
-    }
-  },
-  "src/features/homepage/HomePage.tsx": {
-    "no-nested-ternary": {
-      "count": 7
     }
   },
   "src/features/keys/ItemHolderScreen.tsx": {

@@ -1,68 +1,54 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { UserWithGroups } from '../../types/supabaseTypes';
-
 import { SegmentedControl } from '@/components/list/ListParts';
 import { PullToRefresh } from '@/components/PullToRefresh';
 import { AppBar } from '@/components/ui/appbar';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-import { Item, ItemActions, ItemContent, ItemMedia } from '@/components/ui/item';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { useIsWide } from '@/hooks/use-mobile';
-import { cn } from '@/lib/utils';
-import { PushDevice } from '@/repository/AdminUsersRepository';
+import type { PushDevice, UserEdited } from '@/repository/AdminUsersRepository';
 import { useAdminPushDevices, useAllUsersAsAdmin, useUpdateUserMutation } from '@/tanstack/admin';
-import { Bell, BellOff, ChevronRight, UserPen, Users } from 'lucide-react';
+import type { UserWithGroups } from '@/types/supabaseTypes';
+import { UserPen } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useGrants } from '../auth/GrantsContext';
-import { UserEdited } from '@/repository/AdminUsersRepository';
 import EditUserDialog, { EditUserForm } from './dialogs/EditUserDialog';
+import { UserRow } from './users/UserRow';
+import { UserTable } from './users/UserTable';
 
 type UserView = 'all' | 'noGroup' | 'noPush';
 
+/**
+ * All users with search and filters. Phones show rows and edit a user in a dialog; wide screens show a table
+ * and edit the user in a panel next to it.
+ */
 const AdminUserList = () => {
   const { t } = useTranslation();
-  const { user } = useGrants();
+  const { user: currentUser } = useGrants();
   const dialogs = useDialogs();
-  const [searchString, setSearchString] = useState('');
-  const [view, setView] = useState<UserView>('all');
-  // Wide screens edit the user in a panel next to the list instead of a full-screen dialog.
   const isWide = useIsWide();
+  const [search, setSearch] = useState('');
+  const [view, setView] = useState<UserView>('all');
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
   const { data: users = [], isLoading, refetch } = useAllUsersAsAdmin();
   const { data: pushDevices, refetch: refetchPushDevices } = useAdminPushDevices();
-  const updateUserMutation = useUpdateUserMutation();
+  const saveUser = useSaveUser();
 
-  // Without push data (still loading or failed) we show no push badges and no "no push" view.
-  const devicesByUser =
-    pushDevices &&
-    pushDevices.reduce((map, device) => {
-      map.set(device.user, [...(map.get(device.user) ?? []), device]);
-      return map;
-    }, new Map<string, PushDevice[]>());
-  const noGroupUsers = users.filter((x) => x.groups.length === 0);
-  const noPushUsers = devicesByUser ? users.filter((x) => !devicesByUser.has(x.id)) : [];
-  const visibleUsers = (view === 'noGroup' ? noGroupUsers : view === 'noPush' ? noPushUsers : users).filter(
-    (x: UserWithGroups) =>
-      searchString === '' ||
-      x.displayName?.toLowerCase().includes(searchString.toLowerCase()) ||
-      x.email?.toLowerCase().includes(searchString.toLowerCase()) ||
-      x.name?.toLowerCase().includes(searchString.toLowerCase())
-  );
-  const selectedUser = isWide ? users.find((x) => x.id === selectedUserId) : undefined;
+  /** Undefined while the push data is loading or failed: then no push badges and no "no push" view are shown. */
+  const devicesOf = pushDevices && ((user: UserWithGroups) => pushDevices.filter((device) => device.user === user.id));
+  const usersOfView: Record<UserView, UserWithGroups[]> = {
+    all: users,
+    noGroup: users.filter((user) => user.groups.length === 0),
+    noPush: devicesOf ? users.filter((user) => devicesOf(user).length === 0) : [],
+  };
+  const visibleUsers = usersOfView[view].filter((user) => matchesSearch(user, search));
+  const selectedUser = isWide ? users.find((user) => user.id === selectedUserId) : undefined;
 
-  const save = (update: UserEdited) =>
-    updateUserMutation.mutate(
-      { update },
-      {
-        onSuccess: () => toast.success(t('admin.users.updateSuccess')),
-        onError: (error) => toast.error(t('admin.users.updateError', { error: error.message })),
-      }
-    );
+  const editInDialog = async (user: UserWithGroups) => {
+    const result = await dialogs.open(EditUserDialog, { user, pushDevices: devicesOf?.(user) });
+    if (result) saveUser(result);
+  };
 
   const list = (
     <div className="min-h-screen bg-background text-foreground">
@@ -71,9 +57,9 @@ const AdminUserList = () => {
         primaryAction="back"
         navigateBackPath="/admin"
         showSearch
-        searchValue={searchString}
-        onSearchChange={setSearchString}
-        user={user}
+        searchValue={search}
+        onSearchChange={setSearch}
+        user={currentUser}
       />
       <main className="flex-1 size-full pb-safe-bottom">
         <div className="px-4 pt-3">
@@ -83,9 +69,9 @@ const AdminUserList = () => {
             onChange={setView}
             options={[
               { value: 'all', label: t('admin.users.viewAll') },
-              { value: 'noGroup', label: t('admin.users.viewNoGroup'), count: noGroupUsers.length },
-              ...(devicesByUser
-                ? [{ value: 'noPush' as const, label: t('admin.users.viewNoPush'), count: noPushUsers.length }]
+              { value: 'noGroup', label: t('admin.users.viewNoGroup'), count: usersOfView.noGroup.length },
+              ...(devicesOf
+                ? [{ value: 'noPush' as const, label: t('admin.users.viewNoPush'), count: usersOfView.noPush.length }]
                 : []),
             ]}
           />
@@ -100,143 +86,15 @@ const AdminUserList = () => {
               </Empty>
             )}
             {isWide ? (
-              <div className="p-4">
-                <Table className="overflow-hidden rounded-xl border bg-card">
-                  <TableHeader>
-                    <TableRow className="bg-muted/40 hover:bg-muted/40">
-                      <TableHead className="pl-4">{t('admin.users.columnName')}</TableHead>
-                      <TableHead>{t('navigation.groups')}</TableHead>
-                      <TableHead>{t('admin.users.columnActivity')}</TableHead>
-                      {devicesByUser && <TableHead>{t('admin.users.pushSection')}</TableHead>}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {visibleUsers.map((user) => {
-                      const selected = user.id === selectedUser?.id;
-                      return (
-                        <TableRow
-                          key={user.id}
-                          aria-selected={selected}
-                          onClick={() => setSelectedUserId(user.id)}
-                          className={cn(
-                            'cursor-pointer',
-                            selected && 'bg-primary/5 shadow-[inset_4px_0_0_var(--primary)] hover:bg-primary/5'
-                          )}
-                        >
-                          <TableCell className="pl-4">
-                            <div className="flex items-center gap-3">
-                              <Avatar>
-                                <AvatarImage src={user.avatarUrl || undefined} alt={user.name || undefined} />
-                                <AvatarFallback>{user.name ? user.name[0] : 'U'}</AvatarFallback>
-                              </Avatar>
-                              <div className="min-w-0">
-                                {/* The button makes the row reachable by keyboard; the row handles the click. */}
-                                <button type="button" className="block max-w-64 truncate text-left font-medium">
-                                  {user.name}
-                                </button>
-                                <div className="max-w-64 truncate text-xs text-muted-foreground">{user.email}</div>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex max-w-80 flex-wrap gap-1">
-                              {user.groups.length === 0 ? (
-                                <Badge variant="warning">
-                                  <Users />
-                                  {t('admin.users.noGroup')}
-                                </Badge>
-                              ) : (
-                                user.groups.map((group) => (
-                                  <Badge key={group.id} variant="outline">
-                                    <span
-                                      className="size-2 shrink-0 rounded-full"
-                                      style={{ backgroundColor: group.color }}
-                                    />
-                                    {group.name}
-                                  </Badge>
-                                ))
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground">
-                            {user.last_seen_at && t('user.lastActive', { date: new Date(user.last_seen_at) })}
-                          </TableCell>
-                          {devicesByUser && (
-                            <TableCell>
-                              {devicesByUser.has(user.id) ? (
-                                <Badge variant="secondary">
-                                  <Bell />
-                                  {t('admin.users.pushDevices', { count: devicesByUser.get(user.id)!.length })}
-                                </Badge>
-                              ) : (
-                                <Badge variant="warning">
-                                  <BellOff />
-                                  {t('admin.users.noPush')}
-                                </Badge>
-                              )}
-                            </TableCell>
-                          )}
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
+              <UserTable
+                users={visibleUsers}
+                devicesOf={devicesOf}
+                selectedUserId={selectedUser?.id}
+                onSelect={(user) => setSelectedUserId(user.id)}
+              />
             ) : (
               visibleUsers.map((user) => (
-                <Item
-                  key={user.id}
-                  onClick={async () => {
-                    const result = await dialogs.open(EditUserDialog, {
-                      user: user,
-                      pushDevices: devicesByUser && (devicesByUser.get(user.id) ?? []),
-                    });
-                    if (result) save(result);
-                  }}
-                >
-                  <ItemMedia>
-                    <Avatar className={'mr-2'}>
-                      <AvatarImage src={user.avatarUrl || undefined} alt={user.name || undefined} />
-                      <AvatarFallback>{user.name ? user.name[0] : 'U'}</AvatarFallback>
-                    </Avatar>
-                  </ItemMedia>
-                  <ItemContent>
-                    <div>
-                      <div>{user.name}</div>
-                      <div className="text-xs text-muted-foreground">{user.email}</div>
-                      {user.last_seen_at && (
-                        <div className="text-xs text-muted-foreground">
-                          {t('user.lastActive', { date: new Date(user.last_seen_at) })}
-                        </div>
-                      )}
-                      {(devicesByUser || user.groups.length === 0) && (
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {devicesByUser &&
-                            (devicesByUser.has(user.id) ? (
-                              <Badge variant="secondary">
-                                <Bell />
-                                {t('admin.users.pushDevices', { count: devicesByUser.get(user.id)!.length })}
-                              </Badge>
-                            ) : (
-                              <Badge variant="warning">
-                                <BellOff />
-                                {t('admin.users.noPush')}
-                              </Badge>
-                            ))}
-                          {user.groups.length === 0 && (
-                            <Badge variant="warning">
-                              <Users />
-                              {t('admin.users.noGroup')}
-                            </Badge>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </ItemContent>
-                  <ItemActions>
-                    <ChevronRight />
-                  </ItemActions>
-                </Item>
+                <UserRow key={user.id} user={user} devices={devicesOf?.(user)} onClick={() => editInDialog(user)} />
               ))
             )}
           </div>
@@ -253,27 +111,9 @@ const AdminUserList = () => {
       <div className="w-full min-w-0 max-w-[64rem] overflow-y-auto">{list}</div>
       <aside className="flex min-w-[26rem] flex-1 flex-col overflow-y-auto border-l bg-muted/30">
         {selectedUser ? (
-          <div>
-            <AppBar className="!border-b !shadow-sm" title={t('admin.users.edit')} primaryAction={null} />
-            <div className="mx-auto w-full max-w-2xl p-4 pb-safe-bottom">
-              <EditUserForm
-                key={selectedUser.id}
-                user={selectedUser}
-                pushDevices={devicesByUser && (devicesByUser.get(selectedUser.id) ?? [])}
-                onSave={save}
-              />
-            </div>
-          </div>
+          <EditPanel user={selectedUser} devices={devicesOf?.(selectedUser)} onSave={saveUser} />
         ) : (
-          <Empty className="m-auto">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <UserPen />
-              </EmptyMedia>
-              <EmptyTitle>{t('admin.users.noneSelected')}</EmptyTitle>
-              <EmptyDescription>{t('admin.users.noneSelectedDescription')}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <NoUserSelected />
         )}
       </aside>
     </div>
@@ -323,6 +163,61 @@ const AdminUserList = () => {
   //     )}
   //   </Layout>
   // );
+};
+
+const useSaveUser = () => {
+  const { t } = useTranslation();
+  const updateUser = useUpdateUserMutation();
+  return (update: UserEdited) =>
+    updateUser.mutate(
+      { update },
+      {
+        onSuccess: () => toast.success(t('admin.users.updateSuccess')),
+        onError: (error) => toast.error(t('admin.users.updateError', { error: error.message })),
+      }
+    );
+};
+
+const matchesSearch = (user: UserWithGroups, search: string) => {
+  if (search === '') return true;
+  const term = search.toLowerCase();
+  return [user.displayName, user.email, user.name].some((text) => text?.toLowerCase().includes(term));
+};
+
+const EditPanel = ({
+  user,
+  devices,
+  onSave,
+}: {
+  user: UserWithGroups;
+  devices: PushDevice[] | undefined;
+  onSave: (update: UserEdited) => void;
+}) => {
+  const { t } = useTranslation();
+  return (
+    <div>
+      <AppBar className="!border-b !shadow-sm" title={t('admin.users.edit')} primaryAction={null} />
+      <div className="mx-auto w-full max-w-2xl p-4 pb-safe-bottom">
+        {/* The key resets the fields when another user is selected. */}
+        <EditUserForm key={user.id} user={user} pushDevices={devices} onSave={onSave} />
+      </div>
+    </div>
+  );
+};
+
+const NoUserSelected = () => {
+  const { t } = useTranslation();
+  return (
+    <Empty className="m-auto">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <UserPen />
+        </EmptyMedia>
+        <EmptyTitle>{t('admin.users.noneSelected')}</EmptyTitle>
+        <EmptyDescription>{t('admin.users.noneSelectedDescription')}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
 };
 
 export default AdminUserList;
