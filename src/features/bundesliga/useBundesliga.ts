@@ -54,6 +54,7 @@ export interface PlannerTeam {
 export interface PlannerLeagueData {
   /** Database id of the league, for its rosters. */
   leagueDbId: number;
+  leagueName: string;
   leagues: { id: string; name: string }[];
   teams: PlannerTeam[];
   matchDays: PlannerMatchDay[];
@@ -69,6 +70,7 @@ export const useLeagueData = (teamsPageId: string | undefined) => {
     league && view.data
       ? {
           leagueDbId: league.id,
+          leagueName: league.name,
           leagues: leagues.map(({ teams_page_id, name }) => ({ id: teams_page_id, name })),
           teams: plannerTeams(view.data),
           matchDays: plannerMatchDays(view.data),

@@ -3,10 +3,11 @@ import { useProfile } from '@/tanstack/user';
 import { useEffect } from 'react';
 import { fairShare, gameCountsForDay, hasErrors, toPlayerMap, validateEncounter } from '../lineup';
 import { playerzoneId } from '../playerzone';
+import { limitedExceptions, quotaOf, type Quota } from '../quota';
 import type { ScrapedPlayer } from '../repository';
 import { lineupKey, usePlannerState } from '../store';
 import type { PlannerMatchDay } from '../teamView';
-import { emptyLineup, type Gender, type Lineup, type Opponent, type Player } from '../types';
+import { emptyLineup, type Exception, type Gender, type Lineup, type Opponent, type Player } from '../types';
 import { useLeagueData, useRosters } from '../useBundesliga';
 
 /** The match day id of a plan whose opponents were picked by hand. */
@@ -40,6 +41,9 @@ export function usePlanner() {
     if (detectedTeamId && !ownTeamId) patch({ ownTeamId: detectedTeamId, ...opponentsOf(detectedTeamId, matchDays) });
   }, [detectedTeamId, ownTeamId, matchDays, patch]);
 
+  /** The marks that matter in this league (its 70 % rules). */
+  const exceptions = limitedExceptions(league?.leagueName ?? '');
+
   const absentIds = (ownTeamId && plan.absentByTeam[ownTeamId]) || [];
   const squad: SquadPlayer[] = ((ownTeamId && rosters[ownTeamId]) || [])
     .map((player) => ({
@@ -48,6 +52,7 @@ export function usePlanner() {
       gender: plan.genderOverrides[player.id] ?? player.gender,
       rgIndex: player.rgIndex,
       avatarUrl: player.avatarUrl,
+      exceptions: exceptions.filter((exception) => plan.exceptionIds[exception].includes(player.id)),
       teamId: ownTeamId!,
       present: !absentIds.includes(player.id),
     }))
@@ -58,11 +63,15 @@ export function usePlanner() {
   const encounters: PlannedEncounter[] = opponentIds.map((opponentId) => {
     const team = teams.find((candidate) => candidate.teamId === opponentId);
     const lineup = (ownTeamId && plan.lineups[lineupKey(plan.leagueId, ownTeamId, opponentId)]) || emptyLineup();
+    const issues = validateEncounter(lineup, playerMap);
+    const quotas = exceptions.map((exception) => quotaOf(exception, lineup, playerMap));
     return {
       opponentTeamId: opponentId,
       opponent: { id: opponentId, name: team?.name ?? opponentId, logoUrl: team?.logoUrl ?? null },
       lineup,
-      issues: validateEncounter(lineup, playerMap),
+      issues,
+      quotas,
+      isFaulty: hasErrors(issues) || quotas.some((quota) => quota.isBroken),
     };
   });
 
@@ -76,6 +85,11 @@ export function usePlanner() {
 
   const setGender = (playerId: string, gender: Gender) =>
     patch((current) => ({ genderOverrides: { ...current.genderOverrides, [playerId]: gender } }));
+
+  const toggleException = (playerId: string, exception: Exception) =>
+    patch((current) => ({
+      exceptionIds: { ...current.exceptionIds, [exception]: toggled(current.exceptionIds[exception], playerId) },
+    }));
 
   const togglePresent = (playerId: string) =>
     patch((current) => {
@@ -104,17 +118,19 @@ export function usePlanner() {
     isManualMatchDay: plan.matchDayId === MANUAL,
     /** The match-day group to publish for; null while the opponents are picked by hand. */
     groupId: plan.matchDayId === MANUAL ? null : plan.matchDayId,
+    exceptions,
     squad,
     presentPlayers,
     encounters,
     /** Player id → number of games on this match day. */
     gameCounts: gameCountsForDay(encounters),
     gamesShare: fairShare(encounters.length, presentPlayers.length),
-    faultyEncounterCount: encounters.filter((encounter) => hasErrors(encounter.issues)).length,
+    faultyEncounterCount: encounters.filter((encounter) => encounter.isFaulty).length,
     chooseLeague,
     chooseOwnTeam,
     toggleOpponent,
     setGender,
+    toggleException,
     togglePresent,
     setLineup,
   };
@@ -131,6 +147,10 @@ export interface PlannedEncounter {
   opponent: Opponent;
   lineup: Lineup;
   issues: ReturnType<typeof validateEncounter>;
+  /** One per 70 % rule of the league. */
+  quotas: Quota[];
+  /** Breaks a rule. */
+  isFaulty: boolean;
 }
 
 /** The team whose roster lists the player. */

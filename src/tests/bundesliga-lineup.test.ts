@@ -20,6 +20,7 @@ const P = (id: string, gender: Player['gender'], rgIndex: number | null): Player
   name: id,
   gender,
   rgIndex,
+  exceptions: [],
   teamId: 'own',
 });
 

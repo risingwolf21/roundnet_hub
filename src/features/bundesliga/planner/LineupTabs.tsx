@@ -3,7 +3,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { hasErrors } from '../lineup';
 import { emptyLineup } from '../types';
 import { EncounterEditor } from './EncounterEditor';
 import type { Planner } from './usePlanner';
@@ -19,14 +18,14 @@ export const LineupTabs = ({ planner }: { planner: Planner }) => {
   return (
     <Tabs value={shown.opponentTeamId} onValueChange={setSelectedId} className="w-full">
       <TabsList className="w-full">
-        {encounters.map(({ opponent, issues }) => (
+        {encounters.map(({ opponent, isFaulty }) => (
           <TabsTrigger key={opponent.id} value={opponent.id} className="flex-1">
             {opponent.name}
-            {hasErrors(issues) && <AlertTriangle className="size-3 ml-1 text-destructive" />}
+            {isFaulty && <AlertTriangle className="size-3 ml-1 text-destructive" />}
           </TabsTrigger>
         ))}
       </TabsList>
-      {encounters.map(({ opponent, lineup, issues }) => (
+      {encounters.map(({ opponent, lineup, issues, quotas }) => (
         <TabsContent key={opponent.id} value={opponent.id} className="mt-3">
           <div className="flex justify-end mb-2">
             <Button size="sm" variant="ghost" onClick={() => setLineup(opponent.id, emptyLineup())}>
@@ -38,6 +37,7 @@ export const LineupTabs = ({ planner }: { planner: Planner }) => {
             myPlayers={presentPlayers}
             lineup={lineup}
             issues={issues}
+            quotas={quotas}
             onChange={(changed) => setLineup(opponent.id, changed)}
           />
         </TabsContent>

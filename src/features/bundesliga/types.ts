@@ -9,6 +9,9 @@
 
 export type Gender = 'male' | 'female' | 'other' | 'unknown';
 
+/** What the league's 70 % rules limit: not a member of the club / no residence or passport of Germany (`quota.ts`). */
+export type Exception = 'external' | 'legionnaire';
+
 export type BoardId = 'open1' | 'open2' | 'women' | 'mixed1' | 'mixed2';
 export type BoardKind = 'open' | 'women' | 'mixed';
 export type Block = 'A' | 'B';
@@ -42,6 +45,8 @@ export interface Player {
   /** RGX (Roundnet Germany index); null when unknown. */
   rgIndex: number | null;
   avatarUrl?: string | null;
+  /** Marked by the user in the planner; only those the league limits. */
+  exceptions: Exception[];
   /** Id of the team this player belongs to. */
   teamId: string;
 }
