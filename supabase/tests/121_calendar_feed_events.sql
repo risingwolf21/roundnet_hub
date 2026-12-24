@@ -4,7 +4,7 @@
 -- past and future, that they haven't declined. Cancelled events and other groups' events never show.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
-SELECT plan(8);
+SELECT plan(9);
 
 SELECT tests.authenticate_as_service_role();
 
@@ -41,6 +41,11 @@ SELECT results_eq(
   $$ SELECT title FROM public.calendar_feed_events('00000000-0000-0000-0000-0000000cf001', true) WHERE title LIKE 'CF %' ORDER BY title $$,
   $$ VALUES ('CF Attending'), ('CF Past'), ('CF Trainer'), ('CF Unanswered'), ('CF Waiting') $$,
   'all feed: every event of the group, past and future, except declined ones');
+
+SELECT results_eq(
+  $$ SELECT title FROM public.calendar_feed_events('00000000-0000-0000-0000-0000000cf001', true) WHERE title LIKE 'CF %' AND unanswered ORDER BY title $$,
+  $$ VALUES ('CF Past'), ('CF Unanswered') $$,
+  'only events without an answer are marked as unanswered');
 
 SELECT ok(NOT EXISTS (SELECT 1 FROM public.calendar_feed_events('00000000-0000-0000-0000-0000000cf001', true) WHERE title = 'CF Cancelled'),
   'cancelled events are left out, even when attending');

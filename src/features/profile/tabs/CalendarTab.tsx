@@ -1,41 +1,22 @@
-import { DangerZone } from '@/components/DangerZone';
-import { useDialogs } from '@/contexts/DialogsProvider';
-import { useResetCalendarFeedToken } from '@/tanstack/user';
-import { RotateCcw } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { MonthCard } from './calendar/MonthCard';
-import { SubscribeCard } from './calendar/SubscribeCard';
+import type { FeedScope } from './calendar/feedEvents';
+import { PreviewCard } from './calendar/PreviewCard';
+import { ResetLinkRow } from './calendar/ResetLinkRow';
+import { ScopeCard } from './calendar/ScopeCard';
+import { SubscribeButtons } from './calendar/SubscribeButtons';
 
-export const CalendarTab = ({ userAttendance }: { userAttendance: Date[] }) => {
+/** Subscribe to the own events in a calendar app: choose which ones, see what that adds, then add the calendar. */
+export const CalendarTab = () => {
   const { t } = useTranslation();
-  const dialogs = useDialogs();
-  const resetToken = useResetCalendarFeedToken();
-
-  /** Makes a new secret link; calendars that use the old one get no more updates. */
-  const resetLink = async () => {
-    const confirmed = await dialogs.confirm(t('profile.calendar.resetConfirm'), {
-      okText: t('profile.calendar.reset'),
-      cancelText: t('common.cancel'),
-    });
-    if (!confirmed) return;
-    resetToken.mutate(undefined, {
-      onSuccess: () => toast.success(t('profile.calendar.resetSuccess')),
-      onError: () => toast.error(t('profile.calendar.resetError')),
-    });
-  };
-
+  const [scope, setScope] = useState<FeedScope>('attending');
   return (
     <div className="flex flex-col gap-3">
-      <MonthCard attendedDates={userAttendance} />
-      <SubscribeCard />
-      <DangerZone
-        description={t('profile.calendar.resetDescription')}
-        actionLabel={t('profile.calendar.reset')}
-        icon={<RotateCcw />}
-        loading={resetToken.isPending}
-        onAction={resetLink}
-      />
+      <ScopeCard scope={scope} onChange={setScope} />
+      <PreviewCard scope={scope} />
+      <SubscribeButtons scope={scope} />
+      <p className="px-1 text-xs text-muted-foreground">{t('profile.calendar.updatesHint')}</p>
+      <ResetLinkRow />
     </div>
   );
 };

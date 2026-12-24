@@ -8,7 +8,6 @@ import { isPushActiveOnThisDevice } from '@/features/push/pushSubscription';
 import { Feature } from '@/generated/supabase-types';
 import { useIsWide } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
-import { useUserAttendanceInMonth } from '@/tanstack/events';
 import { usePlayer } from '@/tanstack/player_data';
 import { getInitials } from '@/utils';
 import {
@@ -22,7 +21,6 @@ import {
   User as UserIcon,
   Volleyball,
 } from 'lucide-react';
-import { getMonth } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router';
@@ -164,9 +162,6 @@ const User = () => {
   const { data: player_data = null } = usePlayer(user);
   const tabBar = useTabBar();
 
-  const now = getMonth(new Date()) + 1;
-  const { data: userAttendance = [] } = useUserAttendanceInMonth(user.id, now);
-
   const groups = user.groups ?? [];
   const isVisible = (key: SectionKey) => {
     const item: SectionItem = sections[key];
@@ -185,7 +180,7 @@ const User = () => {
           {openKey === 'account' && <AccountTab user={user} />}
           {openKey === 'password' && <ChangePasswordTab />}
           {openKey === 'playerzone' && <PlayerzoneTab user={user} player_data={player_data} />}
-          {openKey === 'calendar' && <CalendarTab userAttendance={userAttendance} />}
+          {openKey === 'calendar' && <CalendarTab />}
           {openKey === 'notifications' && <NotificationsTab user={user} />}
           {openKey === 'tab-bar' && <TabBarTab user={user} />}
           {openKey === 'testlab' && <TestLabTab />}

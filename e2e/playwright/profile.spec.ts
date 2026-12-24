@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Page } from '@playwright/test';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { test, expect, flow } from './fixtures';
@@ -220,11 +221,67 @@ test.describe('Profil', () => {
         target = route.request().url();
         return route.abort();
       });
-      await page.getByRole('radio', { name: 'Alle außer Absagen' }).click();
-      await expect(page.getByRole('radio', { name: 'Alle außer Absagen' })).toHaveAttribute('aria-checked', 'true');
+      await page.getByRole('radio', { name: 'Alles, was ich nicht abgesagt habe' }).click();
+      await expect(page.getByRole('radio', { name: 'Alles, was ich nicht abgesagt habe' })).toHaveAttribute(
+        'aria-checked',
+        'true'
+      );
       await page.getByRole('button', { name: 'Zu Google Kalender hinzufügen' }).click();
       const { data } = await admin.from('calendar_feed_tokens').select('token').eq('user', userId).single();
       await expect.poll(() => decodeURIComponent(target)).toContain(`/ical/${data!.token}/all.ics`);
+    }
+  );
+
+  test(
+    'the calendar preview shows what each choice adds @mobile',
+    { annotation: flow('profile.calendar') },
+    async ({ page }) => {
+      const group = randomUUID();
+      const accepted = randomUUID();
+      const inDays = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+      await admin
+        .from('event_group')
+        .insert({ id: group, name: `E2E Kalender ${stamp}`, access: 'open' })
+        .throwOnError();
+      await admin.from('group_user_mapping').insert({ group, user: userId, role: 'user' }).throwOnError();
+      await admin
+        .from('events')
+        .insert([
+          {
+            id: accepted,
+            title: 'Zugesagtes Training',
+            description: '',
+            startingDateTime: inDays(2),
+            endDateTime: inDays(2.1),
+            group,
+          },
+          {
+            id: randomUUID(),
+            title: 'Offenes Training',
+            description: '',
+            startingDateTime: inDays(3),
+            endDateTime: inDays(3.1),
+            group,
+          },
+        ])
+        .throwOnError();
+      await admin
+        .from('event_attendance_user_mapping')
+        .upsert({ event: accepted, user: userId, state: 'Attending' })
+        .throwOnError();
+
+      await signIn(page, EMAIL);
+      await openSection(page, 'Kalender');
+      const main = page.getByRole('main');
+      await expect(main.getByText('Zugesagtes Training')).toBeVisible();
+      await expect(main.getByText('Offenes Training')).toHaveCount(0);
+
+      await page.getByRole('radio', { name: 'Alles, was ich nicht abgesagt habe' }).click();
+      const openEvent = main.getByRole('listitem').filter({ hasText: 'Offenes Training' });
+      await expect(openEvent.getByText('Ohne Antwort')).toBeVisible();
+      await expect(main.getByText('Zugesagtes Training')).toBeVisible();
+
+      await admin.from('event_group').delete().eq('id', group);
     }
   );
 
