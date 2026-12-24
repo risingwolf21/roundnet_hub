@@ -54,7 +54,7 @@ export const ProfileHeader = ({
 export const ProBadge = () => {
   const { t } = useTranslation();
   return (
-    <Badge variant="outline" className="border-black bg-black text-white">
+    <Badge variant="outline" className="border-black bg-black text-white dark:border-border">
       {t('profile.dialog.pro')}
     </Badge>
   );

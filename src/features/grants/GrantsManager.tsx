@@ -252,7 +252,7 @@ const GrantsManager = () => {
       />
       <main className="pb-safe-bottom size-full flex-1">
         <Tabs defaultValue="groups" className="w-full">
-          <TabsList className="grid !h-12 w-full grid-cols-2 rounded-none border-b bg-white shadow-sm">
+          <TabsList className="grid !h-12 w-full grid-cols-2 rounded-none border-b bg-background shadow-sm">
             <TabsTrigger value="groups" className="h-10 data-[state=active]:bg-primary/5">
               {t('navigation.groups')}
             </TabsTrigger>

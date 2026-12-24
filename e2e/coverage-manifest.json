@@ -607,6 +607,10 @@
         {
           "id": "profile.tabBar",
           "title": "Tabs der Tab-Leiste auf dem Handy wählen"
+        },
+        {
+          "id": "profile.appearance",
+          "title": "Heller oder dunkler Modus (automatisch, hell, dunkel)"
         }
       ]
     },

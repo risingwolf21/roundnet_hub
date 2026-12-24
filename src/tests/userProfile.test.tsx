@@ -18,6 +18,7 @@ vi.mock('react-i18next', () => ({
     t: (key: string, o?: Record<string, unknown>) => (o ? `${key} ${JSON.stringify(o)}` : key),
   }),
 }));
+vi.mock('@/components/ui/theme-provider', () => ({ useTheme: () => ({ theme: 'system' }) }));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: ({ title }: { title?: string }) => <header>{title}</header> }));
 vi.mock('@/features/auth/GrantsContext', () => ({
   useGrants: () => ({
@@ -86,6 +87,9 @@ describe('Profile overview', () => {
     // The tab bar row names the tabs that are on the bar right now.
     expect(screen.getByRole('link', { name: /profile.tabBar.title/ })).toHaveAttribute('href', '/user/tab-bar');
     expect(screen.getByText('Termine · Shop')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /profile.appearance.title/ })).toHaveTextContent(
+      'profile.appearance.system'
+    );
     expect(screen.getByRole('link', { name: /profile.password.title/ })).toHaveAttribute('href', '/user/password');
     expect(screen.getByRole('link', { name: /profile.passkeys.title/ })).toHaveAttribute('href', '/user/passkeys');
     expect(screen.getByText('profile.sections.rgId {"rgId":"KAR123"}')).toBeInTheDocument();

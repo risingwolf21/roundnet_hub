@@ -12,8 +12,20 @@
   <meta name="full-screen" content="yes">
   <meta name="browsermode" content="application">
   <meta name="screen-orientation" content="portrait">
-  <!-- Same white as the app bar, so the Android status bar looks like part of the app. -->
+  <!-- Same colour as the app bar, so the Android status bar looks like part of the app. -->
   <meta name="theme-color" content="#ffffff" />
+  <script>
+    // Applies the dark theme before the first paint, so the splash doesn't flash white.
+    // Same rule, storage key and colour as ThemeProvider, which takes over once the app runs.
+    (function () {
+      var choice = localStorage.getItem('theme');
+      var deviceIsDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (choice === 'dark' || (choice !== 'light' && deviceIsDark)) {
+        document.documentElement.classList.add('dark');
+        document.querySelector('meta[name="theme-color"]').content = '#0f0f0f';
+      }
+    })();
+  </script>
   <meta name="format-detection" content="telephone=no, email=no, address=no">
 
   <link rel="icon" href="/%VITE_ICON_PREFIX%/favicon.ico" />
@@ -32,16 +44,21 @@
        Colours fall back to the tenant's primary until global.css defines --primary. */
     html { --splash-fallback: oklch(0.5661 0.1131 168.53); }
     html[data-tenant="munich-roundnet"] { --splash-fallback: oklch(0.3392 0.1343 28.46); }
+    html.dark { --splash-fallback: oklch(0.68 0.13 168.5); }
+    html.dark[data-tenant="munich-roundnet"] { --splash-fallback: oklch(0.66 0.17 28.5); }
 
     .app-splash {
       --splash-accent: var(--primary, var(--splash-fallback));
+      --splash-background: #fff;
+      --splash-text: #171717;
       position: fixed; inset: 0; z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
       padding: 16px;
-      background: radial-gradient(120% 80% at 50% 35%, color-mix(in oklch, var(--splash-accent) 12%, #fff) 0%, #fff 70%);
+      background: radial-gradient(120% 80% at 50% 35%, color-mix(in oklch, var(--splash-accent) 12%, var(--splash-background)) 0%, var(--splash-background) 70%);
       font-family: 'Geist Variable', system-ui, -apple-system, sans-serif;
       transition: opacity .4s ease, transform .4s ease;
     }
+    .dark .app-splash { --splash-background: #0f0f0f; --splash-text: #f2f2f2; }
     .app-splash--done { opacity: 0; transform: scale(1.04); pointer-events: none; }
 
     /* Stage = the icon's footprint. */
@@ -72,7 +89,7 @@
     }
 
     .app-splash__name {
-      margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color: #171717; text-align: center;
+      margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color: var(--splash-text); text-align: center;
       animation: splash-rise .5s ease .35s both;
     }
 

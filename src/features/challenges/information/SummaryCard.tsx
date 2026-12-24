@@ -1,5 +1,6 @@
 import { groupSideBar } from '@/components/list/ListParts';
 import { Badge } from '@/components/ui/badge';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { useGroup } from '@/tanstack/groups';
 import type { ChallengePointsView } from '@/types/supabaseTypes';
@@ -28,7 +29,7 @@ export const SummaryCard = ({
     >
       {group && (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: group.color }} />
+          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: visibleColor(group.color) }} />
           {group.name}
         </span>
       )}

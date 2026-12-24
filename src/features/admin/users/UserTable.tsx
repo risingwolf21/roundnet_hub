@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import type { PushDevice } from '@/repository/AdminUsersRepository';
 import type { UserWithGroups } from '@/types/supabaseTypes';
@@ -84,7 +85,7 @@ const UserTableRow = ({
           {user.groups.length === 0 && <NoGroupBadge />}
           {user.groups.map((group) => (
             <Badge key={group.id} variant="outline">
-              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: group.color }} />
+              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: visibleColor(group.color) }} />
               {group.name}
             </Badge>
           ))}

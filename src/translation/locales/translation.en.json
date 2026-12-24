@@ -1673,6 +1673,14 @@
       "listFailed": "Failed to list avatar files"
     },
     "unknownPlayer": "Unknown player",
+    "appearance": {
+      "title": "Appearance",
+      "mode": "Light or dark",
+      "system": "Automatic",
+      "light": "Light",
+      "dark": "Dark",
+      "hint": "Automatic uses the setting of your device. Your choice only applies on this device."
+    },
     "tabBar": {
       "title": "Tab bar",
       "preview": "Preview",

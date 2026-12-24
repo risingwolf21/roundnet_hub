@@ -1,6 +1,7 @@
 import { ListSkeleton } from '@/components/list/ListParts';
 import { Button } from '@/components/ui/button';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
+import { visibleColor } from '@/features/groups/groupColor';
 import { useAllItems } from '@/tanstack/items';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -42,7 +43,7 @@ const ItemRow = ({ item }: { item: ClubItem }) => {
   return (
     <Item variant="outline">
       <ItemMedia variant="icon">
-        <ItemIcon icon={item.icon} style={{ color: item.color }} />
+        <ItemIcon icon={item.icon} style={{ color: visibleColor(item.color) }} />
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{item.name}</ItemTitle>

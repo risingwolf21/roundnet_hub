@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useGrants } from '@/features/auth/GrantsContext';
+import { visibleColor } from '@/features/groups/groupColor';
 import { answerDeadlineExpired, answersLocked, eventInThePast, EventsUserView } from '@/types/supabaseTypes';
 import { ChevronRight, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
@@ -43,7 +44,11 @@ const RequiredItemsSheet = ({
       <ul className="flex flex-col divide-y">
         {summary.items.map(({ item, status }) => (
           <li key={item.id} className="flex items-center gap-3 py-2.5">
-            <span className="size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
+            <span
+              className="size-2.5 shrink-0 rounded-sm"
+              style={{ backgroundColor: visibleColor(item.color) }}
+              aria-hidden="true"
+            />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold">{item.name}</span>
               <span className="block truncate text-xs text-muted-foreground">

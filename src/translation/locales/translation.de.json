@@ -1673,6 +1673,14 @@
       "listFailed": "Avatar-Dateien konnten nicht aufgelistet werden"
     },
     "unknownPlayer": "Unbekannter Spieler",
+    "appearance": {
+      "title": "Darstellung",
+      "mode": "Hell oder dunkel",
+      "system": "Automatisch",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "hint": "Automatisch übernimmt die Einstellung deines Geräts. Deine Auswahl gilt nur auf diesem Gerät."
+    },
     "tabBar": {
       "title": "Tab-Leiste",
       "preview": "Vorschau",

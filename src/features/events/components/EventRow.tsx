@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { TableCell, TableRow } from '@/components/ui/table';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { EventsUserView } from '@/types/supabaseTypes';
 import { Users } from 'lucide-react';
@@ -58,7 +59,10 @@ export const EventRow = ({
       <TableCell className="hidden @2xl:table-cell">
         {event.group?.name && (
           <Badge variant="outline">
-            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: event.group.color }} />
+            <span
+              className="size-2 shrink-0 rounded-full"
+              style={{ backgroundColor: visibleColor(event.group.color) }}
+            />
             {event.group.name}
           </Badge>
         )}
