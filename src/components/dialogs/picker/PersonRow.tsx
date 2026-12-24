@@ -1,10 +1,10 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
+import { onEnterOrSpace } from '@/lib/onEnterOrSpace';
 import { cn } from '@/lib/utils';
 import { getInitials } from '@/utils';
 import type { ReactNode } from 'react';
-import { pickOnKey } from './pickOnKey';
 
 type Props = {
   name: string;
@@ -25,7 +25,7 @@ export const PersonRow = ({ name, avatarUrl, description, multiple, selected, on
     tabIndex={0}
     className={cn('cursor-pointer', selected && 'border-primary bg-primary/5')}
     onClick={onPick}
-    onKeyDown={pickOnKey(onPick)}
+    onKeyDown={onEnterOrSpace(onPick)}
   >
     <ItemMedia>
       <Avatar className="size-11">

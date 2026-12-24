@@ -1,11 +1,11 @@
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
+import { onEnterOrSpace } from '@/lib/onEnterOrSpace';
 import { cn } from '@/lib/utils';
 import type { GroupWithMyRole } from '@/types/supabaseTypes';
 import { Check, CornerDownRight, EyeOff, ShieldCheck, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { pickOnKey } from './pickOnKey';
 
 type Props = {
   group: GroupWithMyRole;
@@ -26,7 +26,7 @@ export const GroupRow = ({ group, parentName, selected, onPick }: Props) => {
       aria-pressed={selected}
       className={cn('cursor-pointer', selected && 'border-primary bg-primary/5')}
       onClick={onPick}
-      onKeyDown={pickOnKey(onPick)}
+      onKeyDown={onEnterOrSpace(onPick)}
     >
       <ItemMedia variant="icon">
         <Avatar
