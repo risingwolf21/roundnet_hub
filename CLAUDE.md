@@ -235,11 +235,6 @@ Known e2e pitfalls:
   both tenants, deploys edge functions and both apps. The app version is
   computed by CI (patch +1 per release); only change major/minor in
   `package.json` by hand.
-- `CHANGELOG.md` is written by CI after every release (`scripts/changelog.mjs`);
-  never edit it by hand. It lists the merged PRs by title, so give PRs a title
-  that says what changed for users. When you write a release PR (`master` →
-  `production`), describe each merged PR on one line in exactly this form, and CI
-  copies the text into the changelog: `- #123: what changed`.
 - Errors are tracked in Sentry, not GitHub issues.
 
 ## 10. Database and Data Rules
