@@ -8,6 +8,7 @@ const { state } = vi.hoisted(() => ({
     rgId: null as string | null,
     rgFetchError: null as string | null,
     pushActive: true,
+    email: 'erika@example.com' as string | null,
   },
 }));
 
@@ -20,7 +21,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/components/ui/appbar', () => ({ AppBar: ({ title }: { title?: string }) => <header>{title}</header> }));
 vi.mock('@/features/auth/GrantsContext', () => ({
   useGrants: () => ({
-    user: { id: 'u1', displayName: 'Kojote', name: 'Erika Musterfrau', groups: [] },
+    user: { id: 'u1', displayName: 'Kojote', name: 'Erika Musterfrau', email: state.email, groups: [] },
     signOut: vi.fn(),
     hasFeat: (f: string) => state.feats.includes(f),
   }),
@@ -37,6 +38,7 @@ vi.mock('@/features/push/pushSubscription', () => ({
 vi.mock('@/features/profile/tabs/AccountTab', () => ({ AccountTab: () => <div>account section</div> }));
 vi.mock('@/features/profile/tabs/CalendarTab', () => ({ CalendarTab: () => <div>calendar section</div> }));
 vi.mock('@/features/profile/tabs/ChangePasswordTab', () => ({ ChangePasswordTab: () => <div>password section</div> }));
+vi.mock('@/features/profile/tabs/PasskeysTab', () => ({ PasskeysTab: () => <div>passkeys section</div> }));
 vi.mock('@/features/profile/tabs/PlayerzoneTab', () => ({ PlayerzoneTab: () => <div>playerzone section</div> }));
 vi.mock('@/features/profile/tabs/TabBarTab', () => ({ TabBarTab: () => <div>tab bar section</div> }));
 vi.mock('@/components/layout/useTabBar', () => ({
@@ -67,6 +69,7 @@ beforeEach(() => {
   state.rgId = null;
   state.rgFetchError = null;
   state.pushActive = true;
+  state.email = 'erika@example.com';
 });
 
 describe('Profile overview', () => {
@@ -84,6 +87,7 @@ describe('Profile overview', () => {
     expect(screen.getByRole('link', { name: /profile.tabBar.title/ })).toHaveAttribute('href', '/user/tab-bar');
     expect(screen.getByText('Termine · Shop')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /profile.password.title/ })).toHaveAttribute('href', '/user/password');
+    expect(screen.getByRole('link', { name: /profile.passkeys.title/ })).toHaveAttribute('href', '/user/passkeys');
     expect(screen.getByText('profile.sections.rgId {"rgId":"KAR123"}')).toBeInTheDocument();
     expect(await screen.findByText('profile.sections.pushOn')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'profile.account.logout' })).toBeInTheDocument();
@@ -104,6 +108,12 @@ describe('Profile overview', () => {
 
     renderAt('/user/calendar');
     expect(screen.queryByText('calendar section')).toBeNull();
+  });
+
+  test('a trial guest without an email gets no passkeys', () => {
+    state.email = null;
+    renderAt('/user');
+    expect(screen.queryByRole('link', { name: /profile.passkeys.title/ })).toBeNull();
   });
 
   test('a section link opens only that section, titled in the app bar', () => {

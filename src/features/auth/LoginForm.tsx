@@ -1,4 +1,4 @@
-import { NETWORK_FAILURES } from '@/lib/sentryEvent';
+import { isNetworkFailure } from '@/lib/sentryEvent';
 import { supabase } from '@/lib/supabase';
 import { FormEvent, useState } from 'react';
 
@@ -13,6 +13,7 @@ import { captureException } from '@sentry/react';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { PasskeyLogin } from './PasskeyLogin';
 
 const LoginForm = () => {
   const [email, setEmail] = useState('');
@@ -36,8 +37,7 @@ const LoginForm = () => {
       if (result.error || !result.data.session) {
         setError(t('auth.login.failed'));
         const authError = result.error;
-        const isNetworkFailure = !!authError && NETWORK_FAILURES.some((failure) => failure.test(authError.message));
-        if (authError && authError.code !== 'invalid_credentials' && !isNetworkFailure)
+        if (authError && authError.code !== 'invalid_credentials' && !isNetworkFailure(authError.message))
           captureException(new Error('Could not sign in user.'), (scope) => {
             scope.clear();
             scope.setTag('error_code', authError.code ?? 'unknown');
@@ -111,6 +111,7 @@ const LoginForm = () => {
               {isLoading ? t('auth.login.submitting') : t('auth.login.submit')}
             </Button>
           </div>
+          <PasskeyLogin />
           <div className="mt-4 text-center text-sm">
             <a href="#" className="underline underline-offset-4" onClick={() => navigate('/auth/signup')}>
               {t('auth.login.noAccount')}{' '}

@@ -14,6 +14,10 @@
           "title": "Falsches Passwort zeigt Fehler"
         },
         {
+          "id": "auth.passkey",
+          "title": "Passkey hinzufügen, damit einloggen und wieder entfernen"
+        },
+        {
           "id": "auth.signup",
           "title": "Registrierung",
           "boundary": true

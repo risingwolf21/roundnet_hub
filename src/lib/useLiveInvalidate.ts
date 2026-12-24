@@ -76,8 +76,8 @@ export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: 
       if (status === 'SUBSCRIBED') {
         if (subscribedBefore) invalidate();
         subscribedBefore = true;
-      } else if (status === 'CHANNEL_ERROR' && !subscribedBefore && err) {
-        // Only a server refusal carries an error; a failed socket (offline) passes none and just reconnects.
+      } else if (status === 'CHANNEL_ERROR' && !subscribedBefore && err && !isConnectionLoss(err)) {
+        // Only a server refusal needs a fix; a failed socket (offline) just reconnects.
         report(err);
       }
     });
@@ -88,3 +88,6 @@ export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: 
     };
   }, [enabled, name, id, tablesKey, keysKey, qc]);
 }
+
+/** realtime-js describes a failed or closed WebSocket with these texts (its normalizeChannelError). */
+const isConnectionLoss = (error: Error) => /^(socket closed|channel error): /.test(error.message);

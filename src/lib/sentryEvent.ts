@@ -32,6 +32,8 @@ export const NETWORK_FAILURES = [
   /NetworkError when attempting to fetch resource/,
 ];
 
+export const isNetworkFailure = (message: string) => NETWORK_FAILURES.some((failure) => failure.test(message));
+
 /** Requests the browser aborted (page left or frozen before the response came back): nothing to fix in the app. */
 export const ABORTED_REQUESTS = [/signal is aborted without reason/, /The operation was aborted/];
 
