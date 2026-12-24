@@ -17,7 +17,7 @@ vi.mock('@/components/PullToRefresh', () => ({
 vi.mock('@/hooks/use-mobile', () => ({ useIsWide: () => state.isWide }));
 vi.mock('@/tanstack/items', () => ({ useAllItems: () => ({ data: [] }) }));
 vi.mock('@/tanstack/events', () => ({
-  useCoachingEvents: () => ({ data: state.events, isLoading: false, error: null, refetch: vi.fn() }),
+  useVisibleEvents: () => ({ data: state.events, isLoading: false, error: null, refetch: vi.fn() }),
   useTrainers: () => ({ data: state.trainers, refetch: vi.fn() }),
   useUpdateAttendanceMutation: () => ({ mutate, isPending: false, isPaused: false }),
 }));

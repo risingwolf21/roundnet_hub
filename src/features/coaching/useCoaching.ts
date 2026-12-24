@@ -1,6 +1,6 @@
 import { useGrants } from '@/features/auth/GrantsContext';
 import { userErrorMessage } from '@/lib/userError';
-import { useCoachingEvents, useTrainers, useUpdateAttendanceMutation } from '@/tanstack/events';
+import { useVisibleEvents, useTrainers, useUpdateAttendanceMutation } from '@/tanstack/events';
 import type { EventsUserView } from '@/types/supabaseTypes';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 export function useCoaching() {
   const { t, i18n } = useTranslation();
   const { user } = useGrants();
-  const { data: allEvents = [], isLoading, error, refetch } = useCoachingEvents();
+  const { data: allEvents = [], isLoading, error, refetch } = useVisibleEvents();
   // Events switched to "Trainer benötigt" off (e.g. a Christmas party) are not listed.
   const events = useMemo(() => allEvents.filter((event) => event.needs_trainer !== false), [allEvents]);
   const eventIds = useMemo(() => events.map((event) => event.id), [events]);

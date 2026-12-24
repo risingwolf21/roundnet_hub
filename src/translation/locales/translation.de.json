@@ -2201,7 +2201,7 @@
         "meaning": "kein Mitglied im Verein.",
         "countLabel": "Vereinsmitglieder",
         "brokenTitle": "Zu wenige Vereinsmitglieder",
-        "broken": "Nur {{regular}} von {{total}} eingesetzten Spielern sind im Verein ({{percent}} %, nötig sind 70 %).",
+        "broken": "Nur {{regular}} von {{total}} eingesetzten Spielern sind im Verein ({{percent}} %, nötig sind {{required}} %).",
         "max_one": "Höchstens {{count}} Externer ist erlaubt.",
         "max_other": "Höchstens {{count}} Externe sind erlaubt."
       },
@@ -2210,7 +2210,7 @@
         "meaning": "weder Erstwohnsitz in Deutschland noch deutsche Staatsbürgerschaft.",
         "countLabel": "Keine Legionäre",
         "brokenTitle": "Zu viele Legionäre",
-        "broken": "Nur {{regular}} von {{total}} eingesetzten Spielern wohnen in Deutschland oder sind Deutsche ({{percent}} %, nötig sind 70 %).",
+        "broken": "Nur {{regular}} von {{total}} eingesetzten Spielern wohnen in Deutschland oder sind Deutsche ({{percent}} %, nötig sind {{required}} %).",
         "max_one": "Höchstens {{count}} Legionär ist erlaubt.",
         "max_other": "Höchstens {{count}} Legionäre sind erlaubt."
       }
