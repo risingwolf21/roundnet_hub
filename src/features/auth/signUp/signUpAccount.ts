@@ -1,3 +1,4 @@
+import { MIN_PASSWORD_LENGTH } from '@/lib/password';
 import { isValidRgId, normalizeRgId } from '@/lib/rgId';
 import type { StartLevel } from '@/lib/startLevels';
 import { supabase } from '@/lib/supabase';
@@ -16,7 +17,6 @@ export type SignUpValues = {
 };
 
 const EMAIL = /\S+@\S+\.\S+/;
-const MIN_PASSWORD_LENGTH = 6; // Supabase's own minimum
 
 /** The translation key of the first thing that is wrong, or null when the form can be sent. */
 export function signUpProblem(values: SignUpValues) {
