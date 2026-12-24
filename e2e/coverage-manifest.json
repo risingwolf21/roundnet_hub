@@ -609,6 +609,10 @@
           "title": "Tabs der Tab-Leiste auf dem Handy wählen"
         },
         {
+          "id": "profile.stats",
+          "title": "Eigene Statistik nach Jahr ansehen"
+        },
+        {
           "id": "profile.appearance",
           "title": "Heller oder dunkler Modus (automatisch, hell, dunkel)"
         }

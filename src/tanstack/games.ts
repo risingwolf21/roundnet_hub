@@ -9,6 +9,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 export const gamesKeys = {
   all: ['games'] as const,
   matches: () => [...gamesKeys.all, 'matches'] as const,
+  // Below matches(), so it reloads whenever a match or score changes.
+  myStats: () => [...gamesKeys.matches(), 'myStats'] as const,
   match: (matchId?: string) => [...gamesKeys.matches(), matchId] as const,
   players: () => [...gamesKeys.all, 'players'] as const,
   playerMatches: (player_id: string) => [...gamesKeys.players(), player_id, 'matches'] as const,
@@ -90,6 +92,15 @@ export const usePlayerMatches = (player_id: string) =>
     queryKey: gamesKeys.playerMatches(player_id),
     queryFn: () => GamesRepository.fetchPlayerMatches(player_id),
     enabled: !!player_id,
+  });
+
+/** The user's own rated matches, one row per year and one for all years (year null). */
+export const useMyMatchStats = (enabled: boolean) =>
+  useQuery({
+    queryKey: gamesKeys.myStats(),
+    queryFn: () => GamesRepository.fetchMyMatchStats(),
+    enabled,
+    meta: { suppressErrorToast: true },
   });
 
 /** The ranking row of a user; only loaded for people who may see the ranking (`enabled`). */

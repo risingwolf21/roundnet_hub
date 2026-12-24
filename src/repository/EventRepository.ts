@@ -522,4 +522,9 @@ export const EventRepository = {
     // Ending a series must drop/cancel the now-removed future occurrences → sync.
     await EventRepository.expandRecurrences((result.data as { id: string }[])[0].id, 'sync');
   },
+
+  async fetchMyTrainingStats() {
+    const result = await supabase.rpc('my_training_stats').throwOnError();
+    return result.data ?? [];
+  },
 };

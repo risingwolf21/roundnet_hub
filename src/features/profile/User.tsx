@@ -14,6 +14,7 @@ import { getInitials } from '@/utils';
 import {
   Bell,
   CalendarIcon,
+  ChartColumn,
   ChevronRight,
   FingerprintPattern,
   FlaskConical,
@@ -34,6 +35,7 @@ import { ChangePasswordTab } from './tabs/ChangePasswordTab';
 import { NotificationsTab } from './tabs/NotificationsTab';
 import { PasskeysTab } from './tabs/PasskeysTab';
 import { PlayerzoneTab } from './tabs/PlayerzoneTab';
+import { StatsTab } from './tabs/StatsTab';
 import { AppearanceTab } from './tabs/AppearanceTab';
 import { TabBarTab } from './tabs/TabBarTab';
 import { TestLabTab } from './tabs/TestLabTab';
@@ -80,6 +82,12 @@ const sections = {
     icon: <Volleyball />,
     disabled: false,
   },
+  stats: {
+    title: 'profile.stats.title',
+    description: 'profile.sections.stats',
+    icon: <ChartColumn />,
+    disabled: false,
+  },
   account: {
     title: 'profile.tabs.account',
     description: 'profile.sections.account',
@@ -109,7 +117,7 @@ type SectionKey = keyof typeof sections;
 
 // Settings people come for first, then the account itself.
 const SECTION_GROUPS: SectionKey[][] = [
-  ['notifications', 'calendar', 'tab-bar', 'appearance', 'playerzone'],
+  ['notifications', 'calendar', 'tab-bar', 'appearance', 'playerzone', 'stats'],
   ['account', 'password', 'passkeys', 'testlab'],
 ];
 
@@ -204,6 +212,7 @@ const User = () => {
           {openKey === 'calendar' && <CalendarTab />}
           {openKey === 'notifications' && <NotificationsTab user={user} />}
           {openKey === 'tab-bar' && <TabBarTab user={user} />}
+          {openKey === 'stats' && <StatsTab />}
           {openKey === 'appearance' && <AppearanceTab />}
           {openKey === 'testlab' && <TestLabTab />}
         </div>

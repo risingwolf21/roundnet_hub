@@ -735,6 +735,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      my_match_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          year: number | null
+          played: number
+          wins: number
+          best_partner: Json | null
+          frequent_opponent: Json | null
+          toughest_opponent: Json | null
+        }[]
+      }
       hub_indexes: {
         Args: {
           p_players: string[]
@@ -4342,6 +4353,18 @@ export type Database = {
       mark_announcement_read: {
         Args: { p_announcement: string }
         Returns: undefined
+      }
+      my_training_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          year: number | null
+          attended: number
+          attended_year_before: number
+          month_counts: number[]
+          longest_streak_weeks: number
+          top_title: string
+          top_count: number
+        }[]
       }
       purge_bundesliga_cache: {
         Args: Record<PropertyKey, never>
