@@ -204,7 +204,7 @@ describe('HomePage', () => {
     ];
     openHome();
     expect(screen.getByRole('button', { name: '2 Termine warten auf deine Antwort' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: '2 ungelesene Benachrichtigungen' }));
+    await userEvent.click(screen.getByRole('button', { name: '2 ungelesene Mitteilungen' }));
     expect(screen.getByText('Seite /notifications')).toBeInTheDocument();
   });
 

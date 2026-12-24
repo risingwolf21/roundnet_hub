@@ -41,7 +41,7 @@ test.describe('Tab-Leiste', () => {
       await expect(tabs.getByRole('link', { name: 'Spiele' })).toBeVisible();
       await expect(tabs.getByRole('link', { name: 'Mitteilungen' })).toHaveCount(0);
       await tabs.getByRole('button', { name: 'Mehr' }).click();
-      await expect(page.getByRole('dialog').getByRole('button', { name: 'Benachrichtigungen' })).toBeVisible();
+      await expect(page.getByRole('dialog').getByRole('button', { name: 'Mitteilungen' })).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toBeHidden();
 
