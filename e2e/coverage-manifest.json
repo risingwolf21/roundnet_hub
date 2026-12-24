@@ -703,6 +703,10 @@
           "title": "Öffnen markiert als gelesen und springt zum Ziel"
         },
         {
+          "id": "notifications.group",
+          "title": "Mehrere zum selben Thema sind ein Eintrag zum Aufklappen"
+        },
+        {
           "id": "notifications.clear",
           "title": "Alle Benachrichtigungen löschen"
         },

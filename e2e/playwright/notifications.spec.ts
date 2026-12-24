@@ -9,6 +9,7 @@ const stamp = Date.now();
 const EMAIL = `e2e_notify_${stamp}@test.com`;
 const N_LINK = `E2E Gruppe gefunden ${stamp}`;
 const N_PLAIN = `E2E Hinweis ${stamp}`;
+const N_GROUP = `E2E Challenge ${stamp}`;
 
 let admin: SupabaseClient;
 let userId = '';
@@ -108,7 +109,14 @@ test.describe('Mitteilungen', () => {
           topic: 'group.join',
           data: { url: '/groups/list' },
         },
-        { user: userId, title: N_PLAIN, body: 'Nur zur Info', topic: 'event.canceled' },
+        { user: userId, title: N_PLAIN, body: 'Nur zur Info', topic: 'event.canceled', data: {} },
+        ...['Anna', 'Ben', 'Cleo'].map((name) => ({
+          user: userId,
+          title: N_GROUP,
+          body: `${name} hat einen neuen Punkt eingetragen`,
+          topic: 'challenge.entry.added',
+          data: { url: '/groups/list' },
+        })),
       ])
       .throwOnError();
   });
@@ -137,6 +145,25 @@ test.describe('Mitteilungen', () => {
       await expect
         .poll(async () => (await notifications()).find((n) => n.title === N_LINK)?.dismissed_at)
         .not.toBeNull();
+    }
+  );
+
+  test(
+    'several notifications about the same thing are one entry that unfolds',
+    { annotation: flow('notifications.group') },
+    async ({ page }) => {
+      await signIn(page, EMAIL);
+      await page.goto('/notifications');
+      const group = page.getByRole('button', { name: new RegExp(N_GROUP) });
+      await expect(group).toHaveCount(1);
+      await group.click();
+      for (const name of ['Anna', 'Ben', 'Cleo']) await expect(page.getByText(`${name} hat einen`)).toBeVisible();
+
+      await page.getByRole('button', { name: 'Öffnen', exact: true }).click();
+      await expect(page).toHaveURL(/\/groups\/list/);
+      const unreadOfGroup = async () =>
+        (await notifications()).filter((n) => n.title === N_GROUP && !n.dismissed_at).length;
+      await expect.poll(unreadOfGroup).toBe(0);
     }
   );
 
