@@ -4060,12 +4060,6 @@ export type Database = {
           key: string
         }[]
       }
-      custom_access_token_hook: {
-        Args: {
-          event: Json
-        }
-        Returns: Json
-      }
       delete_event: {
         Args: {
           p_event_id: string
@@ -4518,12 +4512,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      custom_access_token_hook: {
-        Args: {
-          event: Json
-        }
-        Returns: Json
-      }
       get_column_info: {
         Args: {
           selected_table: string
@@ -4566,16 +4554,6 @@ export type Database = {
           target_schemas?: string[]
         }
         Returns: Json
-      }
-      jwt_claims: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
-      jwt_has_permission: {
-        Args: {
-          p_perm: string
-        }
-        Returns: boolean
       }
       sqlstate_label: {
         Args: {

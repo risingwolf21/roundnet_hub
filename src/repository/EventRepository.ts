@@ -293,8 +293,8 @@ export const EventRepository = {
     return (result.data ?? []) as unknown as EventsUserView[];
   },
 
-  /** Coach page: every upcoming event (next 8 weeks) the user can see, own groups and visible subgroups. */
-  async fetchCoachingEvents(): Promise<EventsUserView[]> {
+  /** Every upcoming event (next 8 weeks) the user can see: own groups and visible subgroups. */
+  async fetchVisibleEvents(): Promise<EventsUserView[]> {
     const result = await supabase
       .schema('public')
       .from('events_user_view')

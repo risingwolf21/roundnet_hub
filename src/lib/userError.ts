@@ -1,4 +1,4 @@
-import { NETWORK_FAILURES } from '@/lib/sentryEvent';
+import { isNetworkFailure } from '@/lib/sentryEvent';
 import { t } from 'i18next';
 
 type ErrorFields = { message: string; code: string; hint: string };
@@ -39,6 +39,11 @@ const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
     key: 'errors.reasons.notInMatch',
   },
   { match: (error) => /(count|amount) must be > 0/.test(error.message), key: 'errors.reasons.mustBePositive' },
+  {
+    match: (error) => ['webauthn_credential_exists', 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED'].includes(error.code),
+    key: 'errors.reasons.passkeyExists',
+  },
+  { match: (error) => error.code === 'too_many_passkeys', key: 'errors.reasons.tooManyPasskeys' },
   { match: (error) => error.code === '23505', key: 'errors.reasons.duplicate' },
   {
     match: (error) => /JWT expired/.test(error.message) || ['PGRST301', 'PGRST303', '28P01'].includes(error.code),
@@ -52,7 +57,7 @@ const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
     match: (error) => error.code === 'PGRST202' || /schema cache/.test(error.message),
     key: 'errors.reasons.appOutdated',
   },
-  { match: (error) => NETWORK_FAILURES.some((failure) => failure.test(error.message)), key: 'errors.reasons.offline' },
+  { match: (error) => isNetworkFailure(error.message), key: 'errors.reasons.offline' },
 ];
 
 /** A message the user can act on for a known backend error, else the translated fallback. */

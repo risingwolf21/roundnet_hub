@@ -1239,6 +1239,8 @@
     "mutation": "An error occurred. Please try again.",
     "query": "Failed to load data. Please refresh the page.",
     "reasons": {
+      "passkeyExists": "This device already has a passkey for your account.",
+      "tooManyPasskeys": "You already have the maximum number of passkeys. Remove an old one first.",
       "trialInviteInvalid": "This invite link is no longer valid. Ask your coaches for a new one.",
       "announcementsOff": "Announcements are not enabled in at least one of the selected groups. Admins can turn the feature on for the group under Admin › Permissions.",
       "notMemberOfEveryGroup": "You can only post in groups you are a member of.",
@@ -1475,6 +1477,24 @@
       "showPassword": "Show password",
       "hidePassword": "Hide password"
     },
+    "passkeys": {
+      "title": "Passkeys",
+      "cardTitle": "Log in without a password",
+      "explanation": "With a passkey you log in using Face ID, your fingerprint or your device PIN. Your password keeps working.",
+      "add": "Add passkey",
+      "added": "Passkey added",
+      "unsupported": "This browser does not support passkeys.",
+      "loadError": "Passkeys could not be loaded",
+      "unnamed": "Passkey",
+      "createdOn": "Created on {{date}}",
+      "lastUsedOn": "last used on {{date}}",
+      "neverUsed": "not used yet",
+      "remove": "Remove",
+      "removeNamed": "Remove {{name}}",
+      "removeTitle": "Remove passkey?",
+      "removeMessage": "You can then no longer log in with “{{name}}”. Afterwards, delete it in your device’s password settings too.",
+      "removed": "Passkey removed"
+    },
     "playerzone": {
       "useAsAvatar": "Use this image as profile picture",
       "rgIdLabel": "RG ID",
@@ -1594,6 +1614,7 @@
       "testlab": "Test lab"
     },
     "sections": {
+      "passkeys": "Log in without a password",
       "account": "Name, picture and language",
       "calendar": "Your events in your own calendar",
       "notifications": "Push and topics",
@@ -2038,6 +2059,9 @@
     "haveAccount": "Already have an account? Log in here.",
     "version": "Version {{version}}",
     "login": {
+      "passkeyUnknown": "This passkey no longer works. Log in with your password and add it again.",
+      "or": "or",
+      "withPasskey": "Log in with a passkey",
       "failed": "Login failed. Try again!",
       "titleFor": "Login for",
       "forgotPassword": "Forgot password?",
@@ -2201,7 +2225,7 @@
         "meaning": "not a member of the club.",
         "countLabel": "Club members",
         "brokenTitle": "Too few club members",
-        "broken": "Only {{regular}} of {{total}} players used are in the club ({{percent}}%, 70% needed).",
+        "broken": "Only {{regular}} of {{total}} players used are in the club ({{percent}}%, {{required}}% needed).",
         "max_one": "At most {{count}} external player is allowed.",
         "max_other": "At most {{count}} external players are allowed."
       },
@@ -2210,7 +2234,7 @@
         "meaning": "neither main residence in Germany nor German citizenship.",
         "countLabel": "No legionnaires",
         "brokenTitle": "Too many legionnaires",
-        "broken": "Only {{regular}} of {{total}} players used live in Germany or are German citizens ({{percent}}%, 70% needed).",
+        "broken": "Only {{regular}} of {{total}} players used live in Germany or are German citizens ({{percent}}%, {{required}}% needed).",
         "max_one": "At most {{count}} legionnaire is allowed.",
         "max_other": "At most {{count}} legionnaires are allowed."
       }

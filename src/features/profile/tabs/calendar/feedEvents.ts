@@ -1,4 +1,4 @@
-import { eventInThePast, type EventsUserView, isAttending } from '@/types/supabaseTypes';
+import { eventInThePast, type EventsUserView, isAttending, isMemberOfEventGroup } from '@/types/supabaseTypes';
 
 /** Which events the subscription holds; each choice is its own feed file, so it is picked before subscribing. */
 export type FeedScope = 'attending' | 'all';
@@ -7,5 +7,6 @@ export type FeedScope = 'attending' | 'all';
 export const feedEvents = (events: EventsUserView[], scope: FeedScope) =>
   events.filter((event) => {
     if (event.isCancelled || eventInThePast(event)) return false;
-    return isAttending(event.user_state) || (scope === 'all' && event.user_state !== 'Declined');
+    if (isAttending(event.user_state)) return true;
+    return scope === 'all' && event.user_state !== 'Declined' && isMemberOfEventGroup(event);
   });

@@ -10,7 +10,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/contexts/DialogsProvider', () => ({ useDialogs: () => ({ confirm }) }));
 vi.mock('@/tanstack/events', () => ({
-  useEvents: () => ({ data: events.current, isError: false, refetch: vi.fn() }),
+  useVisibleEvents: () => ({ data: events.current, isError: false, refetch: vi.fn() }),
 }));
 vi.mock('@/tanstack/user', () => ({
   useCalendarFeedToken: () => ({ data: 'secret', isError: false, refetch: vi.fn() }),
@@ -44,20 +44,22 @@ test('Google Calendar opens with the subscription link', () => {
 });
 
 const DAY = 24 * 60 * 60 * 1000;
-const event = (title: string, user_state: string | null, daysAhead: number, isCancelled = false) => ({
+const event = (title: string, user_state: string | null, daysAhead: number, changes = {}) => ({
   id: title,
   title,
   user_state,
-  isCancelled,
+  isCancelled: false,
+  user_group_role: 'user',
   place: null,
   startingDateTime: new Date(Date.now() + daysAhead * DAY).toISOString(),
   endDateTime: new Date(Date.now() + (daysAhead + 0.1) * DAY).toISOString(),
+  ...changes,
 });
 
 test('the preview shows what each choice puts into the calendar', () => {
   events.current = [
     event('Over', 'Attending', -1),
-    event('Cancelled', 'Attending', 1, true),
+    event('Cancelled', 'Attending', 1, { isCancelled: true }),
     event('Declined', 'Declined', 2),
     event('Accepted', 'Attending', 3),
     event('Open', null, 4),
@@ -73,6 +75,19 @@ test('the preview shows what each choice puts into the calendar', () => {
   expect(titles()).toEqual(['Accepted', 'Open', 'Trainer']);
   expect(screen.getByText('Ohne Antwort')).toBeInTheDocument();
   expect(screen.getByText('und 1 weiterer')).toBeInTheDocument();
+});
+
+test('of groups the user is no member of, only accepted events are in the calendar', () => {
+  events.current = [
+    event('Coached', 'AttendingAsTrainer', 1, { user_group_role: null }),
+    event('Not mine', null, 2, { user_group_role: null }),
+    event('Requested', null, 3, { user_group_role: 'joinRequested' }),
+  ];
+  render(<CalendarTab />);
+  expect(screen.getByText('Coached')).toBeInTheDocument();
+  fireEvent.click(screen.getAllByRole('radio')[1]);
+  expect(screen.getAllByRole('listitem')).toHaveLength(1);
+  expect(screen.getByText('Coached')).toBeInTheDocument();
 });
 
 test('without an accepted event the preview says what will happen', () => {

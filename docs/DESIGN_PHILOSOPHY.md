@@ -151,7 +151,7 @@ A screen is only done when it looks good both when everything is filled in and w
 
 Open these before designing something similar.
 
-- Detail screens: `EventInformation/index.tsx`, `PublicGroupInformation.tsx`, `MatchInformation.tsx`, `Leaderboard.tsx`, `HistoryScreen.tsx`, `PayDrinksScreen.tsx`, `ChallengeInformation.tsx`.
+- Detail screens: `EventInformation/index.tsx`, `groupPage/GroupOverview.tsx`, `MatchInformation.tsx`, `Leaderboard.tsx`, `HistoryScreen.tsx`, `PayDrinksScreen.tsx`, `ChallengeInformation.tsx`.
 - Home: `src/features/homepage/HomePage.tsx`. Account: `src/features/profile/User.tsx`. Grouped feed: `NotificationScreen.tsx`.
 - Pickers and profiles: `src/components/dialogs/SearchAndSelectGroupDialog.tsx`, `SearchAndSelectUsersDialog.tsx`, `src/features/search/UserSearchPage.tsx`, `src/components/ProfileDialog.tsx`.
 

@@ -76,8 +76,8 @@ export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: 
       if (status === 'SUBSCRIBED') {
         if (subscribedBefore) invalidate();
         subscribedBefore = true;
-      } else if (status === 'CHANNEL_ERROR' && !subscribedBefore && err) {
-        // Only a server refusal carries an error; a failed socket (offline) passes none and just reconnects.
+      } else if (status === 'CHANNEL_ERROR' && !subscribedBefore && err && !isConnectionLoss(err)) {
+        // Only a server refusal needs a fix; a failed socket (offline) just reconnects.
         report(err);
       }
     });
@@ -88,3 +88,6 @@ export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: 
     };
   }, [enabled, name, id, tablesKey, keysKey, qc]);
 }
+
+/** What realtime-js reports for a failed, closed or silent WebSocket (its normalizeChannelError and heartbeat). */
+const isConnectionLoss = (error: Error) => /^(socket closed: |channel error: |heartbeat timeout)/.test(error.message);
