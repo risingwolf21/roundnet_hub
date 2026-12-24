@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { AlertCircle, RefreshCcw } from 'lucide-react';
 import { ReactNode, useEffect, useRef } from 'react';
@@ -162,5 +163,5 @@ export const sideBar = (tone: SideBarTone = 'neutral') => cn('border-l-4', SIDE_
 
 export const groupSideBar = (color?: string | null) => ({
   className: 'border-l-4',
-  style: color ? { borderLeftColor: color } : undefined,
+  style: color ? { borderLeftColor: visibleColor(color) } : undefined,
 });

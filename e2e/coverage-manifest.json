@@ -63,6 +63,10 @@
           "title": "Event-Link ohne Gruppe: Beitritt anfragen, Anfrage bleibt sichtbar"
         },
         {
+          "id": "events.noaccess.list",
+          "title": "Terminliste ohne Gruppe: Beitritt anfragen, Startseite zeigt die Anfrage"
+        },
+        {
           "id": "events.noaccess.hidden",
           "title": "Event-Link einer versteckten Gruppe: Admin fragen"
         },
@@ -274,6 +278,10 @@
         {
           "id": "comments.reply",
           "title": "Auf Kommentar antworten"
+        },
+        {
+          "id": "comments.photo",
+          "title": "Foto senden und auf eine Nachricht reagieren"
         },
         {
           "id": "comments.noperm",
@@ -599,6 +607,14 @@
         {
           "id": "profile.tabBar",
           "title": "Tabs der Tab-Leiste auf dem Handy wählen"
+        },
+        {
+          "id": "profile.stats",
+          "title": "Eigene Statistik nach Jahr ansehen"
+        },
+        {
+          "id": "profile.appearance",
+          "title": "Heller oder dunkler Modus (automatisch, hell, dunkel)"
         }
       ]
     },
@@ -689,6 +705,10 @@
         {
           "id": "notifications.read",
           "title": "Öffnen markiert als gelesen und springt zum Ziel"
+        },
+        {
+          "id": "notifications.group",
+          "title": "Mehrere zum selben Thema sind ein Eintrag zum Aufklappen"
         },
         {
           "id": "notifications.clear",

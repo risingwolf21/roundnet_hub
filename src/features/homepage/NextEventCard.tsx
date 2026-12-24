@@ -2,6 +2,7 @@ import { groupSideBar } from '@/components/list/ListParts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import {
   answerDeadlineExpired,
@@ -102,7 +103,7 @@ const EventBadges = ({ event }: { event: EventsUserView }) => {
     <div className="flex flex-wrap items-center gap-1.5">
       {event.group && (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: event.group.color }} />
+          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: visibleColor(event.group.color) }} />
           {event.group.name}
         </span>
       )}

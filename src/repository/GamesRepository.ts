@@ -13,6 +13,17 @@ export type MatchTeam = {
   name: string;
 };
 
+/** Someone the user played with or against; the wins are the user's. */
+export type MatchPerson = { name: string | null; avatar_url: string | null; wins: number; played: number };
+export type MatchStats = {
+  year: number | null;
+  played: number;
+  wins: number;
+  best_partner: MatchPerson | null;
+  frequent_opponent: MatchPerson | null;
+  toughest_opponent: MatchPerson | null;
+};
+
 export const fetchMatch = () =>
   supabase.schema('games').from('match').select(`
       *,
@@ -255,6 +266,12 @@ export const GamesRepository = {
       .order('created_at', { ascending: false })
       .throwOnError();
     return result.data ?? [];
+  },
+
+  async fetchMyMatchStats() {
+    const result = await supabase.schema('games').rpc('my_match_stats').throwOnError();
+    // The people are JSON in the database.
+    return (result.data ?? []) as MatchStats[];
   },
 
   async upsertSetsToMatch(matchId: string, sets: GamesTable<'sets'>[]) {

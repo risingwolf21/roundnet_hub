@@ -5,6 +5,19 @@ Every release with the pull requests it brought, newest first. Times are German 
 <!-- Written by scripts/changelog.mjs after every release. Do not edit by hand: change the title of
      the pull request, or its line in the release pull request, and the next run picks it up. -->
 
+## 2.1.50 (2026-12-24 14:18)
+
+- **Changelog for every release** ([#271](https://github.com/risingwolf21/roundnet_hub/pull/271))
+
+## 2.1.49 (2026-12-24 11:57)
+
+- **Fix the calendar preview for coaches and small review points** ([#264](https://github.com/risingwolf21/roundnet_hub/pull/264)): the calendar preview also shows trainings that trainers accepted in groups they are not a member of, plus small review points.
+- **Fix the unreliable test that stopped the Karlsruhe release** ([#265](https://github.com/risingwolf21/roundnet_hub/pull/265)): fixes the two unreliable tests.
+- **Remove the unused access token hook** ([#268](https://github.com/risingwolf21/roundnet_hub/pull/268)): removes the unused access token hook. The hook has to be off in both Supabase projects before this deploys, or sign-ins fail. Karl deleted it in both on 2026-12-24 (confirmed in both databases).
+- **Log in with a passkey** ([#266](https://github.com/risingwolf21/roundnet_hub/pull/266)): log in with a passkey, and manage passkeys under Konto. Also updates supabase-js from 2.93.2 to 2.121.0.
+- **Fix late logout errors ending a new login** ([#270](https://github.com/risingwolf21/roundnet_hub/pull/270)): a late server error after logging out no longer ends a new login.
+- **build(deps): bump hono from 4.13.24 to 4.13.28 in the npm_and_yarn group across 1 directory** ([#269](https://github.com/risingwolf21/roundnet_hub/pull/269)): security update of `hono`, an indirect package.
+
 ## 2.1.48 (2026-12-24 10:22)
 
 - **Remove the shipped group access plan** ([#244](https://github.com/risingwolf21/roundnet_hub/pull/244))

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { FieldHint, FormSection } from '@/features/events/dialogs/EventFormParts';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { useGroups } from '@/tanstack/groups';
 import { Info, Plus, Users, X } from 'lucide-react';
@@ -76,7 +77,7 @@ const GroupChip = ({ groupId, onRemove }: { groupId: string; onRemove?: () => vo
   const group = groups.find((candidate) => candidate.id === groupId);
   return (
     <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted pr-1 pl-3 text-sm font-medium">
-      <span className="size-2 rounded-full" style={{ backgroundColor: group?.color }} />
+      <span className="size-2 rounded-full" style={{ backgroundColor: visibleColor(group?.color) }} />
       {group?.name ?? '…'}
       {onRemove && (
         <button

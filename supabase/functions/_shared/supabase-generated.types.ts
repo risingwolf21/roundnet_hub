@@ -735,6 +735,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      my_match_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          year: number | null
+          played: number
+          wins: number
+          best_partner: Json | null
+          frequent_opponent: Json | null
+          toughest_opponent: Json | null
+        }[]
+      }
       hub_indexes: {
         Args: {
           p_players: string[]
@@ -2082,6 +2093,45 @@ export type Database = {
           },
         ]
       }
+      event_comment_reactions: {
+        Row: {
+          comment: string
+          created_at: string
+          emoji: string
+          id: string
+          user: string
+        }
+        Insert: {
+          comment: string
+          created_at?: string
+          emoji: string
+          id?: string
+          user?: string
+        }
+        Update: {
+          comment?: string
+          created_at?: string
+          emoji?: string
+          id?: string
+          user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_comment_reactions_comment_fkey"
+            columns: ["comment"]
+            isOneToOne: false
+            referencedRelation: "event_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_comment_reactions_user_fkey"
+            columns: ["user"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_comments: {
         Row: {
           comment: string
@@ -2090,6 +2140,7 @@ export type Database = {
           edited: boolean
           event: string
           id: string
+          images: string[]
           last_update: string
           reply_to: string | null
           user: string
@@ -2101,6 +2152,7 @@ export type Database = {
           edited?: boolean
           event?: string
           id?: string
+          images?: string[]
           last_update?: string
           reply_to?: string | null
           user?: string
@@ -2112,6 +2164,7 @@ export type Database = {
           edited?: boolean
           event?: string
           id?: string
+          images?: string[]
           last_update?: string
           reply_to?: string | null
           user?: string
@@ -4125,6 +4178,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      event_comment_orphan_images: {
+        Args: {
+          p_limit?: number
+        }
+        Returns: string[]
+      }
       event_access_info: {
         Args: { p_event: string }
         Returns: {
@@ -4294,6 +4353,18 @@ export type Database = {
       mark_announcement_read: {
         Args: { p_announcement: string }
         Returns: undefined
+      }
+      my_training_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          year: number | null
+          attended: number
+          attended_year_before: number
+          month_counts: number[]
+          longest_streak_weeks: number
+          top_title: string
+          top_count: number
+        }[]
       }
       purge_bundesliga_cache: {
         Args: Record<PropertyKey, never>

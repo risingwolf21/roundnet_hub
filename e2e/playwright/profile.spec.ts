@@ -13,7 +13,7 @@ let admin: SupabaseClient;
 let userId = '';
 
 // The profile is an overview of section rows; each row opens its section as its own page.
-async function openSection(page: Page, name: string) {
+async function openSection(page: Page, name: string | RegExp) {
   await page.goto('/user');
   await page.getByRole('main').getByRole('link', { name }).click();
 }
@@ -32,7 +32,7 @@ test.describe('Profil', () => {
 
   test('a user edits name and display name @mobile', { annotation: flow('profile.account') }, async ({ page }) => {
     await signIn(page, EMAIL);
-    await openSection(page, 'Account');
+    await openSection(page, /^Profil/);
     await page.locator('#multi-step-personal-info-display-name').fill('Kojote');
     await page.locator('#multi-step-personal-info-first-name').fill('Erika');
     await page.locator('#multi-step-personal-info-last-name').fill('Musterfrau');
@@ -50,7 +50,7 @@ test.describe('Profil', () => {
   test('a user uploads and crops a profile picture', { annotation: flow('profile.avatar') }, async ({ page }) => {
     // 64×64 red PNG, generated in the browser so the test needs no fixture file.
     await signIn(page, EMAIL);
-    await openSection(page, 'Account');
+    await openSection(page, /^Profil/);
     const png = await page.evaluate(async () => {
       const c = document.createElement('canvas');
       c.width = 64;
@@ -308,7 +308,7 @@ test.describe('Profil', () => {
         .toBe('ok');
       await signIn(page, EMAIL, NEW_PASSWORD);
       await page.goto('/user');
-      await expect(page.getByRole('main').getByRole('link', { name: 'Account' })).toBeVisible();
+      await expect(page.getByRole('main').getByRole('link', { name: /^Profil/ })).toBeVisible();
     }
   );
 

@@ -7,8 +7,8 @@ import { useNewAnnouncements } from '@/tanstack/announcements';
 import { useUnreadNotificationCount } from '@/tanstack/notifications';
 import {
   Bell,
+  CalendarDays,
   ClipboardCheck,
-  ClipboardList,
   Euro,
   HelpCircle,
   History,
@@ -22,10 +22,10 @@ import {
   Shuffle,
   ShoppingBag,
   Swords,
+  Target,
   Trophy,
   User,
   Users,
-  Volleyball,
   Wine,
 } from 'lucide-react';
 import type { TFunction } from 'i18next';
@@ -178,7 +178,7 @@ const mainCategory = (t: TFunction, badges: Badges, canSeeRanking: boolean): Nav
     },
     {
       title: t('navigation.training'),
-      icon: <Volleyball />,
+      icon: <CalendarDays />,
       path: 'training/list',
       permission: {
         feat: 'events',
@@ -192,7 +192,7 @@ const mainCategory = (t: TFunction, badges: Badges, canSeeRanking: boolean): Nav
     },
     {
       title: t('navigation.matches'),
-      icon: <Trophy />,
+      icon: <Swords />,
       path: 'matches/list',
       permission: {
         feat: 'games',
@@ -237,7 +237,7 @@ const mainCategory = (t: TFunction, badges: Badges, canSeeRanking: boolean): Nav
     },
     {
       title: t('navigation.challenges'),
-      icon: <Swords />,
+      icon: <Target />,
       path: 'challenges/list',
       permission: {
         feat: 'challenges',
@@ -245,7 +245,7 @@ const mainCategory = (t: TFunction, badges: Badges, canSeeRanking: boolean): Nav
     },
     {
       title: t('navigation.bundesliga'),
-      icon: <ClipboardList />,
+      icon: <Trophy />,
       path: 'bundesliga',
       permission: {
         feat: 'bundesliga',

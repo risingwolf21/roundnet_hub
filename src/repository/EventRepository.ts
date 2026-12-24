@@ -149,7 +149,8 @@ export const EventRepository = {
     user: User,
     eventId: string,
     comment: string,
-    reply_to: string | null
+    reply_to: string | null,
+    images: string[] = []
   ): Promise<FullComment | null> {
     const result = await supabase
       .from('event_comments')
@@ -159,6 +160,7 @@ export const EventRepository = {
         comment: comment,
         displayName: user.displayName ?? '',
         reply_to: reply_to,
+        images,
       })
       .select('user(id, displayName, avatarUrl), *')
       .single<FullComment>()
@@ -339,7 +341,9 @@ export const EventRepository = {
   async fetchComments(eventId: string): Promise<FullComment[]> {
     const result = await supabase
       .from('event_comments')
-      .select('user(id, displayName, avatarUrl), *')
+      .select(
+        'user(id, displayName, avatarUrl), *, reactions:event_comment_reactions(emoji, user(id, displayName, name, avatarUrl))'
+      )
       .eq('event', eventId)
       .order('last_update', { ascending: false })
       .returns<FullComment[]>()
@@ -517,5 +521,10 @@ export const EventRepository = {
     assertRowsAffected(result.data, t('events.repositoryErrors.endSeriesFailed'));
     // Ending a series must drop/cancel the now-removed future occurrences → sync.
     await EventRepository.expandRecurrences((result.data as { id: string }[])[0].id, 'sync');
+  },
+
+  async fetchMyTrainingStats() {
+    const result = await supabase.rpc('my_training_stats').throwOnError();
+    return result.data ?? [];
   },
 };

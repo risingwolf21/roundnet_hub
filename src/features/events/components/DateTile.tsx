@@ -1,3 +1,4 @@
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -11,7 +12,7 @@ export const DateTile = ({ date, color, muted }: { date: Date; color?: string; m
         'flex size-12 shrink-0 flex-col items-center justify-center rounded-lg',
         muted ? 'bg-muted text-muted-foreground' : 'bg-[color:var(--group-color)]/10 text-[color:var(--group-color)]'
       )}
-      style={{ '--group-color': color ?? 'var(--primary)' } as React.CSSProperties}
+      style={{ '--group-color': visibleColor(color) ?? 'var(--primary)' } as React.CSSProperties}
     >
       <span className="sr-only">{new Intl.DateTimeFormat(lang, { dateStyle: 'full' }).format(date)}</span>
       <span aria-hidden className="text-[10px] font-semibold uppercase leading-tight">

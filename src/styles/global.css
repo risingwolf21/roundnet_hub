@@ -3,6 +3,9 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
 
+/* `dark:` follows the choice under Konto (class set by ThemeProvider), not directly the device. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 html,
 body {
   overscroll-behavior: none;
@@ -227,6 +230,9 @@ a,
   --code-border: oklch(0.922 0 0);
   --radius: 0.625rem;
 
+  /* Darkest a picked colour (group, item) is shown, see visibleColor(). 0 = as picked. */
+  --picked-color-min-lightness: 0;
+
   /* INFO */
   --info-50: #e5f6fd;
   --info-500: #03a9f4;
@@ -264,6 +270,72 @@ a,
 :root[data-tenant='munich-roundnet'] {
   --primary: oklch(0.3392 0.1343 28.46);
   --primary-foreground: oklch(0.985 0 0);
+}
+
+/* Dark mode. Tokens that are missing here keep their light value. */
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.17 0 0);
+  --foreground: oklch(0.96 0 0);
+  --card: oklch(0.215 0 0);
+  --card-foreground: oklch(0.96 0 0);
+  --popover: oklch(0.235 0 0);
+  --popover-foreground: oklch(0.96 0 0);
+  --secondary: oklch(0.28 0 0);
+  --secondary-foreground: oklch(0.96 0 0);
+  --muted: oklch(0.27 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.29 0 0);
+  --accent-foreground: oklch(0.96 0 0);
+  --destructive: oklch(0.68 0.19 25);
+  --border: oklch(0.32 0 0);
+  --input: oklch(0.36 0 0);
+  --ring: oklch(0.55 0 0);
+  --sidebar: oklch(0.2 0 0);
+  --sidebar-foreground: oklch(0.96 0 0);
+  --sidebar-primary: oklch(0.96 0 0);
+  --sidebar-primary-foreground: oklch(0.17 0 0);
+  --sidebar-accent: oklch(0.29 0 0);
+  --sidebar-accent-foreground: oklch(0.96 0 0);
+  --sidebar-border: oklch(0.32 0 0);
+  --sidebar-ring: oklch(0.55 0 0);
+  --header: oklch(0.17 0 0);
+  --header-foreground: oklch(0.96 0 0);
+  --footer: oklch(0.17 0 0);
+  --footer-foreground: oklch(0.96 0 0);
+
+  --picked-color-min-lightness: 0.7;
+
+  --info-50: #0c2a3a;
+  --info-900: #a5dcf7;
+  --info: #29a3e0;
+  --info-foreground: oklch(0.17 0 0);
+  --success-50: #12301a;
+  --success-900: #a9dfae;
+  --success: #3c9a45;
+  --error-50: #3a1717;
+  --error-900: #f6b3b3;
+  --error: #e25555;
+  --warning-50: #3a2509;
+  --warning-900: #fbc98f;
+  --warning: #f0812a;
+  --warning-foreground: oklch(0.17 0 0);
+}
+
+.dark[data-tenant='roundnet-karlsruhe'] {
+  --primary: oklch(0.68 0.13 168.5);
+  --primary-foreground: oklch(0.17 0.03 168);
+}
+
+.dark[data-tenant='munich-roundnet'] {
+  --primary: oklch(0.66 0.17 28.5);
+  --primary-foreground: oklch(0.16 0.03 28);
+}
+
+/* Munich's logo (login, sign-up, …) is plain black, so dark mode shows it in white. */
+.dark img[src*='Roundnet_Munich_Logo'] {
+  filter: invert(1);
 }
 
 @layer base {

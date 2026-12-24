@@ -60,24 +60,25 @@ const restoreSnapshot = (snapshot?: Snapshot) => {
   }
 };
 
-export const useDismissNotification = () =>
+/** Marks the given notifications as read. */
+export const useDismissNotifications = () =>
   useMutation({
-    mutationFn: async ({ notficationId }: { notficationId: string }) => {
-      return NotificationsRepository.dismissNotification(notficationId);
+    mutationFn: async ({ notificationIds }: { notificationIds: string[] }) => {
+      return NotificationsRepository.dismissNotifications(notificationIds);
     },
-    onMutate: async ({ notficationId }) => {
+    onMutate: async ({ notificationIds }) => {
       const snapshot = await takeSnapshot();
       const { previousNotifications, previousCount } = snapshot;
-      const wasUnread = previousNotifications?.some(
-        (notification) => notification.id === notficationId && !notification.dismissed_at
-      );
-      if (previousCount !== undefined && wasUnread) {
-        queryClient.setQueryData(notificationKeys.unreadCount(), Math.max(0, previousCount - 1));
+      const newlyRead = (previousNotifications ?? []).filter(
+        (notification) => notificationIds.includes(notification.id) && !notification.dismissed_at
+      ).length;
+      if (previousCount !== undefined && newlyRead > 0) {
+        queryClient.setQueryData(notificationKeys.unreadCount(), Math.max(0, previousCount - newlyRead));
       }
 
       if (previousNotifications) {
         const newNotifications = previousNotifications.map((notification) => {
-          if (notification.id === notficationId) {
+          if (notificationIds.includes(notification.id)) {
             return {
               ...notification,
               dismissed_at: formatDateToDatabase(new Date()),

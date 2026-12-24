@@ -9,6 +9,7 @@ const stamp = Date.now();
 const EMAIL = `e2e_notify_${stamp}@test.com`;
 const N_LINK = `E2E Gruppe gefunden ${stamp}`;
 const N_PLAIN = `E2E Hinweis ${stamp}`;
+const N_GROUP = `E2E Challenge ${stamp}`;
 
 let admin: SupabaseClient;
 let userId = '';
@@ -93,7 +94,7 @@ const activeDevices = async (endpoint: string) => {
 
 test.describe.configure({ mode: 'serial' });
 
-test.describe('Benachrichtigungen', () => {
+test.describe('Mitteilungen', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     userId = await ensureUser(admin, EMAIL, `E2E Benachrichtigt ${stamp}`);
@@ -108,7 +109,14 @@ test.describe('Benachrichtigungen', () => {
           topic: 'group.join',
           data: { url: '/groups/list' },
         },
-        { user: userId, title: N_PLAIN, body: 'Nur zur Info', topic: 'event.canceled' },
+        { user: userId, title: N_PLAIN, body: 'Nur zur Info', topic: 'event.canceled', data: {} },
+        ...['Anna', 'Ben', 'Cleo'].map((name) => ({
+          user: userId,
+          title: N_GROUP,
+          body: `${name} hat einen neuen Punkt eingetragen`,
+          topic: 'challenge.entry.added',
+          data: { url: '/groups/list' },
+        })),
       ])
       .throwOnError();
   });
@@ -140,6 +148,25 @@ test.describe('Benachrichtigungen', () => {
     }
   );
 
+  test(
+    'several notifications about the same thing are one entry that unfolds',
+    { annotation: flow('notifications.group') },
+    async ({ page }) => {
+      await signIn(page, EMAIL);
+      await page.goto('/notifications');
+      const group = page.getByRole('button', { name: new RegExp(N_GROUP) });
+      await expect(group).toHaveCount(1);
+      await group.click();
+      for (const name of ['Anna', 'Ben', 'Cleo']) await expect(page.getByText(`${name} hat einen`)).toBeVisible();
+
+      await page.getByRole('button', { name: 'Öffnen', exact: true }).click();
+      await expect(page).toHaveURL(/\/groups\/list/);
+      const unreadOfGroup = async () =>
+        (await notifications()).filter((n) => n.title === N_GROUP && !n.dismissed_at).length;
+      await expect.poll(unreadOfGroup).toBe(0);
+    }
+  );
+
   test('clearing removes all notifications', { annotation: flow('notifications.clear') }, async ({ page }) => {
     await signIn(page, EMAIL);
     await page.goto('/notifications');
@@ -157,7 +184,10 @@ test.describe('Benachrichtigungen', () => {
       await stubPush(page, `https://push.e2e.invalid/topics-${stamp}`);
       await signIn(page, EMAIL);
       await page.goto('/user');
-      await page.getByRole('main').getByRole('link', { name: 'Benachrichtigungen' }).click();
+      await page
+        .getByRole('main')
+        .getByRole('link', { name: /^Mitteilungen/ })
+        .click();
       const topic = page.getByRole('switch', { name: 'Event abgesagt' });
       await expect(topic).toHaveAttribute('aria-checked', 'true');
       await topic.click();
@@ -180,7 +210,10 @@ test.describe('Benachrichtigungen', () => {
     await stubPush(page, endpoint);
     await signIn(page, EMAIL);
     await page.goto('/user');
-    await page.getByRole('main').getByRole('link', { name: 'Benachrichtigungen' }).click();
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: /^Mitteilungen/ })
+      .click();
     // Depending on timing the app may already have registered in the background (WebPushKeeper).
     const enable = page
       .getByRole('button', { name: /Benachrichtigungen aktivieren|Gerät registrieren|Neu koppeln/ })
@@ -198,12 +231,12 @@ test.describe('Benachrichtigungen', () => {
       await stubPush(page, endpoint, 'default');
       await signIn(page, EMAIL);
       await page.goto('/home');
-      const turnOn = page.getByRole('button', { name: 'Benachrichtigungen einschalten' });
+      const turnOn = page.getByRole('button', { name: 'Mitteilungen einschalten' });
       await expect(turnOn).toBeVisible();
       expect(await activeDevices(endpoint)).toBe(0);
 
       await turnOn.click();
-      await expect(page.getByText('Benachrichtigungen sind eingeschaltet')).toBeVisible();
+      await expect(page.getByText('Mitteilungen sind eingeschaltet')).toBeVisible();
       await expect(turnOn).toHaveCount(0);
       await expect.poll(() => activeDevices(endpoint)).toBe(1);
     }

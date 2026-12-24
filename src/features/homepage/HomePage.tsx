@@ -12,6 +12,7 @@ import { useGrants } from '../auth/GrantsContext';
 import { BundesligaHomeRow } from '../bundesliga/BundesligaHomeRow';
 import { EnablePushCard } from '../push/EnablePushCard';
 import { InstallAppCard } from '../pwa/InstallAppCard';
+import { JoinGroupFirst, useIsInNoGroup } from '../groups/JoinGroupFirst';
 import { TrialHomeSection } from '../trials/TrialHomeSection';
 import { AttentionRows } from './AttentionRows';
 import { DrinksSection } from './DrinksSection';
@@ -33,6 +34,7 @@ const HomePage = () => {
   // The home page always shows what is coming up, whatever the events list is set to.
   const { data: events = [], isLoading, error, refetch } = useEvents('upcoming');
   const { data: unreadCount = 0 } = useUnreadNotificationCount(user);
+  const isInNoGroup = useIsInNoGroup();
   const { next, following, unansweredCount } = homeEvents(events, now);
 
   return (
@@ -42,6 +44,7 @@ const HomePage = () => {
         <PullToRefresh onRefresh={() => queryClient.invalidateQueries({ type: 'active' })}>
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4">
             <Greeting name={user.displayName} now={now} />
+            {isInNoGroup && <JoinGroupFirst />}
             <TrialHomeSection />
             <EnablePushCard />
             <InstallAppCard />

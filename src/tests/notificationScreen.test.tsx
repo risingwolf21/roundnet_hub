@@ -19,7 +19,7 @@ vi.mock('@/components/PullToRefresh', () => ({
 }));
 vi.mock('@/tanstack/notifications', () => ({
   useAllNotifications: () => ({ data: state.notifications, isLoading: false, isError: false, refetch: vi.fn() }),
-  useDismissNotification: () => ({ mutate: dismiss }),
+  useDismissNotifications: () => ({ mutate: dismiss }),
   useMarkNotificationsAsRead: () => ({ mutate: clearAll, isPending: false }),
   useMarkAllNotificationsRead: () => ({ mutate: vi.fn(), isPending: false }),
 }));
@@ -61,6 +61,47 @@ test('opening one marks it as read and goes to its page', () => {
   fireEvent.click(screen.getByText('Nachricht 2'));
   expect(navigate).not.toHaveBeenCalled();
   fireEvent.keyDown(screen.getByRole('button', { name: /Nachricht 1/ }), { key: 'Enter' });
-  expect(dismiss).toHaveBeenLastCalledWith({ notficationId: 1 }, expect.anything());
+  expect(dismiss).toHaveBeenLastCalledWith({ notificationIds: [1] }, expect.anything());
   expect(navigate).toHaveBeenCalledWith('/help');
+});
+
+const entry = (id: number, time: string, changes = {}) =>
+  notification(id, `2026-12-24T${time}`, {
+    title: 'Liegestütz-Challenge',
+    body: `Eintrag ${id}`,
+    topic: 'challenge.entry.added',
+    data: { url: '/challenges/1' },
+    ...changes,
+  });
+
+test('several about the same page become one entry that unfolds and opens the page', () => {
+  state.notifications = [entry(3, '09:00:00'), entry(2, '08:00:00'), entry(1, '07:00:00')];
+  render(<NotificationScreen />);
+  expect(screen.getAllByText('Liegestütz-Challenge')).toHaveLength(1);
+  expect(screen.getByLabelText('3 Mitteilungen')).toBeInTheDocument();
+  expect(screen.queryByText('Eintrag 1')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: /Liegestütz-Challenge/ }));
+  expect(screen.getByText('Eintrag 1')).toBeInTheDocument();
+  expect(dismiss).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Öffnen' }));
+  expect(dismiss).toHaveBeenCalledWith({ notificationIds: [3, 2, 1] }, expect.anything());
+  expect(navigate).toHaveBeenCalledWith('/challenges/1');
+});
+
+test('a new one does not join those already read, and other pages or days stay apart', () => {
+  const read = { dismissed_at: '2026-12-24T08:30:00' };
+  state.notifications = [
+    entry(5, '09:00:00'),
+    entry(4, '08:00:00', read),
+    entry(3, '07:00:00', read),
+    entry(2, '06:00:00', { data: { url: '/challenges/2' } }),
+    entry(1, '06:00:00', { created_at: '2026-12-23T06:00:00' }),
+  ];
+  render(<NotificationScreen />);
+  expect(screen.getAllByText('Liegestütz-Challenge')).toHaveLength(4);
+  expect(screen.getByLabelText('2 Mitteilungen')).toBeInTheDocument();
+  expect(screen.getByText('Zuletzt: Eintrag 4')).toBeInTheDocument();
+  expect(screen.getByText('Eintrag 5')).toBeInTheDocument();
 });

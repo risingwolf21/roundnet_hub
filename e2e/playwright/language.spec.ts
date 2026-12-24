@@ -2,7 +2,7 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { expect, flow, test } from './fixtures';
 import { adminClient, ensureUser, logPageOnFailure, PASSWORD, signIn } from './helpers';
 
-// Language switcher (profile → Account): German is the default, the choice is saved on the
+// Language switcher (Konto → Profil): German is the default, the choice is saved on the
 // account (user.language) and survives a reload; sign-up takes the language of the device.
 const stamp = Date.now();
 const EMAIL = `e2e_lang_${stamp}@test.com`;

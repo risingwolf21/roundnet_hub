@@ -133,7 +133,7 @@
     "manageGroups": "Gruppen verwalten",
     "managePayments": "Zahlungen verwalten",
     "manageUsers": "Benutzer verwalten",
-    "notifications": "Benachrichtigungen",
+    "notifications": "Mitteilungen",
     "payment": "Zahlung",
     "postgresClient": "Postgres Client",
     "auditLogs": "Audit Logs",
@@ -415,7 +415,7 @@
     "secondaryTextWithEnd": "- {{end, HH:mm}}",
     "secondaryTextWithPlace": " am {{place}}",
     "list": {
-      "title": "Events Übersicht",
+      "title": "Termine",
       "past": "Vergangene Events",
       "upcoming": "Kommende Events",
       "empty": "Keine Events",
@@ -591,6 +591,8 @@
       "requestedHint": "Nach der Antwortfrist angefragt"
     },
     "commentsTab": {
+      "addPhotos": "Fotos hinzufügen",
+      "tooManyPhotos": "Höchstens {{max}} Fotos pro Nachricht.",
       "addError": "Kommentar konnte nicht hinzugefügt werden.",
       "placeholder": "Nachricht schreiben…",
       "emptyTitle": "Noch keine Nachrichten",
@@ -675,24 +677,21 @@
     "browse": "Browse",
     "challenges": "Challenges",
     "drinks": "Getränke",
-    "notifications": "Benachrichtigungen",
-    "training": "Training",
+    "notifications": "Mitteilungen",
+    "training": "Termine",
     "matches": "Spiele",
     "leaderboard": "Rangliste",
     "groups": "Gruppen",
     "costs": "Turnierkosten",
     "bundesliga": "Bundesliga",
     "home": "Home",
-    "account": "Account",
+    "account": "Konto",
     "adminHeader": "Admin",
     "help": "Hilfe und Information",
     "refresh": "Aktualisieren",
     "tabs": {
       "label": "Hauptnavigation",
       "home": "Start",
-      "events": "Termine",
-      "notifications": "Mitteilungen",
-      "account": "Konto",
       "more": "Mehr",
       "moreAttention": "Offene Aufgaben",
       "moreDescription": "Alle weiteren Bereiche der App",
@@ -736,6 +735,14 @@
     "trialExpiredSheet": {
       "title": "Probezeit abgelaufen",
       "body": "Deine Probezeit bei {{group}} ist abgelaufen. Bitte kontaktiere einen Admin der Gruppe, wenn du weiter dabei sein möchtest."
+    },
+    "joinFirst": {
+      "pageTitle": "Willkommen",
+      "title": "Tritt zuerst einer Gruppe bei",
+      "text": "Trainings, Chat und alles andere siehst du als Mitglied einer Gruppe.",
+      "askAdmin": "Trainings, Chat und alles andere siehst du als Mitglied einer Gruppe. Gerade kannst du keiner selbst beitreten. Frag einen Admin, ob er dich aufnimmt.",
+      "requestedTitle": "Deine Anfrage wartet auf einen Admin",
+      "requestedText": "Sobald dich ein Admin aufnimmt, siehst du hier alles aus der Gruppe: {{groups}}."
     },
     "joinRequestedSheet": {
       "title": "Anfrage ausstehend",
@@ -1040,7 +1047,7 @@
     "topics": {
       "start": "Erste Schritte",
       "install": "App installieren",
-      "push": "Benachrichtigungen",
+      "push": "Mitteilungen",
       "groups": "Gruppen",
       "events": "Trainings und Events",
       "more": "Weitere Bereiche",
@@ -1058,7 +1065,7 @@
         "description": "Dann startest du direkt vom Startbildschirm. Auf dem iPhone bekommst du nur so Push-Benachrichtigungen."
       },
       "push": {
-        "title": "Benachrichtigungen erlauben",
+        "title": "Mitteilungen erlauben",
         "description": "So erfährst du sofort von neuen Events, Absagen und Nachrichten im Chat."
       },
       "events": {
@@ -1095,7 +1102,7 @@
       "unsupportedHint": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Auf dem iPhone installiere zuerst die App.",
       "enable": {
         "title": "Ein- und ausschalten",
-        "description": "Unter Account → Benachrichtigungen schaltest du Push für dieses Gerät ein und wählst, worüber du informiert wirst."
+        "description": "Unter Konto → Mitteilungen schaltest du Push für dieses Gerät ein und wählst, worüber du informiert wirst."
       },
       "ios": {
         "title": "iPhone und iPad",
@@ -1107,7 +1114,7 @@
       },
       "inbox": {
         "title": "Nichts verpassen",
-        "description": "Alle Benachrichtigungen findest du auch im Menü unter „Benachrichtigungen“. Auf vielen Geräten zeigt das App-Icon, wie viele noch ungelesen sind."
+        "description": "Alle Mitteilungen findest du auch im Menü unter „Mitteilungen“. Auf vielen Geräten zeigt das App-Icon, wie viele noch ungelesen sind."
       },
       "action": "Zu den Einstellungen"
     },
@@ -1157,7 +1164,7 @@
       },
       "calendar": {
         "title": "Im eigenen Kalender",
-        "description": "Unter Account → Kalender holst du alle Events, zu denen du zugesagt hast, in deinen Kalender."
+        "description": "Unter Konto → Kalender holst du alle Events, zu denen du zugesagt hast, in deinen Kalender."
       },
       "pageTitle": "Auf der Eventseite",
       "tabs": {
@@ -1197,17 +1204,17 @@
       },
       "shortcuts": {
         "title": "Schnellzugriff am App-Icon",
-        "description": "Halte das Icon der installierten App gedrückt, um direkt zu Benachrichtigungen oder Gruppen zu springen. Das geht auf Android und am Computer."
+        "description": "Halte das Icon der installierten App gedrückt, um direkt zu Mitteilungen oder Gruppen zu springen. Das geht auf Android und am Computer."
       },
       "language": {
         "title": "Sprache",
-        "description": "Unter Account stellst du Deutsch oder Englisch ein."
+        "description": "Unter Konto → Profil stellst du Deutsch oder Englisch ein."
       }
     },
     "faq": {
       "push": {
         "title": "Warum bekomme ich keine Push-Benachrichtigungen?",
-        "answer": "Schau unter Account → Benachrichtigungen, ob Push für dieses Gerät eingeschaltet ist. Auf dem iPhone muss die App installiert sein. Hast du Mitteilungen blockiert, erlaube sie in den Einstellungen deines Geräts. Zeigt die Seite einen Fehler, tippe auf „Neu koppeln“."
+        "answer": "Schau unter Konto → Mitteilungen, ob Push für dieses Gerät eingeschaltet ist. Auf dem iPhone muss die App installiert sein. Hast du Mitteilungen blockiert, erlaube sie in den Einstellungen deines Geräts. Zeigt die Seite einen Fehler, tippe auf „Neu koppeln“."
       },
       "missingEvent": {
         "title": "Ich sehe ein Training nicht.",
@@ -1227,11 +1234,11 @@
       },
       "password": {
         "title": "Ich habe mein Passwort vergessen.",
-        "answer": "Melde dich ab und tippe beim Anmelden auf „Passwort vergessen?“. Angemeldet änderst du es unter Account → Passwort ändern."
+        "answer": "Melde dich ab und tippe beim Anmelden auf „Passwort vergessen?“. Angemeldet änderst du es unter Konto → Passwort ändern."
       },
       "deleteAccount": {
         "title": "Wie lösche ich mein Konto?",
-        "answer": "Unter Account findest du im Gefahrenbereich „Konto löschen“. Dein Konto wird dann anonymisiert, das lässt sich nicht rückgängig machen."
+        "answer": "Unter Konto → Profil findest du im Gefahrenbereich „Konto löschen“. Dein Konto wird dann anonymisiert, das lässt sich nicht rückgängig machen."
       }
     }
   },
@@ -1609,7 +1616,7 @@
     },
     "title": "Profil",
     "tabs": {
-      "account": "Account",
+      "account": "Profil",
       "playerzone": "Playerzone Profil",
       "testlab": "Test-Labor"
     },
@@ -1624,7 +1631,8 @@
       "pushOn": "An",
       "pushOff": "Aus",
       "rgIdNotFound": "RG-ID {{rgId}} nicht gefunden",
-      "rgDataUnreadable": "RG-ID {{rgId}}: Daten nicht lesbar"
+      "rgDataUnreadable": "RG-ID {{rgId}}: Daten nicht lesbar",
+      "stats": "Dein Jahr im Überblick"
     },
     "dialog": {
       "error": "Fehler",
@@ -1666,6 +1674,14 @@
       "listFailed": "Avatar-Dateien konnten nicht aufgelistet werden"
     },
     "unknownPlayer": "Unbekannter Spieler",
+    "appearance": {
+      "title": "Darstellung",
+      "mode": "Hell oder dunkel",
+      "system": "Automatisch",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "hint": "Automatisch übernimmt die Einstellung deines Geräts. Deine Auswahl gilt nur auf diesem Gerät."
+    },
     "tabBar": {
       "title": "Tab-Leiste",
       "preview": "Vorschau",
@@ -1677,6 +1693,45 @@
       "onSlot": "Auf Platz {{number}}",
       "reset": "Standard wiederherstellen",
       "synced": "Gilt auf all deinen Geräten."
+    },
+    "stats": {
+      "title": "Meine Statistik",
+      "period": "Zeitraum",
+      "allYears": "Gesamt",
+      "onlyYou": "Nur du siehst diese Seite.",
+      "loadError": "Statistik konnte nicht geladen werden",
+      "trainings": "Trainings",
+      "attended": "besucht",
+      "attendedCompared": "besucht, {{comparison}}",
+      "more": "{{count}} mehr als {{period}}",
+      "fewer": "{{count}} weniger als {{period}}",
+      "same": "genauso viele wie {{period}}",
+      "sameTimeIn": "{{year}} um diese Zeit",
+      "chart": "Besuchte Trainings: {{values}}",
+      "weeks_one": "{{count}} Woche",
+      "weeks_other": "{{count}} Wochen",
+      "longestStreak": "längste Serie am Stück",
+      "mostVisited": "am häufigsten, {{count}} Mal",
+      "noTrainingsIn": "Noch keine Trainings in {{year}}",
+      "noTrainings": "Noch keine Trainings",
+      "noTrainingsHint": "Sag bei einem Training zu, dann zählt es hier, sobald es begonnen hat.",
+      "toTrainings": "Zu den Trainings",
+      "matches": "Spiele",
+      "won_one": "gewonnen, {{wins}} von {{count}} gewerteten Spiel",
+      "won_other": "gewonnen, {{wins}} von {{count}} gewerteten Spielen",
+      "bestPartner": "Bester Partner",
+      "frequentOpponent": "Häufigster Gegner",
+      "toughestOpponent": "Angstgegner",
+      "record": "{{wins}} in {{matches}}",
+      "wins_one": "{{count}} Sieg",
+      "wins_other": "{{count}} Siege",
+      "inMatches_one": "{{count}} Spiel",
+      "inMatches_other": "{{count}} Spielen",
+      "peopleHint": "Ab drei gemeinsamen Spielen siehst du hier deinen besten Partner und deine Gegner.",
+      "noMatchesIn": "Noch keine gewerteten Spiele in {{year}}",
+      "noMatches": "Noch keine gewerteten Spiele",
+      "noMatchesHint": "Trag nach dem Training euer Ergebnis ein, dann siehst du hier deine Siege und deinen besten Partner.",
+      "addMatch": "Spiel eintragen"
     }
   },
   "admin": {
@@ -2039,17 +2094,21 @@
   },
   "notifications": {
     "screen": {
-      "title": "Benachrichtigungen",
-      "empty": "Du hast keine neuen Benachrichtigungen.",
-      "clearTitle": "Alle Benachrichtigungen löschen?",
-      "clearDescription": "Alle deine Benachrichtigungen werden entfernt. Das kann nicht rückgängig gemacht werden.",
+      "title": "Mitteilungen",
+      "empty": "Du hast keine neuen Mitteilungen.",
+      "clearTitle": "Alle Mitteilungen löschen?",
+      "clearDescription": "Alle deine Mitteilungen werden entfernt. Das kann nicht rückgängig gemacht werden.",
       "clearConfirm": "Alle löschen",
-      "loadError": "Benachrichtigungen konnten nicht geladen werden",
-      "emptyDescription": "Neue Benachrichtigungen zu Terminen, Spielen und Gruppen erscheinen hier.",
+      "loadError": "Mitteilungen konnten nicht geladen werden",
+      "emptyDescription": "Neue Mitteilungen zu Terminen, Spielen und Gruppen erscheinen hier.",
       "unreadCount_one": "{{count}} ungelesen",
       "unreadCount_other": "{{count}} ungelesen",
       "readAll": "Alle gelesen",
-      "clearShort": "Alle löschen"
+      "clearShort": "Alle löschen",
+      "groupCount_one": "{{count}} Mitteilung",
+      "groupCount_other": "{{count}} Mitteilungen",
+      "latest": "Zuletzt: {{text}}",
+      "open": "Öffnen"
     }
   },
   "auth": {
@@ -2318,8 +2377,8 @@
     "greetingEvening": "Guten Abend",
     "unanswered_one": "{{count}} Termin wartet auf deine Antwort",
     "unanswered_other": "{{count}} Termine warten auf deine Antwort",
-    "unreadNotifications_one": "{{count}} ungelesene Benachrichtigung",
-    "unreadNotifications_other": "{{count}} ungelesene Benachrichtigungen",
+    "unreadNotifications_one": "{{count}} ungelesene Mitteilung",
+    "unreadNotifications_other": "{{count}} ungelesene Mitteilungen",
     "upcoming": "Demnächst",
     "explore": "Entdecken",
     "newAnnouncement": "Neue Ankündigung",
@@ -2332,10 +2391,10 @@
     "push": {
       "title": "Nichts mehr verpassen",
       "description": "Erfahre sofort, wenn ein Training ausfällt, verlegt wird oder ein Platz für dich frei wird.",
-      "action": "Benachrichtigungen einschalten",
-      "enabled": "Benachrichtigungen sind eingeschaltet",
+      "action": "Mitteilungen einschalten",
+      "enabled": "Mitteilungen sind eingeschaltet",
       "error": "Das Einschalten hat nicht geklappt. Versuche es noch einmal.",
-      "blockedTitle": "Benachrichtigungen sind blockiert",
+      "blockedTitle": "Mitteilungen sind blockiert",
       "blockedDescription": "Erlaube sie in den Einstellungen deines Geräts oder Browsers, damit du Absagen und Änderungen sofort bekommst.",
       "blockedAction": "So geht’s",
       "dismiss": "Hinweis ausblenden"
@@ -2455,7 +2514,7 @@
           "title": "2. Welche Daten wir verarbeiten",
           "body": [
             "Konto: Vor- und Nachname, Anzeigename, E-Mail-Adresse und ein Passwort (nur als Hash gespeichert). Optional: Profilbild und Sprache.",
-            "Nutzung: Gruppenmitgliedschaften, Zu- und Absagen zu Veranstaltungen, Kommentare, Getränke- und Zahlungseinträge, Spielergebnisse und Ranglisten, optional ein Link zu deinem Playerzone-Profil.",
+            "Nutzung: Gruppenmitgliedschaften, Zu- und Absagen zu Veranstaltungen, Kommentare samt Fotos und Reaktionen, Getränke- und Zahlungseinträge, Spielergebnisse und Ranglisten, optional ein Link zu deinem Playerzone-Profil.",
             "Geräte-Daten: Wenn du Push-Benachrichtigungen erlaubst, speichern wir die technische Adresse deines Geräts oder Browsers bei dessen Push-Dienst.",
             "Technische Daten: Beim Aufruf fallen IP-Adresse, Zeitpunkt und Browser-/Geräteinformationen in Server-Protokollen an. Bei Fehlern werden technische Fehlerberichte ohne Name und E-Mail-Adresse, aber mit deiner Konto-ID, übermittelt."
           ]
@@ -2501,7 +2560,7 @@
         {
           "title": "8. Konto löschen",
           "body": [
-            "Du kannst dein Konto jederzeit in der App unter Profil → Konto → „Konto löschen“ löschen. Alternativ siehst du die Schritte unter „Konto löschen“ auf dieser Website."
+            "Du kannst dein Konto jederzeit in der App unter Konto → Profil → „Konto löschen“ löschen. Alternativ siehst du die Schritte unter „Konto löschen“ auf dieser Website."
           ]
         },
         {
@@ -2525,7 +2584,7 @@
           "title": "In der App",
           "body": [
             "1. Melde dich in „{{app}}“ an.",
-            "2. Öffne dein Profil und wähle den Reiter „Konto“.",
+            "2. Öffne „Konto“ und tippe auf „Profil“.",
             "3. Tippe auf „Konto löschen“ und bestätige mit deinem Passwort."
           ]
         },
@@ -2854,7 +2913,6 @@
       "chip": "{{name}}, {{count}}",
       "chipOwn": "{{name}}, {{count}}, du hast reagiert",
       "you": "{{name}} (du)",
-      "loadError": "Reaktionen konnten nicht geladen werden",
       "names": {
         "👍": "Daumen hoch",
         "❤️": "Herz",

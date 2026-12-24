@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { useGrants } from '@/features/auth/GrantsContext';
+import { visibleColor } from '@/features/groups/groupColor';
 import { EventsUserView, FullAttendance, isMemberOfEventGroup, maxAttendeesExceeded } from '@/types/supabaseTypes';
 import { formatSafeDateFromDatabase } from '@/utils';
 import { Ban, CalendarDays, ChevronRight, Clock, InfoIcon, MapPin } from 'lucide-react';
@@ -34,7 +35,7 @@ export const EventSummaryCard = ({
   return (
     <Card
       className="border-t-4 border-t-[color:var(--group-color)]"
-      style={{ '--group-color': event.group?.color ?? 'var(--primary)' } as React.CSSProperties}
+      style={{ '--group-color': visibleColor(event.group?.color) ?? 'var(--primary)' } as React.CSSProperties}
     >
       <CardContent className="flex flex-col gap-4">
         <Heading event={event} isFull={maxAttendeesExceeded(event, attendance)} />

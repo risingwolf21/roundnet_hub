@@ -70,7 +70,7 @@ export default defineConfig(async ({ mode }) => {
   // Long-press menu on the app icon. The manifest is the same for every player, so it only links pages that no
   // feature or permission can lock.
   const SHORTCUTS = [
-    { name: 'Benachrichtigungen', url: 'notifications' },
+    { name: 'Mitteilungen', url: 'notifications' },
     { name: 'Gruppen', url: 'groups/list' },
   ];
 
@@ -120,7 +120,7 @@ export default defineConfig(async ({ mode }) => {
           name: APP_NAME,
           short_name: SHORT_NAME,
           // Shown with the screenshots in Android's install dialog.
-          description: 'Trainings, Gruppen und Benachrichtigungen deines Roundnet-Vereins an einem Ort.',
+          description: 'Trainings, Gruppen und Mitteilungen deines Roundnet-Vereins an einem Ort.',
           start_url: START_URL,
           scope: SCOPE,
           display: 'standalone',
@@ -148,7 +148,7 @@ export default defineConfig(async ({ mode }) => {
           screenshots: [
             { name: 'home', label: 'Startseite mit dem nächsten Training', form_factor: 'narrow', sizes: '824x1830' },
             { name: 'events', label: 'Alle kommenden Trainings und Events', form_factor: 'narrow', sizes: '824x1830' },
-            { name: 'notifications', label: 'Benachrichtigungen', form_factor: 'narrow', sizes: '824x1830' },
+            { name: 'notifications', label: 'Mitteilungen', form_factor: 'narrow', sizes: '824x1830' },
             { name: 'events-wide', label: 'Trainings und Events am Computer', form_factor: 'wide', sizes: '1280x800' },
           ].map(({ name, ...screenshot }) => ({ src: `${ICON_PREFIX}/screenshots/${name}.jpg`, type: 'image/jpeg', ...screenshot })),
           ...(env.VITE_MANIFEST_CANONICAL_URL

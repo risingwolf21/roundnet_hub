@@ -18,6 +18,7 @@ vi.mock('react-i18next', () => ({
     t: (key: string, o?: Record<string, unknown>) => (o ? `${key} ${JSON.stringify(o)}` : key),
   }),
 }));
+vi.mock('@/components/ui/theme-provider', () => ({ useTheme: () => ({ theme: 'system' }) }));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: ({ title }: { title?: string }) => <header>{title}</header> }));
 vi.mock('@/features/auth/GrantsContext', () => ({
   useGrants: () => ({
@@ -40,6 +41,7 @@ vi.mock('@/features/profile/tabs/CalendarTab', () => ({ CalendarTab: () => <div>
 vi.mock('@/features/profile/tabs/ChangePasswordTab', () => ({ ChangePasswordTab: () => <div>password section</div> }));
 vi.mock('@/features/profile/tabs/PasskeysTab', () => ({ PasskeysTab: () => <div>passkeys section</div> }));
 vi.mock('@/features/profile/tabs/PlayerzoneTab', () => ({ PlayerzoneTab: () => <div>playerzone section</div> }));
+vi.mock('@/features/profile/tabs/StatsTab', () => ({ StatsTab: () => <div>stats section</div> }));
 vi.mock('@/features/profile/tabs/TabBarTab', () => ({ TabBarTab: () => <div>tab bar section</div> }));
 vi.mock('@/components/layout/useTabBar', () => ({
   useTabBar: () => ({
@@ -86,6 +88,10 @@ describe('Profile overview', () => {
     // The tab bar row names the tabs that are on the bar right now.
     expect(screen.getByRole('link', { name: /profile.tabBar.title/ })).toHaveAttribute('href', '/user/tab-bar');
     expect(screen.getByText('Termine · Shop')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /profile.stats.title/ })).toHaveAttribute('href', '/user/stats');
+    expect(screen.getByRole('link', { name: /profile.appearance.title/ })).toHaveTextContent(
+      'profile.appearance.system'
+    );
     expect(screen.getByRole('link', { name: /profile.password.title/ })).toHaveAttribute('href', '/user/password');
     expect(screen.getByRole('link', { name: /profile.passkeys.title/ })).toHaveAttribute('href', '/user/passkeys');
     expect(screen.getByText('profile.sections.rgId {"rgId":"KAR123"}')).toBeInTheDocument();

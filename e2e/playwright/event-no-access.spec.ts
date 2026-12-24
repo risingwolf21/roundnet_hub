@@ -9,6 +9,7 @@ const OPEN = `E2E NA Offen ${stamp}`;
 const APPROVAL = `E2E NA Anfrage ${stamp}`;
 const HIDDEN = `E2E NA Versteckt ${stamp}`;
 const LONER = { email: `e2e_na_loner_${stamp}@test.com`, name: `E2E Ohne Gruppe ${stamp}` };
+const NEWCOMER = { email: `e2e_na_new_${stamp}@test.com`, name: `E2E Neu ${stamp}` };
 const OTHER = { email: `e2e_na_other_${stamp}@test.com`, name: `E2E Andere Gruppe ${stamp}` };
 
 let admin: SupabaseClient;
@@ -32,6 +33,7 @@ test.describe('Event-Link ohne Zugriff', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     users.LONER = await ensureUser(admin, LONER.email, LONER.name);
+    users.NEWCOMER = await ensureUser(admin, NEWCOMER.email, NEWCOMER.name);
     users.OTHER = await ensureUser(admin, OTHER.email, OTHER.name);
 
     const { data } = await admin
@@ -88,6 +90,26 @@ test.describe('Event-Link ohne Zugriff', () => {
       await page.getByRole('button', { name: 'Gruppe beitreten' }).click();
       await expect.poll(() => role(users.LONER, groups[OPEN])).toBe('user');
       await expect(page.getByRole('tab', { name: 'Teilnehmer' })).toBeVisible();
+    }
+  );
+
+  test(
+    'the events list without any group: ask to join there, the start page shows the request @mobile',
+    { annotation: flow('events.noaccess.list') },
+    async ({ page }) => {
+      await signIn(page, NEWCOMER.email);
+      await page.goto('/training/list');
+
+      await expect(page.getByText('Tritt zuerst einer Gruppe bei')).toBeVisible();
+      await expect(page.getByText('Feature nicht freigeschaltet')).toHaveCount(0);
+
+      const row = page.locator('[data-slot="item"]', { has: page.getByText(APPROVAL, { exact: true }) });
+      await row.getByRole('button', { name: 'Anfragen' }).click();
+      await expect.poll(() => role(users.NEWCOMER, groups[APPROVAL])).toBe('joinRequested');
+      await expect(page.getByText('Deine Anfrage wartet auf einen Admin')).toBeVisible();
+
+      await page.goto('/home');
+      await expect(page.getByText('Deine Anfrage wartet auf einen Admin')).toBeVisible();
     }
   );
 

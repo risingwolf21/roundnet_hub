@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { Database } from '@/types/supabase-generated.types';
+import { type Reaction, type ReactionRow, toReaction } from './reactions';
 
 type ViewRow = Database['public']['Views']['announcements_user_view']['Row'];
 
@@ -75,11 +76,6 @@ const toAnnouncement = (row: ViewRow): Announcement => ({
   comments_enabled: row.comments_enabled ?? true,
   comment_count: row.comment_count ?? 0,
 });
-
-/** The six reactions, in picker order (the database allows only these). */
-export const ANNOUNCEMENT_REACTIONS = ['👍', '❤️', '😂', '😮', '💪', '🎉'] as const;
-
-export type AnnouncementReaction = { user_id: string; display_name: string; avatar_url: string | null; emoji: string };
 
 type CommentUser = { id: string; displayName: string; name: string; avatarUrl: string | null };
 
@@ -246,20 +242,15 @@ export const AnnouncementRepository = {
     return new Set((data ?? []).map((row) => row.user)).size;
   },
 
-  async fetchReactions(id: string): Promise<AnnouncementReaction[]> {
+  async fetchReactions(id: string): Promise<Reaction[]> {
     const { data } = await supabase
       .from('announcement_reactions')
       .select('emoji, created_at, user(id, displayName, name, avatarUrl)')
       .eq('announcement', id)
       .order('created_at')
-      .returns<{ emoji: string; user: CommentUser }[]>()
+      .returns<ReactionRow[]>()
       .throwOnError();
-    return (data ?? []).map((row) => ({
-      user_id: row.user.id,
-      display_name: row.user.displayName || row.user.name,
-      avatar_url: row.user.avatarUrl,
-      emoji: row.emoji,
-    }));
+    return (data ?? []).map(toReaction);
   },
 
   /** One reaction per person: `current` is the caller's reaction; picking it again removes it. */

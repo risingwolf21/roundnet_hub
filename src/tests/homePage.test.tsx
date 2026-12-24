@@ -14,6 +14,7 @@ const { home } = vi.hoisted(() => ({
     unread: 0,
     features: [] as string[],
     canSeeRanking: true,
+    isInNoGroup: false,
     answer: vi.fn(),
     bookDrink: vi.fn(),
     refetch: vi.fn(),
@@ -34,6 +35,10 @@ vi.mock('@/features/games/rankingAccess', () => ({ useCanSeeRanking: () => home.
 vi.mock('@/components/ui/appbar', () => ({ AppBar: () => null }));
 vi.mock('@/components/PullToRefresh', () => ({
   PullToRefresh: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+vi.mock('@/features/groups/JoinGroupFirst', () => ({
+  useIsInNoGroup: () => home.isInNoGroup,
+  JoinGroupFirst: () => <p>Gruppe beitreten</p>,
 }));
 vi.mock('@/features/trials/TrialHomeSection', () => ({ TrialHomeSection: () => null }));
 vi.mock('@/features/push/EnablePushCard', () => ({ EnablePushCard: () => null }));
@@ -111,6 +116,7 @@ beforeEach(() => {
     unread: 0,
     features: ['events', 'games', 'drinks', 'items'],
     canSeeRanking: true,
+    isInNoGroup: false,
   });
 });
 afterEach(() => vi.useRealTimers());
@@ -198,7 +204,7 @@ describe('HomePage', () => {
     ];
     openHome();
     expect(screen.getByRole('button', { name: '2 Termine warten auf deine Antwort' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: '2 ungelesene Benachrichtigungen' }));
+    await userEvent.click(screen.getByRole('button', { name: '2 ungelesene Mitteilungen' }));
     expect(screen.getByText('Seite /notifications')).toBeInTheDocument();
   });
 
@@ -255,6 +261,15 @@ describe('HomePage', () => {
     expect(screen.getByText('Alex')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Abgeben' }));
     expect(screen.getByText('Seite /keys?type=handover&key=Netz')).toBeInTheDocument();
+  });
+
+  test('asks to join a group only when I am in none', () => {
+    const { unmount } = openHome();
+    expect(screen.queryByText('Gruppe beitreten')).not.toBeInTheDocument();
+    unmount();
+    home.isInNoGroup = true;
+    openHome();
+    expect(screen.getByText('Gruppe beitreten')).toBeInTheDocument();
   });
 
   test('offers only the pages of my features, and the ranking only when I may see it', () => {
