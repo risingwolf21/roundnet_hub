@@ -70,10 +70,10 @@ const PayDrinksScreen = () => {
   const formatCurrency = useCurrency();
   const { data: history = [], refetch, isLoading, error } = usePaymentHistory(user.id);
 
-  const paidItems = useMemo(() => history.filter((x) => !x.voucher), [history]);
-  const voucherItems = useMemo(() => history.filter((x) => x.voucher), [history]);
-  const amountToPay = paidItems.reduce((sum, x) => sum + (x.amount ?? 0), 0);
-  const itemCount = paidItems.reduce((sum, x) => sum + (x.count ?? 0), 0);
+  const paidItems = useMemo(() => history.filter((entry) => !entry.voucher), [history]);
+  const voucherItems = useMemo(() => history.filter((entry) => entry.voucher), [history]);
+  const amountToPay = paidItems.reduce((sum, item) => sum + (item.amount ?? 0), 0);
+  const itemCount = paidItems.reduce((sum, item) => sum + (item.count ?? 0), 0);
 
   const lines = useMemo(() => {
     const byDrink = new Map<string, { id: string; name: string; price: number; count: number; total: number }>();
@@ -229,13 +229,13 @@ const PayDrinksScreen = () => {
                 {voucherItems.length > 0 && (
                   <section className="flex flex-col gap-2">
                     <ListSectionHeader title={t('drinks.pay.vouchers')} className="px-0 pt-1" />
-                    {voucherItems.map((x) => (
-                      <Item key={x.id} variant="outline" className="py-2">
+                    {voucherItems.map((item) => (
+                      <Item key={item.id} variant="outline" className="py-2">
                         <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-info/10 text-sm font-bold tabular-nums">
-                          {x.count}×
+                          {item.count}×
                         </div>
                         <ItemContent>
-                          <ItemTitle className="truncate">{x.drink?.name}</ItemTitle>
+                          <ItemTitle className="truncate">{item.drink?.name}</ItemTitle>
                           <ItemDescription>
                             <Badge variant="info">
                               <Ticket />

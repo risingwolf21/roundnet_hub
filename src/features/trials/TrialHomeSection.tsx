@@ -76,8 +76,8 @@ const SecureAccountCard = () => {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const invalid = submitted && !EMAIL_PATTERN.test(email.trim());
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setSubmitted(true);
     const address = email.trim();
     if (!EMAIL_PATTERN.test(address)) return;
@@ -122,7 +122,7 @@ const SecureAccountCard = () => {
           autoComplete="email"
           value={email}
           aria-invalid={invalid}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) => setEmail(event.target.value)}
         />
         {invalid && <FieldHint error>{t('trials.secure.invalidEmail')}</FieldHint>}
         <Button type="submit" variant="outline" className="w-full" disabled={linkEmail.isPending}>
@@ -139,7 +139,7 @@ export const TrialHomeSection = () => {
   const { user } = useGrants();
   // Guests are the only accounts without an e-mail address; linking one (confirmed) copies it to the profile.
   const isGuest = !user.email;
-  const trialGroups = (user.groups as GroupWithUserRole[]).filter((g) => g.user_role === 'trial');
+  const trialGroups = (user.groups as GroupWithUserRole[]).filter((group) => group.user_role === 'trial');
 
   if (trialGroups.length === 0 && !isGuest) return null;
 

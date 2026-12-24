@@ -42,7 +42,7 @@ export const BasicsSection = ({ event, changeEvent, eventGroup, problems }: Basi
           className="w-full"
           aria-invalid={titleError}
           value={event.title}
-          onChange={(e) => changeEvent({ title: e.target.value })}
+          onChange={(event) => changeEvent({ title: event.target.value })}
           required
         />
         <FieldHint error={titleError}>{t('events.creation.titleHint')}</FieldHint>
@@ -57,7 +57,7 @@ export const BasicsSection = ({ event, changeEvent, eventGroup, problems }: Basi
           className="min-h-24 w-full"
           aria-invalid={descriptionError}
           value={event.description}
-          onChange={(e) => changeEvent({ description: e.target.value })}
+          onChange={(event) => changeEvent({ description: event.target.value })}
           required
         />
       </Field>

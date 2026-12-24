@@ -67,7 +67,7 @@ export const EditOrAddItemDialog = ({
           item: { ...currentItem, icon, id: currentItem.id },
         },
         {
-          onError: (e) => toast.error(userErrorMessage(e, 'errors.mutation')),
+          onError: (error) => toast.error(userErrorMessage(error, 'errors.mutation')),
           onSuccess: () => onClose(),
         }
       );
@@ -82,7 +82,7 @@ export const EditOrAddItemDialog = ({
           holder,
         },
         {
-          onError: (e) => toast.error(userErrorMessage(e, 'errors.mutation')),
+          onError: (error) => toast.error(userErrorMessage(error, 'errors.mutation')),
           onSuccess: () => onClose(),
         }
       );
@@ -105,7 +105,7 @@ export const EditOrAddItemDialog = ({
         <Input
           id="item-name"
           value={currentItem?.name ?? ''}
-          onChange={(e) => setCurrentItem({ ...currentItem, name: e.target.value })}
+          onChange={(event) => setCurrentItem({ ...currentItem, name: event.target.value })}
         />
       </Field>
       <Field>
@@ -134,19 +134,19 @@ export const EditOrAddItemDialog = ({
       <Field>
         <FieldLabel>{t('common.color')}</FieldLabel>
         <div role="radiogroup" aria-label={t('common.color')} className="flex flex-wrap gap-3 py-1">
-          {colors.map((c) => (
+          {colors.map((option) => (
             <button
-              key={c}
+              key={option}
               type="button"
               role="radio"
-              aria-checked={c === color}
-              aria-label={c}
-              onClick={() => setCurrentItem({ ...currentItem, color: c })}
+              aria-checked={option === color}
+              aria-label={option}
+              onClick={() => setCurrentItem({ ...currentItem, color: option })}
               className={cn(
                 'size-9 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                c === color && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+                option === color && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
               )}
-              style={{ backgroundColor: c }}
+              style={{ backgroundColor: option }}
             />
           ))}
         </div>

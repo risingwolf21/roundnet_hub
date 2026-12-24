@@ -14,7 +14,7 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 /** Dense rank per score: everyone with the same points shares a place. */
 export const rankLeaderboard = (points: ChallengePointsView[]) => {
   const sorted = [...points].sort((a, b) => b.total_points - a.total_points);
-  const scores = [...new Set(sorted.map((x) => x.total_points))];
+  const scores = [...new Set(sorted.map((entry) => entry.total_points))];
   return sorted.map((entry) => ({ entry, place: scores.indexOf(entry.total_points) }));
 };
 
@@ -23,7 +23,9 @@ export const ChallengePodium = ({ challenge_points }: { challenge_points: Challe
   const { t } = useTranslation();
   const places = useMemo(() => {
     const ranked = rankLeaderboard(challenge_points);
-    return [0, 1, 2].map((place) => ranked.filter((x) => x.place === place).map((x) => x.entry));
+    return [0, 1, 2].map((place) =>
+      ranked.filter((candidate) => candidate.place === place).map((candidate) => candidate.entry)
+    );
   }, [challenge_points]);
 
   if (places[0].length === 0) return null;
@@ -49,15 +51,15 @@ export const ChallengePodium = ({ challenge_points }: { challenge_points: Challe
               {MEDALS[place]}
             </span>
             <AvatarGroup>
-              {entries.slice(0, 3).map((x) => (
-                <Avatar key={x.user} className={cn(place === 0 && 'size-10')}>
-                  <AvatarImage src={x.avatarUrl || undefined} alt={x.displayName || undefined} />
-                  <AvatarFallback>{x.displayName ? x.displayName[0] : 'U'}</AvatarFallback>
+              {entries.slice(0, 3).map((entry) => (
+                <Avatar key={entry.user} className={cn(place === 0 && 'size-10')}>
+                  <AvatarImage src={entry.avatarUrl || undefined} alt={entry.displayName || undefined} />
+                  <AvatarFallback>{entry.displayName ? entry.displayName[0] : 'U'}</AvatarFallback>
                 </Avatar>
               ))}
             </AvatarGroup>
             <span className="line-clamp-2 w-full text-xs font-medium break-words">
-              {entries.map((x) => x.displayName).join(', ')}
+              {entries.map((entry) => entry.displayName).join(', ')}
             </span>
             <span className="text-xs text-muted-foreground tabular-nums">
               {t('challenge.info.points', { count: entries[0].total_points })}

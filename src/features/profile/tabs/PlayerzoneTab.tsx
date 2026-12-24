@@ -151,7 +151,7 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                     autoComplete="off"
                     placeholder={t('profile.playerzone.rgIdPlaceholder')}
                     value={rgId}
-                    onChange={(e) => setRgId(e.target.value)}
+                    onChange={(event) => setRgId(event.target.value)}
                     aria-invalid={!!fetchError}
                     aria-describedby={fetchError ? 'rgId-error rgId-hint' : 'rgId-hint'}
                   />
@@ -265,7 +265,7 @@ export const PlayerzoneTab = ({ user, player_data }: { user: UserWithGroups; pla
                 id="switch-hide-rating"
                 disabled={updateHideRatingMutation.isPending}
                 checked={player_data?.hide_rating ?? false}
-                onCheckedChange={(e) => updateHideRatingMutation.mutate({ hide_rating: e })}
+                onCheckedChange={(isHidden) => updateHideRatingMutation.mutate({ hide_rating: isHidden })}
               />
             </Field>
           </div>

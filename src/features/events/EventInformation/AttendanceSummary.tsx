@@ -34,15 +34,15 @@ export const AttendanceSummary = ({
   });
 
   const attending = attendance
-    .filter((x) => isAttending(x.state))
+    .filter((attendee) => isAttending(attendee.state))
     .sort((a, b) => (isBefore(a.lastUpdate, b.lastUpdate) ? -1 : 1));
   // Only regular attendees take a spot, like `maxAttendeesExceeded`.
-  const taken = attendance.filter((x) => x.state === 'Attending').length;
+  const taken = attendance.filter((attendee) => attendee.state === 'Attending').length;
   const max = event.maxAttendees ?? 0;
   const left = Math.max(max - taken, 0);
   const almostFull = left <= 2;
 
-  const firstNames = attending.slice(0, 3).map((x) => (x.user.name ?? '').split(' ')[0]);
+  const firstNames = attending.slice(0, 3).map((attendee) => (attendee.user.name ?? '').split(' ')[0]);
   const names = new Intl.ListFormat(lang, { type: 'conjunction' }).format(
     attending.length > 3
       ? [...firstNames, t('events.information.andMore', { count: attending.length - 3 })]
@@ -105,11 +105,11 @@ export const AttendanceSummary = ({
       <div className="flex items-center gap-2.5">
         {attending.length > 0 && (
           <AvatarGroup className="shrink-0">
-            {attending.slice(0, 4).map((x) => (
-              <Avatar key={x.user.id}>
-                <AvatarImage src={x.user.avatarUrl || ''} />
+            {attending.slice(0, 4).map((attendee) => (
+              <Avatar key={attendee.user.id}>
+                <AvatarImage src={attendee.user.avatarUrl || ''} />
                 <AvatarFallback className="bg-primary text-xs text-primary-foreground">
-                  {getInitials(x.user.name ?? 'User')}
+                  {getInitials(attendee.user.name ?? 'User')}
                 </AvatarFallback>
               </Avatar>
             ))}

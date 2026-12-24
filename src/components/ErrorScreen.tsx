@@ -145,7 +145,7 @@ const ErrorScreen = ({ error, eventId }: { error?: unknown; eventId?: string }) 
             type="button"
             aria-expanded={open}
             aria-controls={detailsId}
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setOpen((isOpen) => !isOpen)}
             className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-3"
           >
             {t('errors.route.details')}

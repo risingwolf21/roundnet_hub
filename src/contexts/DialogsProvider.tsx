@@ -89,10 +89,10 @@ const DialogsProvider = ({ children }: { children: React.ReactNode }) => {
       const handleClose = (result: R | null) => {
         resolvePromise(result);
         // Exit Animation starten
-        setDialogs((prev) => prev.map((d) => (d.id === id ? { ...d, open: false } : d)));
+        setDialogs((prev) => prev.map((dialog) => (dialog.id === id ? { ...dialog, open: false } : dialog)));
         // DOM Cleanup nach 300ms
         setTimeout(() => {
-          setDialogs((prev) => prev.filter((d) => d.id !== id));
+          setDialogs((prev) => prev.filter((dialog) => dialog.id !== id));
         }, 300);
       };
 

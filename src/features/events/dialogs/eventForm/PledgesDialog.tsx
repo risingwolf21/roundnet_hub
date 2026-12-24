@@ -44,14 +44,14 @@ export const PledgesDialog = ({
                     className="flex-grow"
                     placeholder={t('events.creation.item')}
                     value={item.name}
-                    onChange={(e) => changeItem(index, { name: e.target.value })}
+                    onChange={(event) => changeItem(index, { name: event.target.value })}
                   />
                   <Input
                     className="flex-none w-24"
                     type="number"
                     placeholder={t('events.creation.quantity')}
                     value={item.required_qty ?? 0}
-                    onChange={(e) => changeItem(index, { required_qty: parseQuantity(e.target.value) })}
+                    onChange={(event) => changeItem(index, { required_qty: parseQuantity(event.target.value) })}
                   />
                   <Button className="flex-shrink" variant="outline" onClick={() => removeItem(index)}>
                     <Trash2 />

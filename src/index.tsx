@@ -23,8 +23,8 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement,
   }),
 });
 
-const Fallback = (e: { error: unknown; componentStack: string; eventId: string; resetError(): void }) => (
-  <ErrorScreen error={e.error} eventId={e.eventId || undefined} />
+const Fallback = (crash: { error: unknown; componentStack: string; eventId: string; resetError(): void }) => (
+  <ErrorScreen error={crash.error} eventId={crash.eventId || undefined} />
 );
 
 // Ends the app start's hold on the splash; outside the error boundary so its fallback is never hidden.

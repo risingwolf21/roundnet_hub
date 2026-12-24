@@ -35,18 +35,18 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
   return React.lazy(
     () =>
       new Promise<{ default: T }>((resolve, reject) => {
-        const attempt = async (n: number) => {
+        const attempt = async (attemptNumber: number) => {
           loader()
             .then(resolve)
             .catch(async (err) => {
-              if (isChunkError(err) && n > 0) {
-                setTimeout(() => attempt(n - 1), delayMs);
+              if (isChunkError(err) && attemptNumber > 0) {
+                setTimeout(() => attempt(attemptNumber - 1), delayMs);
               } else if (isChunkError(err) && mayReload()) {
                 // All retries exhausted and it's a chunk error
                 // Clear caches and reload the page to get fresh modules
                 try {
                   const keys = await caches?.keys?.();
-                  await Promise.all((keys || []).map((k) => caches.delete(k)));
+                  await Promise.all((keys || []).map((key) => caches.delete(key)));
                 } catch (cacheErr) {
                   // Silently handle cache API errors (especially on iOS Safari)
                   // but still proceed with page reload

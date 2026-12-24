@@ -136,8 +136,8 @@ export const ListError = ({
 /** Skeleton rows with the height of a two-line list item. */
 export const ListSkeleton = ({ rows = 4, className }: { rows?: number; className?: string }) => (
   <div className={cn('flex flex-col gap-2', className)}>
-    {Array.from({ length: rows }).map((_, i) => (
-      <Skeleton key={i} className="h-[76px] w-full rounded-xl" />
+    {Array.from({ length: rows }).map((_, index) => (
+      <Skeleton key={index} className="h-[76px] w-full rounded-xl" />
     ))}
   </div>
 );

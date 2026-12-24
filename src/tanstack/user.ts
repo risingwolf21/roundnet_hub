@@ -53,7 +53,7 @@ const uploadAvatarImage = async (file: Blob, fileName: string, user: User) => {
       throw error;
     }
 
-    const filesToRemove = list.map((x) => `${user.id}/${x.name}`);
+    const filesToRemove = list.map((file) => `${user.id}/${file.name}`);
 
     if (filesToRemove.length > 0) {
       await UserRepository.removeAvatarFiles(filesToRemove);
@@ -181,7 +181,7 @@ export const useUpdateAvatarFromPlayerMutation = (user: User) =>
       const { data: list, error } = await UserRepository.listAvatarFiles(user.id);
       if (error || !list) throw error ?? new Error(t('profile.avatarErrors.listFailed'));
 
-      const filesToRemove = list.map((x) => `${user.id}/${x.name}`);
+      const filesToRemove = list.map((file) => `${user.id}/${file.name}`);
       if (filesToRemove.length > 0) {
         await UserRepository.removeAvatarFiles(filesToRemove);
       }

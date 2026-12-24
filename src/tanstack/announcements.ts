@@ -34,7 +34,7 @@ export const useAnnouncements = (enabled = true) =>
 export const useNewAnnouncements = () => {
   const { hasFeat } = useGrants();
   const { data = [] } = useAnnouncements(hasFeat('announcements'));
-  return data.filter((x) => x.is_new);
+  return data.filter((row) => row.is_new);
 };
 
 export const useAnnouncement = (id: string) =>
@@ -43,7 +43,8 @@ export const useAnnouncement = (id: string) =>
     queryFn: () => AnnouncementRepository.fetchOne(id),
     refetchOnWindowFocus: true,
     // Show the row from the list right away while the detail loads.
-    placeholderData: () => queryClient.getQueryData<Announcement[]>(announcementKeys.list())?.find((x) => x.id === id),
+    placeholderData: () =>
+      queryClient.getQueryData<Announcement[]>(announcementKeys.list())?.find((announcement) => announcement.id === id),
   });
 
 export const useAnnouncementReadStatus = (id: string, enabled: boolean) =>
@@ -123,13 +124,13 @@ export const useSaveAnnouncementImages = () =>
       added: Blob[];
     }) => {
       await AnnouncementRepository.deleteImages(removed);
-      const free = [0, 1, 2, 3].filter((p) => !kept.some((x) => x.position === p));
+      const free = [0, 1, 2, 3].filter((position) => !kept.some((image) => image.position === position));
       const paths = await Promise.all(
         added.map(async (file) => AnnouncementRepository.uploadImage(id, await compressImage(file)))
       );
       await AnnouncementRepository.addImages(
         id,
-        paths.map((path, i) => ({ path, position: free[i] }))
+        paths.map((path, index) => ({ path, position: free[index] }))
       );
     },
     onSuccess: invalidateAll,
@@ -148,9 +149,14 @@ export const useMarkAnnouncementRead = () =>
     mutationFn: (id: string) => AnnouncementRepository.markRead(id),
     onMutate: (id) => {
       const now = new Date().toISOString();
-      const mark = (x: Announcement) => (x.id === id && !x.read_at ? { ...x, read_at: now, is_new: false } : x);
+      const mark = (announcement: Announcement) =>
+        announcement.id === id && !announcement.read_at
+          ? { ...announcement, read_at: now, is_new: false }
+          : announcement;
       queryClient.setQueryData<Announcement[]>(announcementKeys.list(), (list) => list?.map(mark));
-      queryClient.setQueryData<Announcement | null>(announcementKeys.detail(id), (x) => (x ? mark(x) : x));
+      queryClient.setQueryData<Announcement | null>(announcementKeys.detail(id), (announcement) =>
+        announcement ? mark(announcement) : announcement
+      );
     },
   });
 
@@ -179,8 +185,8 @@ export const useAnnouncementComments = (id: string) =>
     queryFn: async (): Promise<AnnouncementThread[]> => {
       const comments = await AnnouncementRepository.fetchComments(id);
       return comments
-        .filter((x) => !x.reply_to)
-        .map((x) => ({ ...x, replies: comments.filter((y) => y.reply_to === x.id) }));
+        .filter((comment) => !comment.reply_to)
+        .map((comment) => ({ ...comment, replies: comments.filter((reply) => reply.reply_to === comment.id) }));
     },
   });
 

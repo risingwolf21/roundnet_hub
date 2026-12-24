@@ -9,7 +9,7 @@ type Occurrence = { startingDateTime: string; isCancelled: boolean; detached: bo
 
 /** Mondays of the shown weeks. */
 export const gridWeeks = (now: Date): Date[] =>
-  Array.from({ length: GRID_WEEKS }, (_, i) => addWeeks(startOfISOWeek(now), i));
+  Array.from({ length: GRID_WEEKS }, (_, index) => addWeeks(startOfISOWeek(now), index));
 
 /**
  * One cell per week: an occurrence (`on`), one edited on its own (`moved`), only cancelled
@@ -18,13 +18,13 @@ export const gridWeeks = (now: Date): Date[] =>
 export const weekCells = (occurrences: Occurrence[], weeks: Date[]): SeriesCell[] =>
   weeks.map((weekStart) => {
     const weekEnd = addWeeks(weekStart, 1);
-    const inWeek = occurrences.filter((o) => {
-      const start = new Date(o.startingDateTime);
+    const inWeek = occurrences.filter((occurrence) => {
+      const start = new Date(occurrence.startingDateTime);
       return start >= weekStart && start < weekEnd;
     });
     if (inWeek.length === 0) return 'off';
-    if (inWeek.every((o) => o.isCancelled)) return 'cancelled';
-    return inWeek.some((o) => o.detached && !o.isCancelled) ? 'moved' : 'on';
+    if (inWeek.every((occurrence) => occurrence.isCancelled)) return 'cancelled';
+    return inWeek.some((occurrence) => occurrence.detached && !occurrence.isCancelled) ? 'moved' : 'on';
   });
 
 export type Rhythm =

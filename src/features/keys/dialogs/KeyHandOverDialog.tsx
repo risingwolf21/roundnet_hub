@@ -11,6 +11,15 @@ type KeyHandOverDialogProps = {
   selectedUser: User | null;
 };
 
+/** Asks whether the item was taken from its holder, or given to the shown person. */
+const question = (item: FullItemHolder, person: User | null) => {
+  if (!person) return t('confirmKeyTakenFromNull', { keyName: item.name });
+  if (person.id === item.full_current_holder?.id) {
+    return t('confirmKeyTaken', { keyName: item.name, userName: item.full_current_holder?.displayName ?? '' });
+  }
+  return t('confirmKeyHandover', { keyName: item.name, userName: person.name ?? '' });
+};
+
 export const KeyHandOverDialog = ({
   payload: { selectedUser, itemHolder },
   open,
@@ -35,19 +44,7 @@ export const KeyHandOverDialog = ({
             </Avatar>
           </div>
         )}
-        <div className="text-base m-4">
-          {selectedUser
-            ? selectedUser?.id === itemHolder.full_current_holder?.id
-              ? t('confirmKeyTaken', {
-                  keyName: itemHolder.name,
-                  userName: itemHolder?.full_current_holder?.displayName ?? '',
-                })
-              : t('confirmKeyHandover', {
-                  keyName: itemHolder.name,
-                  userName: selectedUser.name ?? '',
-                })
-            : t('confirmKeyTakenFromNull', { keyName: itemHolder.name })}
-        </div>
+        <div className="text-base m-4">{question(itemHolder, selectedUser)}</div>
         <DialogFooter>
           <div className="px-4 pb-4 flex justify-between">
             <Button variant={'outline'} onClick={() => onClose(false)}>

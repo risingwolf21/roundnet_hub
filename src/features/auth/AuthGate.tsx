@@ -31,10 +31,10 @@ export const AuthGate = () => {
     preloadStartupPages();
     // Loaded on demand: importing them here would pull their code into the start bundle.
     import('@/tanstack/events')
-      .then((m) => queryClient.prefetchQuery(m.eventsQueryOptions('upcoming')))
+      .then((events) => queryClient.prefetchQuery(events.eventsQueryOptions('upcoming')))
       .catch(() => undefined);
     import('@/tanstack/notifications')
-      .then((m) => queryClient.prefetchQuery(m.unreadCountQueryOptions(signedInUserId)))
+      .then((notifications) => queryClient.prefetchQuery(notifications.unreadCountQueryOptions(signedInUserId)))
       .catch(() => undefined);
   }, [signedInUserId]);
 

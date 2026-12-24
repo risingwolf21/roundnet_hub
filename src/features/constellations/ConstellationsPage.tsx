@@ -31,8 +31,8 @@ const loadSession = (): Session => {
     if (!stored) return EMPTY;
     const session = { ...EMPTY, ...JSON.parse(stored) };
     // Rounds stored before publishing was a separate step were saved as matches right away.
-    const rounds = session.rounds.map((r: Round | Match[]) =>
-      Array.isArray(r) ? { matches: r, rated: true, published: true } : r
+    const rounds = session.rounds.map((round: Round | Match[]) =>
+      Array.isArray(round) ? { matches: round, rated: true, published: true } : round
     );
     return { ...session, rounds };
   } catch {
@@ -80,19 +80,19 @@ const ConstellationsPage = () => {
     update({
       ...session,
       roster,
-      names: { ...session.names, ...Object.fromEntries(roster.map((p) => [p.id, p.name])) },
+      names: { ...session.names, ...Object.fromEntries(roster.map((player) => [player.id, player.name])) },
     });
 
   const names = new Map(Object.entries(session.names));
 
-  const history = session.rounds.map((r) => r.matches);
+  const history = session.rounds.map((round) => round.matches);
 
   /** Keeps the round on this device; its matches are created when it is published. */
   const saveRound = async (matches: Match[], rated: boolean) => {
     const rounds = [...session.rounds, { matches, rated, published: false }];
     update({ ...session, rounds });
     toast.success(t('events.constellations.roundSaved', { number: rounds.length }));
-    return rounds.map((r) => r.matches);
+    return rounds.map((round) => round.matches);
   };
 
   /** Creates the round's matches without scores after confirming; the players enter them afterwards. */
@@ -119,7 +119,9 @@ const ConstellationsPage = () => {
     // Matches that failed are dropped from the round, like before when saving created them right away.
     update({
       ...session,
-      rounds: session.rounds.map((r, i) => (i === index ? { ...r, matches: saved, published: true } : r)),
+      rounds: session.rounds.map((round, position) =>
+        position === index ? { ...round, matches: saved, published: true } : round
+      ),
     });
     if (!failed.length) toast.success(t('constellations.published', { number }));
   };
@@ -137,12 +139,12 @@ const ConstellationsPage = () => {
         ? await GamesRepository.deleteConstellationRound(user.id, session.rounds[index].matches)
         : [];
       const rounds = kept.length
-        ? session.rounds.map((round, i) => (i === index ? { ...round, matches: kept } : round))
-        : session.rounds.filter((_, i) => i !== index);
+        ? session.rounds.map((round, position) => (position === index ? { ...round, matches: kept } : round))
+        : session.rounds.filter((_, position) => position !== index);
       update({ ...session, rounds });
       if (kept.length) toast.warning(t('constellations.roundPartlyDeleted', { count: kept.length }));
       else toast.success(t('constellations.roundDeleted', { number }));
-      return rounds.map((r) => r.matches);
+      return rounds.map((round) => round.matches);
     } catch (error) {
       captureException(error);
       toast.error(t('constellations.deleteRoundFailed'));
@@ -157,7 +159,7 @@ const ConstellationsPage = () => {
     });
     if (!confirmed) return;
     update(EMPTY);
-    setBoardKey((k) => k + 1);
+    setBoardKey((previous) => previous + 1);
   };
 
   return (
@@ -170,31 +172,33 @@ const ConstellationsPage = () => {
         onRosterChange={changeRoster}
         history={history}
         names={names}
-        savedRoundHint={(i) =>
-          t(session.rounds[i]?.published ? 'constellations.savedRoundHint' : 'constellations.draftRoundHint')
+        savedRoundHint={(roundIndex) =>
+          t(session.rounds[roundIndex]?.published ? 'constellations.savedRoundHint' : 'constellations.draftRoundHint')
         }
-        savedRoundContent={(i) =>
-          !session.rounds[i]?.published && (
+        savedRoundContent={(roundIndex) =>
+          !session.rounds[roundIndex]?.published && (
             <FormSection icon={Settings2} title={t('events.constellations.rules')}>
               <ToggleRow
                 id="constellations-round-unrated"
                 title={t('events.constellations.unrated')}
                 description={t('events.constellations.unratedHint')}
-                checked={!session.rounds[i].rated}
+                checked={!session.rounds[roundIndex].rated}
                 onCheckedChange={(unrated) =>
                   update({
                     ...session,
-                    rounds: session.rounds.map((r, j) => (j === i ? { ...r, rated: !unrated } : r)),
+                    rounds: session.rounds.map((round, index) =>
+                      index === roundIndex ? { ...round, rated: !unrated } : round
+                    ),
                   })
                 }
               />
             </FormSection>
           )
         }
-        savedRoundFooter={(i, edit) =>
-          !session.rounds[i]?.published && (
+        savedRoundFooter={(roundIndex, edit) =>
+          !session.rounds[roundIndex]?.published && (
             <Footer>
-              {i === session.rounds.length - 1 && (
+              {roundIndex === session.rounds.length - 1 && (
                 <Button
                   variant="outline"
                   className="flex-1 md:flex-none"
@@ -204,9 +208,9 @@ const ConstellationsPage = () => {
                     const rounds = session.rounds.slice(0, -1);
                     update({ ...session, rounds });
                     edit(
-                      rounds.map((r) => r.matches),
-                      session.rounds[i].matches,
-                      !session.rounds[i].rated
+                      rounds.map((round) => round.matches),
+                      session.rounds[roundIndex].matches,
+                      !session.rounds[roundIndex].rated
                     );
                   }}
                 >
@@ -214,9 +218,13 @@ const ConstellationsPage = () => {
                   {t('constellations.editRound')}
                 </Button>
               )}
-              <Button className="flex-1 md:flex-none md:min-w-48" onClick={() => publishRound(i)} disabled={publishing}>
+              <Button
+                className="flex-1 md:flex-none md:min-w-48"
+                onClick={() => publishRound(roundIndex)}
+                disabled={publishing}
+              >
                 {publishing ? <Spinner /> : <Send />}
-                {t('constellations.publishRound', { number: i + 1 })}
+                {t('constellations.publishRound', { number: roundIndex + 1 })}
               </Button>
             </Footer>
           )

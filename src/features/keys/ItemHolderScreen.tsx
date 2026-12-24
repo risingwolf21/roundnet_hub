@@ -1,203 +1,82 @@
-import { Has } from '@/hooks/useGrants';
-import { useAllItems, useHandoverKeyMutation } from '@/tanstack/items';
-import { useAppConfig } from '@/tanstack/appConfig';
-import { captureException } from '@sentry/react';
-import { useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
-import { useGrants } from '../auth/GrantsContext';
-
-import { ListError, ListSectionHeader, ListSkeleton, sideBar, SideBarTone } from '@/components/list/ListParts';
+import { ListError, ListSectionHeader, ListSkeleton, type SideBarTone } from '@/components/list/ListParts';
 import { PullToRefresh } from '@/components/PullToRefresh';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AppBar } from '@/components/ui/appbar';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
-import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
-import { cn } from '@/lib/utils';
-import { getInitials } from '@/utils';
+import { Has } from '@/hooks/useGrants';
+import { useAppConfig } from '@/tanstack/appConfig';
+import { useAllItems } from '@/tanstack/items';
 import { Info, Package, Plus, TriangleAlert, UserCheck, Users } from 'lucide-react';
-import { toast } from 'sonner';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useGrants } from '../auth/GrantsContext';
 import { EditOrAddItemDialog } from './dialogs/EditOrAddItemDialog';
-import { KeyHandOverDialog } from './dialogs/KeyHandOverDialog';
-import { ItemIcon } from './itemIcons';
-import { errorReason } from '@/lib/userError';
+import { ItemRow } from './ItemRow';
+import { useHandOver } from './useHandOver';
+import { useHandOverLink } from './useHandOverLink';
 
 const EMPTY_KEY: ItemUpdate = { name: '', color: '#16a34a', created_at: '', current_holder: null };
 
+/**
+ * Who has which item: mine, those without a holder, everybody else's.
+ *
+ * The list is in ItemRow, passing an item on in useHandOver, and links that start a hand-over in useHandOverLink.
+ */
 const ItemHolderScreen = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const actionProcessed = useRef(false);
-
+  const { t } = useTranslation();
   const dialogs = useDialogs();
   const { user, hasPerm } = useGrants();
-  const { t } = useTranslation();
-
-  const handoverKeyMutation = useHandoverKeyMutation();
-
-  const { data: keyHolders = [], isLoading, error, refetch } = useAllItems();
+  const { data: items = [], isLoading, error, refetch } = useAllItems();
   // Info text above the list, set per tenant in app_config; absent or empty hides it.
   const infoText = useAppConfig().data?.items_info_text;
+  const { handOver, pendingItemId } = useHandOver();
+  useHandOverLink(items, handOver);
 
-  useEffect(() => {
-    if (!hasPerm('items.update.holder')) return;
-
-    if (actionProcessed.current) return;
-
-    const type = searchParams.get('type');
-    const key = searchParams.get('key');
-    if (!key || !type) {
-      return;
-    }
-    const keyId = +key;
-    const keyHolder = keyHolders.find((x) => x.id === keyId);
-    if (!keyHolder) return;
-
-    actionProcessed.current = true;
-
-    setSearchParams(
-      (prev) => {
-        const nextParams = new URLSearchParams(prev);
-        nextParams.delete('type');
-        nextParams.delete('key');
-        return nextParams;
-      },
-      { replace: true }
-    );
-
-    const processAction = async () => {
-      let targetUser = null;
-
-      if (type === 'handover') {
-        targetUser = await dialogs.selectSingleUser([user.id, keyHolder.current_holder ?? '']);
-        if (!targetUser) return;
-      } else if (type === 'take') {
-        targetUser = user;
-      } else {
-        return;
-      }
-
-      const result = await dialogs.open(KeyHandOverDialog, {
-        itemHolder: keyHolder,
-        selectedUser: targetUser,
-      });
-
-      if (result) {
-        handoverKeyMutation.mutate(
-          { keyHolder: keyHolder, user: targetUser },
-          {
-            onError: (error) => {
-              captureException(error);
-              toast.error(t('keyHandOverError', { error: errorReason(error) }));
-            },
-          }
-        );
-      }
-    };
-
-    processAction();
-  }, [searchParams, keyHolders, user, hasPerm, dialogs, handoverKeyMutation, t, setSearchParams]);
-
-  /** Confirms with `shownUser` in the dialog, then records `recipient` as the new holder. */
-  const handOver = async (item: FullItemHolder, shownUser: User | null, recipient: User) => {
-    const confirmed = await dialogs.open(KeyHandOverDialog, { itemHolder: item, selectedUser: shownUser });
-    if (!confirmed) return;
-    handoverKeyMutation.mutate(
-      { keyHolder: item, user: recipient },
-      {
-        onSuccess: () => toast.success(t('keys.screen.handoverSuccess')),
-        onError: (error) => {
-          captureException(error);
-          toast.error(t('keyHandOverError', { error: errorReason(error) }));
-        },
-      }
-    );
-  };
-
-  const mine = keyHolders.filter((x) => x.full_current_holder?.id === user.id);
-  const unassigned = keyHolders.filter((x) => !x.full_current_holder);
-  const others = keyHolders.filter((x) => x.full_current_holder && x.full_current_holder.id !== user.id);
-  const canManage = hasPerm('items.manage');
   const canHandOver = hasPerm('items.update.holder');
+  const mine = items.filter((item) => item.full_current_holder?.id === user.id);
+  const unassigned = items.filter((item) => !item.full_current_holder);
+  const others = items.filter((item) => item.full_current_holder && item.full_current_holder.id !== user.id);
 
-  const renderRow = (x: FullItemHolder, tone: SideBarTone) => {
-    const isMine = x.full_current_holder?.id === user.id;
-    const pending = handoverKeyMutation.isPending && handoverKeyMutation.variables?.keyHolder.id === x.id;
+  const section = (title: string, icon: ReactNode, tone: SideBarTone, sectionItems: FullItemHolder[]) =>
+    sectionItems.length > 0 && (
+      <section className="flex flex-col gap-2">
+        <ListSectionHeader icon={icon} title={title} count={sectionItems.length} />
+        {sectionItems.map((item) => (
+          <ItemRow
+            key={item.id_uuid}
+            item={item}
+            tone={tone}
+            isHandingOver={pendingItemId === item.id}
+            onHandOver={canHandOver ? handOver : undefined}
+          />
+        ))}
+      </section>
+    );
+
+  const list = () => {
+    if (isLoading) return <ListSkeleton rows={4} />;
+    if (error) {
+      return (
+        <ListError
+          title={t('keys.screen.loadError')}
+          description={t('keys.screen.loadErrorDescription')}
+          retryLabel={t('keys.screen.retry')}
+          onRetry={() => refetch()}
+        />
+      );
+    }
+    if (items.length === 0) return <NoItems />;
     return (
-      <Item
-        key={x.id_uuid}
-        variant="outline"
-        className={cn(sideBar(tone), canManage && 'cursor-pointer')}
-        onClick={canManage ? () => dialogs.open(EditOrAddItemDialog, { itemToEdit: x }) : undefined}
-      >
-        <ItemMedia>
-          <span
-            className="grid size-10 place-items-center rounded-lg bg-[color:var(--item-color)]/15 text-[color:var(--item-color)]"
-            style={{ '--item-color': x.color || 'var(--primary)' } as React.CSSProperties}
-          >
-            <ItemIcon icon={x.icon} className="size-5" />
-          </span>
-        </ItemMedia>
-        <ItemContent>
-          <ItemTitle className="line-clamp-2 break-words">{x.name}</ItemTitle>
-          <ItemDescription className="flex min-w-0 items-center gap-1.5">
-            {x.full_current_holder ? (
-              <>
-                <Avatar size="sm" className="size-5">
-                  <AvatarImage src={x.full_current_holder.avatarUrl || undefined} alt="" />
-                  <AvatarFallback className="text-[10px]">
-                    {getInitials(x.full_current_holder.name ?? '')}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="min-w-0 truncate">{isMine ? t('keys.screen.you') : x.full_current_holder.name}</span>
-              </>
-            ) : (
-              <span className="flex min-w-0 items-center gap-1.5 text-warning">
-                <TriangleAlert className="size-3.5 shrink-0" />
-                <span className="truncate">{t('keys.screen.noHolder')}</span>
-              </span>
-            )}
-          </ItemDescription>
-        </ItemContent>
-        {canHandOver && (
-          <ItemActions>
-            <Button
-              variant={isMine ? 'default' : 'outline'}
-              disabled={pending}
-              onClick={async (e) => {
-                e.stopPropagation();
-                if (isMine) {
-                  const target = await dialogs.selectSingleUser([user.id]);
-                  if (target) await handOver(x, target, target);
-                } else {
-                  await handOver(x, x.full_current_holder, user);
-                }
-              }}
-            >
-              {pending && <Spinner />}
-              {isMine ? t('handover_key') : t('take_key')}
-            </Button>
-          </ItemActions>
-        )}
-      </Item>
+      <>
+        {!canHandOver && <p className="px-2 text-xs text-muted-foreground">{t('keys.screen.noHandoverPermission')}</p>}
+        {section(t('keys.screen.mine'), <UserCheck />, 'primary', mine)}
+        {section(t('keys.screen.unassigned'), <TriangleAlert />, 'warning', unassigned)}
+        {section(t('keys.screen.others'), <Users />, 'neutral', others)}
+      </>
     );
   };
-
-  const sections: { key: string; title: string; icon: React.ReactNode; tone: SideBarTone; items: FullItemHolder[] }[] =
-    [
-      { key: 'mine', title: t('keys.screen.mine'), icon: <UserCheck />, tone: 'primary', items: mine },
-      {
-        key: 'unassigned',
-        title: t('keys.screen.unassigned'),
-        icon: <TriangleAlert />,
-        tone: 'warning',
-        items: unassigned,
-      },
-      { key: 'others', title: t('keys.screen.others'), icon: <Users />, tone: 'neutral', items: others },
-    ];
 
   return (
     <div>
@@ -234,46 +113,29 @@ const ItemHolderScreen = () => {
                 <AlertDescription className="whitespace-pre-line text-xs">{infoText}</AlertDescription>
               </Alert>
             )}
-            {!canHandOver && !isLoading && !error && keyHolders.length > 0 && (
-              <p className="px-2 text-xs text-muted-foreground">{t('keys.screen.noHandoverPermission')}</p>
-            )}
-
-            {isLoading ? (
-              <ListSkeleton rows={4} />
-            ) : error ? (
-              <ListError
-                title={t('keys.screen.loadError')}
-                description={t('keys.screen.loadErrorDescription')}
-                retryLabel={t('keys.screen.retry')}
-                onRetry={() => refetch()}
-              />
-            ) : keyHolders.length === 0 ? (
-              <Empty className="mt-12">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <Package />
-                  </EmptyMedia>
-                  <EmptyTitle>{t('keys.screen.empty')}</EmptyTitle>
-                  <EmptyDescription>{t('keys.screen.emptyDescription')}</EmptyDescription>
-                  <Has perm="items.manage">
-                    <EmptyDescription>{t('keys.screen.emptyAdminHint')}</EmptyDescription>
-                  </Has>
-                </EmptyHeader>
-              </Empty>
-            ) : (
-              sections
-                .filter((section) => section.items.length > 0)
-                .map((section) => (
-                  <section key={section.key} className="flex flex-col gap-2">
-                    <ListSectionHeader icon={section.icon} title={section.title} count={section.items.length} />
-                    {section.items.map((x) => renderRow(x, section.tone))}
-                  </section>
-                ))
-            )}
+            {list()}
           </div>
         </PullToRefresh>
       </main>
     </div>
+  );
+};
+
+const NoItems = () => {
+  const { t } = useTranslation();
+  return (
+    <Empty className="mt-12">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Package />
+        </EmptyMedia>
+        <EmptyTitle>{t('keys.screen.empty')}</EmptyTitle>
+        <EmptyDescription>{t('keys.screen.emptyDescription')}</EmptyDescription>
+        <Has perm="items.manage">
+          <EmptyDescription>{t('keys.screen.emptyAdminHint')}</EmptyDescription>
+        </Has>
+      </EmptyHeader>
+    </Empty>
   );
 };
 

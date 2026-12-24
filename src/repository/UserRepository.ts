@@ -25,10 +25,10 @@ export const UserRepository = {
     const { data } = await fetchGroups().eq('user', userId).throwOnError();
     if (!data) return [];
     return data.map(
-      (x) =>
+      (row) =>
         ({
-          ...x.event_group,
-          user_role: x.role,
+          ...row.event_group,
+          user_role: row.role,
         }) as GroupWithUserRole
     );
   },

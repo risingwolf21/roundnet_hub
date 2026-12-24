@@ -265,10 +265,10 @@ export const EventRepository = {
 
     if (result.data) {
       return result.data.map(
-        (r) =>
+        (row) =>
           ({
-            ...r,
-            max_attendees_trials: r.max_trial_attendees,
+            ...row,
+            max_attendees_trials: row.max_trial_attendees,
           }) as unknown as EventsUserView
       );
     }
@@ -386,10 +386,10 @@ export const EventRepository = {
     user: string,
     items: { item_id: string; quantity: number; status: string }[]
   ) {
-    const removed = items.filter((x) => x.quantity <= 0).map((x) => x.item_id);
+    const removed = items.filter((item) => item.quantity <= 0).map((item) => item.item_id);
     const pledged = items
-      .filter((x) => x.quantity > 0)
-      .map((x) => ({ event, user: user, qty: x.quantity, status: x.status, item: x.item_id }));
+      .filter((item) => item.quantity > 0)
+      .map((item) => ({ event, user: user, qty: item.quantity, status: item.status, item: item.item_id }));
 
     if (removed.length > 0) {
       await supabase
@@ -424,7 +424,7 @@ export const EventRepository = {
       sort_order: number;
     }>
   ) {
-    const keepIds = items.filter((x) => x.id).map((x) => x.id!);
+    const keepIds = items.filter((item) => item.id).map((item) => item.id!);
     if (keepIds.length > 0) {
       await supabase
         .from('event_bring_items')
@@ -439,7 +439,7 @@ export const EventRepository = {
       await supabase
         .from('event_bring_items')
         .upsert(
-          items.map((item, i) => ({
+          items.map((item, index) => ({
             // Every row needs the same keys: a missing id in a mixed bulk upsert is sent as null, not the column default.
             id: item.id || crypto.randomUUID(),
             event: eventId,
@@ -447,7 +447,7 @@ export const EventRepository = {
             required_qty: item.required_qty ?? 0,
             unit: item.unit || 'Stk.',
             notes: item.notes ?? null,
-            sort_order: item.sort_order ?? i,
+            sort_order: item.sort_order ?? index,
           }))
         )
         .throwOnError();

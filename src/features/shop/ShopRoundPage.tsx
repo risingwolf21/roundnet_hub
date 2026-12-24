@@ -111,7 +111,7 @@ const RoundDetail = ({ round, items, myOrder }: { round: ShopRound; items: ShopI
     const line = await dialogs.open(RoundItemDialog, { item, line: cart[index] });
     if (line) setCart((current) => current.map((other, i) => (i === index ? line : other)));
   };
-  const removeLine = (index: number) => setCart((current) => current.filter((_, i) => i !== index));
+  const removeLine = (index: number) => setCart((current) => current.filter((_, position) => position !== index));
 
   // mutateAsync, not mutate callbacks: the refetched order changes this component's key, so it remounts
   // before per-call onSuccess would run. Errors are toasted by the global MutationCache.

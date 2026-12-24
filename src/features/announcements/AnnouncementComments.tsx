@@ -18,7 +18,7 @@ import { toast } from 'sonner';
 
 const COMMENT_MAX = 2000;
 
-const nameOf = (c: AnnouncementComment) => c.user.displayName || c.user.name;
+const nameOf = (comment: AnnouncementComment) => comment.user.displayName || comment.user.name;
 
 /** Comments under an announcement, like the event chat with one reply level. */
 export const AnnouncementComments = ({ announcement }: { announcement: Announcement }) => {
@@ -31,7 +31,7 @@ export const AnnouncementComments = ({ announcement }: { announcement: Announcem
   const [replyingTo, setReplyingTo] = useState<AnnouncementComment | null>(null);
 
   const open = announcement.comments_enabled;
-  const count = threads.reduce((n, x) => n + 1 + x.replies.length, 0);
+  const count = threads.reduce((sum, thread) => sum + 1 + thread.replies.length, 0);
   const timeFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
     day: 'numeric',
     month: 'short',
@@ -45,37 +45,37 @@ export const AnnouncementComments = ({ announcement }: { announcement: Announcem
     add.mutate({ comment, replyTo: replyingTo?.id ?? null }, { onSuccess: () => setReplyingTo(null) });
   };
 
-  const handleDelete = async (c: AnnouncementComment) => {
+  const handleDelete = async (comment: AnnouncementComment) => {
     if (
       !(await dialogs.confirm(t('announcements.comments.deleteConfirm'), {
         message: t('announcements.comments.deleteDescription'),
       }))
     )
       return;
-    remove.mutate(c.id, { onSuccess: () => toast.success(t('announcements.comments.deleted')) });
+    remove.mutate(comment.id, { onSuccess: () => toast.success(t('announcements.comments.deleted')) });
   };
 
-  const message = (c: AnnouncementComment, onReply?: () => void, children?: React.ReactNode) => (
+  const message = (comment: AnnouncementComment, onReply?: () => void, children?: React.ReactNode) => (
     <CommentMessage
-      key={c.id}
-      name={nameOf(c)}
-      avatarName={nameOf(c)}
-      avatarUrl={c.user.avatarUrl}
-      text={c.comment}
-      createdAt={c.created_at}
-      time={timeFormat.format(new Date(c.created_at))}
-      onOpenProfile={() => dialogs.userProfile(c.user.id)}
+      key={comment.id}
+      name={nameOf(comment)}
+      avatarName={nameOf(comment)}
+      avatarUrl={comment.user.avatarUrl}
+      text={comment.comment}
+      createdAt={comment.created_at}
+      time={timeFormat.format(new Date(comment.created_at))}
+      onOpenProfile={() => dialogs.userProfile(comment.user.id)}
       replyLabel={t('announcements.comments.reply')}
       onReply={onReply}
       actions={
-        (c.user.id === user.id || announcement.can_manage) && (
+        (comment.user.id === user.id || announcement.can_manage) && (
           <Button
             variant="ghost"
             size="icon-lg"
             className="text-muted-foreground"
             aria-label={t('announcements.comments.delete')}
-            disabled={remove.isPending && remove.variables === c.id}
-            onClick={() => handleDelete(c)}
+            disabled={remove.isPending && remove.variables === comment.id}
+            onClick={() => handleDelete(comment)}
           >
             <Trash2 />
           </Button>
@@ -106,8 +106,8 @@ export const AnnouncementComments = ({ announcement }: { announcement: Announcem
         <Card>
           <CardContent className="flex flex-col gap-4">
             {threads.length > 0 ? (
-              threads.map((thread, i) => (
-                <div key={thread.id} className={i > 0 ? 'border-t pt-4' : undefined}>
+              threads.map((thread, index) => (
+                <div key={thread.id} className={index > 0 ? 'border-t pt-4' : undefined}>
                   {message(
                     thread,
                     open ? () => setReplyingTo(thread) : undefined,

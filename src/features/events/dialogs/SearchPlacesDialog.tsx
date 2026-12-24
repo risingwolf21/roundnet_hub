@@ -77,8 +77,8 @@ const SearchPlacesDialog = ({ open, onClose }: DialogProps<PlaceType, PlaceType 
 
   function MapEvents() {
     useMapEvents({
-      click: (e) => {
-        if (!loading) setPlaceFromLatLon(e.latlng.lat, e.latlng.lng);
+      click: (event) => {
+        if (!loading) setPlaceFromLatLon(event.latlng.lat, event.latlng.lng);
       },
     });
     return null;
@@ -144,14 +144,14 @@ const SearchPlacesDialog = ({ open, onClose }: DialogProps<PlaceType, PlaceType 
                   <Input
                     placeholder={t('events.searchPlaces.name')}
                     value={selectedPlace.name}
-                    onChange={(e) => setSelectedPlace({ ...selectedPlace, name: e.target.value })}
+                    onChange={(event) => setSelectedPlace({ ...selectedPlace, name: event.target.value })}
                     className="text-base font-semibold"
                   />
 
                   <Input
                     placeholder={t('costs.description')}
                     value={selectedPlace.description ?? ''}
-                    onChange={(e) => setSelectedPlace({ ...selectedPlace, description: e.target.value })}
+                    onChange={(event) => setSelectedPlace({ ...selectedPlace, description: event.target.value })}
                     className="text-base text-muted-foreground"
                   />
                 </div>

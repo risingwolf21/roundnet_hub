@@ -14,8 +14,8 @@ export const ReadStatusDialog = ({ payload: { id }, open, onClose }: DialogProps
   const { data: readers = [], isLoading, error, refetch } = useAnnouncementReadStatus(id, true);
   const [tab, setTab] = useState<'read' | 'unread'>('read');
 
-  const read = readers.filter((x) => x.read_at);
-  const unread = readers.filter((x) => !x.read_at);
+  const read = readers.filter((reader) => reader.read_at);
+  const unread = readers.filter((reader) => !reader.read_at);
   const shown = tab === 'read' ? read : unread;
 
   return (
@@ -47,16 +47,16 @@ export const ReadStatusDialog = ({ payload: { id }, open, onClose }: DialogProps
         <p className="py-6 text-center text-sm text-muted-foreground">{t('announcements.readStatus.nobody')}</p>
       )}
       <ul className="flex flex-col">
-        {shown.map((x) => (
-          <li key={x.user_id} className="flex items-center gap-3 py-2">
+        {shown.map((entry) => (
+          <li key={entry.user_id} className="flex items-center gap-3 py-2">
             <Avatar size="sm">
-              <AvatarImage src={x.avatar_url ?? undefined} alt={x.display_name} />
-              <AvatarFallback>{getInitials(x.display_name)}</AvatarFallback>
+              <AvatarImage src={entry.avatar_url ?? undefined} alt={entry.display_name} />
+              <AvatarFallback>{getInitials(entry.display_name)}</AvatarFallback>
             </Avatar>
-            <span className="min-w-0 flex-1 truncate text-sm">{x.display_name}</span>
-            {x.read_at && (
+            <span className="min-w-0 flex-1 truncate text-sm">{entry.display_name}</span>
+            {entry.read_at && (
               <span className="text-xs text-muted-foreground tabular-nums">
-                {format(new Date(x.read_at), 'dd.MM. HH:mm')}
+                {format(new Date(entry.read_at), 'dd.MM. HH:mm')}
               </span>
             )}
           </li>

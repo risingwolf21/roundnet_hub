@@ -55,7 +55,7 @@ const NotificationScreen = () => {
     return [...groups.entries()];
   }, [notifications]);
 
-  const unread = notifications.filter((x) => !x.dismissed_at).length;
+  const unread = notifications.filter((notification) => !notification.dismissed_at).length;
 
   const language = i18n.resolvedLanguage;
   const relative = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
@@ -160,9 +160,9 @@ const NotificationScreen = () => {
                         tabIndex={0}
                         className={cn('cursor-pointer', sideBar(isUnread ? 'primary' : 'neutral'))}
                         onClick={() => open(notification)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
                             open(notification);
                           }
                         }}

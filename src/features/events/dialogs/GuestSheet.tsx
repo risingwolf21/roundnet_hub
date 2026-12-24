@@ -35,7 +35,8 @@ export const GuestSheet = ({
   const index = parseIndex(indexText);
 
   const query = name.trim().toLowerCase();
-  const matches = query.length >= 2 ? guests.filter((g) => g.name.toLowerCase().includes(query)).slice(0, 5) : [];
+  const matches =
+    query.length >= 2 ? guests.filter((guest) => guest.name.toLowerCase().includes(query)).slice(0, 5) : [];
 
   const addNew = () => {
     const trimmed = name.trim();
@@ -57,8 +58,8 @@ export const GuestSheet = ({
     <SwipeSheet open={open} onClose={() => onClose(null)} title={t('events.constellations.guestSheet.title')}>
       <form
         className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
+        onSubmit={(event) => {
+          event.preventDefault();
           addNew();
         }}
       >
@@ -67,7 +68,7 @@ export const GuestSheet = ({
           <Input
             id="constellations-guest-name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(event) => setName(event.target.value)}
             autoComplete="off"
           />
         </div>
@@ -75,20 +76,20 @@ export const GuestSheet = ({
         {matches.length > 0 && (
           <div className="flex flex-col gap-2">
             <p className="text-xs text-muted-foreground">{t('events.constellations.guestSheet.existing')}</p>
-            {matches.map((g) => (
-              <Item key={g.id} variant="outline" size="sm">
+            {matches.map((guest) => (
+              <Item key={guest.id} variant="outline" size="sm">
                 <ItemContent>
-                  <ItemTitle className="truncate">{g.name}</ItemTitle>
+                  <ItemTitle className="truncate">{guest.name}</ItemTitle>
                   <ItemDescription>
-                    {t('events.constellations.guestSheet.existingIndex', { index: Math.round(g.rating) })}
+                    {t('events.constellations.guestSheet.existingIndex', { index: Math.round(guest.rating) })}
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => onClose(g)}
-                    aria-label={t('events.constellations.guestSheet.takeOverName', { name: g.name })}
+                    onClick={() => onClose(guest)}
+                    aria-label={t('events.constellations.guestSheet.takeOverName', { name: guest.name })}
                   >
                     {t('events.constellations.guestSheet.takeOver')}
                   </Button>
@@ -118,7 +119,7 @@ export const GuestSheet = ({
             type="number"
             inputMode="numeric"
             value={indexText}
-            onChange={(e) => setTypedIndex(e.target.value)}
+            onChange={(event) => setTypedIndex(event.target.value)}
             aria-invalid={index === null}
             aria-describedby="constellations-guest-index-hint"
           />

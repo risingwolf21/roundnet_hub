@@ -23,11 +23,11 @@ export const ImageViewerDialog = ({
   const [index, setIndex] = useState(start);
   const touchX = useRef<number | null>(null);
   const image = images[index];
-  const go = (delta: number) => setIndex((i) => Math.min(images.length - 1, Math.max(0, i + delta)));
+  const go = (delta: number) => setIndex((previous) => Math.min(images.length - 1, Math.max(0, previous + delta)));
 
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowLeft') go(-1);
-    if (e.key === 'ArrowRight') go(1);
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'ArrowLeft') go(-1);
+    if (event.key === 'ArrowRight') go(1);
   };
 
   return (
@@ -59,10 +59,10 @@ export const ImageViewerDialog = ({
         </header>
         <div
           className="relative flex min-h-0 flex-1 items-center justify-center"
-          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-          onTouchEnd={(e) => {
+          onTouchStart={(event) => (touchX.current = event.touches[0].clientX)}
+          onTouchEnd={(event) => {
             if (touchX.current === null) return;
-            const dx = e.changedTouches[0].clientX - touchX.current;
+            const dx = event.changedTouches[0].clientX - touchX.current;
             touchX.current = null;
             if (Math.abs(dx) > SWIPE_MIN_PX) go(dx < 0 ? 1 : -1);
           }}
@@ -101,8 +101,11 @@ export const ImageViewerDialog = ({
           aria-hidden
         >
           {images.length > 1 &&
-            images.map((x, i) => (
-              <span key={x.id} className={cn('size-2 rounded-full', i === index ? 'bg-white' : 'bg-white/35')} />
+            images.map((image, position) => (
+              <span
+                key={image.id}
+                className={cn('size-2 rounded-full', position === index ? 'bg-white' : 'bg-white/35')}
+              />
             ))}
         </div>
       </DialogContent>

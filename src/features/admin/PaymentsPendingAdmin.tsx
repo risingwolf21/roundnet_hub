@@ -37,23 +37,23 @@ const PaymentsPendingAdmin = () => {
           <div className="mx-auto w-full max-w-3xl">
             {Object.values(payments)
               .filter(
-                (x) =>
+                (payment) =>
                   searchString === '' ||
-                  ((x.user?.displayName ?? '').toLowerCase() + (x.user?.name ?? '').toLowerCase()).includes(
+                  ((payment.user?.displayName ?? '').toLowerCase() + (payment.user?.name ?? '').toLowerCase()).includes(
                     searchString.toLowerCase()
                   )
               )
               .sort((a, b) => (a.user.name > b.user.name ? 1 : -1))
-              .map((x) => (
-                <Item key={x.id} className="rounded-none border-b-border">
+              .map((payment) => (
+                <Item key={payment.id} className="rounded-none border-b-border">
                   <ItemMedia>
-                    <div>{x.history.reduce((prev: number, curr: History) => prev + (curr.amount ?? 0), 0)} €</div>
+                    <div>{payment.history.reduce((prev: number, curr: History) => prev + (curr.amount ?? 0), 0)} €</div>
                   </ItemMedia>
                   <ItemContent className="ml-2">
                     <div>
-                      <div>{x.user?.name ?? x.user.email}</div>
+                      <div>{payment.user?.name ?? payment.user.email}</div>
                       <div className="text-xs text-muted-foreground">
-                        {x.user.name ? t('admin.payments.name') : t('admin.payments.email')}
+                        {payment.user.name ? t('admin.payments.name') : t('admin.payments.email')}
                       </div>
                     </div>
                   </ItemContent>
@@ -62,9 +62,9 @@ const PaymentsPendingAdmin = () => {
                       variant={'outline'}
                       onClick={async (event) => {
                         event.stopPropagation();
-                        const result = await dialogs.open(ConfirmPaymentDialog, x);
+                        const result = await dialogs.open(ConfirmPaymentDialog, payment);
                         if (result) {
-                          confirmPayment.mutate({ payment: x });
+                          confirmPayment.mutate({ payment: payment });
                         }
                       }}
                     >

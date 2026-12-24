@@ -73,7 +73,7 @@ export const RequiredItemsPickerSheet = ({
 export const RequiredItemsField = ({ value, onOpen }: { value: number[]; onOpen: () => void }) => {
   const { t } = useTranslation();
   const { data: items = [] } = useAllItems();
-  const chosen = value.map((id) => items.find((x) => x.id === id)).filter((x) => !!x);
+  const chosen = value.map((id) => items.find((item) => item.id === id)).filter((item) => !!item);
   return (
     <div className="flex flex-col gap-2">
       <div>

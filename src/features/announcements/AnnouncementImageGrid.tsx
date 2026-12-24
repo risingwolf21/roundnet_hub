@@ -16,17 +16,17 @@ export const AnnouncementImageGrid = ({ id }: { id: string }) => {
 
   return (
     <div className={cn('grid gap-1', images.length > 1 && 'grid-cols-2')}>
-      {images.map((image, i) => (
+      {images.map((image, index) => (
         <button
           key={image.id}
           type="button"
           className={cn(
             'overflow-hidden rounded-lg bg-muted',
             images.length === 1 ? 'max-h-96' : 'aspect-square',
-            images.length === 3 && i === 0 && 'row-span-2 aspect-auto'
+            images.length === 3 && index === 0 && 'row-span-2 aspect-auto'
           )}
-          aria-label={t('announcements.images.open', { index: i + 1, count: images.length })}
-          onClick={() => dialogs.open(ImageViewerDialog, { images, index: i })}
+          aria-label={t('announcements.images.open', { index: index + 1, count: images.length })}
+          onClick={() => dialogs.open(ImageViewerDialog, { images, index: index })}
         >
           <img src={image.url} alt="" loading="lazy" className="size-full object-cover" />
         </button>

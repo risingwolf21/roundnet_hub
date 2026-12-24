@@ -111,7 +111,9 @@ export const ChallengeRepository = {
     const sanitized: TablesUpdate<'challenge'> = {
       ...update,
       ...(update.category_options !== undefined && {
-        category_options: Array.isArray(update.category_options) ? update.category_options.filter((s) => s !== '') : [],
+        category_options: Array.isArray(update.category_options)
+          ? update.category_options.filter((category_option) => category_option !== '')
+          : [],
       }),
     };
     const result = await supabase
@@ -136,7 +138,7 @@ export const ChallengeRepository = {
         comments_enabled: challenge.comments_enabled,
         category_enabled: challenge.category_enabled,
         category_options: Array.isArray(challenge.category_options)
-          ? challenge.category_options.filter((s) => s !== '')
+          ? challenge.category_options.filter((category_option) => category_option !== '')
           : [],
         show_all_members: challenge.show_all_members,
       })

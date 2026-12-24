@@ -153,12 +153,12 @@ export const useRevokeUserPermissions = () =>
       const previousGroupFeatures = queryClient.getQueryData<string[]>(grantKeys.userFeatures(args.user));
 
       if (previousGroupPermissions) {
-        const newGroupPermissions = previousGroupPermissions.filter((x) => !args.perms.includes(x));
+        const newGroupPermissions = previousGroupPermissions.filter((permission) => !args.perms.includes(permission));
         queryClient.setQueryData(grantKeys.userPermissions(args.user), newGroupPermissions);
       }
 
       if (previousGroupFeatures) {
-        const newGroupFeatures = previousGroupFeatures.filter((x) => !args.feats.includes(x));
+        const newGroupFeatures = previousGroupFeatures.filter((feature) => !args.feats.includes(feature));
         queryClient.setQueryData(grantKeys.userFeatures(args.user), newGroupFeatures);
       }
 
@@ -233,12 +233,12 @@ export const useRevokeGroupPermissions = () =>
       const previousGroupFeatures = queryClient.getQueryData<string[]>(grantKeys.groupFeatures(args.group));
 
       if (previousGroupPermissions) {
-        const newGroupPermissions = previousGroupPermissions.filter((x) => !args.perms.includes(x));
+        const newGroupPermissions = previousGroupPermissions.filter((permission) => !args.perms.includes(permission));
         queryClient.setQueryData(grantKeys.groupPermissions(args.group), newGroupPermissions);
       }
 
       if (previousGroupFeatures) {
-        const newGroupFeatures = previousGroupFeatures.filter((x) => !args.feats.includes(x));
+        const newGroupFeatures = previousGroupFeatures.filter((feature) => !args.feats.includes(feature));
         queryClient.setQueryData(grantKeys.groupFeatures(args.group), newGroupFeatures);
       }
 

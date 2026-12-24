@@ -187,7 +187,7 @@ export const useEventMatches = (eventId: string) => {
     // Sets have no event column, so they are filtered by the event's matches.
     [
       { schema: 'games', table: 'match', filter: `event=eq.${eventId}`, allDeletes: true },
-      ...liveSetsOf((query.data ?? []).map((x) => x.id)),
+      ...liveSetsOf((query.data ?? []).map((row) => row.id)),
     ],
     [eventKeys.eventMatches(eventId)]
   );
@@ -208,10 +208,10 @@ export function useComments(eventId: string) {
       const comments = await EventRepository.fetchComments(eventId);
 
       const mainComments = comments
-        .filter((x) => !x.reply_to)
-        .map((x) => ({
-          ...x,
-          replies: comments.filter((y) => y.reply_to === x.id),
+        .filter((comment) => !comment.reply_to)
+        .map((comment) => ({
+          ...comment,
+          replies: comments.filter((reply) => reply.reply_to === comment.id),
         }));
 
       return mainComments;
@@ -249,7 +249,7 @@ export const useUserAttendanceInMonth = (userId: string, month: number) =>
     queryKey: eventKeys.eventUserAttendanceInMonth(userId, month),
     queryFn: async () => {
       const result = await EventRepository.fetchUserAttendanceInMonth(userId, month);
-      return (result ?? []).map((x) => formatDateFromDatabaseNotNull(x.eventTime.startingDateTime));
+      return (result ?? []).map((event) => formatDateFromDatabaseNotNull(event.eventTime.startingDateTime));
     },
   });
 
@@ -292,19 +292,22 @@ export const useUpsetBringPledges = () => {
           return {
             ...ev,
             pledged_qty:
-              (ev.pledged_qty ?? 0) + items.filter((x) => x.item_id === ev.item_id).reduce((a, b) => a + b.quantity, 0),
+              (ev.pledged_qty ?? 0) +
+              items.filter((item) => item.item_id === ev.item_id).reduce((a, b) => a + b.quantity, 0),
             remaining_qty:
               (ev.remaining_qty ?? 0) -
-              items.filter((x) => x.item_id === ev.item_id).reduce((a, b) => a + b.quantity, 0),
+              items.filter((item) => item.item_id === ev.item_id).reduce((a, b) => a + b.quantity, 0),
           };
         });
 
         queryClient.setQueryData(eventKeys.eventBringOverview(event), updatedBringOverview);
       }
       if (previousFullPledges) {
-        const updatedFullPledges = previousFullPledges.map((x) => {
-          const changed = items.find((y) => x.item === y.item_id && x.event === event && x.user.id === user);
-          return changed ? { ...x, qty: changed.quantity, status: changed.status } : x;
+        const updatedFullPledges = previousFullPledges.map((pledge) => {
+          const changed = items.find(
+            (item) => pledge.item === item.item_id && pledge.event === event && pledge.user.id === user
+          );
+          return changed ? { ...pledge, qty: changed.quantity, status: changed.status } : pledge;
         });
         queryClient.setQueryData(eventKeys.eventBringPledges(event), updatedFullPledges);
       }
@@ -365,11 +368,15 @@ export const useUpdateAttendanceMutation = () => {
 
       if (previousAttendance) {
         const now = formatDateToDatabase(new Date());
-        const exists = previousAttendance.some((x) => x.event === event.id && x.user.id === user.id);
+        const exists = previousAttendance.some(
+          (attendee) => attendee.event === event.id && attendee.user.id === user.id
+        );
         const updatedAttendance = (
           exists
-            ? previousAttendance.map((x) =>
-                x.event === event.id && x.user.id === user.id ? { ...x, lastUpdate: now, state: newState } : x
+            ? previousAttendance.map((attendee) =>
+                attendee.event === event.id && attendee.user.id === user.id
+                  ? { ...attendee, lastUpdate: now, state: newState }
+                  : attendee
               )
             : [...previousAttendance, { event: event.id, lastUpdate: now, state: newState, user }]
         ) as FullAttendance[];
@@ -442,8 +449,10 @@ export const useAddCommentMutation = (user: User) => {
         };
         const updatedComments = (
           reply_to
-            ? previousComments.map((x) =>
-                x.id === reply_to.id ? { ...x, replies: [...x.replies, { ...newComment, reply_to: reply_to.id }] } : x
+            ? previousComments.map((comment) =>
+                comment.id === reply_to.id
+                  ? { ...comment, replies: [...comment.replies, { ...newComment, reply_to: reply_to.id }] }
+                  : comment
               )
             : [...previousComments, { ...newComment, reply_to: null }]
         ) as FullComment[];
@@ -517,7 +526,7 @@ export const useDeleteTrainingMutation = () => {
           ? x.id === event.id
           : x.key === event.key && !isBefore(x.startingDateTime, event.startingDateTime);
 
-      updateEventLists((events) => events.filter((x) => !isDeleted(x)));
+      updateEventLists((events) => events.filter((event) => !isDeleted(event)));
 
       return { previousLists, event };
     },
@@ -640,8 +649,10 @@ export const useUpdateRecurrenceMutation = () => {
       // Dates are shifted per occurrence on the server, so only apply non-date fields optimistically.
       const optimistic = toOptimisticChanges(eventChanges, { includeDates: false });
       updateEventLists((events) =>
-        events.map((x) =>
-          x.key === key && !isBefore(x.startingDateTime, originalStartingDateTime) ? { ...x, ...optimistic } : x
+        events.map((event) =>
+          event.key === key && !isBefore(event.startingDateTime, originalStartingDateTime)
+            ? { ...event, ...optimistic }
+            : event
         )
       );
 

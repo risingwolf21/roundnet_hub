@@ -34,8 +34,8 @@ export const BOARDS: readonly BoardDef[] = [
   { id: 'mixed2', label: 'Mixed 2', kind: 'mixed', block: 'B', order: 2 },
 ] as const;
 
-export const BOARD_IDS: readonly BoardId[] = BOARDS.map((b) => b.id);
-export const boardDef = (id: BoardId): BoardDef => BOARDS.find((b) => b.id === id)!;
+export const BOARD_IDS: readonly BoardId[] = BOARDS.map((board) => board.id);
+export const boardDef = (id: BoardId): BoardDef => BOARDS.find((board) => board.id === id)!;
 
 export interface Player {
   /** Stable id — the Roundnet-Germany id (rg_id) when known, else a synthetic id. */

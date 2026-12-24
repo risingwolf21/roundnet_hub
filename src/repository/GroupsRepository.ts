@@ -33,7 +33,7 @@ export const GroupsRepository = {
 
   async fetchGroups(): Promise<GroupWithMyRole[]> {
     const response = await supabase.from('event_groups_view').select('*').throwOnError();
-    return (response.data ?? []).map((x) => ({ ...x, user_group_role: x.role }) as GroupWithMyRole);
+    return (response.data ?? []).map((row) => ({ ...row, user_group_role: row.role }) as GroupWithMyRole);
   },
 
   async fetchGroupUsers(groupId: string, role?: GroupRole): Promise<GroupUsers[]> {

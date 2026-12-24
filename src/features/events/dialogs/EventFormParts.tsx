@@ -82,8 +82,8 @@ export const Stepper = ({
       aria-label={label}
       className="w-20 text-center"
       value={value}
-      onChange={(e) => {
-        const parsed = Number.parseInt(e.target.value);
+      onChange={(event) => {
+        const parsed = Number.parseInt(event.target.value);
         onChange(Number.isNaN(parsed) ? min : Math.max(min, parsed));
       }}
     />

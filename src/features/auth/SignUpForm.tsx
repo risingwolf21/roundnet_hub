@@ -33,8 +33,8 @@ const SignUpForm = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const signUp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const signUp = async (event: React.FormEvent) => {
+    event.preventDefault();
     setError(null);
     setAlreadyRegistered(false);
 
@@ -138,20 +138,20 @@ const SignUpForm = () => {
                 placeholder="m@example.com"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(event) => setEmail(event.target.value)}
               />
             </div>
             <div className="grid gap-2">
               <div className="flex items-center">
                 <Label htmlFor="repeat-password">{t('profile.account.firstName')}</Label>
               </div>
-              <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
+              <Input id="name" required value={name} onChange={(event) => setName(event.target.value)} />
             </div>
             <div className="grid gap-2">
               <div className="flex items-center">
                 <Label htmlFor="repeat-password">{t('profile.account.lastName')}</Label>
               </div>
-              <Input id="surname" required value={surname} onChange={(e) => setSurname(e.target.value)} />
+              <Input id="surname" required value={surname} onChange={(event) => setSurname(event.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="rgId">{t('auth.signup.rgIdLabel')}</Label>
@@ -161,7 +161,7 @@ const SignUpForm = () => {
                 autoComplete="off"
                 placeholder={t('profile.playerzone.rgIdPlaceholder')}
                 value={rgId}
-                onChange={(e) => setRgId(e.target.value)}
+                onChange={(event) => setRgId(event.target.value)}
                 aria-describedby="rgId-hint"
               />
               <p id="rgId-hint" className="text-xs text-muted-foreground">
@@ -192,7 +192,7 @@ const SignUpForm = () => {
                   id="password"
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(event) => setPassword(event.target.value)}
                 />
                 <InputGroupAddon align="inline-end">
                   <Button variant="ghost" size="icon" onClick={() => setHidePassword(!hidePassword)}>
@@ -211,7 +211,7 @@ const SignUpForm = () => {
                   id="repeat-password"
                   required
                   value={repeatPassword}
-                  onChange={(e) => setRepeatPassword(e.target.value)}
+                  onChange={(event) => setRepeatPassword(event.target.value)}
                 />
                 <InputGroupAddon align="inline-end">
                   <Button variant="ghost" size="icon" onClick={() => setHidePassword(!hidePassword)}>

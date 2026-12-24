@@ -57,8 +57,8 @@ export const CreateOrUpdateEventDialog = ({
 
   const changeEvent = (changes: Partial<EventTable>) => setEvent((previous) => ({ ...previous, ...changes }));
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (submitEvent: FormEvent<HTMLFormElement>) => {
+    submitEvent.preventDefault();
     if (isSaving) return;
     setTriedToSave(true);
 
