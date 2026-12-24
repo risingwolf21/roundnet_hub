@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error A plain script that CI runs with Node, without types.
 import { formatDate, formatRelease, isBranchSync, readDescriptions } from '../../scripts/changelog.mjs';
 
 const pullRequest = (number: number, title: string, base = 'master', head = 'some-branch') => ({
