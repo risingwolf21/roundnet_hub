@@ -9,6 +9,12 @@ const fields = (error: unknown): ErrorFields => {
   return { message: text(e.message), code: text(e.code), hint: text(e.hint) };
 };
 
+// Supabase answers a passkey that was removed from the account with "verification failed", not only with "not found".
+const UNKNOWN_PASSKEY_CODES = ['webauthn_credential_not_found', 'webauthn_verification_failed'];
+
+/** The device still offers a passkey the account no longer has. */
+export const isUnknownPasskey = (error: unknown) => UNKNOWN_PASSKEY_CODES.includes(fields(error).code);
+
 // Reasons the backend gives on purpose (raise exception in the database, RLS, PostgREST codes), most specific first.
 // Only our own texts reach the user; the raw message stays in Sentry.
 const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
@@ -39,6 +45,12 @@ const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
     key: 'errors.reasons.notInMatch',
   },
   { match: (error) => /(count|amount) must be > 0/.test(error.message), key: 'errors.reasons.mustBePositive' },
+  { match: (error) => UNKNOWN_PASSKEY_CODES.includes(error.code), key: 'errors.reasons.passkeyUnknown' },
+  {
+    match: (error) => ['webauthn_credential_exists', 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED'].includes(error.code),
+    key: 'errors.reasons.passkeyExists',
+  },
+  { match: (error) => error.code === 'too_many_passkeys', key: 'errors.reasons.tooManyPasskeys' },
   { match: (error) => error.code === '23505', key: 'errors.reasons.duplicate' },
   {
     match: (error) => /JWT expired/.test(error.message) || ['PGRST301', 'PGRST303', '28P01'].includes(error.code),

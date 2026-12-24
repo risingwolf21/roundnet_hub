@@ -1239,6 +1239,9 @@
     "mutation": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
     "query": "Daten konnten nicht geladen werden. Bitte lade die Seite neu.",
     "reasons": {
+      "passkeyUnknown": "Dieser Passkey funktioniert nicht mehr. Logge dich mit deinem Passwort ein und füge ihn neu hinzu.",
+      "passkeyExists": "Auf diesem Gerät gibt es schon einen Passkey für dein Konto.",
+      "tooManyPasskeys": "Du hast schon die maximale Anzahl an Passkeys. Entferne zuerst einen alten.",
       "trialInviteInvalid": "Dieser Einladungslink ist nicht mehr gültig. Frag deine Trainer:innen nach einem neuen.",
       "announcementsOff": "Ankündigungen sind in mindestens einer der gewählten Gruppen nicht freigeschaltet. Admins können das Feature unter Admin › Berechtigungen für die Gruppe einschalten.",
       "notMemberOfEveryGroup": "Du kannst nur in Gruppen posten, in denen du Mitglied bist.",
@@ -1475,6 +1478,24 @@
       "showPassword": "Passwort anzeigen",
       "hidePassword": "Passwort verbergen"
     },
+    "passkeys": {
+      "title": "Passkeys",
+      "cardTitle": "Ohne Passwort einloggen",
+      "explanation": "Mit einem Passkey loggst du dich per Face ID, Fingerabdruck oder Geräte-PIN ein. Dein Passwort funktioniert weiterhin.",
+      "add": "Passkey hinzufügen",
+      "added": "Passkey hinzugefügt",
+      "unsupported": "Dieser Browser unterstützt keine Passkeys.",
+      "loadError": "Passkeys konnten nicht geladen werden",
+      "unnamed": "Passkey",
+      "createdOn": "Erstellt am {{date}}",
+      "lastUsedOn": "zuletzt genutzt am {{date}}",
+      "neverUsed": "noch nicht genutzt",
+      "remove": "Entfernen",
+      "removeNamed": "{{name}} entfernen",
+      "removeTitle": "Passkey entfernen?",
+      "removeMessage": "Mit „{{name}}“ kannst du dich dann nicht mehr einloggen. Lösche ihn danach auch in den Passwort-Einstellungen deines Geräts.",
+      "removed": "Passkey entfernt"
+    },
     "playerzone": {
       "useAsAvatar": "Dieses Bild als Profilbild verwenden",
       "rgIdLabel": "RG-ID",
@@ -1594,6 +1615,7 @@
       "testlab": "Test-Labor"
     },
     "sections": {
+      "passkeys": "Ohne Passwort einloggen",
       "account": "Name, Profilbild und Sprache",
       "calendar": "Deine Termine im eigenen Kalender",
       "notifications": "Push und Themen",
@@ -2038,6 +2060,8 @@
     "haveAccount": "Account vorhanden? Hier einloggen.",
     "version": "Version {{version}}",
     "login": {
+      "or": "oder",
+      "withPasskey": "Mit Passkey einloggen",
       "failed": "Login fehlgeschlagen. Versuche es erneut!",
       "titleFor": "Login für",
       "forgotPassword": "Passwort vergessen?",

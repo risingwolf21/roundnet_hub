@@ -46,7 +46,7 @@ const signImages = async (paths: string[]): Promise<Map<string, string>> => {
   if (paths.length === 0) return new Map();
   const { data, error } = await supabase.storage.from(IMAGE_BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS);
   if (error) throw error;
-  return new Map(data.filter((row) => row.signedUrl && row.path).map((row) => [row.path!, row.signedUrl]));
+  return new Map(data.filter((row) => row.signedUrl && row.path).map((row) => [row.path!, row.signedUrl!]));
 };
 
 export type AnnouncementReader = {

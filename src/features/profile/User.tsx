@@ -14,6 +14,7 @@ import {
   Bell,
   CalendarIcon,
   ChevronRight,
+  FingerprintPattern,
   FlaskConical,
   LogOut,
   PanelBottom,
@@ -29,6 +30,7 @@ import { AccountTab } from './tabs/AccountTab';
 import { CalendarTab } from './tabs/CalendarTab';
 import { ChangePasswordTab } from './tabs/ChangePasswordTab';
 import { NotificationsTab } from './tabs/NotificationsTab';
+import { PasskeysTab } from './tabs/PasskeysTab';
 import { PlayerzoneTab } from './tabs/PlayerzoneTab';
 import { TabBarTab } from './tabs/TabBarTab';
 import { TestLabTab } from './tabs/TestLabTab';
@@ -80,6 +82,12 @@ const sections = {
     icon: <RectangleEllipsis />,
     disabled: false,
   },
+  passkeys: {
+    title: 'profile.passkeys.title',
+    description: 'profile.sections.passkeys',
+    icon: <FingerprintPattern />,
+    disabled: false,
+  },
   testlab: {
     title: 'profile.tabs.testlab',
     description: 'profile.sections.testlab',
@@ -93,7 +101,7 @@ type SectionKey = keyof typeof sections;
 // Settings people come for first, then the account itself.
 const SECTION_GROUPS: SectionKey[][] = [
   ['notifications', 'calendar', 'tab-bar', 'playerzone'],
-  ['account', 'password', 'testlab'],
+  ['account', 'password', 'passkeys', 'testlab'],
 ];
 
 const MAX_GROUP_CHIPS = 3;
@@ -164,6 +172,8 @@ const User = () => {
 
   const groups = user.groups ?? [];
   const isVisible = (key: SectionKey) => {
+    // Trial guests have no email yet, and Supabase only allows passkeys for accounts with one.
+    if (key === 'passkeys' && !user.email) return false;
     const item: SectionItem = sections[key];
     return !item.disabled && (!item.feat || hasFeat(item.feat));
   };
@@ -179,6 +189,7 @@ const User = () => {
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
           {openKey === 'account' && <AccountTab user={user} />}
           {openKey === 'password' && <ChangePasswordTab />}
+          {openKey === 'passkeys' && <PasskeysTab />}
           {openKey === 'playerzone' && <PlayerzoneTab user={user} player_data={player_data} />}
           {openKey === 'calendar' && <CalendarTab />}
           {openKey === 'notifications' && <NotificationsTab user={user} />}

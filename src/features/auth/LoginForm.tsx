@@ -13,6 +13,7 @@ import { captureException } from '@sentry/react';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { PasskeyLogin } from './PasskeyLogin';
 
 const LoginForm = () => {
   const [email, setEmail] = useState('');
@@ -111,6 +112,7 @@ const LoginForm = () => {
               {isLoading ? t('auth.login.submitting') : t('auth.login.submit')}
             </Button>
           </div>
+          <PasskeyLogin />
           <div className="mt-4 text-center text-sm">
             <a href="#" className="underline underline-offset-4" onClick={() => navigate('/auth/signup')}>
               {t('auth.login.noAccount')}{' '}

@@ -36,6 +36,8 @@ export interface ConfirmOptions {
   message?: React.ReactNode;
   okText?: string;
   cancelText?: string;
+  /** Red confirm button, for something that can't be undone. */
+  destructive?: boolean;
 }
 
 export interface AlertOptions {
@@ -229,7 +231,9 @@ const ConfirmDialogBase = ({ open, onClose, payload }: DialogProps<ConfirmOption
           <Button variant="outline" onClick={() => onClose(false)}>
             {payload.cancelText ?? t('common.cancel')}
           </Button>
-          <Button onClick={() => onClose(true)}>{payload.okText ?? t('common.confirm')}</Button>
+          <Button variant={payload.destructive ? 'destructive' : 'default'} onClick={() => onClose(true)}>
+            {payload.okText ?? t('common.confirm')}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

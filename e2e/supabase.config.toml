@@ -11,3 +11,11 @@ extra_search_path = ["public", "extensions"]
 [auth]
 # Guest trials sign newcomers in anonymously (guest-trials.spec.ts).
 enable_anonymous_sign_ins = true
+
+[auth.passkey]
+enabled = true
+
+[auth.webauthn]
+rp_display_name = "Roundnet Hub"
+rp_id = "localhost"
+rp_origins = ["http://localhost:5173"]
