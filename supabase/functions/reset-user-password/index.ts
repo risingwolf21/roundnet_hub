@@ -6,8 +6,8 @@ import { createClient } from 'supabase';
 import { localized } from '../_shared/lang.ts';
 import { Database } from '../_shared/supabase-generated.types.ts';
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
+const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 
 const supabase = createAdminClient();
 
@@ -20,76 +20,89 @@ class UnauthorizedError extends Error {
   }
 }
 
-Deno.serve(withSentry(Sentry, async (req) => {
-  // 1) Preflight beantworten
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-  try {
-    if (req.method !== 'POST') {
-      return new Response('Method not allowed', { status: 405, headers: corsHeaders });
+Deno.serve(
+  withSentry(Sentry, async (req) => {
+    // 1) Preflight beantworten
+    if (req.method === 'OPTIONS') {
+      return new Response('ok', { headers: corsHeaders });
     }
+    try {
+      if (req.method !== 'POST') {
+        return new Response('Method not allowed', { status: 405, headers: corsHeaders });
+      }
 
-    const authHeader = req.headers.get('Authorization') || '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+      const authHeader = req.headers.get('Authorization') || '';
+      const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
 
-    if (!token) {
-      return new Response('Missing bearer token', { status: 401, headers: corsHeaders });
-    }
+      if (!token) {
+        return new Response('Missing bearer token', { status: 401, headers: corsHeaders });
+      }
 
-    const { userId, newPassword } = await req.json();
-    if (!userId || typeof newPassword !== 'string') {
-      return new Response('Invalid payload', { status: 400, headers: corsHeaders });
-    }
-    if (newPassword.length < 6) {
-      return new Response(localized(req, 'Das Passwort muss mindestens 6 Zeichen enthalten', 'The password must be at least 6 characters long'), { status: 400, headers: corsHeaders });
-    }
+      const { userId, newPassword } = await req.json();
+      if (!userId || typeof newPassword !== 'string') {
+        return new Response('Invalid payload', { status: 400, headers: corsHeaders });
+      }
+      if (newPassword.length < 6) {
+        return new Response(
+          localized(
+            req,
+            'Das Passwort muss mindestens 6 Zeichen enthalten',
+            'The password must be at least 6 characters long'
+          ),
+          { status: 400, headers: corsHeaders }
+        );
+      }
 
-    // 1) Client acting as the caller, so auth.uid() / authorize() refer to them
-    const callerClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: false },
-      global: { headers: { Authorization: authHeader } },
-    });
+      // 1) Client acting as the caller, so auth.uid() / authorize() refer to them
+      const callerClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: false },
+        global: { headers: { Authorization: authHeader } },
+      });
 
-    const { data: me, error: meErr } = await callerClient.auth.getUser(token);
-    if (meErr || !me?.user) {
-      return new Response('Unauthorized', { status: 401, headers: corsHeaders });
-    }
+      const { data: me, error: meErr } = await callerClient.auth.getUser(token);
+      if (meErr || !me?.user) {
+        return new Response('Unauthorized', { status: 401, headers: corsHeaders });
+      }
 
-    // 2) Permission check via the grants system (group or direct grant)
-    const [{ data: canReset, error: resetErr }, { data: isAdmin, error: adminErr }] = await Promise.all([
-      callerClient.rpc('authorize', { requested_permission: 'reset_user_password' }),
-      callerClient.rpc('authorize', { requested_permission: 'supabase.admin' }),
-    ]);
+      // 2) Permission check via the grants system (group or direct grant)
+      const [{ data: canReset, error: resetErr }, { data: isAdmin, error: adminErr }] = await Promise.all([
+        callerClient.rpc('authorize', { requested_permission: 'reset_user_password' }),
+        callerClient.rpc('authorize', { requested_permission: 'supabase.admin' }),
+      ]);
 
-    if (resetErr || adminErr || (canReset !== true && isAdmin !== true)) {
-      Sentry.captureException(new UnauthorizedError(JSON.stringify({
-        user_id: me.user.id,
-        for_user_id: userId,
-      })));
-      return new Response(JSON.stringify({ error: localized(req, 'Keine Berechtigung', 'Forbidden') }), {
-        status: 403,
+      if (resetErr || adminErr || (canReset !== true && isAdmin !== true)) {
+        Sentry.captureException(
+          new UnauthorizedError(
+            JSON.stringify({
+              user_id: me.user.id,
+              for_user_id: userId,
+            })
+          )
+        );
+        return new Response(JSON.stringify({ error: localized(req, 'Keine Berechtigung', 'Forbidden') }), {
+          status: 403,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // 3) Admin-Client mit Service Role für Passwort-Update
+      const { error: updErr } = await supabase.auth.admin.updateUserById(userId, {
+        password: newPassword,
+      });
+      if (updErr) throw updErr;
+
+      // Optional: Sessions des Zielnutzers invalidieren (Logout überall) – je nach Policy.
+
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 200,
+      });
+    } catch (e) {
+      Sentry.captureException(e);
+      return new Response(JSON.stringify({ error: String(e) }), {
+        status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-
-    // 3) Admin-Client mit Service Role für Passwort-Update
-    const { error: updErr } = await supabase.auth.admin.updateUserById(userId, {
-      password: newPassword,
-    });
-    if (updErr) throw updErr;
-
-    // Optional: Sessions des Zielnutzers invalidieren (Logout überall) – je nach Policy.
-
-    return new Response(JSON.stringify({ ok: true }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200,
-    });
-  } catch (e) {
-    Sentry.captureException(e);
-    return new Response(JSON.stringify({ error: String(e) }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-}));
+  })
+);

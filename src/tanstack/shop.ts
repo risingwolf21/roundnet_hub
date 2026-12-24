@@ -1,7 +1,15 @@
 import { useGrants } from '@/features/auth/GrantsContext';
 import { compressImage } from '@/features/announcements/imageResize';
 import { queryClient } from '@/lib/queryClient';
-import { ShopCartLine, ShopItem, ShopItemDraft, ShopOrder, ShopRepository, ShopRound, ShopRoundDraft } from '@/repository/ShopRepository';
+import {
+  ShopCartLine,
+  ShopItem,
+  ShopItemDraft,
+  ShopOrder,
+  ShopRepository,
+  ShopRound,
+  ShopRoundDraft,
+} from '@/repository/ShopRepository';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const shopKeys = {
@@ -14,32 +22,47 @@ export const shopKeys = {
 
 export const useShopGroups = () => {
   const { hasFeat } = useGrants();
-  return useQuery({ queryKey: shopKeys.groups(), queryFn: () => ShopRepository.fetchGroups(), enabled: hasFeat('shop') });
+  return useQuery({
+    queryKey: shopKeys.groups(),
+    queryFn: () => ShopRepository.fetchGroups(),
+    enabled: hasFeat('shop'),
+  });
 };
 
 export const useShopItems = () => useQuery({ queryKey: shopKeys.items(), queryFn: () => ShopRepository.fetchItems() });
 
-export const useShopOrders = () => useQuery({ queryKey: shopKeys.orders(), queryFn: () => ShopRepository.fetchOrders() });
+export const useShopOrders = () =>
+  useQuery({ queryKey: shopKeys.orders(), queryFn: () => ShopRepository.fetchOrders() });
 
-export const useShopRounds = () => useQuery({ queryKey: shopKeys.rounds(), queryFn: () => ShopRepository.fetchRounds() });
+export const useShopRounds = () =>
+  useQuery({ queryKey: shopKeys.rounds(), queryFn: () => ShopRepository.fetchRounds() });
 
 /** Open = not cancelled and not yet both paid and handed out. */
 export const isOrderOpen = (order: ShopOrder) => !order.cancelled_at && !(order.paid_at && order.handed_out_at);
 
-export const orderTotalCents = (order: ShopOrder) => order.lines.reduce((sum, line) => sum + line.quantity * line.unit_price_cents, 0);
+export const orderTotalCents = (order: ShopOrder) =>
+  order.lines.reduce((sum, line) => sum + line.quantity * line.unit_price_cents, 0);
 
 const invalidateAll = () => queryClient.invalidateQueries({ queryKey: shopKeys.all });
 
 export const usePlaceShopOrder = () =>
   useMutation({
-    mutationFn: ({ variant, quantity, fields }: { variant: string; quantity: number; fields: Record<string, string> }) =>
-      ShopRepository.placeOrder(variant, quantity, fields),
+    mutationFn: ({
+      variant,
+      quantity,
+      fields,
+    }: {
+      variant: string;
+      quantity: number;
+      fields: Record<string, string>;
+    }) => ShopRepository.placeOrder(variant, quantity, fields),
     onSettled: invalidateAll,
   });
 
 export const useSubmitRoundOrder = () =>
   useMutation({
-    mutationFn: ({ round, lines }: { round: string; lines: ShopCartLine[] }) => ShopRepository.submitRoundOrder(round, lines),
+    mutationFn: ({ round, lines }: { round: string; lines: ShopCartLine[] }) =>
+      ShopRepository.submitRoundOrder(round, lines),
     onSettled: invalidateAll,
   });
 
@@ -48,7 +71,11 @@ export const useSaveShopRound = () =>
   useMutation({
     mutationFn: async ({ id, draft, reopen }: { id?: string; draft: ShopRoundDraft; reopen?: boolean }) => {
       if (!id) return ShopRepository.createRound(draft);
-      await ShopRepository.updateRound(id, { name: draft.name, closes_at: draft.closes_at, ...(reopen && { closed_at: null }) });
+      await ShopRepository.updateRound(id, {
+        name: draft.name,
+        closes_at: draft.closes_at,
+        ...(reopen && { closed_at: null }),
+      });
       return id;
     },
     onSettled: invalidateAll,
@@ -56,7 +83,8 @@ export const useSaveShopRound = () =>
 
 export const useUpdateShopRound = () =>
   useMutation({
-    mutationFn: ({ id, ...changes }: { id: string } & Parameters<typeof ShopRepository.updateRound>[1]) => ShopRepository.updateRound(id, changes),
+    mutationFn: ({ id, ...changes }: { id: string } & Parameters<typeof ShopRepository.updateRound>[1]) =>
+      ShopRepository.updateRound(id, changes),
     onSettled: invalidateAll,
   });
 
@@ -74,7 +102,8 @@ export const useCancelShopOrder = () =>
 
 export const useSetShopOrderStatus = () =>
   useMutation({
-    mutationFn: ({ order, ...status }: { order: string; paid?: boolean; handedOut?: boolean }) => ShopRepository.setOrderStatus(order, status),
+    mutationFn: ({ order, ...status }: { order: string; paid?: boolean; handedOut?: boolean }) =>
+      ShopRepository.setOrderStatus(order, status),
     onSettled: invalidateAll,
   });
 
@@ -91,27 +120,43 @@ export const useSaveShopItem = () =>
   useMutation({
     mutationFn: async ({ draft, item, files }: { draft: ShopItemDraft; item?: ShopItem; files: ShopItemFiles }) => {
       const id = await ShopRepository.saveItem(draft, item);
-
-      const removed = (item?.images ?? []).filter((x) => !files.kept.some((k) => k.id === x.id));
-      await ShopRepository.removeImages(removed.map((x) => x.id));
-      await ShopRepository.removeFiles(removed.map((x) => x.path));
-      const paths = await Promise.all(files.added.map(async (file) => ShopRepository.uploadFile(id, await compressImage(file), 'jpg')));
-      const start = files.kept.reduce((max, x) => Math.max(max, x.position + 1), 0);
-      await ShopRepository.addImages(id, paths.map((path, i) => ({ path, position: start + i })));
-
-      if (files.sizeChart !== undefined) {
-        const old = item?.size_chart_path;
-        const chart = files.sizeChart;
-        const path = chart
-          ? await ShopRepository.uploadFile(id, chart.type.startsWith('image/') ? await compressImage(chart) : chart, chart.type === 'application/pdf' ? 'pdf' : 'jpg')
-          : null;
-        await ShopRepository.setSizeChart(id, path);
-        if (old) await ShopRepository.removeFiles([old]);
-      }
+      await savePhotos(id, files, item?.images ?? []);
+      await saveSizeChart(id, files.sizeChart, item?.size_chart_path);
       return id;
     },
     onSettled: invalidateAll,
   });
+
+const savePhotos = async (item: string, { kept, added }: ShopItemFiles, stored: ShopItem['images']) => {
+  const removed = stored.filter((image) => !kept.some((keptImage) => keptImage.id === image.id));
+  await ShopRepository.removeImages(removed.map((image) => image.id));
+  await ShopRepository.removeFiles(removed.map((image) => image.path));
+
+  const uploads = added.map(async (file) => ShopRepository.uploadFile(item, await compressImage(file), 'jpg'));
+  const paths = await Promise.all(uploads);
+  // New photos go after the last one that stays.
+  const firstPosition = Math.max(-1, ...kept.map((image) => image.position)) + 1;
+  await ShopRepository.addImages(
+    item,
+    paths.map((path, index) => ({ path, position: firstPosition + index }))
+  );
+};
+
+const saveSizeChart = async (
+  item: string,
+  sizeChart: ShopItemFiles['sizeChart'],
+  storedPath: string | null | undefined
+) => {
+  if (sizeChart === undefined) return;
+  await ShopRepository.setSizeChart(item, sizeChart && (await uploadSizeChart(item, sizeChart)));
+  if (storedPath) await ShopRepository.removeFiles([storedPath]);
+};
+
+const uploadSizeChart = async (item: string, file: File) => {
+  const isImage = file.type.startsWith('image/');
+  const extension = file.type === 'application/pdf' ? 'pdf' : 'jpg';
+  return ShopRepository.uploadFile(item, isImage ? await compressImage(file) : file, extension);
+};
 
 export const useArchiveShopItem = () =>
   useMutation({

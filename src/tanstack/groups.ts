@@ -78,7 +78,7 @@ export const useLeaveGroupMutation = () =>
       const prevGroup = queryClient.getQueryData<GroupWithMyRole | null>(groupKeys.single(group.id));
       const prevGroups = queryClient.getQueryData<GroupWithMyRole[]>(groupKeys.all);
       if (prevGroups) {
-        const newGroups = prevGroups.filter((x) => x.id !== group.id);
+        const newGroups = prevGroups.filter((candidate) => candidate.id !== group.id);
         queryClient.setQueryData(['groups'], newGroups);
       }
 
@@ -139,13 +139,13 @@ export const useUpdateGroupMutation = (groupId?: string) =>
       }
 
       if (prevGroups) {
-        const newGroups = prevGroups.map((x) =>
-          x.id === groupId
+        const newGroups = prevGroups.map((existing) =>
+          existing.id === groupId
             ? {
-              ...x,
-              ...group,
-            }
-            : x
+                ...existing,
+                ...group,
+              }
+            : existing
         );
         queryClient.setQueryData(['groups'], newGroups);
       }
@@ -166,7 +166,10 @@ export const useAddUsersMutation = (group: Group | null) =>
   useMutation({
     mutationFn: async ({ newUsers }: { newUsers: User[] }) => {
       if (!group) return [];
-      return GroupsRepository.addUsersToGroup(group.id, newUsers.map((x) => x.id));
+      return GroupsRepository.addUsersToGroup(
+        group.id,
+        newUsers.map((user) => user.id)
+      );
     },
     onSettled: () => {
       if (group) queryClient.invalidateQueries({ queryKey: groupKeys.single(group.id) });
@@ -199,7 +202,7 @@ export const useDeclineRequestMutation = (group: Group | null) =>
       if (previousRequested) {
         queryClient.setQueryData<GroupUserMapping[]>(
           groupKeys.joinRequested(),
-          previousRequested.filter((x) => !(x.user === user.id && x.group === group.id))
+          previousRequested.filter((request) => !(request.user === user.id && request.group === group.id))
         );
       }
 

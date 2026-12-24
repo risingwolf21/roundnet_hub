@@ -2,7 +2,10 @@ import '@testing-library/jest-dom/vitest';
 import { i18nReady } from '@/translation/i18n';
 import { cleanup } from '@testing-library/react';
 import { v4 as uuid } from 'uuid';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
+
+// jsdom has no IndexedDB, where queryClient.tsx keeps its cache: tests start with an empty cache and save nothing.
+vi.mock('idb-keyval', () => ({ get: async () => undefined, set: async () => undefined, del: async () => undefined }));
 
 // Components render real (German) texts in tests.
 await i18nReady;

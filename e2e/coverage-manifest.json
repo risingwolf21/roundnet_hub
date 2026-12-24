@@ -532,6 +532,10 @@
           "title": "Aufstellung planen"
         },
         {
+          "id": "bundesliga.quota",
+          "title": "Externe und Legionäre markieren, 70-%-Regeln prüfen"
+        },
+        {
           "id": "bundesliga.publish",
           "title": "Captain veröffentlicht die Aufstellung, Spieler sehen ihre Spiele (Bundesliga-Tab und Startseite)"
         },
@@ -689,6 +693,11 @@
         {
           "id": "notifications.push",
           "title": "Push-Abo wird gespeichert",
+          "boundary": true
+        },
+        {
+          "id": "notifications.pushCard",
+          "title": "Push über die Karte auf der Startseite einschalten",
           "boundary": true
         }
       ]

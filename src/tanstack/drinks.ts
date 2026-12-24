@@ -48,130 +48,133 @@ export const useInsertHistoryEntryMutation = (user: User) => {
   });
 };
 
-export const useDeleteDrinkMutation = () => useMutation({
-  meta: { suppressErrorToast: true },
-  mutationFn: async (drink: Drink) => {
-    return DrinkRepository.deleteDrink(drink.id);
-  },
-  onMutate: async (drink) => {
-    await queryClient.cancelQueries({ queryKey: drinkKeys.drinks() });
-    await queryClient.cancelQueries({ queryKey: drinkKeys.listAdmin() });
+export const useDeleteDrinkMutation = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: async (drink: Drink) => {
+      return DrinkRepository.deleteDrink(drink.id);
+    },
+    onMutate: async (drink) => {
+      await queryClient.cancelQueries({ queryKey: drinkKeys.drinks() });
+      await queryClient.cancelQueries({ queryKey: drinkKeys.listAdmin() });
 
-    const previousDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.drinks());
+      const previousDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.drinks());
 
-    if (previousDrinkList) {
-      const newDrinkList = previousDrinkList.filter(x => x.id !== drink.id)
-      queryClient.setQueryData(drinkKeys.drinks(), newDrinkList);
-    }
+      if (previousDrinkList) {
+        const newDrinkList = previousDrinkList.filter((candidate) => candidate.id !== drink.id);
+        queryClient.setQueryData(drinkKeys.drinks(), newDrinkList);
+      }
 
-    const previousAdminDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.listAdmin());
+      const previousAdminDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.listAdmin());
 
-    if (previousAdminDrinkList) {
-      const newAdminDrinkList = previousAdminDrinkList.filter(x => x.id !== drink.id)
-      queryClient.setQueryData(drinkKeys.listAdmin(), newAdminDrinkList);
-    }
+      if (previousAdminDrinkList) {
+        const newAdminDrinkList = previousAdminDrinkList.filter((candidate) => candidate.id !== drink.id);
+        queryClient.setQueryData(drinkKeys.listAdmin(), newAdminDrinkList);
+      }
 
-    return { previousDrinkList, previousAdminDrinkList }
-  },
-  onError: (_error, _variables, context) => {
-    if (context?.previousDrinkList) {
-      queryClient.setQueryData(drinkKeys.drinks(), context.previousDrinkList);
-    }
-    if (context?.previousAdminDrinkList) {
-      queryClient.setQueryData(drinkKeys.listAdmin(), context.previousAdminDrinkList);
-    }
-  },
-  onSettled: () => {
-    queryClient.invalidateQueries({ queryKey: drinkKeys.drinks() });
-    queryClient.invalidateQueries({ queryKey: drinkKeys.listAdmin() });
-  }
-})
+      return { previousDrinkList, previousAdminDrinkList };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previousDrinkList) {
+        queryClient.setQueryData(drinkKeys.drinks(), context.previousDrinkList);
+      }
+      if (context?.previousAdminDrinkList) {
+        queryClient.setQueryData(drinkKeys.listAdmin(), context.previousAdminDrinkList);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: drinkKeys.drinks() });
+      queryClient.invalidateQueries({ queryKey: drinkKeys.listAdmin() });
+    },
+  });
 
-export const useInsertDrinkMutation = () => useMutation({
-  meta: { suppressErrorToast: true },
-  mutationFn: async (drink: Drink) => {
-    return DrinkRepository.insertDrink(drink);
-  },
-  onMutate: async (drink) => {
-    await queryClient.cancelQueries({ queryKey: drinkKeys.drinks() });
-    await queryClient.cancelQueries({ queryKey: drinkKeys.listAdmin() });
+export const useInsertDrinkMutation = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: async (drink: Drink) => {
+      return DrinkRepository.insertDrink(drink);
+    },
+    onMutate: async (drink) => {
+      await queryClient.cancelQueries({ queryKey: drinkKeys.drinks() });
+      await queryClient.cancelQueries({ queryKey: drinkKeys.listAdmin() });
 
-    const previousDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.drinks());
+      const previousDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.drinks());
 
-    if (previousDrinkList) {
-      queryClient.setQueryData(drinkKeys.drinks(), [...previousDrinkList, drink]);
-    }
+      if (previousDrinkList) {
+        queryClient.setQueryData(drinkKeys.drinks(), [...previousDrinkList, drink]);
+      }
 
-    const previousAdminDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.listAdmin());
+      const previousAdminDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.listAdmin());
 
-    if (previousAdminDrinkList) {
-      queryClient.setQueryData(drinkKeys.listAdmin(), [...previousAdminDrinkList, drink]);
-    }
+      if (previousAdminDrinkList) {
+        queryClient.setQueryData(drinkKeys.listAdmin(), [...previousAdminDrinkList, drink]);
+      }
 
-    return { previousDrinkList, previousAdminDrinkList }
-  },
-  onError: (_error, _variables, context) => {
-    if (context?.previousDrinkList) {
-      queryClient.setQueryData(drinkKeys.drinks(), context.previousDrinkList);
-    }
-    if (context?.previousAdminDrinkList) {
-      queryClient.setQueryData(drinkKeys.listAdmin(), context.previousAdminDrinkList);
-    }
-  },
-  onSettled: () => {
-    queryClient.invalidateQueries({ queryKey: drinkKeys.drinks() });
-    queryClient.invalidateQueries({ queryKey: drinkKeys.listAdmin() });
-  }
-})
+      return { previousDrinkList, previousAdminDrinkList };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previousDrinkList) {
+        queryClient.setQueryData(drinkKeys.drinks(), context.previousDrinkList);
+      }
+      if (context?.previousAdminDrinkList) {
+        queryClient.setQueryData(drinkKeys.listAdmin(), context.previousAdminDrinkList);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: drinkKeys.drinks() });
+      queryClient.invalidateQueries({ queryKey: drinkKeys.listAdmin() });
+    },
+  });
 
-export const useUpdateDrinkMutation = () => useMutation({
-  meta: { suppressErrorToast: true },
-  mutationFn: async (drink: Drink) => {
-    return DrinkRepository.updateDrink(drink);
-  },
-  onMutate: async (drink) => {
-    await queryClient.cancelQueries({ queryKey: drinkKeys.drinks() });
-    await queryClient.cancelQueries({ queryKey: drinkKeys.listAdmin() });
+export const useUpdateDrinkMutation = () =>
+  useMutation({
+    meta: { suppressErrorToast: true },
+    mutationFn: async (drink: Drink) => {
+      return DrinkRepository.updateDrink(drink);
+    },
+    onMutate: async (drink) => {
+      await queryClient.cancelQueries({ queryKey: drinkKeys.drinks() });
+      await queryClient.cancelQueries({ queryKey: drinkKeys.listAdmin() });
 
-    const previousDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.drinks());
+      const previousDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.drinks());
 
-    if (previousDrinkList) {
-      const newDrinkList = previousDrinkList.map(x => {
-        if (x.id === drink.id) {
-          return drink;
-        }
-        return x;
-      });
-      queryClient.setQueryData(drinkKeys.drinks(), newDrinkList);
-    }
+      if (previousDrinkList) {
+        const newDrinkList = previousDrinkList.map((existing) => {
+          if (existing.id === drink.id) {
+            return drink;
+          }
+          return existing;
+        });
+        queryClient.setQueryData(drinkKeys.drinks(), newDrinkList);
+      }
 
-    const previousAdminDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.listAdmin());
+      const previousAdminDrinkList = queryClient.getQueryData<Drink[]>(drinkKeys.listAdmin());
 
-    if (previousAdminDrinkList) {
-      const newAdminDrinkList = previousAdminDrinkList.map(x => {
-        if (x.id === drink.id) {
-          return drink;
-        }
-        return x;
-      });
-      queryClient.setQueryData(drinkKeys.listAdmin(), newAdminDrinkList);
-    }
+      if (previousAdminDrinkList) {
+        const newAdminDrinkList = previousAdminDrinkList.map((existing) => {
+          if (existing.id === drink.id) {
+            return drink;
+          }
+          return existing;
+        });
+        queryClient.setQueryData(drinkKeys.listAdmin(), newAdminDrinkList);
+      }
 
-    return { previousDrinkList, previousAdminDrinkList }
-  },
-  onError: (_error, _variables, context) => {
-    if (context?.previousDrinkList) {
-      queryClient.setQueryData(drinkKeys.drinks(), context.previousDrinkList);
-    }
-    if (context?.previousAdminDrinkList) {
-      queryClient.setQueryData(drinkKeys.listAdmin(), context.previousAdminDrinkList);
-    }
-  },
-  onSettled: () => {
-    queryClient.invalidateQueries({ queryKey: drinkKeys.drinks() });
-    queryClient.invalidateQueries({ queryKey: drinkKeys.listAdmin() });
-  }
-})
+      return { previousDrinkList, previousAdminDrinkList };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previousDrinkList) {
+        queryClient.setQueryData(drinkKeys.drinks(), context.previousDrinkList);
+      }
+      if (context?.previousAdminDrinkList) {
+        queryClient.setQueryData(drinkKeys.listAdmin(), context.previousAdminDrinkList);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: drinkKeys.drinks() });
+      queryClient.invalidateQueries({ queryKey: drinkKeys.listAdmin() });
+    },
+  });
 
 export const useUpdateHistoryEntryMutation = (user: User) =>
   useMutation({
@@ -186,7 +189,7 @@ export const useUpdateHistoryEntryMutation = (user: User) =>
       if (previousHistory) {
         const newStat = {
           ...newEntry,
-        }
+        };
         queryClient.setQueryData<InfiniteData<{ data: FullHistory[]; nextPage: number | undefined }>>(
           drinkKeys.userHistory(user.id),
           (old) => {

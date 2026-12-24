@@ -38,7 +38,10 @@ async function openEditSingle(page: Page) {
 
 /** The "Gegenstände mitbringen" section's "Ändern" button inside the event dialog. */
 const bringItemsButton = (page: Page) =>
-  page.getByRole('dialog').locator('section', { has: page.getByText('Gegenstände mitbringen', { exact: true }) }).getByRole('button', { name: 'Ändern' });
+  page
+    .getByRole('dialog')
+    .locator('section', { has: page.getByText('Gegenstände mitbringen', { exact: true }) })
+    .getByRole('button', { name: 'Ändern' });
 
 /** The own-amount Stepper input of ITEM in the "Mitbringen" tab. */
 const myPledgeInput = (page: Page) => page.getByRole('spinbutton', { name: `Meine Menge ${ITEM}` });
@@ -57,75 +60,119 @@ test.describe('Mitbringliste', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     for (const [k, u] of Object.entries({ EDITOR, MEMBER })) ids[k] = await ensureUser(admin, u.email, u.name);
-    await admin.from('event_group').upsert({ id: GROUP, name: `E2E Mitbring Gruppe ${stamp}`, access: 'hidden' }).throwOnError();
+    await admin
+      .from('event_group')
+      .upsert({ id: GROUP, name: `E2E Mitbring Gruppe ${stamp}`, access: 'hidden' })
+      .throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events', 'items'], perms: ['event.signup'] });
     await grantUser(admin, ids.EDITOR, { perms: ['event.edit'] });
-    await admin.from('group_user_mapping').upsert([
-      { user: ids.EDITOR, group: GROUP, role: 'admin' },
-      { user: ids.MEMBER, group: GROUP, role: 'user' },
-    ]).throwOnError();
+    await admin
+      .from('group_user_mapping')
+      .upsert([
+        { user: ids.EDITOR, group: GROUP, role: 'admin' },
+        { user: ids.MEMBER, group: GROUP, role: 'user' },
+      ])
+      .throwOnError();
     const now = Date.now();
-    await admin.from('events').insert({
-      id: EVENT, title: TITLE, description: '—', group: GROUP,
-      startingDateTime: new Date(now + 5 * 864e5).toISOString(),
-      endDateTime: new Date(now + 5 * 864e5 + 2 * 36e5).toISOString(),
-    }).throwOnError();
+    await admin
+      .from('events')
+      .insert({
+        id: EVENT,
+        title: TITLE,
+        description: '—',
+        group: GROUP,
+        startingDateTime: new Date(now + 5 * 864e5).toISOString(),
+        endDateTime: new Date(now + 5 * 864e5 + 2 * 36e5).toISOString(),
+      })
+      .throwOnError();
     // A needed item (e.g. the hall key), held by the editor.
-    const { data } = await admin.from('items').insert({ name: KEY, current_holder: ids.EDITOR }).select('id').single().throwOnError();
+    const { data } = await admin
+      .from('items')
+      .insert({ name: KEY, current_holder: ids.EDITOR })
+      .select('id')
+      .single()
+      .throwOnError();
     keyId = (data as { id: number }).id;
   });
 
   test.afterEach(async ({ page }, testInfo) => logPageOnFailure(page, testInfo));
 
-  test('an editor adds an item to bring and sets the needed key', { annotation: flow('items.add', 'items.required') }, async ({ page }) => {
-    await signIn(page, EDITOR.email);
-    await openEditSingle(page);
+  test(
+    'an editor adds an item to bring and sets the needed key',
+    { annotation: flow('items.add', 'items.required') },
+    async ({ page }) => {
+      await signIn(page, EDITOR.email);
+      await openEditSingle(page);
 
-    // "Benötigte Gegenstände" (feature `items`): real items (e.g. the hall key) picked in a sheet over the form.
-    await page.getByRole('button', { name: 'Benötigte Gegenstände ändern' }).click();
-    const picker = page.getByRole('dialog', { name: 'Benötigte Gegenstände' });
-    await picker.locator('label', { hasText: KEY }).getByRole('checkbox').click();
-    await picker.getByRole('button', { name: 'Fertig' }).click();
-    await expect(picker).toHaveCount(0);
-    await expect(page.getByRole('dialog').getByText(KEY, { exact: true })).toBeVisible();
+      // "Benötigte Gegenstände" (feature `items`): real items (e.g. the hall key) picked in a sheet over the form.
+      await page.getByRole('button', { name: 'Benötigte Gegenstände ändern' }).click();
+      const picker = page.getByRole('dialog', { name: 'Benötigte Gegenstände' });
+      await picker.locator('label', { hasText: KEY }).getByRole('checkbox').click();
+      await picker.getByRole('button', { name: 'Fertig' }).click();
+      await expect(picker).toHaveCount(0);
+      await expect(page.getByRole('dialog').getByText(KEY, { exact: true })).toBeVisible();
 
-    await bringItemsButton(page).click();
-    await page.getByRole('button', { name: 'Hinzufügen' }).click();
-    await page.getByPlaceholder('Gegenstand').fill(ITEM);
-    await page.getByPlaceholder('Anzahl').fill('3');
-    await page.keyboard.press('Escape'); // closing the drawer hands the list back to the form
-    await expect(page.getByText(`3x ${ITEM}`)).toBeVisible();
+      await bringItemsButton(page).click();
+      await page.getByRole('button', { name: 'Hinzufügen' }).click();
+      await page.getByPlaceholder('Gegenstand').fill(ITEM);
+      await page.getByPlaceholder('Anzahl').fill('3');
+      await page.keyboard.press('Escape'); // closing the drawer hands the list back to the form
+      await expect(page.getByText(`3x ${ITEM}`)).toBeVisible();
 
-    await page.getByRole('button', { name: 'Speichern' }).click();
-    await expect(page.getByText('Event wurde gespeichert')).toBeVisible();
-    await expect.poll(async () => (await items()).map((i) => [i.name, Number(i.required_qty)])).toEqual([[ITEM, 3]]);
-    const { data: ev } = await admin.from('events').select('required_items').eq('id', EVENT).single();
-    expect((ev as { required_items: number[] }).required_items).toEqual([keyId]);
-  });
+      await page.getByRole('button', { name: 'Speichern' }).click();
+      await expect(page.getByText('Event wurde gespeichert')).toBeVisible();
+      await expect.poll(async () => (await items()).map((i) => [i.name, Number(i.required_qty)])).toEqual([[ITEM, 3]]);
+      const { data: ev } = await admin.from('events').select('required_items').eq('id', EVENT).single();
+      expect((ev as { required_items: number[] }).required_items).toEqual([keyId]);
+    }
+  );
 
-  test('the holder of a missing item attends from the warning', { annotation: flow('items.required.page') }, async ({ page }) => {
-    await signIn(page, EDITOR.email);
-    await page.goto(`/training/event/${EVENT}`);
-    await expect(page.getByText(`Du hast ${KEY}`, { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Ich komme und bringe ihn mit' }).click();
-    await expect.poll(async () => (await admin.from('event_attendance_user_mapping').select('state').eq('event', EVENT).eq('user', ids.EDITOR)).data)
-      .toEqual([{ state: 'Attending' }]);
-  });
+  test(
+    'the holder of a missing item attends from the warning',
+    { annotation: flow('items.required.page') },
+    async ({ page }) => {
+      await signIn(page, EDITOR.email);
+      await page.goto(`/training/event/${EVENT}`);
+      await expect(page.getByText(`Du hast ${KEY}`, { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Ich komme und bringe ihn mit' }).click();
+      await expect
+        .poll(
+          async () =>
+            (
+              await admin
+                .from('event_attendance_user_mapping')
+                .select('state')
+                .eq('event', EVENT)
+                .eq('user', ids.EDITOR)
+            ).data
+        )
+        .toEqual([{ state: 'Attending' }]);
+    }
+  );
 
-  test('members see that the holder comes and the details sheet', { annotation: flow('items.required.page') }, async ({ page }) => {
-    await signIn(page, MEMBER.email);
-    await page.goto(`/training/event/${EVENT}`);
-    await page.getByText(`${EDITOR.name} kommt ✓`).click();
-    const sheet = page.getByRole('dialog', { name: 'Benötigte Gegenstände' });
-    await expect(sheet.getByText(KEY, { exact: true })).toBeVisible();
-    await expect(sheet.getByText('kommt', { exact: true })).toBeVisible();
-  });
+  test(
+    'members see that the holder comes and the details sheet',
+    { annotation: flow('items.required.page') },
+    async ({ page }) => {
+      await signIn(page, MEMBER.email);
+      await page.goto(`/training/event/${EVENT}`);
+      await page.getByText(`${EDITOR.name} kommt ✓`).click();
+      const sheet = page.getByRole('dialog', { name: 'Benötigte Gegenstände' });
+      await expect(sheet.getByText(KEY, { exact: true })).toBeVisible();
+      await expect(sheet.getByText('kommt', { exact: true })).toBeVisible();
+    }
+  );
 
-  test('a member pledges, others see the pledge, and it can be withdrawn @mobile',
-    { annotation: flow('items.pledge', 'items.unpledge') }, async ({ page }) => {
+  test(
+    'a member pledges, others see the pledge, and it can be withdrawn @mobile',
+    { annotation: flow('items.pledge', 'items.unpledge') },
+    async ({ page }) => {
       // The mobile project runs this test alone, without the editor test before it.
       if ((await items()).length === 0) {
-        await admin.from('event_bring_items').insert({ event: EVENT, name: ITEM, required_qty: 3, unit: 'Stk.' }).throwOnError();
+        await admin
+          .from('event_bring_items')
+          .insert({ event: EVENT, name: ITEM, required_qty: 3, unit: 'Stk.' })
+          .throwOnError();
         // Pledging is only allowed (RLS) once the event has items enabled — the dialog sets this.
         await admin.from('events').update({ items_enabled: true }).eq('id', EVENT).throwOnError();
       }
@@ -149,7 +196,8 @@ test.describe('Mitbringliste', () => {
       await signIn(page, MEMBER.email);
       await pledge(page, 0);
       await expect.poll(() => pledgeOf(ids.MEMBER)).toBe(0);
-    });
+    }
+  );
 
   // Sentry ROUNDNET-KARLSRUHE-214: saving an existing item together with a new one upserted id = null.
   test('an editor adds a second item next to an existing one', { annotation: flow('items.add') }, async ({ page }) => {
@@ -171,7 +219,10 @@ test.describe('Mitbringliste', () => {
     await signIn(page, EDITOR.email);
     await openEditSingle(page);
     await bringItemsButton(page).click();
-    await page.getByRole('dialog', { name: 'Gegenstände mitbringen' }).locator('button:has(svg.lucide-trash-2)').click();
+    await page
+      .getByRole('dialog', { name: 'Gegenstände mitbringen' })
+      .locator('button:has(svg.lucide-trash-2)')
+      .click();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByText('Event wurde gespeichert')).toBeVisible();

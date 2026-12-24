@@ -20,10 +20,7 @@ export const PullToRefresh = ({ onRefresh, children = null, indicatorSize = 80, 
 
   useEffect(() => {
     const current = observerTarget.current;
-    const observer = new IntersectionObserver(
-      (entries) => setIsOnTop(entries[0].isIntersecting),
-      { threshold: 1 }
-    );
+    const observer = new IntersectionObserver((entries) => setIsOnTop(entries[0].isIntersecting), { threshold: 1 });
 
     if (current) observer.observe(current);
     return () => {
@@ -92,10 +89,10 @@ export const PullToRefresh = ({ onRefresh, children = null, indicatorSize = 80, 
           backgroundImage: 'radial-gradient(#80888888 1px, transparent 0)',
           backgroundSize: '20px 20px',
           backgroundPosition: '-19px -19px',
-          flexShrink: 0
+          flexShrink: 0,
         }}
       >
-        {busy && <Spinner className='size-7' />}
+        {busy && <Spinner className="size-7" />}
         {drag < maxDrag * 0.9 && drag > 50 && !busy && <ArrowDown />}
         {drag >= maxDrag * 0.9 && !busy && <ArrowUp />}
       </div>

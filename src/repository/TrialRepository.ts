@@ -1,7 +1,18 @@
 import { supabase } from '@/lib/supabase';
 
-export type TrialInviteInfo = { group_id: string; group_name: string; event_limit: number; expires_at: string | null; valid: boolean };
-export type TrialStatus = { event_limit: number | null; events_used: number; is_guest: boolean; trial_started_at: string | null };
+export type TrialInviteInfo = {
+  group_id: string;
+  group_name: string;
+  event_limit: number;
+  expires_at: string | null;
+  valid: boolean;
+};
+export type TrialStatus = {
+  event_limit: number | null;
+  events_used: number;
+  is_guest: boolean;
+  trial_started_at: string | null;
+};
 export type TrialInvite = {
   id: string;
   group: string;
@@ -26,7 +37,9 @@ export const TrialRepository = {
   },
 
   async signInAsGuest(name: string, language: string) {
-    const { error } = await supabase.auth.signInAnonymously({ options: { data: { name, displayName: name, language } } });
+    const { error } = await supabase.auth.signInAnonymously({
+      options: { data: { name, displayName: name, language } },
+    });
     if (error) throw error;
   },
 
@@ -86,7 +99,9 @@ export const TrialRepository = {
   async linkEmail(email: string) {
     const { error } = await supabase.auth.updateUser(
       { email },
-      { emailRedirectTo: `${(import.meta.env.VITE_PUBLIC_URL ?? window.location.origin).replace(/\/$/, '')}/auth/reset-password` }
+      {
+        emailRedirectTo: `${(import.meta.env.VITE_PUBLIC_URL ?? window.location.origin).replace(/\/$/, '')}/auth/reset-password`,
+      }
     );
     if (error) throw error;
   },

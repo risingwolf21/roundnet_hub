@@ -45,8 +45,7 @@ export type EventWithGroup = EventTable & {
 };
 
 /** Members (incl. trials) of the event's group; anyone else only views it (event of a subgroup of their group). */
-export const isMemberOfEventGroup = (x: Pick<EventsUserView, 'user_group_role'>) =>
-  x.user_group_role === 'user' || x.user_group_role === 'admin' || x.user_group_role === 'trial';
+export const isMemberOfEventGroup = (event: Pick<EventsUserView, 'user_group_role'>) => isGroupMember(event);
 
 export function answerDeadlineExpired(x: EventsUserView) {
   if (!x.answerDeadline) return false;
@@ -67,9 +66,20 @@ export function eventHasStarted(x: EventsUserView | EventWithGroup) {
   return isBefore(x.startingDateTime!, Date.now());
 }
 
+/** Nobody can change their answer: the event is cancelled, has begun, or doesn't take answers yet. */
+export const answersLocked = (event: EventsUserView) =>
+  event.isCancelled || eventInThePast(event) || eventHasStarted(event) || answerNotOpenYet(event);
+
+/** Said yes, in whatever role. */
+export const isAttending = (state: EventAttendance | null) =>
+  state === 'Attending' || state === 'AttendingAsTrainer' || state === 'AttendingAsTrial';
+
+/** On the waiting list; trial members have a list of their own. */
+export const isWaiting = (state: EventAttendance | null) => state === 'Waiting' || state === 'WaitingAsTrial';
+
 export function maxAttendeesExceeded(x: EventsUserView, attendance: Attendance[]) {
   if (!x.maxAttendees) return false;
-  return attendance.filter((y) => y.state === 'Attending').length >= x.maxAttendees && x.maxAttendees > 0;
+  return attendance.filter((attendee) => attendee.state === 'Attending').length >= x.maxAttendees && x.maxAttendees > 0;
 }
 
 export type FullAttendance = Attendance & {
@@ -98,6 +108,10 @@ export type GroupWithUserRole = Group & {
 export type GroupWithMyRole = Group & {
   user_group_role: GroupRole | null;
 };
+
+/** Is in the group, in whatever role. Someone who only asked to join is not. */
+export const isGroupMember = ({ user_group_role: role }: { user_group_role: GroupRole | null }) =>
+  role === 'admin' || role === 'user' || role === 'trial';
 
 export type FullGroupFeature = Tables<'group_features'> & {
   fullGroup: Group;
@@ -158,50 +172,50 @@ type GamesSchema = Database[Extract<keyof Database, 'games'>];
 
 export type GamesTable<
   DefaultSchemaTableNameOrOptions extends
-  | keyof (GamesSchema['Tables'] & GamesSchema['Views'])
-  | { schema: keyof DatabaseWithoutInternals },
+    | keyof (GamesSchema['Tables'] & GamesSchema['Views'])
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-  ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-    DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
-  : never = never,
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-    DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R;
     }
-  ? R
-  : never
+    ? R
+    : never
   : DefaultSchemaTableNameOrOptions extends keyof (GamesSchema['Tables'] & GamesSchema['Views'])
-  ? (GamesSchema['Tables'] & GamesSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
-    Row: infer R;
-  }
-  ? R
-  : never
-  : never;
+    ? (GamesSchema['Tables'] & GamesSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
 
 export type GamesTableUpdate<
   DefaultSchemaTableNameOrOptions extends keyof GamesSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-  ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-  : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
-    Update: infer U;
-  }
-  ? U
-  : never
+      Update: infer U;
+    }
+    ? U
+    : never
   : DefaultSchemaTableNameOrOptions extends keyof GamesSchema['Tables']
-  ? GamesSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
-    Update: infer U;
-  }
-  ? U
-  : never
-  : never;
+    ? GamesSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;

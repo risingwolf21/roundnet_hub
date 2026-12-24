@@ -12,16 +12,20 @@ import { UserWithGroups } from './types/supabaseTypes';
 
 import { GrantsProvider } from './features/auth/GrantsContext';
 import { checkForAppUpdate } from './features/pwa/checkForUpdate';
-import * as Pages from "./routes/lazy-components";
+import * as Pages from './routes/lazy-components';
 
 export const AppRoutes = () => {
   const { user } = useApplication();
 
   const router = useMemo(() => withViewTransitions(createRouter(user)), [user]);
   // Every navigation checks for a new app version.
-  useEffect(() => router.subscribe((state) => {
-    if (state.navigation.state === 'idle') checkForAppUpdate();
-  }), [router]);
+  useEffect(
+    () =>
+      router.subscribe((state) => {
+        if (state.navigation.state === 'idle') checkForAppUpdate();
+      }),
+    [router]
+  );
 
   return <RouterProvider router={router} />;
 };
@@ -52,14 +56,16 @@ const PrivateRoute = () => {
 
   if (!user) return <Navigate to="/auth/login" state={{ path: location.pathname + location.search }} />;
 
-  return <GrantsProvider user={user}>
-    <Pages.DialogsProvider>
-      <Pages.MainLayout>
-        <Outlet />
-      </Pages.MainLayout>
-      <ScrollRestorer />
-    </Pages.DialogsProvider>
-  </GrantsProvider>
+  return (
+    <GrantsProvider user={user}>
+      <Pages.DialogsProvider>
+        <Pages.MainLayout>
+          <Outlet />
+        </Pages.MainLayout>
+        <ScrollRestorer />
+      </Pages.DialogsProvider>
+    </GrantsProvider>
+  );
 };
 
 const createRouter = (user: UserWithGroups | null) =>
@@ -87,7 +93,7 @@ const createRouter = (user: UserWithGroups | null) =>
           path: 'reset-password',
           element: <Pages.ResetPassword />,
           errorElement: <Pages.ErrorRouteElement />,
-        }
+        },
       ],
     },
     {
@@ -204,7 +210,7 @@ const createRouter = (user: UserWithGroups | null) =>
                 {
                   path: ':section',
                   element: <Pages.User />,
-                }
+                },
               ],
             },
             {
@@ -248,8 +254,15 @@ const createRouter = (user: UserWithGroups | null) =>
                   element: <Navigate to="/challenges/list" />,
                 },
                 {
-                  element: <SplitRoute param="challengeId" list={(id) => <Pages.ChallengeList selectedId={id} />}
-                    emptyIcon={<Trophy />} emptyTitle="challenge.list.noneSelected" emptyDescription="challenge.list.noneSelectedDescription" />,
+                  element: (
+                    <SplitRoute
+                      param="challengeId"
+                      list={(id) => <Pages.ChallengeList selectedId={id} />}
+                      emptyIcon={<Trophy />}
+                      emptyTitle="challenge.list.noneSelected"
+                      emptyDescription="challenge.list.noneSelectedDescription"
+                    />
+                  ),
                   children: [
                     {
                       path: 'list',
@@ -277,8 +290,15 @@ const createRouter = (user: UserWithGroups | null) =>
                   element: <Navigate to="/announcements/list" />,
                 },
                 {
-                  element: <SplitRoute param="announcementId" list={(id) => <Pages.AnnouncementList selectedId={id} />}
-                    emptyIcon={<Megaphone />} emptyTitle="announcements.noneSelected" emptyDescription="announcements.noneSelectedDescription" />,
+                  element: (
+                    <SplitRoute
+                      param="announcementId"
+                      list={(id) => <Pages.AnnouncementList selectedId={id} />}
+                      emptyIcon={<Megaphone />}
+                      emptyTitle="announcements.noneSelected"
+                      emptyDescription="announcements.noneSelectedDescription"
+                    />
+                  ),
                   children: [
                     {
                       path: 'list',
@@ -302,8 +322,15 @@ const createRouter = (user: UserWithGroups | null) =>
                   element: <Navigate to="/groups/list" />,
                 },
                 {
-                  element: <SplitRoute param="groupId" list={(id) => <Pages.PublicGroupList selectedId={id} />}
-                    emptyIcon={<Users />} emptyTitle="groups.noneSelected" emptyDescription="groups.noneSelectedDescription" />,
+                  element: (
+                    <SplitRoute
+                      param="groupId"
+                      list={(id) => <Pages.PublicGroupList selectedId={id} />}
+                      emptyIcon={<Users />}
+                      emptyTitle="groups.noneSelected"
+                      emptyDescription="groups.noneSelectedDescription"
+                    />
+                  ),
                   children: [
                     {
                       path: 'list',
@@ -368,8 +395,15 @@ const createRouter = (user: UserWithGroups | null) =>
                   element: <Navigate to="/matches/list" />,
                 },
                 {
-                  element: <SplitRoute param="matchId" list={(id) => <Pages.GameList selectedId={id} />}
-                    emptyIcon={<Swords />} emptyTitle="games.list.noneSelected" emptyDescription="games.list.noneSelectedDescription" />,
+                  element: (
+                    <SplitRoute
+                      param="matchId"
+                      list={(id) => <Pages.GameList selectedId={id} />}
+                      emptyIcon={<Swords />}
+                      emptyTitle="games.list.noneSelected"
+                      emptyDescription="games.list.noneSelectedDescription"
+                    />
+                  ),
                   children: [
                     {
                       path: 'list',
@@ -388,7 +422,7 @@ const createRouter = (user: UserWithGroups | null) =>
                       <Pages.Leaderboard />
                     </RankingGate>
                   ),
-                }
+                },
               ],
             },
             {
@@ -402,33 +436,43 @@ const createRouter = (user: UserWithGroups | null) =>
                 },
                 {
                   path: 'drinks/history',
-                  element: <Has perm={'drinks.history.admin'} fallback={<Pages.UnauthorizedRouteElement />}>
-                    <Pages.AdminHistoryScreen />
-                  </Has>
+                  element: (
+                    <Has perm={'drinks.history.admin'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.AdminHistoryScreen />
+                    </Has>
+                  ),
                 },
                 {
                   path: 'drinks/payments',
-                  element: <Has perm={'drinks.confirm.payments'} fallback={<Pages.UnauthorizedRouteElement />}>
-                    <Pages.PaymentsPendingAdmin />
-                  </Has>
+                  element: (
+                    <Has perm={'drinks.confirm.payments'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.PaymentsPendingAdmin />
+                    </Has>
+                  ),
                 },
                 {
                   path: 'users',
-                  element: <Has perm={'users.manage'} fallback={<Pages.UnauthorizedRouteElement />}>
-                    <Pages.AdminUserList />
-                  </Has>
+                  element: (
+                    <Has perm={'users.manage'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.AdminUserList />
+                    </Has>
+                  ),
                 },
                 {
                   path: 'analytics',
-                  element: <Has perm={'admin.analytics.view'} fallback={<Pages.UnauthorizedRouteElement />}>
-                    <Pages.AdminAnalytics />
-                  </Has>
+                  element: (
+                    <Has perm={'admin.analytics.view'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.AdminAnalytics />
+                    </Has>
+                  ),
                 },
                 {
                   path: 'analytics/:report',
-                  element: <Has perm={'admin.analytics.view'} fallback={<Pages.UnauthorizedRouteElement />}>
-                    <Pages.AdminAnalytics />
-                  </Has>
+                  element: (
+                    <Has perm={'admin.analytics.view'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.AdminAnalytics />
+                    </Has>
+                  ),
                 },
                 {
                   path: 'grants',
@@ -440,9 +484,11 @@ const createRouter = (user: UserWithGroups | null) =>
                 },
                 {
                   path: 'merge_accounts',
-                  element: <Has perm={'games.admin.merge_accounts'} fallback={<Pages.UnauthorizedRouteElement />}>
-                    <Pages.UserPlayerMapping />
-                  </Has>
+                  element: (
+                    <Has perm={'games.admin.merge_accounts'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.UserPlayerMapping />
+                    </Has>
+                  ),
                 },
                 {
                   path: 'bundesliga',

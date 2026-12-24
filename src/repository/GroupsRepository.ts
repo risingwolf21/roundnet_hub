@@ -4,9 +4,7 @@ import { PostgrestSingleResponse } from '@supabase/supabase-js';
 import { Tables, TablesInsert, TablesUpdate } from '../types/supabase-generated.types';
 
 export const fetchGroupUsers = (groupId: string) =>
-  supabase
-    .from('group_user_mapping')
-    .select('*, user: user(*)').eq('group', groupId);
+  supabase.from('group_user_mapping').select('*, user: user(*)').eq('group', groupId);
 
 export const GroupsRepository = {
   async upsertGroup(group: TablesInsert<'event_group'>): Promise<PostgrestSingleResponse<Tables<'event_group'>>> {
@@ -24,19 +22,23 @@ export const GroupsRepository = {
   async fetchGroup(groupId?: string): Promise<GroupWithMyRole | null> {
     if (!groupId) return null;
 
-    const { data } = await supabase.from('event_groups_view').select('*').eq('id', groupId).maybeSingle().throwOnError();
+    const { data } = await supabase
+      .from('event_groups_view')
+      .select('*')
+      .eq('id', groupId)
+      .maybeSingle()
+      .throwOnError();
     return data && ({ ...data, user_group_role: data.role } as GroupWithMyRole);
   },
 
   async fetchGroups(): Promise<GroupWithMyRole[]> {
     const response = await supabase.from('event_groups_view').select('*').throwOnError();
-    return (response.data ?? []).map((x) => ({ ...x, user_group_role: x.role }) as GroupWithMyRole);
+    return (response.data ?? []).map((row) => ({ ...row, user_group_role: row.role }) as GroupWithMyRole);
   },
 
   async fetchGroupUsers(groupId: string, role?: GroupRole): Promise<GroupUsers[]> {
     let query = fetchGroupUsers(groupId).throwOnError();
     if (role) query = query.eq('role', role);
-
 
     const result = await query;
     return result.data as unknown as GroupUsers[];

@@ -163,10 +163,10 @@ export function getErrorMessage(error: unknown) {
 
 export function durationToPostgresInterval(d: Duration): string {
   const parts: string[] = [];
-  const add = (n: number | undefined, singular: string, plural?: string) => {
-    if (!n) return;
-    const abs = Math.abs(n);
-    parts.push(`${n} ${abs === 1 ? singular : (plural ?? singular + 's')}`);
+  const add = (amount: number | undefined, singular: string, plural?: string) => {
+    if (!amount) return;
+    const abs = Math.abs(amount);
+    parts.push(`${amount} ${abs === 1 ? singular : (plural ?? singular + 's')}`);
   };
 
   add(d.years, 'year');
@@ -254,7 +254,7 @@ export function postgresIntervalToDuration(interval: string): Duration {
 export const getInitials = (name: string) => {
   return name
     .split(' ')
-    .map(n => n[0])
+    .map((word) => word[0])
     .join('')
     .toUpperCase();
 };

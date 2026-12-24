@@ -25,12 +25,44 @@ const outDir = `public/${env.VITE_ICON_PREFIX}/screenshots`;
 const UID = '11111111-1111-4111-8111-111111111111';
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: UID, exp: 4102444800, role: 'authenticated' })}.demo`;
-const authUser = { id: UID, email: 'lena@example.com', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2025-01-01T00:00:00Z' };
-const user = { id: UID, email: 'lena@example.com', name: 'Lena Weber', displayName: 'Lena', avatarUrl: null, created_at: '2025-01-01T00:00:00Z', disabled: false, language: 'de', last_seen_at: null, role: 'user', verified: true };
+const authUser = {
+  id: UID,
+  email: 'lena@example.com',
+  aud: 'authenticated',
+  role: 'authenticated',
+  app_metadata: {},
+  user_metadata: {},
+  created_at: '2025-01-01T00:00:00Z',
+};
+const user = {
+  id: UID,
+  email: 'lena@example.com',
+  name: 'Lena Weber',
+  displayName: 'Lena',
+  avatarUrl: null,
+  created_at: '2025-01-01T00:00:00Z',
+  disabled: false,
+  language: 'de',
+  last_seen_at: null,
+  role: 'user',
+  verified: true,
+};
 
 const city = isMunich ? 'München' : 'Karlsruhe';
-const group = (id, name, color) => ({ id, name, color, created_at: '2025-01-01T00:00:00Z', description: '', access: 'open', parent_group: null });
-const groups = [group('g1', `Training ${city}`, isMunich ? '#6d0505' : '#0e876c'), group('g2', 'Turnierteam', '#2563eb'), group('g3', 'Anfänger', '#d97706')];
+const group = (id, name, color) => ({
+  id,
+  name,
+  color,
+  created_at: '2025-01-01T00:00:00Z',
+  description: '',
+  access: 'open',
+  parent_group: null,
+});
+const groups = [
+  group('g1', `Training ${city}`, isMunich ? '#6d0505' : '#0e876c'),
+  group('g2', 'Turnierteam', '#2563eb'),
+  group('g3', 'Anfänger', '#d97706'),
+];
 
 const at = (days, hour) => {
   const date = new Date();
@@ -39,14 +71,37 @@ const at = (days, hour) => {
   return date.toISOString();
 };
 const place = (name, description) => JSON.stringify({ name, description, lat: 49.0069, lon: 8.4037 });
-const hall = isMunich ? place('Sporthalle Theresienhöhe', 'Theresienhöhe 7, München') : place('Sporthalle Otto-Hahn-Gymnasium', 'Kapellenstraße 9, Karlsruhe');
+const hall = isMunich
+  ? place('Sporthalle Theresienhöhe', 'Theresienhöhe 7, München')
+  : place('Sporthalle Otto-Hahn-Gymnasium', 'Kapellenstraße 9, Karlsruhe');
 const park = isMunich ? place('Englischer Garten', 'München') : place('Schlossgarten', 'Karlsruhe');
 let eventId = 0;
 const event = (days, hour, hours, title, eventGroup, eventPlace, state, attending) => ({
-  id: `e${++eventId}`, title, group: eventGroup.id, event_group: eventGroup, startingDateTime: at(days, hour), endDateTime: at(days, hour + hours),
-  meetingDateTime: null, answerDeadline: null, answerStart: null, attending_count: attending, declined_count: 2, description: '', isCancelled: false,
-  key: null, max_trial_attendees: null, maxAttendees: 16, place: eventPlace, recurrence: 'Weekly', recurrenceEnd: null, required_item: null,
-  trials_open: false, user_group_role: 'user', user_state: state, created_at: '2025-01-01T00:00:00Z', constellations_enabled: false,
+  id: `e${++eventId}`,
+  title,
+  group: eventGroup.id,
+  event_group: eventGroup,
+  startingDateTime: at(days, hour),
+  endDateTime: at(days, hour + hours),
+  meetingDateTime: null,
+  answerDeadline: null,
+  answerStart: null,
+  attending_count: attending,
+  declined_count: 2,
+  description: '',
+  isCancelled: false,
+  key: null,
+  max_trial_attendees: null,
+  maxAttendees: 16,
+  place: eventPlace,
+  recurrence: 'Weekly',
+  recurrenceEnd: null,
+  required_item: null,
+  trials_open: false,
+  user_group_role: 'user',
+  user_state: state,
+  created_at: '2025-01-01T00:00:00Z',
+  constellations_enabled: false,
 });
 const events = [
   event(0, 19, 2, 'Abendtraining', groups[0], hall, 'Attending', 11),
@@ -57,8 +112,19 @@ const events = [
   event(7, 19, 2, 'Abendtraining', groups[0], hall, null, 3),
 ];
 const notification = (hoursAgo, title, body, read) => ({
-  id: `n${hoursAgo}`, title, body, created_at: new Date(Date.now() - hoursAgo * 3600e3).toISOString(), data: null,
-  dismissed_at: read ? new Date().toISOString() : null, expires_at: null, read_at: null, source_id: null, source_type: 'event', tenant: mode, topic: 'event', user: UID,
+  id: `n${hoursAgo}`,
+  title,
+  body,
+  created_at: new Date(Date.now() - hoursAgo * 3600e3).toISOString(),
+  data: null,
+  dismissed_at: read ? new Date().toISOString() : null,
+  expires_at: null,
+  read_at: null,
+  source_id: null,
+  source_type: 'event',
+  tenant: mode,
+  topic: 'event',
+  user: UID,
 });
 const tables = {
   user: [user],
@@ -87,15 +153,34 @@ const sizes = { narrow: { width: 412, height: 915 }, wide: { width: 1280, height
 const server = await createServer({ mode, server: { port: 5199, strictPort: true }, logLevel: 'warn' });
 await server.listen();
 // Optional: a preinstalled Chromium instead of the one bundled with this Playwright version (as in playwright.config.ts).
-const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}
+);
 try {
   for (const shot of shots) {
-    const context = await browser.newContext({ viewport: sizes[shot.form], deviceScaleFactor: shot.form === 'narrow' ? 2 : 1, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
-    await context.addInitScript(([session]) => {
-      localStorage.setItem('sb-127-auth-token', session);
-      localStorage.setItem('pwa:installCardDismissed', 'true');
-      localStorage.setItem('i18nextLng', 'de');
-    }, [JSON.stringify({ access_token: jwt, refresh_token: 'demo', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: authUser })]);
+    const context = await browser.newContext({
+      viewport: sizes[shot.form],
+      deviceScaleFactor: shot.form === 'narrow' ? 2 : 1,
+      locale: 'de-DE',
+      timezoneId: 'Europe/Berlin',
+    });
+    await context.addInitScript(
+      ([session]) => {
+        localStorage.setItem('sb-127-auth-token', session);
+        localStorage.setItem('pwa:installCardDismissed', 'true');
+        localStorage.setItem('i18nextLng', 'de');
+      },
+      [
+        JSON.stringify({
+          access_token: jwt,
+          refresh_token: 'demo',
+          token_type: 'bearer',
+          expires_in: 3600,
+          expires_at: 4102444800,
+          user: authUser,
+        }),
+      ]
+    );
     await context.route(`${API}/**`, (route) => {
       const url = new URL(route.request().url());
       if (url.pathname === '/auth/v1/user') return route.fulfill({ json: authUser });

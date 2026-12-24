@@ -51,8 +51,12 @@ describe('PlayerzoneRefreshScreen', () => {
     confirm.mockResolvedValue(true);
     mutateAsync
       .mockResolvedValueOnce({
-        total: 25, processed: 20, updated: 19, unrated: 1,
-        failed: [{ rg_id: 'ANN1', name: 'Anna Becker', reason: 'not_found' }], next: 20,
+        total: 25,
+        processed: 20,
+        updated: 19,
+        unrated: 1,
+        failed: [{ rg_id: 'ANN1', name: 'Anna Becker', reason: 'not_found' }],
+        next: 20,
       })
       .mockResolvedValueOnce({ total: 25, processed: 25, updated: 5, unrated: 0, failed: [], next: null });
 

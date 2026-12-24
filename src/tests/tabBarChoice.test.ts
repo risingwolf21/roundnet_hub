@@ -2,7 +2,10 @@ import { activeTabPath, DEFAULT_TABS, pickTab, resolveTabs, TabKey } from '@/com
 import { describe, expect, it } from 'vitest';
 
 const all = () => true;
-const only = (...keys: TabKey[]) => (key: TabKey) => keys.includes(key);
+const only =
+  (...keys: TabKey[]) =>
+  (key: TabKey) =>
+    keys.includes(key);
 
 describe('resolveTabs', () => {
   it('uses the defaults when nothing is saved', () => {
@@ -39,14 +42,17 @@ describe('pickTab', () => {
   });
 
   it('swaps two slots when the page is already on the bar', () => {
-    expect(pickTab(['events', 'notifications', 'account'], 0, 'account')).toEqual(['account', 'notifications', 'events']);
+    expect(pickTab(['events', 'notifications', 'account'], 0, 'account')).toEqual([
+      'account',
+      'notifications',
+      'events',
+    ]);
   });
 
   it('fills an empty slot', () => {
     expect(pickTab([null, 'notifications', 'account'], 0, 'groups')).toEqual(['groups', 'notifications', 'account']);
   });
 });
-
 
 describe('activeTabPath', () => {
   const bar = ['training/list', 'matches/list', 'matches/leaderboard'];

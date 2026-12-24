@@ -38,4 +38,5 @@ export const DEFAULT_ITEM_ICON: ItemIconName = 'package';
 /** The icon component for a stored name; unknown or empty names get the default. */
 export const itemIcon = (icon?: string | null) => ITEM_ICONS[icon as ItemIconName] ?? ITEM_ICONS[DEFAULT_ITEM_ICON];
 
-export const ItemIcon = ({ icon, ...props }: { icon?: string | null } & LucideProps) => createElement(itemIcon(icon), props);
+export const ItemIcon = ({ icon, ...props }: { icon?: string | null } & LucideProps) =>
+  createElement(itemIcon(icon), props);

@@ -3,7 +3,15 @@ import { fieldError, FieldRule, defaultValue1, roundState, unitPrice } from '@/f
 import { supplierCsv } from '@/features/shop/supplierCsv';
 import type { ShopItem, ShopOrder } from '@/repository/ShopRepository';
 
-const rule = (r: Partial<FieldRule>): FieldRule => ({ kind: 'text', required: true, max_length: null, min_value: null, max_value: null, options: [], ...r });
+const rule = (r: Partial<FieldRule>): FieldRule => ({
+  kind: 'text',
+  required: true,
+  max_length: null,
+  min_value: null,
+  max_value: null,
+  options: [],
+  ...r,
+});
 
 describe('round state', () => {
   const now = Date.parse('2026-12-07T12:00:00Z');
@@ -13,7 +21,15 @@ describe('round state', () => {
     ['open', { ...base, opened_at: '2026-12-01T00:00:00Z' }],
     ['closed', { ...base, opened_at: '2026-12-01T00:00:00Z', closes_at: '2026-12-07T11:00:00Z' }],
     ['closed', { ...base, opened_at: '2026-12-01T00:00:00Z', closed_at: '2026-12-07T10:00:00Z' }],
-    ['arrived', { ...base, opened_at: '2026-12-01T00:00:00Z', closed_at: '2026-12-07T10:00:00Z', arrived_at: '2026-12-07T11:00:00Z' }],
+    [
+      'arrived',
+      {
+        ...base,
+        opened_at: '2026-12-01T00:00:00Z',
+        closed_at: '2026-12-07T10:00:00Z',
+        arrived_at: '2026-12-07T11:00:00Z',
+      },
+    ],
   ])('%s', (state, round) => {
     expect(roundState(round, now)).toBe(state);
   });
@@ -45,7 +61,13 @@ describe('custom field rules (same as shop_submit_round_order)', () => {
 describe('unit price', () => {
   const plain = { price_cents: null };
   const long = { price_cents: 4200 };
-  const item = { price_cents: 3000, fields: [{ id: 'f1', price_cents: 300 }, { id: 'f2', price_cents: 0 }] };
+  const item = {
+    price_cents: 3000,
+    fields: [
+      { id: 'f1', price_cents: 300 },
+      { id: 'f2', price_cents: 0 },
+    ],
+  };
   it('adds the surcharge of filled fields only', () => {
     expect(unitPrice(item, plain, {})).toBe(3000);
     expect(unitPrice(item, plain, { f1: ' ' })).toBe(3000);
@@ -68,15 +90,35 @@ describe('default choice', () => {
 
 describe('supplier CSV', () => {
   const jersey = {
-    id: 'i1', name: 'Trikot', axis1: 'Größe', axis2: null,
-    variants: [{ id: 'v1', value1: 'S', value2: '', position: 0 }, { id: 'v2', value1: 'M', value2: '', position: 1 }],
-    fields: [{ id: 'f1', label: 'Name' }, { id: 'f2', label: 'Nummer' }],
+    id: 'i1',
+    name: 'Trikot',
+    axis1: 'Größe',
+    axis2: null,
+    variants: [
+      { id: 'v1', value1: 'S', value2: '', position: 0 },
+      { id: 'v2', value1: 'M', value2: '', position: 1 },
+    ],
+    fields: [
+      { id: 'f1', label: 'Name' },
+      { id: 'f2', label: 'Nummer' },
+    ],
   } as unknown as ShopItem;
-  const cap = { id: 'i2', name: 'Cap', axis1: 'Farbe', axis2: null, variants: [{ id: 'v3', value1: 'Rot', value2: '', position: 0 }], fields: [] } as unknown as ShopItem;
+  const cap = {
+    id: 'i2',
+    name: 'Cap',
+    axis1: 'Farbe',
+    axis2: null,
+    variants: [{ id: 'v3', value1: 'Rot', value2: '', position: 0 }],
+    fields: [],
+  } as unknown as ShopItem;
   const order = (buyer: string, lines: object[], cancelled = false) =>
     ({ cancelled_at: cancelled ? 'x' : null, buyer: { displayName: buyer }, lines }) as unknown as ShopOrder;
   const line = (item: string, variant: string, quantity: number, fields: [string, string][] = []) => ({
-    item, variant, quantity, item_name: item === 'i1' ? 'Trikot' : 'Cap', variant_label: '',
+    item,
+    variant,
+    quantity,
+    item_name: item === 'i1' ? 'Trikot' : 'Cap',
+    variant_label: '',
     fields: fields.map(([label, value]) => ({ field: label, label, value })),
   });
 
@@ -84,8 +126,19 @@ describe('supplier CSV', () => {
     const csv = supplierCsv(
       [jersey, cap],
       [
-        order('Karl', [line('i1', 'v2', 1, [['Name', 'Karl'], ['Nummer', '7']]), line('i2', 'v3', 2)]),
-        order('Anna "A"', [line('i1', 'v1', 1, [['Name', 'Anna; B'], ['Nummer', '10']])]),
+        order('Karl', [
+          line('i1', 'v2', 1, [
+            ['Name', 'Karl'],
+            ['Nummer', '7'],
+          ]),
+          line('i2', 'v3', 2),
+        ]),
+        order('Anna "A"', [
+          line('i1', 'v1', 1, [
+            ['Name', 'Anna; B'],
+            ['Nummer', '10'],
+          ]),
+        ]),
         order('Tom', [line('i1', 'v1', 5)], true),
       ],
       { item: 'Artikel', buyer: 'Besteller' }

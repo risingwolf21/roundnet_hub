@@ -6,7 +6,7 @@ export const GroupTags = ({ groupIds }: { groupIds: string[] }) => {
   return (
     <>
       {groupIds.map((id) => {
-        const group = groups.find((g) => g.id === id);
+        const group = groups.find((group) => group.id === id);
         if (!group) return null;
         return (
           <span key={id} className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">

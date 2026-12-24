@@ -3,7 +3,14 @@ import SearchAndSelectUserDialog from '@/components/dialogs/SearchAndSelectUsers
 import { SelectSingleOptionDialog } from '@/components/dialogs/SelectSingleOptionDialog';
 import { ProfileDialog } from '@/components/ProfileDialog';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { t } from 'i18next';
 import React, { Suspense, createContext, use, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,12 +47,12 @@ export interface AlertOptions {
 export interface SearchAndSelectUserOptions {
   usersToFilter: string[];
   onlyUsers?: string[];
-  option: "single" | "multiple";
+  option: 'single' | 'multiple';
 }
 
 export interface SearchAndSelectGroupOptions {
-  groupsToFilter: string[]
-  selectedGroupId?: string | null
+  groupsToFilter: string[];
+  selectedGroupId?: string | null;
 }
 
 interface DialogsContextType {
@@ -53,9 +60,19 @@ interface DialogsContextType {
   confirm: (title: string, options?: ConfirmOptions) => Promise<boolean>;
   alert: (content: React.ReactNode, options?: AlertOptions) => Promise<void>;
   selectSingleUser: (usersToFilter?: string[], onlyUsers?: string[]) => Promise<User | null>;
-  selectMultipleUser: (usersToFilter?: string[], options?: { guests?: { id: string; name: string }[] }) => Promise<User[] | null>;
-  selectGroup: (groupsToFilter?: string[], selectedGroupId?: string | null, options?: { fullMemberOnly?: boolean }) => Promise<Group | null>;
-  selectSingleOption: <T>(options: { value: T, label: string, icon?: React.ReactNode }[], selectedOption?: T) => Promise<T | null>;
+  selectMultipleUser: (
+    usersToFilter?: string[],
+    options?: { guests?: { id: string; name: string }[] }
+  ) => Promise<User[] | null>;
+  selectGroup: (
+    groupsToFilter?: string[],
+    selectedGroupId?: string | null,
+    options?: { fullMemberOnly?: boolean }
+  ) => Promise<Group | null>;
+  selectSingleOption: <T>(
+    options: { value: T; label: string; icon?: React.ReactNode }[],
+    selectedOption?: T
+  ) => Promise<T | null>;
   userProfile: (userId: string) => Promise<void>;
 }
 
@@ -72,83 +89,120 @@ const DialogsProvider = ({ children }: { children: React.ReactNode }) => {
       const handleClose = (result: R | null) => {
         resolvePromise(result);
         // Exit Animation starten
-        setDialogs((prev) => prev.map((d) => (d.id === id ? { ...d, open: false } : d)));
+        setDialogs((prev) => prev.map((dialog) => (dialog.id === id ? { ...dialog, open: false } : dialog)));
         // DOM Cleanup nach 300ms
         setTimeout(() => {
-          setDialogs((prev) => prev.filter((d) => d.id !== id));
+          setDialogs((prev) => prev.filter((dialog) => dialog.id !== id));
         }, 300);
       };
 
-      setDialogs((prev) => [
-        ...prev,
-        { id, Component, payload, open: true, resolve: handleClose },
-      ]);
+      setDialogs((prev) => [...prev, { id, Component, payload, open: true, resolve: handleClose }]);
     });
   }, []);
 
   // Bequemlichkeits-Methoden
-  const confirm = useCallback((title: string, options?: ConfirmOptions) => {
-    const DEFAULT_CONFIRM_OPTIONS: ConfirmOptions = {
-      title: t('dialogs.confirmTitle'),
-      cancelText: t('common.cancel'),
-      okText: t('common.confirm'),
-      message: null,
-    }
-    return open(ConfirmDialogBase, { ...DEFAULT_CONFIRM_OPTIONS, ...options, title }).then((res) => res ?? false);
-  }, [open]);
+  const confirm = useCallback(
+    (title: string, options?: ConfirmOptions) => {
+      const DEFAULT_CONFIRM_OPTIONS: ConfirmOptions = {
+        title: t('dialogs.confirmTitle'),
+        cancelText: t('common.cancel'),
+        okText: t('common.confirm'),
+        message: null,
+      };
+      return open(ConfirmDialogBase, { ...DEFAULT_CONFIRM_OPTIONS, ...options, title }).then((res) => res ?? false);
+    },
+    [open]
+  );
 
-  const alert = useCallback((content: React.ReactNode, options?: AlertOptions) => {
-    const DEFAULT_CONFIRM_OPTIONS: AlertOptions = {
-      title: t('dialogs.confirmTitle'),
-      okText: t('common.close'),
-      message: null,
-    }
-    return open(AlertDialogBase, { ...DEFAULT_CONFIRM_OPTIONS, ...options, message: content }).then(() => undefined);
-  }, [open]);
+  const alert = useCallback(
+    (content: React.ReactNode, options?: AlertOptions) => {
+      const DEFAULT_CONFIRM_OPTIONS: AlertOptions = {
+        title: t('dialogs.confirmTitle'),
+        okText: t('common.close'),
+        message: null,
+      };
+      return open(AlertDialogBase, { ...DEFAULT_CONFIRM_OPTIONS, ...options, message: content }).then(() => undefined);
+    },
+    [open]
+  );
 
-  const selectSingleUser = useCallback(async (usersToFilter?: string[], onlyUsers?: string[]) => {
-    const result = await open(SearchAndSelectUserDialog, { option: 'single', usersToFilter: usersToFilter ?? [], onlyUsers });
+  const selectSingleUser = useCallback(
+    async (usersToFilter?: string[], onlyUsers?: string[]) => {
+      const result = await open(SearchAndSelectUserDialog, {
+        option: 'single',
+        usersToFilter: usersToFilter ?? [],
+        onlyUsers,
+      });
 
-    return result as User | null;
-  }, [open]);
+      return result as User | null;
+    },
+    [open]
+  );
 
-  const selectMultipleUser = useCallback(async (usersToFilter?: string[], options?: { guests?: { id: string; name: string }[] }) => {
-    const result = await open(SearchAndSelectUserDialog, { option: 'multiple', usersToFilter: usersToFilter ?? [], guests: options?.guests });
+  const selectMultipleUser = useCallback(
+    async (usersToFilter?: string[], options?: { guests?: { id: string; name: string }[] }) => {
+      const result = await open(SearchAndSelectUserDialog, {
+        option: 'multiple',
+        usersToFilter: usersToFilter ?? [],
+        guests: options?.guests,
+      });
 
-    return result as User[] | null;
-  }, [open]);
+      return result as User[] | null;
+    },
+    [open]
+  );
 
-  const selectGroup = useCallback(async (groupsToFilter?: string[], selectedGroupId?: string | null, options?: { fullMemberOnly?: boolean }) => {
-    const result = await open(SearchAndSelectGroupDialog, { groupsToFilter: groupsToFilter ?? [], selectedGroupId, fullMemberOnly: options?.fullMemberOnly });
+  const selectGroup = useCallback(
+    async (groupsToFilter?: string[], selectedGroupId?: string | null, options?: { fullMemberOnly?: boolean }) => {
+      const result = await open(SearchAndSelectGroupDialog, {
+        groupsToFilter: groupsToFilter ?? [],
+        selectedGroupId,
+        fullMemberOnly: options?.fullMemberOnly,
+      });
 
-    return result as Group | null;
-  }, [open]);
+      return result as Group | null;
+    },
+    [open]
+  );
 
-  const selectSingleOption = useCallback(async <T,>(options: { value: T, label: string, icon?: React.ReactNode }[], selectedOption?: T) => {
-    const result = await open(SelectSingleOptionDialog, { options, selectedOption });
+  const selectSingleOption = useCallback(
+    async <T,>(options: { value: T; label: string; icon?: React.ReactNode }[], selectedOption?: T) => {
+      const result = await open(SelectSingleOptionDialog, { options, selectedOption });
 
-    return result as T | null;
-  }, [open]);
+      return result as T | null;
+    },
+    [open]
+  );
 
-  const userProfile = useCallback(async (userId: string) => {
-    await open(ProfileDialog, { userId });
-  }, [open]);
+  const userProfile = useCallback(
+    async (userId: string) => {
+      await open(ProfileDialog, { userId });
+    },
+    [open]
+  );
 
   return (
-    <DialogsContext value={{ open, confirm, alert, selectSingleUser, selectMultipleUser, selectGroup, selectSingleOption, userProfile }}>
+    <DialogsContext
+      value={{
+        open,
+        confirm,
+        alert,
+        selectSingleUser,
+        selectMultipleUser,
+        selectGroup,
+        selectSingleOption,
+        userProfile,
+      }}
+    >
       {children}
       {dialogs.map(({ id, Component, payload, open, resolve }) => (
         <Suspense key={id} fallback={null}>
-          <Component
-            open={open}
-            payload={payload}
-            onClose={resolve}
-          />
+          <Component open={open} payload={payload} onClose={resolve} />
         </Suspense>
       ))}
     </DialogsContext>
   );
-}
+};
 
 export const useDialogs = () => {
   const context = use(DialogsContext);
@@ -175,9 +229,7 @@ const ConfirmDialogBase = ({ open, onClose, payload }: DialogProps<ConfirmOption
           <Button variant="outline" onClick={() => onClose(false)}>
             {payload.cancelText ?? t('common.cancel')}
           </Button>
-          <Button onClick={() => onClose(true)}>
-            {payload.okText ?? t('common.confirm')}
-          </Button>
+          <Button onClick={() => onClose(true)}>{payload.okText ?? t('common.confirm')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -194,9 +246,7 @@ const AlertDialogBase = ({ open, onClose, payload }: DialogProps<AlertOptions, v
           <DialogDescription>{payload.message}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="mt-4">
-          <Button onClick={() => onClose(null)}>
-            {payload.okText ?? t('common.ok')}
-          </Button>
+          <Button onClick={() => onClose(null)}>{payload.okText ?? t('common.ok')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -4,9 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 const Panel = ({ onClose }: { onClose: () => void }) => {
   const swipe = useSwipeToClose(onClose);
-  return <div data-testid='panel' style={swipe.style} {...swipe.handlers}>
-    <div data-testid='list' style={{ overflowY: 'auto' }}>content</div>
-  </div>;
+  return (
+    <div data-testid="panel" style={swipe.style} {...swipe.handlers}>
+      <div data-testid="list" style={{ overflowY: 'auto' }}>
+        content
+      </div>
+    </div>
+  );
 };
 
 // Touch events with a time stamp (never 0: React then falls back to Date.now()), so the hook can tell a slow drag from a flick.
@@ -90,7 +94,11 @@ describe('swipe down to close', () => {
 
   it('ignores how far the page behind the panel is scrolled', () => {
     const onClose = vi.fn();
-    render(<div style={{ overflowY: 'auto' }} data-testid='page'><Panel onClose={onClose} /></div>);
+    render(
+      <div style={{ overflowY: 'auto' }} data-testid="page">
+        <Panel onClose={onClose} />
+      </div>
+    );
     screen.getByTestId('page').scrollTop = 500;
     drag(screen.getByTestId('panel'), 150, 1000);
     expect(onClose).toHaveBeenCalledOnce();

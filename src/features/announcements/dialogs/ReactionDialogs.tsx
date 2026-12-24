@@ -57,8 +57,8 @@ export const ReactorsDialog = ({ payload: { id }, open, onClose }: DialogProps<{
   const { data: reactions = [], isLoading, error, refetch } = useAnnouncementReactions(id);
   const [tab, setTab] = useState<string>('all');
 
-  const used = ANNOUNCEMENT_REACTIONS.filter((e) => reactions.some((r) => r.emoji === e));
-  const shown = tab === 'all' ? reactions : reactions.filter((r) => r.emoji === tab);
+  const used = ANNOUNCEMENT_REACTIONS.filter((emoji) => reactions.some((reaction) => reaction.emoji === emoji));
+  const shown = tab === 'all' ? reactions : reactions.filter((reaction) => reaction.emoji === tab);
   const title = t('announcements.reactions.title', { count: reactions.length });
 
   return (
@@ -69,25 +69,40 @@ export const ReactorsDialog = ({ payload: { id }, open, onClose }: DialogProps<{
         onChange={setTab}
         options={[
           { value: 'all', label: t('announcements.reactions.all'), count: reactions.length },
-          ...used.map((e) => ({ value: e, label: e, count: reactions.filter((r) => r.emoji === e).length })),
+          ...used.map((emoji) => ({
+            value: emoji,
+            label: emoji,
+            count: reactions.filter((reaction) => reaction.emoji === emoji).length,
+          })),
         ]}
       />
       {isLoading && <ListSkeleton rows={3} />}
       {error && (
-        <ListError title={t('announcements.reactions.loadError')} description={error.message} retryLabel={t('challenge.list.retry')} onRetry={() => refetch()} />
+        <ListError
+          title={t('announcements.reactions.loadError')}
+          description={error.message}
+          retryLabel={t('challenge.list.retry')}
+          onRetry={() => refetch()}
+        />
       )}
       <ul className="flex flex-col">
-        {shown.map((x) => (
-          <li key={x.user_id} className="flex items-center gap-3 py-2">
+        {shown.map((entry) => (
+          <li key={entry.user_id} className="flex items-center gap-3 py-2">
             <Avatar size="sm">
-              <AvatarImage src={x.avatar_url ?? undefined} alt={x.display_name} />
-              <AvatarFallback>{getInitials(x.display_name)}</AvatarFallback>
+              <AvatarImage src={entry.avatar_url ?? undefined} alt={entry.display_name} />
+              <AvatarFallback>{getInitials(entry.display_name)}</AvatarFallback>
             </Avatar>
             <span className="min-w-0 flex-1 truncate text-sm">
-              {x.user_id === user.id ? t('announcements.reactions.you', { name: x.display_name }) : x.display_name}
+              {entry.user_id === user.id
+                ? t('announcements.reactions.you', { name: entry.display_name })
+                : entry.display_name}
             </span>
-            <span className="shrink-0 text-xl" role="img" aria-label={t(`announcements.reactions.names.${x.emoji}`)}>
-              {x.emoji}
+            <span
+              className="shrink-0 text-xl"
+              role="img"
+              aria-label={t(`announcements.reactions.names.${entry.emoji}`)}
+            >
+              {entry.emoji}
             </span>
           </li>
         ))}

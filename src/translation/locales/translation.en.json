@@ -1503,29 +1503,35 @@
     },
     "calendar": {
       "title": "Calendar",
-      "description": "Subscribe to your events in your own calendar app. It updates itself when events change.",
-      "attendedThisMonth_one": "event this month",
-      "attendedThisMonth_other": "events this month",
-      "legendAttending": "Attending",
-      "subscribeTitle": "Subscribe in your calendar",
-      "scopeLabel": "Which events",
-      "scopeAttending": "Attending only",
-      "scopeAll": "All except declined",
-      "scopeAttendingHint": "Only events you've said yes to.",
-      "scopeAllHint": "Every event in your groups, past and future, unless you declined it. Events you haven't answered yet are included.",
+      "scopeLabel": "Which events should go into your calendar?",
+      "scopeAttending": "Only the ones I'm attending",
+      "scopeAll": "Everything I haven't declined",
+      "scopeAttendingHint": "An event is added as soon as you say yes.",
+      "scopeAllHint": "Including events you haven't answered. If you decline, the event disappears.",
       "google": "Add to Google Calendar",
       "apple": "Add to Apple Calendar",
       "copy": "Copy link",
-      "copyHint": "For other calendar apps: add a calendar \"from URL\" and paste the link. Google refreshes it every few hours.",
-      "copied": "Calendar link copied",
+      "copied": "Link copied. Paste it into your calendar app under \"Calendar from URL\".",
       "copyFailed": "Couldn't copy the link",
       "loadError": "Couldn't load your calendar link",
       "retry": "Try again",
       "reset": "Reset calendar link",
-      "resetDescription": "If someone else got your calendar link, reset it. Calendars subscribed with the old link stop updating, and you have to add the calendar again.",
-      "resetConfirm": "Reset your calendar link? Calendars using the old link stop updating.",
+      "resetConfirm": "Reset your calendar link? Calendars using the old link stop updating, and you have to add the calendar again.",
       "resetSuccess": "New calendar link created. Add the calendar again.",
-      "resetError": "Couldn't reset the calendar link"
+      "resetError": "Couldn't reset the calendar link",
+      "previewTitle_one": "{{count}} event in the next {{weeks}} weeks",
+      "previewTitle_other": "{{count}} events in the next {{weeks}} weeks",
+      "previewDescription": "This goes into your calendar:",
+      "previewMore_one": "and {{count}} more",
+      "previewMore_other": "and {{count}} more",
+      "unanswered": "No answer yet",
+      "emptyAttendingTitle": "Nothing accepted in the next {{weeks}} weeks",
+      "emptyAttending": "You can add the calendar anyway. When you say yes to an event, it shows up there.",
+      "emptyAllTitle": "No events in the next {{weeks}} weeks",
+      "emptyAll": "You can add the calendar anyway. New events show up there by themselves.",
+      "eventsLoadError": "Couldn't load your events",
+      "updatesHint": "After that it runs by itself: moved and cancelled events change in your calendar too. This can take a few hours.",
+      "resetQuestion": "Does someone else have your link?"
     },
     "notifications": {
       "notSupported": "Push notifications not supported",
@@ -1541,7 +1547,6 @@
       "deniedAlert": "Notifications are disabled. Open Settings → Notifications → App and allow notifications. If the app doesn't appear there: uninstall the app, open the page in Safari, add it to the Home Screen and activate here again.",
       "rebind": "Reconnect",
       "vapidMissing": "VAPID public key missing.",
-      "serviceWorkerNotSupported": "Service worker is not supported",
       "thisDevice": "This device",
       "pushOnThisDevice": "Push on this device",
       "statusOn": "On",
@@ -2189,6 +2194,27 @@
     "versus": "vs",
     "we": "We",
     "issuePrefixed": "{{team}}: {{message}}",
+    "quota": {
+      "count": "{{regular}} of {{total}} · {{percent}}%",
+      "external": {
+        "flag": "External",
+        "meaning": "not a member of the club.",
+        "countLabel": "Club members",
+        "brokenTitle": "Too few club members",
+        "broken": "Only {{regular}} of {{total}} players used are in the club ({{percent}}%, 70% needed).",
+        "max_one": "At most {{count}} external player is allowed.",
+        "max_other": "At most {{count}} external players are allowed."
+      },
+      "legionnaire": {
+        "flag": "Legionnaire",
+        "meaning": "neither main residence in Germany nor German citizenship.",
+        "countLabel": "No legionnaires",
+        "brokenTitle": "Too many legionnaires",
+        "broken": "Only {{regular}} of {{total}} players used live in Germany or are German citizens ({{percent}}%, 70% needed).",
+        "max_one": "At most {{count}} legionnaire is allowed.",
+        "max_other": "At most {{count}} legionnaires are allowed."
+      }
+    },
     "issues": {
       "incomplete": "{{label}}: not fully filled yet.",
       "duplicate": "{{label}}: a player is entered twice.",
@@ -2279,6 +2305,17 @@
     "allAnnouncements": "All announcements"
   },
   "pwa": {
+    "push": {
+      "title": "Never miss anything",
+      "description": "Know right away when a training is cancelled or moved, or when a spot opens up for you.",
+      "action": "Turn on notifications",
+      "enabled": "Notifications are turned on",
+      "error": "Turning them on didn't work. Try again.",
+      "blockedTitle": "Notifications are blocked",
+      "blockedDescription": "Allow them in the settings of your device or browser to hear about cancellations and changes right away.",
+      "blockedAction": "Show me how",
+      "dismiss": "Hide this hint"
+    },
     "updateReady": {
       "title": "New version ready",
       "description": "A new version of the app has been downloaded. Update now to use it.",
@@ -2537,9 +2574,7 @@
         },
         {
           "title": "8. Contact",
-          "body": [
-            "Questions or complaints about content or these terms: see the contact details in the imprint."
-          ]
+          "body": ["Questions or complaints about content or these terms: see the contact details in the imprint."]
         }
       ]
     },

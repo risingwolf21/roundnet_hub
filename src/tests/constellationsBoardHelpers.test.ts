@@ -2,8 +2,9 @@ import { describe, expect, test, vi } from 'vitest';
 
 vi.mock('@/lib/supabase', async () => (await import('./helpers/supabaseMock')).supabaseModule);
 
-import { canBeOpponents, displayName } from '@/features/events/dialogs/ConstellationsBoard';
-import type { Team } from '@/features/events/dialogs/constellationGenerator';
+import { canBeOpponents } from '@/features/events/dialogs/constellations/drawSettings';
+import { displayName } from '@/features/events/dialogs/constellations/roster';
+import type { Team } from '@/features/events/dialogs/constellations/types';
 
 describe('constellation board helpers', () => {
   test('displayName keeps names up to 16 characters and shortens longer ones', () => {

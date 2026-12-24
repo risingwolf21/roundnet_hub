@@ -54,7 +54,9 @@ export const NotificationsRepository = {
       .eq('user', userId)
       .eq('topic', 'group.trial.expired')
       .throwOnError();
-    return (result.data ?? []).map((n) => (n.data as { group?: string } | null)?.group).filter((g): g is string => !!g);
+    return (result.data ?? [])
+      .map((notification) => (notification.data as { group?: string } | null)?.group)
+      .filter((group): group is string => !!group);
   },
 
   /** Counts the unread notifications without loading them. */
@@ -101,7 +103,9 @@ export const NotificationsRepository = {
     return result;
   },
 
-  async fetchNotificationPreferences(userId: string): Promise<Tables<'notifications', 'user_notification_preferences'>[]> {
+  async fetchNotificationPreferences(
+    userId: string
+  ): Promise<Tables<'notifications', 'user_notification_preferences'>[]> {
     const result = await supabase
       .schema('notifications')
       .from('user_notification_preferences')

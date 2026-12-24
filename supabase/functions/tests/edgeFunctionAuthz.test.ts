@@ -158,7 +158,10 @@ Deno.test({
 
       await t.step('fetch-player-info: supabase.admin gets a batch result', async () => {
         // An offset past the end gives an empty batch, so nothing reaches the live playerzone.
-        const res = await callFunction('fetch-player-info', { token: admin.token, body: { all: true, offset: 1_000_000 } });
+        const res = await callFunction('fetch-player-info', {
+          token: admin.token,
+          body: { all: true, offset: 1_000_000 },
+        });
         assertEquals(res.status, 200);
         const batch = await res.json();
         assertEquals([batch.updated, batch.failed, batch.next], [0, [], null]);

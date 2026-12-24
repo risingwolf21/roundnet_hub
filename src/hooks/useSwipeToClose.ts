@@ -19,39 +19,41 @@ export function useSwipeToClose(onClose: () => void) {
   // While the finger pulls the panel down, the browser must not also pull its content: iOS rubber-bands it and
   // Android stretches it, and that springs back up on release, so the closing panel seemed to bounce.
   // React's touch listeners are passive and can't prevent this, so a native one runs for the length of a drag.
-  const blockPull = useRef((e: TouchEvent) => {
-    if (start.current && e.touches[0].clientY > start.current.y) e.preventDefault();
+  const blockPull = useRef((event: TouchEvent) => {
+    if (start.current && event.touches[0].clientY > start.current.y) event.preventDefault();
   });
   const stopBlocking = () => document.removeEventListener('touchmove', blockPull.current);
   useEffect(() => () => document.removeEventListener('touchmove', blockPull.current), []);
 
   // Is anything between the finger and the panel scrolled away from the top? (The page behind doesn't count.)
-  const scrolledDown = (e: React.TouchEvent) => {
-    for (let el = e.target as HTMLElement | null; el; el = el.parentElement) {
+  const scrolledDown = (event: React.TouchEvent) => {
+    for (let el = event.target as HTMLElement | null; el; el = el.parentElement) {
       if (el.scrollTop > 0) return true;
-      if (el === e.currentTarget) break;
+      if (el === event.currentTarget) break;
     }
     return false;
   };
 
   const handlers = {
-    onTouchStart: (e: React.TouchEvent) => {
-      start.current = scrolledDown(e) ? null : { y: e.touches[0].clientY, moves: [{ offset: 0, time: e.timeStamp }] };
+    onTouchStart: (event: React.TouchEvent) => {
+      start.current = scrolledDown(event)
+        ? null
+        : { y: event.touches[0].clientY, moves: [{ offset: 0, time: event.timeStamp }] };
       setDragging(!!start.current);
       if (start.current) document.addEventListener('touchmove', blockPull.current, { passive: false });
     },
-    onTouchMove: (e: React.TouchEvent) => {
+    onTouchMove: (event: React.TouchEvent) => {
       if (!start.current) return;
-      const move = { offset: Math.max(0, e.touches[0].clientY - start.current.y), time: e.timeStamp };
+      const move = { offset: Math.max(0, event.touches[0].clientY - start.current.y), time: event.timeStamp };
       // Only the last 100 ms count for the speed, like a native sheet: a pause before the flick must not slow it down.
-      start.current.moves = [...start.current.moves.filter((m) => m.time >= move.time - 100), move];
+      start.current.moves = [...start.current.moves.filter((candidate) => candidate.time >= move.time - 100), move];
       setOffset(move.offset);
     },
-    onTouchEnd: (e: React.TouchEvent) => {
+    onTouchEnd: (event: React.TouchEvent) => {
       if (!start.current) return;
       const { moves } = start.current;
       const distance = moves[moves.length - 1].offset;
-      const velocity = (distance - moves[0].offset) / Math.max(1, e.timeStamp - moves[0].time);
+      const velocity = (distance - moves[0].offset) / Math.max(1, event.timeStamp - moves[0].time);
       start.current = null;
       stopBlocking();
       setDragging(false);

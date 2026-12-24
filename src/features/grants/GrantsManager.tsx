@@ -46,7 +46,7 @@ type Selection = { payload: GrantsEditorProps; save: (result: GroupResult) => Pr
 type TabProps = { search: string; selectedId?: string; onSelect?: (selection: Selection) => void };
 
 const matches = (search: string, ...values: (string | null | undefined)[]) =>
-  !search || values.some((v) => v?.toLowerCase().includes(search.toLowerCase()));
+  !search || values.some((entry) => entry?.toLowerCase().includes(search.toLowerCase()));
 
 const useSaveGrants = () => {
   const { t } = useTranslation();
@@ -64,19 +64,27 @@ const useSaveGrants = () => {
     }
   };
 
-  const hasGrants = (r: GroupResult) => r.grantPerm.length + r.grantFeat.length > 0;
-  const hasRevokes = (r: GroupResult) => r.revokePerm.length + r.revokeFeat.length > 0;
+  const hasGrants = (changes: GroupResult) => changes.grantPerm.length + changes.grantFeat.length > 0;
+  const hasRevokes = (changes: GroupResult) => changes.revokePerm.length + changes.revokeFeat.length > 0;
 
   return {
-    saveGroup: (r: GroupResult, group: string) =>
+    saveGroup: (changes: GroupResult, group: string) =>
       run([
-        ...(hasGrants(r) ? [grantGroup.mutateAsync({ group, perms: r.grantPerm, feats: r.grantFeat })] : []),
-        ...(hasRevokes(r) ? [revokeGroup.mutateAsync({ group, perms: r.revokePerm, feats: r.revokeFeat })] : []),
+        ...(hasGrants(changes)
+          ? [grantGroup.mutateAsync({ group, perms: changes.grantPerm, feats: changes.grantFeat })]
+          : []),
+        ...(hasRevokes(changes)
+          ? [revokeGroup.mutateAsync({ group, perms: changes.revokePerm, feats: changes.revokeFeat })]
+          : []),
       ]),
-    saveUser: (r: GroupResult, user: string) =>
+    saveUser: (changes: GroupResult, user: string) =>
       run([
-        ...(hasGrants(r) ? [grantUser.mutateAsync({ user, perms: r.grantPerm, feats: r.grantFeat })] : []),
-        ...(hasRevokes(r) ? [revokeUser.mutateAsync({ user, perms: r.revokePerm, feats: r.revokeFeat })] : []),
+        ...(hasGrants(changes)
+          ? [grantUser.mutateAsync({ user, perms: changes.grantPerm, feats: changes.grantFeat })]
+          : []),
+        ...(hasRevokes(changes)
+          ? [revokeUser.mutateAsync({ user, perms: changes.revokePerm, feats: changes.revokeFeat })]
+          : []),
       ]),
   };
 };
@@ -106,7 +114,7 @@ const GroupTab = ({ search, selectedId, onSelect }: TabProps) => {
       <PullToRefresh onRefresh={refetch}>
         <div className="flex flex-col gap-2 px-2 pb-24">
           {groups
-            .filter((g) => matches(search, g.name, g.description))
+            .filter((group) => matches(search, group.name, group.description))
             .map((group) => {
               const c = counts?.[group.id] ?? { perms: 0, feats: 0 };
               return (
@@ -162,7 +170,7 @@ const UserTab = ({ search, selectedId, onSelect }: TabProps) => {
       <PullToRefresh onRefresh={refetch}>
         <div className="flex flex-col gap-2 px-2 pb-24">
           {users
-            .filter((x) => matches(search, x.user.name, x.user.email))
+            .filter((user) => matches(search, user.user.name, user.user.email))
             .map(({ user, perms, feats }) => (
               <Item
                 variant="outline"
@@ -197,14 +205,20 @@ const UserTab = ({ search, selectedId, onSelect }: TabProps) => {
         <p className="px-4 pb-4 text-center text-xs text-muted-foreground">{t('grants.userHint')}</p>
         {/* Wide screens keep the button in the list pane so it does not cover the editor's save bar. */}
         <div
-          className={onSelect ? 'sticky bottom-6 flex justify-end pr-4' : 'fixed right-[calc(1.5rem+env(safe-area-inset-right))] z-50'}
-          style={onSelect ? undefined : { bottom: 'calc(1.5rem + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))' }}
+          className={
+            onSelect
+              ? 'sticky bottom-6 flex justify-end pr-4'
+              : 'fixed right-[calc(1.5rem+env(safe-area-inset-right))] z-50'
+          }
+          style={
+            onSelect ? undefined : { bottom: 'calc(1.5rem + max(var(--tab-bar, 0px), env(safe-area-inset-bottom)))' }
+          }
         >
           <Button
             size="icon"
             className="h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl active:translate-y-0 active:shadow-md"
             onClick={async () => {
-              const picked = await dialogs.selectSingleUser(users.map((x) => x.user.id));
+              const picked = await dialogs.selectSingleUser(users.map((user) => user.user.id));
               if (picked) await edit(picked);
             }}
           >
@@ -228,7 +242,14 @@ const GrantsManager = () => {
 
   const list = (
     <div>
-      <AppBar primaryAction="back" navigateBackPath="/admin" searchValue={search} onSearchChange={setSearch} showSearch user={user} />
+      <AppBar
+        primaryAction="back"
+        navigateBackPath="/admin"
+        searchValue={search}
+        onSearchChange={setSearch}
+        showSearch
+        user={user}
+      />
       <main className="pb-safe-bottom size-full flex-1">
         <Tabs defaultValue="groups" className="w-full">
           <TabsList className="grid !h-12 w-full grid-cols-2 rounded-none border-b bg-white shadow-sm">

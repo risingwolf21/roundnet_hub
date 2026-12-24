@@ -8,14 +8,10 @@ import { TournamentCostInsert, TournamentCostRow } from '@/repository/Tournament
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export const FIXED_CATEGORIES = [
-  'transportation',
-  'fee',
-  'food',
-  'accommodation',
-  'equipment',
-  'other',
-] as const;
+export const FIXED_CATEGORIES = ['transportation', 'fee', 'food', 'accommodation', 'equipment', 'other'] as const;
+
+/** Any other category is a text the user typed; it is shown under "other". */
+export const isFixedCategory = (category: string) => (FIXED_CATEGORIES as readonly string[]).includes(category);
 
 export type AddEditCostPayload = {
   entry?: TournamentCostRow;
@@ -35,26 +31,15 @@ const AddEditCostDialog = ({ open, onClose, payload }: DialogProps<AddEditCostPa
 
   const [tournament, setTournament] = useState(entry?.tournament ?? '');
   const [date, setDate] = useState(() => entry?.date ?? today());
-  const [category, setCategory] = useState(
-    entry ? (FIXED_CATEGORIES.includes(entry.category as never) ? entry.category : 'other') : 'transportation'
-  );
-  const [customCategory, setCustomCategory] = useState(
-    entry && !FIXED_CATEGORIES.includes(entry.category as never) ? entry.category : ''
-  );
+  const initialCategory = entry?.category ?? 'transportation';
+  const [category, setCategory] = useState(isFixedCategory(initialCategory) ? initialCategory : 'other');
+  const [customCategory, setCustomCategory] = useState(isFixedCategory(initialCategory) ? '' : initialCategory);
   const [description, setDescription] = useState(entry?.description ?? '');
   const [amount, setAmount] = useState(entry ? String(entry.amount) : '');
 
-  const resolvedCategory = category === 'other' && customCategory.trim()
-    ? customCategory.trim()
-    : category;
+  const resolvedCategory = category === 'other' && customCategory.trim() ? customCategory.trim() : category;
 
-  const canSave =
-    tournament.trim() !== '' &&
-    date !== '' &&
-    resolvedCategory !== '' &&
-    amount !== '' &&
-    !isNaN(parseFloat(amount)) &&
-    parseFloat(amount) >= 0;
+  const canSave = tournament.trim() !== '' && date !== '' && resolvedCategory !== '' && parseFloat(amount) >= 0; // false for an empty field, which is not a number
 
   const handleSave = () => {
     if (!canSave) return;
@@ -88,7 +73,7 @@ const AddEditCostDialog = ({ open, onClose, payload }: DialogProps<AddEditCostPa
             <FieldLabel>{t('costs.tournament')}</FieldLabel>
             <Input
               value={tournament}
-              onChange={(e) => setTournament(e.target.value)}
+              onChange={(event) => setTournament(event.target.value)}
               placeholder={t('costs.tournament')}
               list="cost-tournament-list"
             />
@@ -103,16 +88,12 @@ const AddEditCostDialog = ({ open, onClose, payload }: DialogProps<AddEditCostPa
 
           <Field>
             <FieldLabel>{t('costs.date')}</FieldLabel>
-            <Input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
           </Field>
 
           <Field>
             <FieldLabel>{t('costs.category')}</FieldLabel>
-            <Select value={category} onValueChange={(v) => v && setCategory(v)}>
+            <Select value={category} onValueChange={(picked) => picked && setCategory(picked)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -131,7 +112,7 @@ const AddEditCostDialog = ({ open, onClose, payload }: DialogProps<AddEditCostPa
               <FieldLabel>{t('costs.customCategory')}</FieldLabel>
               <Input
                 value={customCategory}
-                onChange={(e) => setCustomCategory(e.target.value)}
+                onChange={(event) => setCustomCategory(event.target.value)}
                 placeholder={t('costs.customCategoryPlaceholder')}
               />
             </Field>
@@ -141,7 +122,7 @@ const AddEditCostDialog = ({ open, onClose, payload }: DialogProps<AddEditCostPa
             <FieldLabel>{t('costs.description')}</FieldLabel>
             <Input
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(event) => setDescription(event.target.value)}
               placeholder={t('costs.descriptionPlaceholder')}
             />
           </Field>
@@ -153,7 +134,7 @@ const AddEditCostDialog = ({ open, onClose, payload }: DialogProps<AddEditCostPa
               min="0"
               step="0.01"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(event) => setAmount(event.target.value)}
               placeholder="0.00"
             />
           </Field>

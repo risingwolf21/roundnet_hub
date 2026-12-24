@@ -20,8 +20,19 @@ export const SwipeSheet = ({
   const keyboard = useKeyboardArea(open);
   return (
     // The swipe offset stays during the close animation and is cleared once the sheet is gone.
-    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()} onOpenChangeComplete={(isOpen) => { if (!isOpen) swipe.reset(); }}>
-      <DialogContent variant="drawer" className="bg-background" style={{ ...swipe.style, ...keyboard }} {...swipe.handlers}>
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => !isOpen && onClose()}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) swipe.reset();
+      }}
+    >
+      <DialogContent
+        variant="drawer"
+        className="bg-background"
+        style={{ ...swipe.style, ...keyboard }}
+        {...swipe.handlers}
+      >
         <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
         <div className="flex flex-col gap-3 overflow-y-auto overscroll-contain px-4 pt-3 pb-6">
           <div>

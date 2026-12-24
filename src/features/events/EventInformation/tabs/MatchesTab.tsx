@@ -13,7 +13,15 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import ReportScore from '../../../games/ReportScore';
 
-const MatchesTab = ({ event, matches, readOnly = false }: { event: EventsUserView; matches: FullMatch[]; readOnly?: boolean }) => {
+const MatchesTab = ({
+  event,
+  matches,
+  readOnly = false,
+}: {
+  event: EventsUserView;
+  matches: FullMatch[];
+  readOnly?: boolean;
+}) => {
   const { t } = useTranslation();
   const dialogs = useDialogs();
   const navigate = useNavigate();
@@ -35,31 +43,31 @@ const MatchesTab = ({ event, matches, readOnly = false }: { event: EventsUserVie
                   </Button>
                 )}
               </div>
-              {matches.map((x) => {
-                const sets = (x.sets?.filter((s) => s) ?? []).map((s) => ({
-                  id: s.id,
-                  teamAWon: Number(s.team_a_score) > Number(s.team_b_score),
-                  team_a_score: s.team_a_score,
-                  team_b_score: s.team_b_score,
+              {matches.map((match) => {
+                const sets = (match.sets?.filter((set) => set) ?? []).map((set) => ({
+                  id: set.id,
+                  teamAWon: Number(set.team_a_score) > Number(set.team_b_score),
+                  team_a_score: set.team_a_score,
+                  team_b_score: set.team_b_score,
                 }));
-                const setsA = sets.filter((s) => s.teamAWon).length;
+                const setsA = sets.filter((set) => set.teamAWon).length;
                 const setsB = sets.length - setsA;
 
                 return (
                   <Item
-                    key={x.id}
+                    key={match.id}
                     variant="outline"
                     className={cn('cursor-pointer p-3', sideBar(setsA !== setsB ? 'success' : 'neutral'))}
-                    onClick={() => navigate(`/matches/${x.id}`)}
+                    onClick={() => navigate(`/matches/${match.id}`)}
                   >
                     <div className="flex w-full items-center gap-3">
                       <div className="min-w-0 flex-1 text-sm">
-                        <div className={cn('truncate', setsA > setsB && 'font-bold')}>{x.team_a_name}</div>
-                        <div className={cn('truncate', setsB > setsA && 'font-bold')}>{x.team_b_name}</div>
-                        {(!x.rated || !x.is_public) && (
+                        <div className={cn('truncate', setsA > setsB && 'font-bold')}>{match.team_a_name}</div>
+                        <div className={cn('truncate', setsB > setsA && 'font-bold')}>{match.team_b_name}</div>
+                        {(!match.rated || !match.is_public) && (
                           <div className="mt-1.5 flex flex-wrap gap-1.5">
-                            {!x.rated && <Badge variant="outline">{t('games.list.unrated')}</Badge>}
-                            {!x.is_public && (
+                            {!match.rated && <Badge variant="outline">{t('games.list.unrated')}</Badge>}
+                            {!match.is_public && (
                               <Badge variant="outline">
                                 <Lock />
                                 {t('games.list.private')}
@@ -69,13 +77,16 @@ const MatchesTab = ({ event, matches, readOnly = false }: { event: EventsUserVie
                         )}
                       </div>
                       <div className="flex shrink-0 items-center gap-2 text-sm tabular-nums text-muted-foreground">
-                        {sets.map((s) => (
-                          <div key={s.id} className="w-6 text-center">
-                            <div className={cn(s.teamAWon && 'font-bold text-foreground')}>{s.team_a_score}</div>
-                            <div className={cn(!s.teamAWon && 'font-bold text-foreground')}>{s.team_b_score}</div>
+                        {sets.map((set) => (
+                          <div key={set.id} className="w-6 text-center">
+                            <div className={cn(set.teamAWon && 'font-bold text-foreground')}>{set.team_a_score}</div>
+                            <div className={cn(!set.teamAWon && 'font-bold text-foreground')}>{set.team_b_score}</div>
                           </div>
                         ))}
-                        <div className="w-7 border-l pl-2 text-center text-base font-bold text-foreground" aria-label={t('events.matchesTab.setScore', { a: setsA, b: setsB })}>
+                        <div
+                          className="w-7 border-l pl-2 text-center text-base font-bold text-foreground"
+                          aria-label={t('events.matchesTab.setScore', { a: setsA, b: setsB })}
+                        >
                           <div>{setsA}</div>
                           <div>{setsB}</div>
                         </div>

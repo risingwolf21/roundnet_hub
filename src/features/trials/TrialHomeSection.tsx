@@ -28,12 +28,17 @@ const TrialStatusCard = ({ group }: { group: GroupWithUserRole }) => {
   const left = status.event_limit === null ? null : Math.max(status.event_limit - status.events_used, 0);
 
   return (
-    <section aria-label={t('trials.home.title', { group: group.name })} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <section
+      aria-label={t('trials.home.title', { group: group.name })}
+      className="flex flex-col gap-2 rounded-xl border bg-card p-4"
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="truncate text-xs text-muted-foreground">{group.name}</div>
           <h2 className="text-sm font-semibold">
-            {left === null ? t('trials.home.titleNoLimit') : t('trials.home.left', { count: left, total: status.event_limit })}
+            {left === null
+              ? t('trials.home.titleNoLimit')
+              : t('trials.home.left', { count: left, total: status.event_limit })}
           </h2>
         </div>
         {daysLeft !== null && (
@@ -57,9 +62,7 @@ const TrialStatusCard = ({ group }: { group: GroupWithUserRole }) => {
           />
         </div>
       )}
-      <p className="text-xs text-muted-foreground">
-        {left === 0 ? t('trials.home.usedUp') : t('trials.home.hint')}
-      </p>
+      <p className="text-xs text-muted-foreground">{left === 0 ? t('trials.home.usedUp') : t('trials.home.hint')}</p>
     </section>
   );
 };
@@ -73,8 +76,8 @@ const SecureAccountCard = () => {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const invalid = submitted && !EMAIL_PATTERN.test(email.trim());
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setSubmitted(true);
     const address = email.trim();
     if (!EMAIL_PATTERN.test(address)) return;
@@ -119,7 +122,7 @@ const SecureAccountCard = () => {
           autoComplete="email"
           value={email}
           aria-invalid={invalid}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) => setEmail(event.target.value)}
         />
         {invalid && <FieldHint error>{t('trials.secure.invalidEmail')}</FieldHint>}
         <Button type="submit" variant="outline" className="w-full" disabled={linkEmail.isPending}>
@@ -136,7 +139,7 @@ export const TrialHomeSection = () => {
   const { user } = useGrants();
   // Guests are the only accounts without an e-mail address; linking one (confirmed) copies it to the profile.
   const isGuest = !user.email;
-  const trialGroups = (user.groups as GroupWithUserRole[]).filter((g) => g.user_role === 'trial');
+  const trialGroups = (user.groups as GroupWithUserRole[]).filter((group) => group.user_role === 'trial');
 
   if (trialGroups.length === 0 && !isGuest) return null;
 

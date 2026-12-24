@@ -8,7 +8,12 @@ export async function isWorkerCall(req: Request): Promise<boolean> {
   const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/is_worker_secret`, {
     method: 'POST',
     // Content-Profile: without it PostgREST looks in the first exposed schema, which is not public.
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Content-Profile': 'public' },
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+      'Content-Profile': 'public',
+    },
     body: JSON.stringify({ p_secret: secret }),
   });
   return res.ok && (await res.json()) === true;

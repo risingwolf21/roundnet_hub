@@ -20,62 +20,64 @@ const PaymentsPendingAdmin = () => {
   const { data: payments = [], refetch } = useAllPayments();
   const confirmPayment = useConfirmPaymentMutation();
 
-
-  return <div>
-    <AppBar
-      className='!border-b !shadow-sm'
-      primaryAction="back"
-      navigateBackPath="/admin"
-      user={user}
-      showSearch
-      searchPlaceholder={t('admin.payments.searchPlaceholder')}
-      searchValue={searchString}
-      onSearchChange={setSearchString}
-    />
-    <main className='flex-1 size-full pb-safe-bottom'>
-      <PullToRefresh onRefresh={() => refetch()}>
-        <div className="mx-auto w-full max-w-3xl">
-          {
-            Object.values(payments)
+  return (
+    <div>
+      <AppBar
+        className="!border-b !shadow-sm"
+        primaryAction="back"
+        navigateBackPath="/admin"
+        user={user}
+        showSearch
+        searchPlaceholder={t('admin.payments.searchPlaceholder')}
+        searchValue={searchString}
+        onSearchChange={setSearchString}
+      />
+      <main className="flex-1 size-full pb-safe-bottom">
+        <PullToRefresh onRefresh={() => refetch()}>
+          <div className="mx-auto w-full max-w-3xl">
+            {Object.values(payments)
               .filter(
-                (x) =>
+                (payment) =>
                   searchString === '' ||
-                  ((x.user?.displayName ?? '').toLowerCase() + (x.user?.name ?? '').toLowerCase()).includes(
+                  ((payment.user?.displayName ?? '').toLowerCase() + (payment.user?.name ?? '').toLowerCase()).includes(
                     searchString.toLowerCase()
                   )
               )
               .sort((a, b) => (a.user.name > b.user.name ? 1 : -1))
-              .map(x => (
-                <Item key={x.id} className='rounded-none border-b-border'>
+              .map((payment) => (
+                <Item key={payment.id} className="rounded-none border-b-border">
                   <ItemMedia>
-                    <div>
-                      {x.history.reduce((prev: number, curr: History) => prev + (curr.amount ?? 0), 0)} €
-                    </div>
+                    <div>{payment.history.reduce((prev: number, curr: History) => prev + (curr.amount ?? 0), 0)} €</div>
                   </ItemMedia>
-                  <ItemContent className='ml-2'>
+                  <ItemContent className="ml-2">
                     <div>
-                      <div>{x.user?.name ?? x.user.email}</div>
-                      <div className="text-xs text-muted-foreground">{x.user.name ? t('admin.payments.name') : t('admin.payments.email')}</div>
+                      <div>{payment.user?.name ?? payment.user.email}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {payment.user.name ? t('admin.payments.name') : t('admin.payments.email')}
+                      </div>
                     </div>
                   </ItemContent>
                   <ItemActions>
-                    <Button variant={"outline"} onClick={async (event) => {
-                      event.stopPropagation();
-                      const result = await dialogs.open(ConfirmPaymentDialog, x);
-                      if (result) {
-                        confirmPayment.mutate({ payment: x });
-                      }
-                    }}>
+                    <Button
+                      variant={'outline'}
+                      onClick={async (event) => {
+                        event.stopPropagation();
+                        const result = await dialogs.open(ConfirmPaymentDialog, payment);
+                        if (result) {
+                          confirmPayment.mutate({ payment: payment });
+                        }
+                      }}
+                    >
                       {t('common.confirm')}
                     </Button>
                   </ItemActions>
                 </Item>
-              ))
-          }
-        </div>
-      </PullToRefresh>
-    </main>
-  </div>
+              ))}
+          </div>
+        </PullToRefresh>
+      </main>
+    </div>
+  );
 };
 
 export default PaymentsPendingAdmin;

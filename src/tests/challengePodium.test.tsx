@@ -13,7 +13,11 @@ const entry = (user: string, total_points: number): ChallengePointsView => ({
 
 describe('ChallengePodium', () => {
   it('shows places as 2nd · 1st · 3rd, and tied players share a place', () => {
-    render(<ChallengePodium challenge_points={[entry('Cleo', 5), entry('Anna', 12), entry('Ben', 8), entry('Bea', 8), entry('Dan', 1)]} />);
+    render(
+      <ChallengePodium
+        challenge_points={[entry('Cleo', 5), entry('Anna', 12), entry('Ben', 8), entry('Bea', 8), entry('Dan', 1)]}
+      />
+    );
 
     const places = within(screen.getByRole('list', { name: 'Siegertreppchen' })).getAllByRole('listitem');
     expect(places.map((p) => p.textContent)).toEqual([

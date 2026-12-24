@@ -17,7 +17,14 @@ export const MAX_IN_FILTER_VALUES = 100;
 export const liveSetsOf = (matchIds: string[]): LiveTable[] =>
   matchIds.length === 0
     ? []
-    : [{ schema: 'games', table: 'sets', filter: `match=in.(${matchIds.slice(0, MAX_IN_FILTER_VALUES).join(',')})`, allDeletes: true }];
+    : [
+        {
+          schema: 'games',
+          table: 'sets',
+          filter: `match=in.(${matchIds.slice(0, MAX_IN_FILTER_VALUES).join(',')})`,
+          allDeletes: true,
+        },
+      ];
 
 /**
  * Keeps queries live: any change to the given tables (Supabase Realtime, Postgres Changes) invalidates

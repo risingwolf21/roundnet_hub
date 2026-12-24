@@ -30,16 +30,16 @@ export const useHandoverKeyMutation = () =>
       const previousItemHolders = queryClient.getQueryData<FullItemHolder[]>(itemKeys.list());
       const previousItemHistory = queryClient.getQueryData<FullItemHistory[]>(itemKeys.history(keyHolder.id));
       if (previousItemHolders) {
-        const newItemHolders = previousItemHolders.map((x) => {
-          if (x.id === keyHolder.id) {
+        const newItemHolders = previousItemHolders.map((item) => {
+          if (item.id === keyHolder.id) {
             return {
-              ...x,
+              ...item,
               full_current_holder: user,
               current_holder: user.id,
               lastUpdate: formatDateToDatabase(new Date()),
             };
           } else {
-            return x;
+            return item;
           }
         });
         queryClient.setQueryData<FullItemHolder[]>(itemKeys.list(), newItemHolders);
@@ -89,15 +89,15 @@ export const useUpdateItemMutation = () =>
       const previousItemHolders = queryClient.getQueryData<FullItemHolder[]>(itemKeys.list());
 
       if (previousItemHolders) {
-        const newItemHolders = previousItemHolders.map((x) => {
-          if (x.id === item.id) {
+        const newItemHolders = previousItemHolders.map((existing) => {
+          if (existing.id === item.id) {
             return {
-              ...x,
+              ...existing,
               ...item,
               id: item.id,
             };
           } else {
-            return x;
+            return existing;
           }
         });
         queryClient.setQueryData<FullItemHolder[]>(itemKeys.list(), newItemHolders);

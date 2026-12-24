@@ -12,22 +12,24 @@ const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPAB
 
 initSentry(Sentry);
 
-Deno.serve(withSentry(Sentry, async (req) => {
-  if (!(await isWorkerCall(req))) return notAWorkerCall();
-  try {
-    const { data: paths, error } = await supabase.rpc('announcement_orphan_images');
-    if (error) throw error;
-    if (paths.length > 0) {
-      const { error: removeError } = await supabase.storage.from('announcement').remove(paths);
-      if (removeError) throw removeError;
+Deno.serve(
+  withSentry(Sentry, async (req) => {
+    if (!(await isWorkerCall(req))) return notAWorkerCall();
+    try {
+      const { data: paths, error } = await supabase.rpc('announcement_orphan_images');
+      if (error) throw error;
+      if (paths.length > 0) {
+        const { error: removeError } = await supabase.storage.from('announcement').remove(paths);
+        if (removeError) throw removeError;
+      }
+      return new Response(JSON.stringify({ removed: paths.length }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      });
+    } catch (error) {
+      Sentry.captureException(error);
+      await Sentry.flush(2000);
+      return new Response(String(error), { status: 500 });
     }
-    return new Response(JSON.stringify({ removed: paths.length }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    });
-  } catch (error) {
-    Sentry.captureException(error);
-    await Sentry.flush(2000);
-    return new Response(String(error), { status: 500 });
-  }
-}));
+  })
+);

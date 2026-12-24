@@ -25,11 +25,14 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 const user = { id: 'anna', name: 'Anna' } as User;
-const notification = (id: string, dismissed_at: string | null) => ({ id, title: id, dismissed_at }) as unknown as Notification;
+const notification = (id: string, dismissed_at: string | null) =>
+  ({ id, title: id, dismissed_at }) as unknown as Notification;
 
 describe('useMarkAllNotificationsRead', () => {
   beforeEach(() => {
-    testQueryClient.current = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    testQueryClient.current = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
     repo.markAllNotificationsRead.mockReset();
   });
 
@@ -56,7 +59,9 @@ describe('useMarkAllNotificationsRead', () => {
 
   test('sets the unread count to 0 at once and restores it when saving fails', async () => {
     let fail!: () => void;
-    repo.markAllNotificationsRead.mockReturnValue(new Promise<null>((_, reject) => (fail = () => reject(new Error('offline')))));
+    repo.markAllNotificationsRead.mockReturnValue(
+      new Promise<null>((_, reject) => (fail = () => reject(new Error('offline'))))
+    );
     testQueryClient.current.setQueryData(notificationKeys.all, [notification('a', null), notification('b', null)]);
     testQueryClient.current.setQueryData(notificationKeys.unreadCount(), 2);
 
@@ -74,13 +79,17 @@ describe('useMarkAllNotificationsRead', () => {
 
 describe('useDismissNotification', () => {
   beforeEach(() => {
-    testQueryClient.current = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    testQueryClient.current = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
     repo.dismissNotification.mockReset();
   });
 
   test('counts an unread notification down at once and restores list and count when saving fails', async () => {
     let fail!: () => void;
-    repo.dismissNotification.mockReturnValue(new Promise<null>((_, reject) => (fail = () => reject(new Error('offline')))));
+    repo.dismissNotification.mockReturnValue(
+      new Promise<null>((_, reject) => (fail = () => reject(new Error('offline'))))
+    );
     testQueryClient.current.setQueryData(notificationKeys.all, [notification('a', null), notification('b', null)]);
     testQueryClient.current.setQueryData(notificationKeys.unreadCount(), 2);
 

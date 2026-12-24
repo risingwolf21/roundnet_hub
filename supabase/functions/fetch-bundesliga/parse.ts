@@ -78,31 +78,53 @@ export const num = (s: string | undefined | null): number | null => {
   // No digits at all (e.g. a "Pro" badge, "-", "N/A") → unknown, not 0.
   // (Number('') is 0, which would otherwise masquerade as a real score.)
   if (cleaned === '') return null;
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : null;
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+type Html = ReturnType<ReturnType<typeof load>>;
+
+/** The ids in an element's `load_team_info(<team id>, <team version id>)` click handler. */
+const teamInfo = (element: Html): { teamId: string; teamVersionId: string } | null => {
+  const found = (element.attr('onclick') ?? '').match(/load_team_info\(\s*(\d+)\s*,\s*(\d+)/);
+  return found ? { teamId: found[1], teamVersionId: found[2] } : null;
+};
+
+/** The two sides of a game card (an encounter or a single game). */
+const sidesOf = (card: Html) => card.children('.teams').children('.team');
+
+const winnerOf = (sides: Html): 1 | 2 | null => {
+  if (sides.eq(0).hasClass('winner')) return 1;
+  if (sides.eq(1).hasClass('winner')) return 2;
+  return null;
+};
+
+/** The two scores in an element, side 1 first; null while there are none. */
+const scorePair = (element: Html): [number, number] | null => {
+  const scores = element.find('.score');
+  if (scores.length !== 2) return null;
+  const score1 = num(scores.eq(0).text());
+  const score2 = num(scores.eq(1).text());
+  return score1 === null || score2 === null ? null : [score1, score2];
 };
 
 /** Teams of one league from the teams page. */
 export function parseTeams(html: string): ScrapedTeam[] {
   const $ = load(html);
   const teams: ScrapedTeam[] = [];
-  $('.tournament-team-card').each((_i, el) => {
-    const card = $(el);
-    const onclick = card.attr('onclick') ?? '';
-    const m = onclick.match(/load_team_info\(\s*(\d+)\s*,\s*(\d+)/);
-    if (!m) return;
-    const name = card.find('.team-card-name').first().text().trim();
-    const logoUrl = card.find('.team-card-logos.logos-club img').first().attr('src') ?? null;
-    const firstNames: string[] = [];
-    card.find('.team-card-players span').each((_j, s) => {
-      const t = $(s).text().trim();
-      if (t) firstNames.push(t);
-    });
+  $('.tournament-team-card').each((_index, element) => {
+    const card = $(element);
+    const ids = teamInfo(card);
+    if (!ids) return;
+    const firstNames = card
+      .find('.team-card-players span')
+      .toArray()
+      .map((span) => $(span).text().trim())
+      .filter(Boolean);
     teams.push({
-      teamId: m[1],
-      teamVersionId: m[2],
-      name,
-      logoUrl,
+      ...ids,
+      name: card.find('.team-card-name').first().text().trim(),
+      logoUrl: card.find('.team-card-logos.logos-club img').first().attr('src') ?? null,
       rgxTotal: num(card.attr('data-rgx')),
       firstNames,
     });
@@ -122,21 +144,23 @@ export const genderFrom = (historyArg: string | undefined, avatar: string | null
 export function parseRoster(rosterHtml: string): ScrapedPlayer[] {
   const $ = load(rosterHtml);
   const players: ScrapedPlayer[] = [];
-  $('.player-team-card').each((_i, el) => {
-    const card = $(el);
-    const href = card.find('a[href^="/players/"]').first().attr('href') ?? '';
-    const hm = href.match(/\/players\/(\d+)-([^/?"]*)/);
-    if (!hm) return;
-    const id = hm[1];
-    const slug = hm[2] ?? '';
-    const name = card.find('.rg-team-popup--name, .player-name').first().text().trim() || slug.replace(/-/g, ' ');
+  $('.player-team-card').each((_index, element) => {
+    const card = $(element);
+    const profileLink = card.find('a[href^="/players/"]').first().attr('href') ?? '';
+    const [, id, slug] = profileLink.match(/\/players\/(\d+)-([^/?"]*)/) ?? [];
+    if (!id) return;
     const avatarUrl = card.find('.player-img img').first().attr('src') ?? null;
     const badge = card.find('rg-score-badge').first();
-    const rgIndex = badge.length ? num(badge.attr('score')) : null;
-    const pro = badge.length ? badge.attr('pro') !== undefined : false;
-    const histMatch = (card.html() ?? '').match(/show_history\(\s*\d+\s*,\s*(\d+)\s*\)/);
-    const gender = genderFrom(histMatch?.[1], avatarUrl);
-    players.push({ id, slug, name, gender, rgIndex, avatarUrl, pro });
+    const historyArg = (card.html() ?? '').match(/show_history\(\s*\d+\s*,\s*(\d+)\s*\)/)?.[1];
+    players.push({
+      id,
+      slug,
+      name: card.find('.rg-team-popup--name, .player-name').first().text().trim() || slug.replace(/-/g, ' '),
+      gender: genderFrom(historyArg, avatarUrl),
+      rgIndex: num(badge.attr('score')),
+      avatarUrl,
+      pro: badge.attr('pro') !== undefined,
+    });
   });
   return players;
 }
@@ -154,20 +178,21 @@ export function rosterHtmlFromResponse(body: string): string {
 
 /** "https://playerzone…/tournaments/793-…-2026-2027/overview" (or the bare slug) → "793-…-2026-2027". */
 export const tournamentSlug = (link: string): string | null =>
-  link.trim().match(/(?:^|\/tournaments\/)(\d+-[a-z0-9-]+?)(?:\/|$|\?|#)/i)?.[1]?.toLowerCase() ?? null;
-
-const TEAM_INFO = /load_team_info\(\s*(\d+)\s*,\s*(\d+)/;
+  link
+    .trim()
+    .match(/(?:^|\/tournaments\/)(\d+-[a-z0-9-]+?)(?:\/|$|\?|#)/i)?.[1]
+    ?.toLowerCase() ?? null;
 
 /** "17.10.2026" → "2026-10-17"; anything else → null. */
 export const isoDate = (s: string | null | undefined): string | null => {
-  const m = (s ?? '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-  return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+  const [, day, month, year] = (s ?? '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/) ?? [];
+  return day ? `${year}-${month}-${day}` : null;
 };
 
 /** "47:23" → [47, 23]. */
 const pair = (s: string): [number, number] | null => {
-  const m = s.trim().match(/^(\d+)\s*:\s*(\d+)$/);
-  return m ? [Number(m[1]), Number(m[2])] : null;
+  const found = s.trim().match(/^(\d+)\s*:\s*(\d+)$/);
+  return found ? [Number(found[1]), Number(found[2])] : null;
 };
 
 /**
@@ -179,15 +204,15 @@ export function parseLeagueNav(html: string, tournamentSlug: string): LeagueNav[
   const base = `/tournaments/${tournamentSlug}/`;
   const teams = new Map<string, string>();
   const schedules = new Map<string, string>();
-  $('rg-navigation-dropdown-item').each((_i, el) => {
-    const href = $(el).attr('href') ?? '';
-    const name = $(el).text().trim();
+  $('rg-navigation-dropdown-item').each((_index, element) => {
+    const href = $(element).attr('href') ?? '';
+    const name = $(element).text().trim();
     if (!name || !href.startsWith(base)) return;
-    const rest = href.slice(base.length);
-    const t = rest.match(/^teams\/(\d+)$/);
-    const sch = rest.match(/^schedule\/([a-z0-9-]+)$/);
-    if (t && !teams.has(name)) teams.set(name, t[1]);
-    if (sch && !schedules.has(name)) schedules.set(name, sch[1]);
+    const page = href.slice(base.length);
+    const teamsPageId = page.match(/^teams\/(\d+)$/)?.[1];
+    const scheduleSlug = page.match(/^schedule\/([a-z0-9-]+)$/)?.[1];
+    if (teamsPageId && !teams.has(name)) teams.set(name, teamsPageId);
+    if (scheduleSlug && !schedules.has(name)) schedules.set(name, scheduleSlug);
   });
   return [...teams.entries()].map(([name, teamsPageId]) => ({
     name,
@@ -200,25 +225,26 @@ export function parseLeagueNav(html: string, tournamentSlug: string): LeagueNav[
 export function parseScheduleNav(html: string): ScheduleNav {
   const $ = load(html);
   let groupId: string | null = null;
-  const seen = new Map<string, number>();
-  $('a[href*="type=games"][href*="md="]').each((_i, el) => {
-    const href = $(el).attr('href') ?? '';
+  const numbers = new Map<string, number>(); // match day id → its number
+  $('a[href*="type=games"][href*="md="]').each((_index, element) => {
+    const href = $(element).attr('href') ?? '';
     if (href.includes('md_group=')) return;
-    const md = href.match(/[?&]md=(\d+)/)?.[1];
-    if (!md || seen.has(md)) return;
+    const matchDayId = href.match(/[?&]md=(\d+)/)?.[1];
+    if (!matchDayId || numbers.has(matchDayId)) return;
     groupId ??= href.match(/[?&]group_id=(\d+)/)?.[1] ?? null;
-    const n = Number($(el).text().trim().match(/^(\d+)/)?.[1] ?? NaN);
-    seen.set(md, Number.isFinite(n) ? n : seen.size + 1);
+    // The tab reads "3. Spieltag"; without a number its position counts.
+    const tabNumber = $(element).text().trim().match(/^\d+/)?.[0];
+    numbers.set(matchDayId, tabNumber ? Number(tabNumber) : numbers.size + 1);
   });
-  return { groupId, matchDays: [...seen.entries()].map(([id, number]) => ({ id, number })) };
+  return { groupId, matchDays: [...numbers.entries()].map(([id, number]) => ({ id, number })) };
 }
 
 /** Ids of all groups of the shown match day; only one of them is rendered per page. */
 export function parseMdGroupIds(html: string): string[] {
   const $ = load(html);
   const ids: string[] = [];
-  $('.md-group-container').each((_i, el) => {
-    const id = ($(el).attr('class') ?? '').match(/md-group-(\d+)/)?.[1];
+  $('.md-group-container').each((_index, element) => {
+    const id = ($(element).attr('class') ?? '').match(/md-group-(\d+)/)?.[1];
     if (id && !ids.includes(id)) ids.push(id);
   });
   return ids;
@@ -230,37 +256,22 @@ export function parseMdGroup(html: string, groupId: string): ScrapedMdGroup | nu
   const group = $(`.md-group-container.md-group-${groupId}`).first();
   if (group.length === 0 || group.find('.md-group-header').length === 0) return null;
 
-  const teamOf = (el: ReturnType<typeof group.find>): EncounterTeam | null => {
-    const a = el.find('a.details').first();
-    const m = (a.attr('onclick') ?? '').match(TEAM_INFO);
-    if (!m) return null;
-    return {
-      teamId: m[1],
-      teamVersionId: m[2],
-      name: a.find('.name').first().text().trim(),
-      logoUrl: a.find('img').first().attr('src') ?? null,
-    };
-  };
-
   const encounters: ScrapedEncounter[] = [];
-  group.find('rg-game-card[data-game-id]').each((_i, el) => {
-    const card = $(el);
-    const sides = card.children('.teams').children('.team');
-    if (sides.length !== 2) return;
-    const team1 = teamOf(sides.eq(0));
-    const team2 = teamOf(sides.eq(1));
-    if (!team1 || !team2) return;
-    const setScore = (selector: string): [number, number] | null => {
-      const scores = card.children('.scores').children(selector).first().find('.score');
-      if (scores.length !== 2) return null;
-      const a = num(scores.eq(0).text());
-      const b = num(scores.eq(1).text());
-      return a === null || b === null ? null : [a, b];
-    };
-    const boards = setScore('.set[set="summary"]');
-    const sets = setScore('.set[set=""]');
-    const winner = sides.eq(0).hasClass('winner') ? 1 : sides.eq(1).hasClass('winner') ? 2 : null;
-    encounters.push({ gameId: card.attr('data-game-id')!, team1, team2, boards, sets, winner });
+  group.find('rg-game-card[data-game-id]').each((_index, element) => {
+    const card = $(element);
+    const sides = sidesOf(card);
+    const team1 = encounterTeam(sides.eq(0));
+    const team2 = encounterTeam(sides.eq(1));
+    if (sides.length !== 2 || !team1 || !team2) return;
+    const scores = card.children('.scores');
+    encounters.push({
+      gameId: card.attr('data-game-id')!,
+      team1,
+      team2,
+      boards: scorePair(scores.children('.set[set="summary"]').first()),
+      sets: scorePair(scores.children('.set[set=""]').first()),
+      winner: winnerOf(sides),
+    });
   });
 
   return {
@@ -271,6 +282,17 @@ export function parseMdGroup(html: string, groupId: string): ScrapedMdGroup | nu
     encounters,
   };
 }
+
+const encounterTeam = (side: Html): EncounterTeam | null => {
+  const link = side.find('a.details').first();
+  const ids = teamInfo(link);
+  if (!ids) return null;
+  return {
+    ...ids,
+    name: link.find('.name').first().text().trim(),
+    logoUrl: link.find('img').first().attr('src') ?? null,
+  };
+};
 
 export interface ScrapedGame {
   gameId: string;
@@ -288,57 +310,55 @@ export interface ScrapedGame {
 export function parseGames(html: string): ScrapedGame[] {
   const $ = load(html);
   const games: ScrapedGame[] = [];
-  $('rg-game-card[variant="subgame"][data-game-id]').each((_i, el) => {
-    const card = $(el);
-    const sides = card.children('.teams').children('.team');
-    const pairOf = (i: number) => {
-      const a = sides.eq(i).find('a.details').first();
-      const m = (a.attr('onclick') ?? '').match(TEAM_INFO);
-      return m ? { id: m[2], name: a.find('.name').first().text().trim() } : null;
-    };
-    const sets: [number, number][] = [];
-    card.children('.scores').children('.set').each((_j, s) => {
-      const scores = $(s).find('.score');
-      const a = num(scores.eq(0).text());
-      const b = num(scores.eq(1).text());
-      if (a !== null && b !== null) sets.push([a, b]);
-    });
+  $('rg-game-card[variant="subgame"][data-game-id]').each((_index, element) => {
+    const card = $(element);
+    const sides = sidesOf(card);
     games.push({
       gameId: card.attr('data-game-id')!,
       discipline: card.children('[slot="tags"]').text().trim() || null,
-      pair1: pairOf(0),
-      pair2: pairOf(1),
-      sets,
-      winner: sides.eq(0).hasClass('winner') ? 1 : sides.eq(1).hasClass('winner') ? 2 : null,
+      pair1: gamePair(sides.eq(0)),
+      pair2: gamePair(sides.eq(1)),
+      sets: card
+        .children('.scores')
+        .children('.set')
+        .toArray()
+        .map((set) => scorePair($(set)))
+        .filter((points) => points !== null),
+      winner: winnerOf(sides),
     });
   });
   return games;
 }
 
+const gamePair = (side: Html): ScrapedGame['pair1'] => {
+  const link = side.find('a.details').first();
+  const ids = teamInfo(link);
+  return ids && { id: ids.teamVersionId, name: link.find('.name').first().text().trim() };
+};
+
 /** The league table of a schedule's `?type=ranking` page. */
 export function parseStandings(html: string): ScrapedStanding[] {
   const $ = load(html);
   const rows: ScrapedStanding[] = [];
-  $('.phase-table-row').each((_i, el) => {
-    const row = $(el);
-    const a = row.find('.team-name a').first();
-    const m = (a.attr('onclick') ?? '').match(TEAM_INFO);
-    const position = num(row.find('.cell-pos').first().text());
-    const record = row.find('.cell-record').first().text().trim().match(/^(\d+)-(\d+)-(\d+)$/);
-    const sets = pair(row.find('.cell-sets').first().text());
-    const points = pair(row.find('.cell-points').first().text());
-    if (!m || position === null || !record || !sets || !points) return;
+  $('.phase-table-row').each((_index, element) => {
+    const row = $(element);
+    const cellText = (selector: string) => row.find(selector).first().text();
+    const teamLink = row.find('.team-name a').first();
+    const ids = teamInfo(teamLink);
+    const position = num(cellText('.cell-pos'));
+    const record = cellText('.cell-record')
+      .trim()
+      .match(/^(\d+)-(\d+)-(\d+)$/);
+    const sets = pair(cellText('.cell-sets'));
+    const points = pair(cellText('.cell-points'));
+    if (!ids || position === null || !record || !sets || !points) return;
+    const [, wins, draws, losses] = record.map(Number);
     rows.push({
       position,
-      team: {
-        teamId: m[1],
-        teamVersionId: m[2],
-        name: a.text().trim(),
-        logoUrl: row.find('img.team-logo').first().attr('src') ?? null,
-      },
-      wins: Number(record[1]),
-      draws: Number(record[2]),
-      losses: Number(record[3]),
+      team: { ...ids, name: teamLink.text().trim(), logoUrl: row.find('img.team-logo').first().attr('src') ?? null },
+      wins,
+      draws,
+      losses,
       setsFor: sets[0],
       setsAgainst: sets[1],
       pointsFor: points[0],

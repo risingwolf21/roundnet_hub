@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
           .matchAll({ type: 'window' })
           .then((windowClients) =>
             Promise.all(
-              (windowClients as WindowClient[]).map((c) => c.navigate(c.url).catch(() => null))
+              (windowClients as WindowClient[]).map((client) => client.navigate(client.url).catch(() => null))
             )
           )
       )
@@ -55,8 +55,8 @@ addPlugins([
     cacheDidUpdate: async () => {
       downloaded++;
       const windowClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      windowClients.forEach((c) =>
-        c.postMessage({ type: 'PRECACHE_PROGRESS', done: Math.min(downloaded, toDownload), total: toDownload })
+      windowClients.forEach((client) =>
+        client.postMessage({ type: 'PRECACHE_PROGRESS', done: Math.min(downloaded, toDownload), total: toDownload })
       );
     },
   },
@@ -95,9 +95,7 @@ registerRoute(
   ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
   new StaleWhileRevalidate({
     cacheName: 'google-fonts',
-    plugins: [
-      new ExpirationPlugin({ maxEntries: 20 }),
-    ],
+    plugins: [new ExpirationPlugin({ maxEntries: 20 })],
   })
 );
 
@@ -177,7 +175,10 @@ self.addEventListener('push', (event) => {
 
   // A dot on the app icon; the app shows the exact unread count once it is open (features/pwa/AppBadge.tsx).
   event.waitUntil(
-    Promise.all([self.registration.showNotification(title, options), self.navigator.setAppBadge?.().catch(() => undefined)])
+    Promise.all([
+      self.registration.showNotification(title, options),
+      self.navigator.setAppBadge?.().catch(() => undefined),
+    ])
   );
 });
 

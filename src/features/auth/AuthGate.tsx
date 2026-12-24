@@ -30,16 +30,19 @@ export const AuthGate = () => {
     if (!signedInUserId) return;
     preloadStartupPages();
     // Loaded on demand: importing them here would pull their code into the start bundle.
-    import('@/tanstack/events').then((m) => queryClient.prefetchQuery(m.eventsQueryOptions('upcoming'))).catch(() => undefined);
+    import('@/tanstack/events')
+      .then((events) => queryClient.prefetchQuery(events.eventsQueryOptions('upcoming')))
+      .catch(() => undefined);
     import('@/tanstack/notifications')
-      .then((m) => queryClient.prefetchQuery(m.unreadCountQueryOptions(signedInUserId)))
+      .then((notifications) => queryClient.prefetchQuery(notifications.unreadCountQueryOptions(signedInUserId)))
       .catch(() => undefined);
   }, [signedInUserId]);
 
   // The saved language of the account wins over what the device remembered.
   const { i18n } = useTranslation();
   useEffect(() => {
-    if (currentUser?.language && currentUser.language !== i18n.resolvedLanguage) i18n.changeLanguage(currentUser.language);
+    if (currentUser?.language && currentUser.language !== i18n.resolvedLanguage)
+      i18n.changeLanguage(currentUser.language);
   }, [currentUser?.language, i18n]);
 
   useEffect(() => {
@@ -48,7 +51,9 @@ export const AuthGate = () => {
       setIsAuthRestored(true);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       if (_event === 'SIGNED_OUT') {
         queryClient.clear();
@@ -60,7 +65,7 @@ export const AuthGate = () => {
 
   const isInitialLoading = !isAuthRestored || (!!session && !currentUser && isFetching);
 
-  if (isInitialLoading) return <LoadingScreen />
+  if (isInitialLoading) return <LoadingScreen />;
 
   return (
     <ApplicationContext

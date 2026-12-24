@@ -21,7 +21,8 @@ Deno.test('parseProfile: a bare `pro` attribute on the badge marks an RGX Pro pl
 });
 
 Deno.test('parseProfile: a page without the profile block (layout changed) returns null, not zeros', () => {
-  const oldLayout = '<div class="player-card"><img class="player-img" src="x.jpg"><span class="rgx-value">1500</span></div>';
+  const oldLayout =
+    '<div class="player-card"><img class="player-img" src="x.jpg"><span class="rgx-value">1500</span></div>';
   assertEquals(parseProfile(oldLayout), null);
 });
 
@@ -40,17 +41,26 @@ const historyRow = (title: string, points: string, diff: string) => `
         ${diff}
     </td>
   </tr>`;
-const history = (...rows: string[]) => `<div class="elo-history"><table class="elo-history-table"><tbody>${rows.join('')}</tbody></table></div>`;
+const history = (...rows: string[]) =>
+  `<div class="elo-history"><table class="elo-history-table"><tbody>${rows.join('')}</tbody></table></div>`;
 
 Deno.test('parseLastRgIndex: the index before the 18-month reset', () => {
-  assertEquals(parseLastRgIndex(history(
-    historyRow('18 Months inactive (points reset)', '1162', '-1162'),
-    historyRow('15 Months inactive', '1180', '-18'),
-  )), 1162);
+  assertEquals(
+    parseLastRgIndex(
+      history(
+        historyRow('18 Months inactive (points reset)', '1162', '-1162'),
+        historyRow('15 Months inactive', '1180', '-18')
+      )
+    ),
+    1162
+  );
 });
 
 Deno.test('parseLastRgIndex: without a reset the points after the newest entry', () => {
-  assertEquals(parseLastRgIndex(history(historyRow('Masters', '1262', '-46'), historyRow('Open', '1222', '+\n   40'))), 1216);
+  assertEquals(
+    parseLastRgIndex(history(historyRow('Masters', '1262', '-46'), historyRow('Open', '1222', '+\n   40'))),
+    1216
+  );
   assertEquals(parseLastRgIndex(history(historyRow('Open', '1222', '+\n   40'))), 1262);
 });
 

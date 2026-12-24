@@ -17,7 +17,10 @@ export async function seedPlaywright() {
       } as any);
       const userId = (createdUser as any)?.user?.id;
       if (userId) {
-        await admin.from('user').upsert({ id: userId, email, displayName, name: displayName, role: 'user' }).throwOnError();
+        await admin
+          .from('user')
+          .upsert({ id: userId, email, displayName, name: displayName, role: 'user' })
+          .throwOnError();
         return userId;
       }
     } catch (e) {
@@ -39,16 +42,16 @@ export async function seedPlaywright() {
   ];
 
   for (const g of groups) {
-    await admin
-      .from('event_group')
-      .upsert({ id: g.id, name: g.name, access: g.access })
-      .throwOnError();
+    await admin.from('event_group').upsert({ id: g.id, name: g.name, access: g.access }).throwOnError();
   }
 
-  await admin.from("user_direct_grants").upsert([
-    { user: adminId, kind: "perm", key: "supabase.admin" },
-    { user: adminId, kind: "perm", key: "grants.manage" }
-  ]).throwOnError();
+  await admin
+    .from('user_direct_grants')
+    .upsert([
+      { user: adminId, kind: 'perm', key: 'supabase.admin' },
+      { user: adminId, kind: 'perm', key: 'grants.manage' },
+    ])
+    .throwOnError();
 
   await admin
     .from('group_user_mapping')

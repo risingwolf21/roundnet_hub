@@ -1,5 +1,12 @@
 // Pure helpers that turn a league's rows into what the Bundesliga screens show.
-import type { BundesligaGroup, BundesligaStanding, BundesligaTeam, LeagueView } from './repository';
+import type {
+  BundesligaEncounter,
+  BundesligaGame,
+  BundesligaGroup,
+  BundesligaStanding,
+  BundesligaTeam,
+  LeagueView,
+} from './repository';
 
 export type EncounterResult = 'win' | 'loss' | 'draw' | 'open';
 
@@ -60,62 +67,86 @@ const unknownTeam = (id: string): BundesligaTeam => ({
  * the next match day. `playerId` (a playerzone player id) marks that player's games.
  */
 export function teamOverview(view: LeagueView, teamId: string, playerId: string | null = null): TeamOverview | null {
-  const team = view.teams.find((t) => t.pz_team_id === teamId);
+  const team = view.teams.find((candidate) => candidate.pz_team_id === teamId);
   if (!team) return null;
-  const teamById = new Map(view.teams.map((t) => [t.pz_team_id, t]));
-  const numberOf = new Map(view.matchdays.map((m) => [m.pz_matchday_id, m.number]));
-
-  const matchdays: TeamMatchday[] = [];
-  for (const group of view.groups) {
-    const encounters: TeamEncounter[] = view.encounters
-      .filter((e) => e.pz_group_id === group.pz_group_id && (e.team1_id === teamId || e.team2_id === teamId))
-      .map((e) => {
-        const home = e.team1_id === teamId;
-        const opponentId = home ? e.team2_id : e.team1_id;
-        const flip = <T>(a: T, b: T): [T, T] => (home ? [a, b] : [b, a]);
-        const boards = e.boards1 === null || e.boards2 === null ? null : flip(e.boards1, e.boards2);
-        const sets = e.sets1 === null || e.sets2 === null ? null : flip(e.sets1, e.sets2);
-        const result: EncounterResult =
-          e.winner === null
-            ? boards && boards[0] === boards[1] && boards[0] > 0
-              ? 'draw'
-              : 'open'
-            : (e.winner === 1) === home
-              ? 'win'
-              : 'loss';
-        const games: TeamGame[] = view.games
-          .filter((g) => g.pz_encounter_id === e.pz_game_id)
-          .sort((a, b) => a.sort - b.sort)
-          .map((g) => ({
-            id: g.pz_game_id,
-            discipline: g.discipline,
-            ours: home ? g.pair1_name : g.pair2_name,
-            theirs: home ? g.pair2_name : g.pair1_name,
-            sets: g.sets.map(([a, b]) => flip(a, b)),
-            result: g.winner === null ? 'open' : (g.winner === 1) === home ? 'win' : 'loss',
-            mine: !!playerId && (home ? g.pair1_players : g.pair2_players).includes(playerId),
-          }));
-        return { gameId: e.pz_game_id, opponent: teamById.get(opponentId) ?? unknownTeam(opponentId), boards, sets, result, games };
-      });
-    if (encounters.length === 0) continue;
-    matchdays.push({
-      id: group.pz_matchday_id,
-      number: numberOf.get(group.pz_matchday_id) ?? 0,
-      group,
-      encounters,
-      played: encounters.every((e) => e.result !== 'open'),
-    });
-  }
-  matchdays.sort((a, b) => a.number - b.number || (a.group.play_date ?? '').localeCompare(b.group.play_date ?? ''));
-
+  const matchdays = view.groups
+    .map((group) => teamMatchday(view, group, teamId, playerId))
+    .filter((matchday) => matchday.encounters.length > 0)
+    .sort(byNumberThenDate);
   return {
     team,
-    standing: view.standings.find((s) => s.pz_team_id === teamId) ?? null,
+    standing: view.standings.find((standing) => standing.pz_team_id === teamId) ?? null,
     tableSize: view.standings.length,
     matchdays,
-    next: matchdays.find((m) => !m.played) ?? null,
+    next: matchdays.find((matchday) => !matchday.played) ?? null,
   };
 }
+
+const byNumberThenDate = (a: TeamMatchday, b: TeamMatchday) =>
+  a.number - b.number || (a.group.play_date ?? '').localeCompare(b.group.play_date ?? '');
+
+/** The team's encounters in one match-day group; none when the team is not in the group. */
+function teamMatchday(view: LeagueView, group: BundesligaGroup, teamId: string, playerId: string | null): TeamMatchday {
+  const encounters = view.encounters
+    .filter((row) => row.pz_group_id === group.pz_group_id && (row.team1_id === teamId || row.team2_id === teamId))
+    .map((row) => teamEncounter(view, row, teamId, playerId));
+  return {
+    id: group.pz_matchday_id,
+    number: view.matchdays.find((matchday) => matchday.pz_matchday_id === group.pz_matchday_id)?.number ?? 0,
+    group,
+    encounters,
+    played: encounters.every((encounter) => encounter.result !== 'open'),
+  };
+}
+
+function teamEncounter(
+  view: LeagueView,
+  row: BundesligaEncounter,
+  teamId: string,
+  playerId: string | null
+): TeamEncounter {
+  const weAreSide1 = row.team1_id === teamId;
+  const opponentId = weAreSide1 ? row.team2_id : row.team1_id;
+  const boards = scoreFromOurSide(row.boards1, row.boards2, weAreSide1);
+  return {
+    gameId: row.pz_game_id,
+    opponent: view.teams.find((team) => team.pz_team_id === opponentId) ?? unknownTeam(opponentId),
+    boards,
+    sets: scoreFromOurSide(row.sets1, row.sets2, weAreSide1),
+    result: row.winner === null ? resultWithoutWinner(boards) : winOrLoss(row.winner, weAreSide1),
+    games: view.games
+      .filter((game) => game.pz_encounter_id === row.pz_game_id)
+      .sort((a, b) => a.sort - b.sort)
+      .map((game) => teamGame(game, weAreSide1, playerId)),
+  };
+}
+
+function teamGame(game: BundesligaGame, weAreSide1: boolean, playerId: string | null): TeamGame {
+  const ourPlayers = weAreSide1 ? game.pair1_players : game.pair2_players;
+  return {
+    id: game.pz_game_id,
+    discipline: game.discipline,
+    ours: weAreSide1 ? game.pair1_name : game.pair2_name,
+    theirs: weAreSide1 ? game.pair2_name : game.pair1_name,
+    sets: game.sets.map(([points1, points2]) => (weAreSide1 ? [points1, points2] : [points2, points1])),
+    result: game.winner === null ? 'open' : winOrLoss(game.winner, weAreSide1),
+    mine: !!playerId && ourPlayers.includes(playerId),
+  };
+}
+
+/** The score with our number first, or null while not played. */
+function scoreFromOurSide(side1: number | null, side2: number | null, weAreSide1: boolean): [number, number] | null {
+  if (side1 === null || side2 === null) return null;
+  return weAreSide1 ? [side1, side2] : [side2, side1];
+}
+
+const winOrLoss = (winner: 1 | 2, weAreSide1: boolean) => ((winner === 1) === weAreSide1 ? 'win' : 'loss');
+
+/** Without a winner, equal boards are a draw, unless it is 0:0 (then it was not played yet). */
+const resultWithoutWinner = (boards: [number, number] | null): EncounterResult => {
+  const isDraw = boards !== null && boards[0] === boards[1] && boards[0] > 0;
+  return isDraw ? 'draw' : 'open';
+};
 
 /** A match-day group as the planner uses it: who plays whom on that day. */
 export interface PlannerMatchDay {
@@ -129,25 +160,26 @@ export interface PlannerMatchDay {
 
 /** The groups of the next match day not fully played yet (else the last one), for the planner. */
 export function plannerMatchDays(view: LeagueView): PlannerMatchDay[] {
-  const teamById = new Map(view.teams.map((t) => [t.pz_team_id, t]));
-  const byMatchday = [...view.matchdays].sort((a, b) => a.number - b.number);
-  const groupsOf = (mdId: string) => view.groups.filter((g) => g.pz_matchday_id === mdId);
-  const encountersOf = (groupId: string) => view.encounters.filter((e) => e.pz_group_id === groupId);
-  const open = byMatchday.find((md) => groupsOf(md.pz_matchday_id).some((g) => encountersOf(g.pz_group_id).some((e) => e.winner === null)));
-  const md = open ?? byMatchday[byMatchday.length - 1];
-  if (!md) return [];
+  const groupsOf = (matchdayId: string) => view.groups.filter((group) => group.pz_matchday_id === matchdayId);
+  const encountersOf = (groupId: string) => view.encounters.filter((row) => row.pz_group_id === groupId);
+  const isOpen = (group: BundesligaGroup) => encountersOf(group.pz_group_id).some((row) => row.winner === null);
 
-  return groupsOf(md.pz_matchday_id).map((g) => {
-    const ids = [...new Set(encountersOf(g.pz_group_id).flatMap((e) => [e.team1_id, e.team2_id]))];
+  const matchdays = [...view.matchdays].sort((a, b) => a.number - b.number);
+  const next =
+    matchdays.find((matchday) => groupsOf(matchday.pz_matchday_id).some(isOpen)) ?? matchdays[matchdays.length - 1];
+  if (!next) return [];
+
+  return groupsOf(next.pz_matchday_id).map((group) => {
+    const teamIds = new Set(encountersOf(group.pz_group_id).flatMap((row) => [row.team1_id, row.team2_id]));
     return {
-      id: g.pz_group_id,
-      md: String(md.number),
-      name: g.name ?? '',
-      date: g.play_date,
-      city: g.city,
-      teams: ids.map((id) => {
-        const t = teamById.get(id);
-        return { teamId: id, teamVersionId: t?.pz_team_version_id ?? '', name: t?.name ?? id };
+      id: group.pz_group_id,
+      md: String(next.number),
+      name: group.name ?? '',
+      date: group.play_date,
+      city: group.city,
+      teams: [...teamIds].map((teamId) => {
+        const team = view.teams.find((candidate) => candidate.pz_team_id === teamId);
+        return { teamId, teamVersionId: team?.pz_team_version_id ?? '', name: team?.name ?? teamId };
       }),
     };
   });

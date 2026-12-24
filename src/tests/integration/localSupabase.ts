@@ -16,7 +16,8 @@ export const hasLocalSupabase = isLocal && !!ANON_KEY && !!SERVICE_ROLE_KEY;
 
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 
-export const adminClient = (): SupabaseClient<Database> => createClient<Database>(SUPABASE_URL, SERVICE_ROLE_KEY, options);
+export const adminClient = (): SupabaseClient<Database> =>
+  createClient<Database>(SUPABASE_URL, SERVICE_ROLE_KEY, options);
 export const anonClient = (): SupabaseClient<Database> => createClient<Database>(SUPABASE_URL, ANON_KEY, options);
 
 export async function signUpNewUser() {

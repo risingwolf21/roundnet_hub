@@ -4,8 +4,6 @@ import { eventInThePast, EventsUserView } from '@/types/supabaseTypes';
 import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-const ATTENDING: (EventAttendance | null)[] = ['Attending', 'AttendingAsTrainer'];
-
 export type RequiredItemStatus = 'coming' | 'declined' | 'open' | 'unassigned';
 
 export type RequiredItemsSummary = {
@@ -27,22 +25,32 @@ export const summarizeRequiredItems = (
   attendance: { user: { id: string } | null; state: EventAttendance | null }[],
   userId: string
 ): RequiredItemsSummary | null => {
-  const needed = (requiredIds ?? []).map((id) => allItems.find((x) => x.id === id)).filter((x): x is FullItemHolder => !!x);
+  const needed = (requiredIds ?? [])
+    .map((id) => allItems.find((item) => item.id === id))
+    .filter((item): item is FullItemHolder => !!item);
   if (needed.length === 0) return null;
-  const stateOf = (holderId: string) => attendance.find((a) => a.user?.id === holderId)?.state ?? null;
+
   const items = needed.map((item) => {
     const holder = item.full_current_holder;
-    const state = holder ? stateOf(holder.id) : null;
-    const status: RequiredItemStatus = !holder ? 'unassigned' : ATTENDING.includes(state) ? 'coming' : state === 'Declined' ? 'declined' : 'open';
-    return { item, status };
+    const holderAnswer = attendance.find((entry) => entry.user?.id === holder?.id)?.state ?? null;
+    return { item, status: holder ? statusOfHolder(holderAnswer) : ('unassigned' as const) };
   });
-  const waitingHolders = [...new Set(items.filter((x) => x.status === 'open').map((x) => x.item.full_current_holder?.name ?? ''))];
+  const waitingHolders = items
+    .filter(({ status }) => status === 'open')
+    .map(({ item }) => item.full_current_holder?.name ?? '');
+
   return {
     items,
-    coming: items.find((x) => x.status === 'coming')?.item,
-    mine: needed.find((x) => x.current_holder === userId),
-    waitingHolders,
+    coming: items.find(({ status }) => status === 'coming')?.item,
+    mine: needed.find((item) => item.current_holder === userId),
+    waitingHolders: [...new Set(waitingHolders)],
   };
+};
+
+const statusOfHolder = (answer: EventAttendance | null): RequiredItemStatus => {
+  if (answer === 'Attending' || answer === 'AttendingAsTrainer') return 'coming';
+  if (answer === 'Declined') return 'declined';
+  return 'open';
 };
 
 /**
@@ -54,7 +62,9 @@ export const RequiredItemMissingHint = ({ event }: { event: EventsUserView }) =>
   const { user, hasPerm } = useGrants();
   const { data: items = [] } = useAllItems();
   if (event.required_item_holder_attending !== false || event.isCancelled || eventInThePast(event)) return null;
-  const holdsOne = items.some((x) => (event.required_items ?? []).includes(x.id) && x.current_holder === user.id);
+  const holdsOne = items.some(
+    (item) => (event.required_items ?? []).includes(item.id) && item.current_holder === user.id
+  );
   if (!holdsOne && !hasPerm('event.signup.trainer') && !hasPerm('event.manage.attendees')) return null;
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-warning">

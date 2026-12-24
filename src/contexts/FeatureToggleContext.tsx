@@ -1,13 +1,11 @@
 import React, { createContext, use, useEffect, useState } from 'react';
 
-export const AVAILABLE_FEATURES: { key: string, description: string }[] = [
-
-] as const;
+export const AVAILABLE_FEATURES: { key: string; description: string }[] = [] as const;
 
 export type FeatureKey = (typeof AVAILABLE_FEATURES)[number]['key'];
 
 const defaultFeatures: Record<FeatureKey, boolean> = {
-  shadcnUI: false
+  shadcnUI: false,
 };
 
 interface FeatureToggleContextType {
@@ -19,9 +17,9 @@ interface FeatureToggleContextType {
 
 const FeatureToggleContext = createContext<FeatureToggleContextType>({
   features: defaultFeatures,
-  toggleFeature: () => { },
-  setFeature: () => { },
-  hasFeature: () => false
+  toggleFeature: () => {},
+  setFeature: () => {},
+  hasFeature: () => false,
 });
 
 const STORAGE_KEY = 'app-feature-flags';
@@ -62,14 +60,11 @@ export const FeatureToggleProvider = ({ children }: { children: React.ReactNode 
   };
 
   return (
-    <FeatureToggleContext value={{ features, toggleFeature, setFeature, hasFeature }}>
-      {children}
-    </FeatureToggleContext>
+    <FeatureToggleContext value={{ features, toggleFeature, setFeature, hasFeature }}>{children}</FeatureToggleContext>
   );
 };
 
 export const useFeatureFlags = () => use(FeatureToggleContext);
-
 
 export const useFeature = (key: FeatureKey): boolean => {
   const { features } = use(FeatureToggleContext);

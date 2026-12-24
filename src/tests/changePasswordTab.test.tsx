@@ -27,11 +27,15 @@ beforeEach(() => {
 
 describe('ChangePasswordTab', () => {
   test('the same password as before shows a hint and is not reported (Sentry ROUNDNET-KARLSRUHE-203)', async () => {
-    updateUser.mockResolvedValue({ error: { code: 'same_password', message: 'New password should be different from the old password.' } });
+    updateUser.mockResolvedValue({
+      error: { code: 'same_password', message: 'New password should be different from the old password.' },
+    });
     render(<ChangePasswordTab />);
     submit();
 
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith('Das neue Passwort muss sich vom aktuellen unterscheiden.'));
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith('Das neue Passwort muss sich vom aktuellen unterscheiden.')
+    );
     expect(captureException).not.toHaveBeenCalled();
   });
 

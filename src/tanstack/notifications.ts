@@ -68,20 +68,22 @@ export const useDismissNotification = () =>
     onMutate: async ({ notficationId }) => {
       const snapshot = await takeSnapshot();
       const { previousNotifications, previousCount } = snapshot;
-      const wasUnread = previousNotifications?.some((x) => x.id === notficationId && !x.dismissed_at);
+      const wasUnread = previousNotifications?.some(
+        (notification) => notification.id === notficationId && !notification.dismissed_at
+      );
       if (previousCount !== undefined && wasUnread) {
         queryClient.setQueryData(notificationKeys.unreadCount(), Math.max(0, previousCount - 1));
       }
 
       if (previousNotifications) {
-        const newNotifications = previousNotifications.map((x) => {
-          if (x.id === notficationId) {
+        const newNotifications = previousNotifications.map((notification) => {
+          if (notification.id === notficationId) {
             return {
-              ...x,
+              ...notification,
               dismissed_at: formatDateToDatabase(new Date()),
             };
           }
-          return x;
+          return notification;
         });
         queryClient.setQueryData(notificationKeys.all, newNotifications);
       }
@@ -103,7 +105,7 @@ export const useMarkAllNotificationsRead = (user: User) =>
       const snapshot = await takeSnapshot();
       const now = formatDateToDatabase(new Date());
       queryClient.setQueryData<Notification[]>(notificationKeys.all, (old) =>
-        old?.map((x) => (x.dismissed_at ? x : { ...x, dismissed_at: now }))
+        old?.map((notification) => (notification.dismissed_at ? notification : { ...notification, dismissed_at: now }))
       );
       queryClient.setQueryData(notificationKeys.unreadCount(), 0);
       return snapshot;

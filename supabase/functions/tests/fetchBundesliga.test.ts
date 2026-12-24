@@ -14,7 +14,7 @@ import {
   parseTeams,
   rosterHtmlFromResponse,
 } from '../fetch-bundesliga/parse.ts';
-import { pairFromRoster } from '../fetch-bundesliga/scrape.ts';
+import { pairFromRoster, scrapeGames, scrapeLeague } from '../fetch-bundesliga/scrape.ts';
 
 const here = new URL('.', import.meta.url);
 const read = (p: string) => Deno.readTextFileSync(new URL(`fixtures/bundesliga/${p}`, here));
@@ -100,23 +100,48 @@ Deno.test('parseStandings: rank, record, sets and points per team', () => {
       name: 'KA-Boom',
       logoUrl: 'https://pstaassets.blob.core.windows.net/assets/clubs/logos/Karlsruhe_Kojoten_Logo.png',
     },
-    wins: 6, draws: 0, losses: 0, setsFor: 47, setsAgainst: 23, pointsFor: 1056, pointsAgainst: 876,
+    wins: 6,
+    draws: 0,
+    losses: 0,
+    setsFor: 47,
+    setsAgainst: 23,
+    pointsFor: 1056,
+    pointsAgainst: 876,
   });
-  assertEquals(rows.map((r) => r.position), [...rows.keys()].map((i) => i + 1));
+  assertEquals(
+    rows.map((r) => r.position),
+    [...rows.keys()].map((i) => i + 1)
+  );
 });
 
 Deno.test('parseGames: the five games of an encounter with pairs, sets and winner', () => {
   const games = parseGames(rosterHtmlFromResponse(read('games.json')));
-  assertEquals(games.map((g) => g.discipline), ['Open 1', 'Open 2', 'Women', 'Mixed 1', 'Mixed 2']);
+  assertEquals(
+    games.map((g) => g.discipline),
+    ['Open 1', 'Open 2', 'Women', 'Mixed 1', 'Mixed 2']
+  );
   assertEquals(games[0], {
     gameId: '419768',
     discipline: 'Open 1',
     pair1: { id: '68785', name: 'Anderle/Mareschal' },
     pair2: { id: '68833', name: 'Härtling/Hansen' },
-    sets: [[15, 17], [14, 17]],
+    sets: [
+      [15, 17],
+      [14, 17],
+    ],
     winner: 2,
   });
-  assertEquals([games[1].pair1?.name, games[1].sets, games[1].winner], ['Wimmer/Wolf', [[17, 13], [17, 15]], 1]);
+  assertEquals(
+    [games[1].pair1?.name, games[1].sets, games[1].winner],
+    [
+      'Wimmer/Wolf',
+      [
+        [17, 13],
+        [17, 15],
+      ],
+      1,
+    ]
+  );
   // 4:1 for side 1, as the encounter says.
   assertEquals(games.filter((g) => g.winner === 1).length, 4);
 });
@@ -150,7 +175,10 @@ Deno.test('parseRoster: reads name, rgx, gender and avatar; gender from show_his
   assertEquals(wiebke!.rgIndex, null);
 
   // Gender signal is consistent: every player resolves to male/female here.
-  assert(players.every((p) => p.gender === 'male' || p.gender === 'female'), 'all genders resolved');
+  assert(
+    players.every((p) => p.gender === 'male' || p.gender === 'female'),
+    'all genders resolved'
+  );
 });
 
 Deno.test('rosterHtmlFromResponse: unwraps {html} JSON and passes raw HTML through', () => {
@@ -179,4 +207,101 @@ Deno.test('parseRoster: the full name in the current popup layout', () => {
     <a onclick="show_history(42, 1)"><rg-score-badge score="1500"></rg-score-badge></a></div></div>`;
   const [p] = parseRoster(html);
   assertEquals([p.id, p.name, p.rgIndex, p.gender], ['42', 'Max Mustermann', 1500, 'male']);
+});
+
+/** A playerzone that answers every path from the fixtures and remembers which paths were asked for. */
+const fakePlayerzone = () => {
+  const paths: string[] = [];
+  const get = (path: string) => {
+    paths.push(path);
+    if (path.includes('/teams/')) return Promise.resolve(read('teams.html'));
+    if (path.includes('type=ranking')) return Promise.resolve(read('standings.html'));
+    if (path.includes('get-team-info')) return Promise.resolve(read('roster.json'));
+    if (path.includes('get-subgames')) return Promise.resolve(read('games.json'));
+    return Promise.resolve(read(path.includes('md=114') ? 'schedule_future.html' : 'schedule_results.html'));
+  };
+  return { get, paths };
+};
+const LEAGUE = { teams_page_id: '2613', schedule_slug: 'mixed-14358-gruppenphase' };
+
+Deno.test('scrapeLeague: teams, match days, groups, encounters and table; rosters only on request', async () => {
+  const { get, paths } = fakePlayerzone();
+  const rows = await scrapeLeague(get, SLUG, LEAGUE, false);
+
+  assertEquals(
+    rows.matchdays.map((md) => md.number),
+    [1, 2, 3, 4, 5]
+  );
+  assertEquals(rows.standings[0], {
+    team_id: '45617',
+    position: 1,
+    wins: 6,
+    draws: 0,
+    losses: 0,
+    sets_for: 47,
+    sets_against: 23,
+    points_for: 1056,
+    points_against: 876,
+  });
+  assertEquals(
+    rows.encounters.find((e) => e.game_id === '419767'),
+    {
+      game_id: '419767',
+      group_id: '656',
+      team1_id: '40794',
+      team2_id: '45613',
+      boards1: 4,
+      boards2: 1,
+      sets1: 8,
+      sets2: 3,
+      winner: 1,
+    }
+  );
+  // Every team an encounter or the table names has a row, once.
+  const teamIds = rows.teams.map((t) => t.team_id);
+  assertEquals(new Set(teamIds).size, teamIds.length);
+  assert(rows.encounters.every((e) => teamIds.includes(e.team1_id) && teamIds.includes(e.team2_id)));
+  assert(rows.standings.every((s) => teamIds.includes(s.team_id)));
+  // A group the page did not render is asked for on its own.
+  assert(paths.some((path) => path.endsWith('?type=games&group_id=76368&md=110&md_group=657')));
+
+  assertEquals(rows.players, undefined);
+  assert(!paths.some((path) => path.includes('get-team-info')));
+});
+
+Deno.test('scrapeLeague: with rosters every team gets its players; without a schedule only teams', async () => {
+  const { get } = fakePlayerzone();
+  const rows = await scrapeLeague(get, SLUG, { ...LEAGUE, schedule_slug: null }, true);
+  assertEquals([rows.matchdays, rows.encounters, rows.standings], [[], [], []]);
+  const hellas = rows.players!.filter((p) => p.player_id === '6386');
+  assertEquals(hellas.length, rows.teams.length); // the fake playerzone gives every team the same roster
+  assertEquals([hellas[0].name, hellas[0].gender, hellas[0].rg_index], ['Hella Senger', 'female', 1688]);
+});
+
+Deno.test('scrapeGames: pairs come from the roster, else from playerzone; nothing after the deadline', async () => {
+  const { get, paths } = fakePlayerzone();
+  const encounters = [
+    { game_id: '1', team1_id: 'a', team2_id: 'b' },
+    { game_id: '2', team1_id: 'a', team2_id: 'b' },
+  ];
+  const rosters = new Map([
+    [
+      'a',
+      [
+        { id: '1979', name: 'Simon Wimmer' },
+        { id: '2225', name: 'Karl Wolf' },
+      ],
+    ],
+  ]);
+  const result = await scrapeGames(get, encounters, rosters, Date.now() + 60_000);
+  assertEquals([result.games.length, result.done, result.pending], [10, 2, 0]);
+  const open2 = result.games[1];
+  assertEquals([open2.encounter_id, open2.sort, open2.pair1_name], ['1', 2, 'Wimmer/Wolf']);
+  assertEquals(open2.pair1_players, ['1979', '2225']);
+  // The first pair is not in the roster: its own page on playerzone tells the players.
+  assert(paths.includes('/tournament/get-team-info?id=68785'));
+  assert(result.games[0].pair1_players.includes('6386'));
+
+  const late = await scrapeGames(get, encounters, rosters, Date.now() - 1);
+  assertEquals(late, { games: [], done: 0, pending: 2 });
 });

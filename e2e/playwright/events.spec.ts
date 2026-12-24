@@ -19,9 +19,20 @@ let admin: SupabaseClient;
 let userId = '';
 
 const eventsTitled = async (title: string) => {
-  const { data } = await admin.from('events').select('id, title, isCancelled, detached, series_id, startingDateTime')
-    .eq('group', GROUP).eq('title', title).order('startingDateTime');
-  return (data ?? []) as { id: string; title: string; isCancelled: boolean; detached: boolean; series_id: string | null; startingDateTime: string }[];
+  const { data } = await admin
+    .from('events')
+    .select('id, title, isCancelled, detached, series_id, startingDateTime')
+    .eq('group', GROUP)
+    .eq('title', title)
+    .order('startingDateTime');
+  return (data ?? []) as {
+    id: string;
+    title: string;
+    isCancelled: boolean;
+    detached: boolean;
+    series_id: string | null;
+    startingDateTime: string;
+  }[];
 };
 
 /** Fill title/description/group in the open "Event erstellen" dialog. */
@@ -50,9 +61,7 @@ test.describe('Events verwalten', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     userId = await ensureUser(admin, EMAIL, `E2E Event Editor ${stamp}`);
-    await admin.from('event_group')
-      .upsert({ id: GROUP, name: GROUP_NAME, access: 'open' })
-      .throwOnError();
+    await admin.from('event_group').upsert({ id: GROUP, name: GROUP_NAME, access: 'open' }).throwOnError();
     await grantGroup(admin, GROUP, { feats: ['events'], perms: ['event.signup'] });
     await grantUser(admin, userId, { perms: ['event.edit', 'event.cancel', 'event.delete'] });
     await admin.from('group_user_mapping').upsert({ user: userId, group: GROUP, role: 'admin' }).throwOnError();
@@ -60,18 +69,22 @@ test.describe('Events verwalten', () => {
 
   test.afterEach(async ({ page }, testInfo) => logPageOnFailure(page, testInfo));
 
-  test('an editor creates a single event @mobile', { annotation: flow('events.create') }, async ({ page }, testInfo) => {
-    const title = testInfo.project.name === 'mobile' ? `${SINGLE} mobil` : SINGLE;
-    await signIn(page, EMAIL);
-    await openCreateDialog(page);
-    await fillBasics(page, title);
-    await page.getByRole('button', { name: 'Event erstellen' }).click();
+  test(
+    'an editor creates a single event @mobile',
+    { annotation: flow('events.create') },
+    async ({ page }, testInfo) => {
+      const title = testInfo.project.name === 'mobile' ? `${SINGLE} mobil` : SINGLE;
+      await signIn(page, EMAIL);
+      await openCreateDialog(page);
+      await fillBasics(page, title);
+      await page.getByRole('button', { name: 'Event erstellen' }).click();
 
-    await expect(page.getByText('Event wurde erstellt')).toBeVisible();
-    await expect.poll(async () => (await eventsTitled(title)).length).toBe(1);
-    // …and it shows up in the list.
-    await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
-  });
+      await expect(page.getByText('Event wurde erstellt')).toBeVisible();
+      await expect.poll(async () => (await eventsTitled(title)).length).toBe(1);
+      // …and it shows up in the list.
+      await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
+    }
+  );
 
   test('the event page shows its details', { annotation: flow('events.details') }, async ({ page }) => {
     const [ev] = await eventsTitled(SINGLE);
@@ -94,21 +107,25 @@ test.describe('Events verwalten', () => {
     await expect.poll(async () => (await eventsTitled(SINGLE_EDITED)).map((e) => e.id)).toEqual([ev.id]);
   });
 
-  test('an editor cancels the event and lets it take place again', { annotation: flow('events.cancel') }, async ({ page }) => {
-    const [ev] = await eventsTitled(SINGLE_EDITED);
-    await signIn(page, EMAIL);
-    await openEventMenu(page, ev.id);
-    await page.getByRole('menuitem', { name: 'Absagen' }).click();
-    await page.getByRole('button', { name: 'Bestätigen' }).click();
+  test(
+    'an editor cancels the event and lets it take place again',
+    { annotation: flow('events.cancel') },
+    async ({ page }) => {
+      const [ev] = await eventsTitled(SINGLE_EDITED);
+      await signIn(page, EMAIL);
+      await openEventMenu(page, ev.id);
+      await page.getByRole('menuitem', { name: 'Absagen' }).click();
+      await page.getByRole('button', { name: 'Bestätigen' }).click();
 
-    await expect(page.getByText('abgesagt').first()).toBeVisible();
-    await expect.poll(async () => (await eventsTitled(SINGLE_EDITED))[0]?.isCancelled).toBe(true);
+      await expect(page.getByText('abgesagt').first()).toBeVisible();
+      await expect.poll(async () => (await eventsTitled(SINGLE_EDITED))[0]?.isCancelled).toBe(true);
 
-    await page.locator('button:has(svg.lucide-ellipsis-vertical)').click();
-    await page.getByRole('menuitem', { name: 'Stattfinden' }).click();
-    await page.getByRole('button', { name: 'Bestätigen' }).click();
-    await expect.poll(async () => (await eventsTitled(SINGLE_EDITED))[0]?.isCancelled).toBe(false);
-  });
+      await page.locator('button:has(svg.lucide-ellipsis-vertical)').click();
+      await page.getByRole('menuitem', { name: 'Stattfinden' }).click();
+      await page.getByRole('button', { name: 'Bestätigen' }).click();
+      await expect.poll(async () => (await eventsTitled(SINGLE_EDITED))[0]?.isCancelled).toBe(false);
+    }
+  );
 
   test('an editor deletes the event', { annotation: flow('events.delete') }, async ({ page }) => {
     const [ev] = await eventsTitled(SINGLE_EDITED);
@@ -135,13 +152,16 @@ test.describe('Events verwalten', () => {
     await expect.poll(async () => (await eventsTitled(SERIES)).length).toBeGreaterThanOrEqual(4);
     const occurrences = await eventsTitled(SERIES);
     expect(new Set(occurrences.map((o) => o.series_id)).size).toBe(1);
-    const gaps = occurrences.slice(1).map((o, i) =>
-      Math.round((+new Date(o.startingDateTime) - +new Date(occurrences[i].startingDateTime)) / 864e5));
+    const gaps = occurrences
+      .slice(1)
+      .map((o, i) => Math.round((+new Date(o.startingDateTime) - +new Date(occurrences[i].startingDateTime)) / 864e5));
     expect(gaps.every((d) => d === 7)).toBe(true);
   });
 
-  test('the recurring-events page lists the series and regenerates occurrences',
-    { annotation: flow('events.recurring.list', 'events.recurring.generate') }, async ({ page }) => {
+  test(
+    'the recurring-events page lists the series and regenerates occurrences',
+    { annotation: flow('events.recurring.list', 'events.recurring.generate') },
+    async ({ page }) => {
       const before = (await eventsTitled(SERIES)).length;
       await signIn(page, EMAIL);
       await page.goto('/training/list');
@@ -153,22 +173,27 @@ test.describe('Events verwalten', () => {
       await expect(page.getByText(/Serie\(n\) aktualisiert/).first()).toBeVisible();
       // Idempotent: regenerating must not duplicate occurrences.
       expect((await eventsTitled(SERIES)).length).toBe(before);
-    });
+    }
+  );
 
-  test('an editor changes this and all following events of the series', { annotation: flow('events.edit.series') }, async ({ page }) => {
-    const occurrences = await eventsTitled(SERIES);
-    await signIn(page, EMAIL);
-    await openEventMenu(page, occurrences[0].id);
-    await page.getByRole('menuitem', { name: 'Event bearbeiten' }).click();
-    await page.getByText('Dieses und alle folgenden Events aktualisieren').click();
-    await page.locator('#event-title').fill(SERIES_EDITED);
-    await page.getByRole('button', { name: 'Speichern' }).click();
+  test(
+    'an editor changes this and all following events of the series',
+    { annotation: flow('events.edit.series') },
+    async ({ page }) => {
+      const occurrences = await eventsTitled(SERIES);
+      await signIn(page, EMAIL);
+      await openEventMenu(page, occurrences[0].id);
+      await page.getByRole('menuitem', { name: 'Event bearbeiten' }).click();
+      await page.getByText('Dieses und alle folgenden Events aktualisieren').click();
+      await page.locator('#event-title').fill(SERIES_EDITED);
+      await page.getByRole('button', { name: 'Speichern' }).click();
 
-    await expect(page.getByText('Events wurden gespeichert')).toBeVisible();
-    // Updated in place: same occurrence ids (attendance etc. survive), new title.
-    await expect.poll(async () => (await eventsTitled(SERIES_EDITED)).length).toBe(occurrences.length);
-    expect((await eventsTitled(SERIES_EDITED)).map((e) => e.id).sort()).toEqual(occurrences.map((e) => e.id).sort());
-  });
+      await expect(page.getByText('Events wurden gespeichert')).toBeVisible();
+      // Updated in place: same occurrence ids (attendance etc. survive), new title.
+      await expect.poll(async () => (await eventsTitled(SERIES_EDITED)).length).toBe(occurrences.length);
+      expect((await eventsTitled(SERIES_EDITED)).map((e) => e.id).sort()).toEqual(occurrences.map((e) => e.id).sort());
+    }
+  );
 
   test.afterAll(async () => {
     try {

@@ -17,7 +17,7 @@ export const DrinkRepository = {
   },
 
   async insertHistoryItems(drinks: DrinkCounter[]): Promise<PostgrestSingleResponse<undefined>> {
-    const drinksToAdd = drinks.map((x) => ({ id: x.id, count: x.count, price: x.price }));
+    const drinksToAdd = drinks.map((drink) => ({ id: drink.id, count: drink.count, price: drink.price }));
     return supabase.rpc('add_drinks_history', { items: drinksToAdd }).throwOnError();
   },
 
@@ -43,7 +43,11 @@ export const DrinkRepository = {
     return result.data ?? [];
   },
 
-  async fetchUserHistoryPage(userId: string, count: number, pageParam: number): Promise<{ data: HistoryWithPayment[]; nextPage: number | undefined }> {
+  async fetchUserHistoryPage(
+    userId: string,
+    count: number,
+    pageParam: number
+  ): Promise<{ data: HistoryWithPayment[]; nextPage: number | undefined }> {
     const { data } = await supabase
       .from('history')
       .select('*, drinkId: drink, drink(*), user(*), payments(paymentState)')

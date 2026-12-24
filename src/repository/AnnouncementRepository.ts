@@ -46,10 +46,15 @@ const signImages = async (paths: string[]): Promise<Map<string, string>> => {
   if (paths.length === 0) return new Map();
   const { data, error } = await supabase.storage.from(IMAGE_BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS);
   if (error) throw error;
-  return new Map(data.filter((x) => x.signedUrl && x.path).map((x) => [x.path!, x.signedUrl]));
+  return new Map(data.filter((row) => row.signedUrl && row.path).map((row) => [row.path!, row.signedUrl]));
 };
 
-export type AnnouncementReader = { user_id: string; display_name: string; avatar_url: string | null; read_at: string | null };
+export type AnnouncementReader = {
+  user_id: string;
+  display_name: string;
+  avatar_url: string | null;
+  read_at: string | null;
+};
 
 const toAnnouncement = (row: ViewRow): Announcement => ({
   id: row.id!,
@@ -100,7 +105,12 @@ export const AnnouncementRepository = {
   },
 
   async fetchOne(id: string): Promise<Announcement | null> {
-    const { data } = await supabase.from('announcements_user_view').select('*').eq('id', id).maybeSingle().throwOnError();
+    const { data } = await supabase
+      .from('announcements_user_view')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle()
+      .throwOnError();
     return data ? toAnnouncement(data) : null;
   },
 
@@ -119,7 +129,11 @@ export const AnnouncementRepository = {
       .throwOnError();
     // create_announcement has no comments switch; turning it off is a follow-up update.
     if (!draft.comments_enabled) {
-      await supabase.from('announcements').update({ comments_enabled: false }).eq('id', data as string).throwOnError();
+      await supabase
+        .from('announcements')
+        .update({ comments_enabled: false })
+        .eq('id', data as string)
+        .throwOnError();
     }
     return data as string;
   },
@@ -128,29 +142,50 @@ export const AnnouncementRepository = {
   async update(id: string, draft: Omit<AnnouncementDraft, 'groups'>): Promise<void> {
     await supabase
       .from('announcements')
-      .update({ title: draft.title, body: draft.body, event: draft.event, pinned_until: draft.pinned_until, comments_enabled: draft.comments_enabled })
+      .update({
+        title: draft.title,
+        body: draft.body,
+        event: draft.event,
+        pinned_until: draft.pinned_until,
+        comments_enabled: draft.comments_enabled,
+      })
       .eq('id', id)
       .throwOnError();
   },
 
   /** Deletes it, then its image files (rows go with the announcement; files left behind are cleaned up nightly). */
   async remove(id: string): Promise<void> {
-    const { data: images } = await supabase.from('announcement_images').select('path').eq('announcement', id).throwOnError();
+    const { data: images } = await supabase
+      .from('announcement_images')
+      .select('path')
+      .eq('announcement', id)
+      .throwOnError();
     await supabase.from('announcements').delete().eq('id', id).throwOnError();
-    await AnnouncementRepository.removeImageFiles((images ?? []).map((x) => x.path));
+    await AnnouncementRepository.removeImageFiles((images ?? []).map((image) => image.path));
   },
 
   async fetchImages(id: string): Promise<AnnouncementImage[]> {
-    const { data } = await supabase.from('announcement_images').select('id, path, position').eq('announcement', id).order('position').throwOnError();
-    const urls = await signImages((data ?? []).map((x) => x.path));
-    return (data ?? []).filter((x) => urls.has(x.path)).map((x) => ({ ...x, url: urls.get(x.path)! }));
+    const { data } = await supabase
+      .from('announcement_images')
+      .select('id, path, position')
+      .eq('announcement', id)
+      .order('position')
+      .throwOnError();
+    const urls = await signImages((data ?? []).map((row) => row.path));
+    return (data ?? []).filter((row) => urls.has(row.path)).map((row) => ({ ...row, url: urls.get(row.path)! }));
   },
 
   /** Signed URL of the first image per announcement, for the list. */
   async fetchThumbnails(): Promise<Record<string, string>> {
-    const { data } = await supabase.from('announcement_images').select('announcement, path').eq('position', 0).throwOnError();
-    const urls = await signImages((data ?? []).map((x) => x.path));
-    return Object.fromEntries((data ?? []).filter((x) => urls.has(x.path)).map((x) => [x.announcement, urls.get(x.path)!]));
+    const { data } = await supabase
+      .from('announcement_images')
+      .select('announcement, path')
+      .eq('position', 0)
+      .throwOnError();
+    const urls = await signImages((data ?? []).map((row) => row.path));
+    return Object.fromEntries(
+      (data ?? []).filter((row) => urls.has(row.path)).map((row) => [row.announcement, urls.get(row.path)!])
+    );
   },
 
   /** Uploads a JPEG into the announcement's folder; returns its path. */
@@ -168,14 +203,24 @@ export const AnnouncementRepository = {
 
   async addImages(announcementId: string, images: { path: string; position: number }[]): Promise<void> {
     if (images.length === 0) return;
-    await supabase.from('announcement_images').insert(images.map((x) => ({ ...x, announcement: announcementId }))).throwOnError();
+    await supabase
+      .from('announcement_images')
+      .insert(images.map((image) => ({ ...image, announcement: announcementId })))
+      .throwOnError();
   },
 
   /** Deletes the rows, then the files. */
   async deleteImages(images: AnnouncementImage[]): Promise<void> {
     if (images.length === 0) return;
-    await supabase.from('announcement_images').delete().in('id', images.map((x) => x.id)).throwOnError();
-    await AnnouncementRepository.removeImageFiles(images.map((x) => x.path));
+    await supabase
+      .from('announcement_images')
+      .delete()
+      .in(
+        'id',
+        images.map((image) => image.id)
+      )
+      .throwOnError();
+    await AnnouncementRepository.removeImageFiles(images.map((image) => image.path));
   },
 
   async markRead(id: string): Promise<void> {
@@ -185,7 +230,7 @@ export const AnnouncementRepository = {
   /** Only for the author and the admins of its groups. */
   async fetchReadStatus(id: string): Promise<AnnouncementReader[]> {
     const { data } = await supabase.rpc('announcement_read_status', { p_announcement: id }).throwOnError();
-    return (data ?? []).map((r) => ({ ...r, avatar_url: r.avatar_url ?? null, read_at: r.read_at ?? null }));
+    return (data ?? []).map((row) => ({ ...row, avatar_url: row.avatar_url ?? null, read_at: row.read_at ?? null }));
   },
 
   /** Distinct full members of the groups except the author: the number of people a new announcement reaches. */
@@ -198,7 +243,7 @@ export const AnnouncementRepository = {
       .in('role', ['user', 'admin'])
       .neq('user', authorId)
       .throwOnError();
-    return new Set((data ?? []).map((x) => x.user)).size;
+    return new Set((data ?? []).map((row) => row.user)).size;
   },
 
   async fetchReactions(id: string): Promise<AnnouncementReaction[]> {
@@ -209,11 +254,11 @@ export const AnnouncementRepository = {
       .order('created_at')
       .returns<{ emoji: string; user: CommentUser }[]>()
       .throwOnError();
-    return (data ?? []).map((r) => ({
-      user_id: r.user.id,
-      display_name: r.user.displayName || r.user.name,
-      avatar_url: r.user.avatarUrl,
-      emoji: r.emoji,
+    return (data ?? []).map((row) => ({
+      user_id: row.user.id,
+      display_name: row.user.displayName || row.user.name,
+      avatar_url: row.user.avatarUrl,
+      emoji: row.emoji,
     }));
   },
 
@@ -238,7 +283,10 @@ export const AnnouncementRepository = {
   },
 
   async addComment(id: string, userId: string, comment: string, replyTo: string | null): Promise<void> {
-    await supabase.from('announcement_comments').insert({ announcement: id, user: userId, comment, reply_to: replyTo }).throwOnError();
+    await supabase
+      .from('announcement_comments')
+      .insert({ announcement: id, user: userId, comment, reply_to: replyTo })
+      .throwOnError();
   },
 
   async removeComment(commentId: string): Promise<void> {

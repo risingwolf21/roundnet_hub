@@ -1503,29 +1503,35 @@
     },
     "calendar": {
       "title": "Kalender",
-      "description": "Abonniere deine Events in deiner Kalender-App. Sie aktualisiert sich, wenn sich Events ändern.",
-      "attendedThisMonth_one": "Event diesen Monat",
-      "attendedThisMonth_other": "Events diesen Monat",
-      "legendAttending": "Dabei",
-      "subscribeTitle": "Im Kalender abonnieren",
-      "scopeLabel": "Welche Events",
-      "scopeAttending": "Nur Zusagen",
-      "scopeAll": "Alle außer Absagen",
-      "scopeAttendingHint": "Nur Events, bei denen du zugesagt hast.",
-      "scopeAllHint": "Alle Events deiner Gruppen, vergangene und kommende, außer denen, bei denen du abgesagt hast. Auch Events, auf die du noch nicht geantwortet hast.",
+      "scopeLabel": "Welche Termine sollen in deinen Kalender?",
+      "scopeAttending": "Nur meine Zusagen",
+      "scopeAll": "Alles, was ich nicht abgesagt habe",
+      "scopeAttendingHint": "Ein Termin kommt dazu, sobald du zusagst.",
+      "scopeAllHint": "Auch Termine ohne Antwort. Sagst du ab, verschwindet der Termin.",
       "google": "Zu Google Kalender hinzufügen",
       "apple": "Zu Apple Kalender hinzufügen",
       "copy": "Link kopieren",
-      "copyHint": "Für andere Kalender-Apps: Kalender „per URL“ hinzufügen und den Link einfügen. Google aktualisiert ihn alle paar Stunden.",
-      "copied": "Kalender-Link kopiert",
+      "copied": "Link kopiert. Füge ihn in deiner Kalender-App unter „Kalender per URL“ ein.",
       "copyFailed": "Link konnte nicht kopiert werden",
       "loadError": "Dein Kalender-Link konnte nicht geladen werden",
       "retry": "Erneut versuchen",
       "reset": "Kalender-Link zurücksetzen",
-      "resetDescription": "Falls jemand anderes deinen Kalender-Link hat, setz ihn zurück. Kalender mit dem alten Link werden nicht mehr aktualisiert, und du musst den Kalender neu hinzufügen.",
-      "resetConfirm": "Kalender-Link zurücksetzen? Kalender mit dem alten Link werden nicht mehr aktualisiert.",
+      "resetConfirm": "Kalender-Link zurücksetzen? Kalender mit dem alten Link werden nicht mehr aktualisiert, und du musst den Kalender neu hinzufügen.",
       "resetSuccess": "Neuer Kalender-Link erstellt. Füge den Kalender neu hinzu.",
-      "resetError": "Kalender-Link konnte nicht zurückgesetzt werden"
+      "resetError": "Kalender-Link konnte nicht zurückgesetzt werden",
+      "previewTitle_one": "{{count}} Termin in den nächsten {{weeks}} Wochen",
+      "previewTitle_other": "{{count}} Termine in den nächsten {{weeks}} Wochen",
+      "previewDescription": "Das kommt in deinen Kalender:",
+      "previewMore_one": "und {{count}} weiterer",
+      "previewMore_other": "und {{count}} weitere",
+      "unanswered": "Ohne Antwort",
+      "emptyAttendingTitle": "Keine Zusage in den nächsten {{weeks}} Wochen",
+      "emptyAttending": "Du kannst den Kalender trotzdem schon hinzufügen. Sagst du bei einem Termin zu, erscheint er dort.",
+      "emptyAllTitle": "Keine Termine in den nächsten {{weeks}} Wochen",
+      "emptyAll": "Du kannst den Kalender trotzdem schon hinzufügen. Neue Termine erscheinen dort von selbst.",
+      "eventsLoadError": "Deine Termine konnten nicht geladen werden",
+      "updatesHint": "Danach läuft es von selbst: Verschobene und abgesagte Termine ändern sich auch in deinem Kalender. Das kann ein paar Stunden dauern.",
+      "resetQuestion": "Hat jemand anderes deinen Link?"
     },
     "notifications": {
       "notSupported": "Push-Benachrichtigungen nicht unterstützt",
@@ -1541,7 +1547,6 @@
       "deniedAlert": "Mitteilungen sind deaktiviert. Öffne die Einstellungen → Mitteilungen → App und erlaube Mitteilungen. Falls die App dort nicht erscheint: App deinstallieren, Seite in Safari öffnen, 'Zum Home-Bildschirm' hinzufügen und hier erneut aktivieren.",
       "rebind": "Neu koppeln",
       "vapidMissing": "VAPID Public Key fehlt.",
-      "serviceWorkerNotSupported": "Service Worker wird nicht unterstützt",
       "thisDevice": "Dieses Gerät",
       "pushOnThisDevice": "Push auf diesem Gerät",
       "statusOn": "An",
@@ -2189,6 +2194,27 @@
     "versus": "gegen",
     "we": "Wir",
     "issuePrefixed": "{{team}}: {{message}}",
+    "quota": {
+      "count": "{{regular}} von {{total}} · {{percent}} %",
+      "external": {
+        "flag": "Extern",
+        "meaning": "kein Mitglied im Verein.",
+        "countLabel": "Vereinsmitglieder",
+        "brokenTitle": "Zu wenige Vereinsmitglieder",
+        "broken": "Nur {{regular}} von {{total}} eingesetzten Spielern sind im Verein ({{percent}} %, nötig sind 70 %).",
+        "max_one": "Höchstens {{count}} Externer ist erlaubt.",
+        "max_other": "Höchstens {{count}} Externe sind erlaubt."
+      },
+      "legionnaire": {
+        "flag": "Legionär",
+        "meaning": "weder Erstwohnsitz in Deutschland noch deutsche Staatsbürgerschaft.",
+        "countLabel": "Keine Legionäre",
+        "brokenTitle": "Zu viele Legionäre",
+        "broken": "Nur {{regular}} von {{total}} eingesetzten Spielern wohnen in Deutschland oder sind Deutsche ({{percent}} %, nötig sind 70 %).",
+        "max_one": "Höchstens {{count}} Legionär ist erlaubt.",
+        "max_other": "Höchstens {{count}} Legionäre sind erlaubt."
+      }
+    },
     "issues": {
       "incomplete": "{{label}}: noch nicht vollständig besetzt.",
       "duplicate": "{{label}}: ein Spieler ist doppelt eingetragen.",
@@ -2279,6 +2305,17 @@
     "allAnnouncements": "Alle Ankündigungen"
   },
   "pwa": {
+    "push": {
+      "title": "Nichts mehr verpassen",
+      "description": "Erfahre sofort, wenn ein Training ausfällt, verlegt wird oder ein Platz für dich frei wird.",
+      "action": "Benachrichtigungen einschalten",
+      "enabled": "Benachrichtigungen sind eingeschaltet",
+      "error": "Das Einschalten hat nicht geklappt. Versuche es noch einmal.",
+      "blockedTitle": "Benachrichtigungen sind blockiert",
+      "blockedDescription": "Erlaube sie in den Einstellungen deines Geräts oder Browsers, damit du Absagen und Änderungen sofort bekommst.",
+      "blockedAction": "So geht’s",
+      "dismiss": "Hinweis ausblenden"
+    },
     "updateReady": {
       "title": "Neue Version bereit",
       "description": "Eine neue Version der App wurde heruntergeladen. Aktualisiere jetzt, um sie zu nutzen.",
@@ -2537,9 +2574,7 @@
         },
         {
           "title": "8. Kontakt",
-          "body": [
-            "Fragen oder Beschwerden zu Inhalten oder diesen Bedingungen: siehe Kontaktangaben im Impressum."
-          ]
+          "body": ["Fragen oder Beschwerden zu Inhalten oder diesen Bedingungen: siehe Kontaktangaben im Impressum."]
         }
       ]
     },

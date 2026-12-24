@@ -3,12 +3,19 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const { state } = vi.hoisted(() => ({
-  state: { feats: ['events'] as string[], rgId: null as string | null, rgFetchError: null as string | null, pushActive: true },
+  state: {
+    feats: ['events'] as string[],
+    rgId: null as string | null,
+    rgFetchError: null as string | null,
+    pushActive: true,
+  },
 }));
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string, o?: Record<string, unknown>) => (o ? `${key} ${JSON.stringify(o)}` : key) }),
+  useTranslation: () => ({
+    t: (key: string, o?: Record<string, unknown>) => (o ? `${key} ${JSON.stringify(o)}` : key),
+  }),
 }));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: ({ title }: { title?: string }) => <header>{title}</header> }));
 vi.mock('@/features/auth/GrantsContext', () => ({
@@ -18,10 +25,13 @@ vi.mock('@/features/auth/GrantsContext', () => ({
     hasFeat: (f: string) => state.feats.includes(f),
   }),
 }));
-vi.mock('@/tanstack/player_data', () => ({ usePlayer: () => ({ data: state.rgId ? { rg_id: state.rgId, rg_fetch_error: state.rgFetchError } : null }) }));
-vi.mock('@/tanstack/events', () => ({ useUserAttendanceInMonth: () => ({ data: [] }) }));
+vi.mock('@/tanstack/player_data', () => ({
+  usePlayer: () => ({ data: state.rgId ? { rg_id: state.rgId, rg_fetch_error: state.rgFetchError } : null }),
+}));
 vi.mock('@/features/profile/tabs/NotificationsTab', () => ({
   NotificationsTab: () => <div>notifications section</div>,
+}));
+vi.mock('@/features/push/pushSubscription', () => ({
   isPushActiveOnThisDevice: () => Promise.resolve(state.pushActive),
 }));
 vi.mock('@/features/profile/tabs/AccountTab', () => ({ AccountTab: () => <div>account section</div> }));
@@ -32,7 +42,10 @@ vi.mock('@/features/profile/tabs/TabBarTab', () => ({ TabBarTab: () => <div>tab 
 vi.mock('@/components/layout/useTabBar', () => ({
   useTabBar: () => ({
     slots: ['events', 'shop', null],
-    pages: new Map([['events', { label: 'Termine' }], ['shop', { label: 'Shop' }]]),
+    pages: new Map([
+      ['events', { label: 'Termine' }],
+      ['shop', { label: 'Shop' }],
+    ]),
   }),
 }));
 vi.mock('@/features/profile/tabs/TestLabTab', () => ({ TestLabTab: () => <div>testlab section</div> }));
@@ -46,7 +59,7 @@ const renderAt = (path: string) =>
         <Route path="/user" element={<User />} />
         <Route path="/user/:section" element={<User />} />
       </Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
 
 beforeEach(() => {
@@ -61,7 +74,10 @@ describe('Profile overview', () => {
     state.rgId = 'KAR123';
     renderAt('/user');
 
-    expect(screen.getByRole('link', { name: /navigation.notifications/ })).toHaveAttribute('href', '/user/notifications');
+    expect(screen.getByRole('link', { name: /navigation.notifications/ })).toHaveAttribute(
+      'href',
+      '/user/notifications'
+    );
     expect(screen.getByRole('link', { name: /profile.calendar.title/ })).toHaveAttribute('href', '/user/calendar');
     expect(screen.getByRole('link', { name: /profile.tabs.account/ })).toHaveAttribute('href', '/user/account');
     // The tab bar row names the tabs that are on the bar right now.

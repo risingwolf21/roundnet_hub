@@ -41,10 +41,13 @@ test.describe('Drinks', () => {
     // /drinks is gated on the `drinks` feature; the confirm button on `drinks.purchase`.
     await grantUser(admin, userId, { feats: ['drinks'], perms: ['drinks.purchase'] });
 
-    const { data } = await admin.from('drink')
+    const { data } = await admin
+      .from('drink')
       // type 'Drink': the list only shows visibleTypes, which default to ['Drink'].
       .insert({ name: DRINK_NAME, price: PRICE, active: true, type: 'Drink' })
-      .select('id').single().throwOnError();
+      .select('id')
+      .single()
+      .throwOnError();
     drinkId = (data as { id: string }).id;
   });
 
@@ -73,8 +76,9 @@ test.describe('Drinks', () => {
     await page.goto('/drinks/payments');
 
     await expect(page.getByText(DRINK_NAME, { exact: true })).toBeVisible();
-    await expect(page.locator('div.flex.justify-between', { hasText: 'Gesamtkosten' }))
-      .toContainText(`${(2 * PRICE).toFixed(2).replace('.', ',')} €`);
+    await expect(page.locator('div.flex.justify-between', { hasText: 'Gesamtkosten' })).toContainText(
+      `${(2 * PRICE).toFixed(2).replace('.', ',')} €`
+    );
   });
 
   test.afterAll(async () => {

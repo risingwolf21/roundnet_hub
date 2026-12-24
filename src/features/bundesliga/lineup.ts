@@ -1,15 +1,26 @@
 // Pure lineup rules for the Bundesliga planner — no React, no IO, fully unit-testable.
 import { t } from 'i18next';
-import { BOARDS, type BoardId, type BoardSeats, type Encounter, type Lineup, type MatchDayPlan, type Player, boardDef } from './types';
+import {
+  BOARDS,
+  type Block,
+  type BoardDef,
+  type BoardId,
+  type BoardSeats,
+  type Encounter,
+  type Gender,
+  type Lineup,
+  type MatchDayPlan,
+  type Player,
+  boardDef,
+} from './types';
 
 export type PlayerMap = Record<string, Player>;
 
 export const toPlayerMap = (players: Player[]): PlayerMap =>
-  Object.fromEntries(players.map((p) => [p.id, p]));
+  Object.fromEntries(players.map((player) => [player.id, player]));
 
 /** Non-empty, de-duplicated seat ids of a board. */
-export const seatIds = (seats: BoardSeats): string[] =>
-  seats.filter((id): id is string => !!id);
+export const seatIds = (seats: BoardSeats): string[] => seats.filter((id): id is string => !!id);
 
 /** Combined RGX of a board = sum of its players' rgIndex (missing counts as 0). */
 export function combinedRgx(seats: BoardSeats, players: PlayerMap): number {
@@ -24,81 +35,76 @@ export interface LineupIssue {
   message: string;
 }
 
-const femaleCount = (ids: string[], players: PlayerMap) =>
-  ids.filter((id) => players[id]?.gender === 'female').length;
-const maleCount = (ids: string[], players: PlayerMap) =>
-  ids.filter((id) => players[id]?.gender === 'male').length;
+const countGender = (ids: string[], players: PlayerMap, gender: Gender) =>
+  ids.filter((id) => players[id]?.gender === gender).length;
 
 /**
- * Validate one encounter's lineup:
- *  - each board must have 2 seats filled (else a warning);
+ * Everything wrong with one encounter's lineup:
+ *  - each board needs 2 players (else a warning) who are not the same person;
  *  - composition: mixed = 1 male + 1 female, women = 2 female, open = any 2;
  *  - a player may appear at most once in block A (Open 1/2 + Women) and once in block B (Mixed 1/2);
  *  - internal court order: combined RGX of board 1 must be >= board 2 (Open and Mixed).
  */
-export function validateEncounter(lineup: Lineup, players: PlayerMap): LineupIssue[] {
+export const validateEncounter = (lineup: Lineup, players: PlayerMap): LineupIssue[] => [
+  ...BOARDS.flatMap((board) => boardIssues(board, seatIds(lineup[board.id]), players)),
+  ...blockIssues('A', lineup, players),
+  ...blockIssues('B', lineup, players),
+  ...courtOrderIssues(lineup, players),
+];
+
+/** A board's own issues: free seats, the same player twice, the wrong genders. */
+function boardIssues(board: BoardDef, ids: string[], players: PlayerMap): LineupIssue[] {
+  const { id, label, kind } = board;
+  if (ids.length < 2) {
+    return [{ level: 'warning', board: id, message: t('bundesliga.issues.incomplete', { label }) }];
+  }
   const issues: LineupIssue[] = [];
-
-  // Per-board: fill + composition.
-  for (const def of BOARDS) {
-    const ids = seatIds(lineup[def.id]);
-    if (ids.length < 2) {
-      issues.push({ level: 'warning', board: def.id, message: t('bundesliga.issues.incomplete', { label: def.label }) });
-      // still run composition checks on what is there, but only flag hard errors when full
-    }
-    if (new Set(ids).size !== ids.length) {
-      issues.push({ level: 'error', board: def.id, message: t('bundesliga.issues.duplicate', { label: def.label }) });
-    }
-    if (ids.length === 2) {
-      if (def.kind === 'women' && femaleCount(ids, players) !== 2) {
-        issues.push({ level: 'error', board: def.id, message: t('bundesliga.issues.womenFemale') });
-      }
-      if (def.kind === 'mixed' && !(maleCount(ids, players) === 1 && femaleCount(ids, players) === 1)) {
-        issues.push({ level: 'error', board: def.id, message: t('bundesliga.issues.mixedGender', { label: def.label }) });
-      }
-    }
+  if (ids[0] === ids[1]) {
+    issues.push({ level: 'error', board: id, message: t('bundesliga.issues.duplicate', { label }) });
   }
-
-  // Block eligibility: a player may play at most one board per block.
-  for (const block of ['A', 'B'] as const) {
-    const usage: Record<string, string[]> = {};
-    for (const def of BOARDS.filter((b) => b.block === block)) {
-      for (const id of seatIds(lineup[def.id])) (usage[id] ??= []).push(def.label);
-    }
-    for (const [id, labels] of Object.entries(usage)) {
-      if (labels.length > 1) {
-        const name = players[id]?.name ?? id;
-        issues.push({
-          level: 'error',
-          board: null,
-          message: t(block === 'A' ? 'bundesliga.issues.oneGameOpenWomen' : 'bundesliga.issues.oneGameMixed', { name, labels: labels.join(' & ') }),
-        });
-      }
-    }
+  const females = countGender(ids, players, 'female');
+  const males = countGender(ids, players, 'male');
+  if (kind === 'women' && females !== 2) {
+    issues.push({ level: 'error', board: id, message: t('bundesliga.issues.womenFemale') });
   }
-
-  // Internal court order (board 1 combined RGX >= board 2) for Open and Mixed.
-  for (const [b1, b2] of ORDERED_PAIRS) {
-    if (orderWrong(lineup, b1, b2, players)) {
-      issues.push({
-        level: 'error',
-        board: b2,
-        message: t('bundesliga.issues.rgxOrder', { label: boardDef(b1).kind === 'open' ? 'Open' : 'Mixed' }),
-      });
-    }
+  if (kind === 'mixed' && (males !== 1 || females !== 1)) {
+    issues.push({ level: 'error', board: id, message: t('bundesliga.issues.mixedGender', { label }) });
   }
-
   return issues;
 }
 
-export const hasErrors = (issues: LineupIssue[]): boolean => issues.some((i) => i.level === 'error');
+/** Players set for more than one board of a block (its boards are played at the same time). */
+function blockIssues(block: Block, lineup: Lineup, players: PlayerMap): LineupIssue[] {
+  const boardsOfPlayer: Record<string, string[]> = {};
+  for (const board of BOARDS.filter((candidate) => candidate.block === block)) {
+    for (const id of seatIds(lineup[board.id])) (boardsOfPlayer[id] ??= []).push(board.label);
+  }
+  const messageKey = block === 'A' ? 'bundesliga.issues.oneGameOpenWomen' : 'bundesliga.issues.oneGameMixed';
+  return Object.entries(boardsOfPlayer)
+    .filter(([, labels]) => labels.length > 1)
+    .map(([id, labels]) => ({
+      level: 'error',
+      board: null,
+      message: t(messageKey, { name: players[id]?.name ?? id, labels: labels.join(' & ') }),
+    }));
+}
+
+/** Board 2 of Open or Mixed is stronger than board 1. */
+const courtOrderIssues = (lineup: Lineup, players: PlayerMap): LineupIssue[] =>
+  ORDERED_PAIRS.filter(([board1, board2]) => orderWrong(lineup, board1, board2, players)).map(([board1, board2]) => ({
+    level: 'error',
+    board: board2,
+    message: t('bundesliga.issues.rgxOrder', { label: boardDef(board1).kind === 'open' ? 'Open' : 'Mixed' }),
+  }));
+
+export const hasErrors = (issues: LineupIssue[]): boolean => issues.some((issue) => issue.level === 'error');
 
 /** How many games each player is assigned across the whole match day (summed over encounters). */
 export function gameCountsForDay(encounters: Encounter[]): Record<string, number> {
   const counts: Record<string, number> = {};
-  for (const enc of encounters) {
-    for (const def of BOARDS) {
-      for (const id of seatIds(enc.lineup[def.id])) counts[id] = (counts[id] ?? 0) + 1;
+  for (const { lineup } of encounters) {
+    for (const board of BOARDS) {
+      for (const id of seatIds(lineup[board.id])) counts[id] = (counts[id] ?? 0) + 1;
     }
   }
   return counts;
@@ -108,8 +114,11 @@ export function gameCountsForDay(encounters: Encounter[]): Record<string, number
  * Games each present player would get if every seat of the match day (2 per board) were spread evenly,
  * capped at 2 per encounter (one board per block).
  */
-export const fairShare = (encounterCount: number, playerCount: number): number =>
-  playerCount ? Math.min(2 * encounterCount, (BOARDS.length * 2 * encounterCount) / playerCount) : 0;
+export function fairShare(encounterCount: number, playerCount: number): number {
+  if (playerCount === 0) return 0;
+  const seatCount = BOARDS.length * 2 * encounterCount;
+  return Math.min(2 * encounterCount, seatCount / playerCount);
+}
 
 /** Colour for a player's games: below half the fair share = few (error), below it = medium (warning), else a lot (success). */
 export function playTimeTone(count: number, share: number): 'error' | 'warning' | 'success' {
@@ -119,7 +128,9 @@ export function playTimeTone(count: number, share: number): 'error' | 'warning' 
 
 /** Validate every encounter of a plan; returns issues keyed by opponent team id. */
 export function validatePlan(plan: MatchDayPlan, players: PlayerMap): Record<string, LineupIssue[]> {
-  return Object.fromEntries(plan.encounters.map((e) => [e.opponentTeamId, validateEncounter(e.lineup, players)]));
+  return Object.fromEntries(
+    plan.encounters.map(({ opponentTeamId, lineup }) => [opponentTeamId, validateEncounter(lineup, players)])
+  );
 }
 
 /** Label for a board id (re-exported convenience for UI). */
@@ -134,15 +145,19 @@ export interface MyGame {
 }
 
 /** The games `playerId` is set for, per opponent in the given order, boards in BOARDS order. */
-export function gamesOfPlayer(lineups: Record<string, Partial<Lineup>>, opponentIds: string[], playerId: string): MyGame[] {
+export function gamesOfPlayer(
+  lineups: Record<string, Partial<Lineup>>,
+  opponentIds: string[],
+  playerId: string
+): MyGame[] {
   const games: MyGame[] = [];
   for (const opponentTeamId of opponentIds) {
     const lineup = lineups[opponentTeamId];
     if (!lineup) continue;
-    for (const def of BOARDS) {
-      const seats = lineup[def.id] ?? [null, null];
-      const i = seats.indexOf(playerId);
-      if (i >= 0) games.push({ opponentTeamId, board: def.id, partnerId: seats[1 - i] ?? null });
+    for (const board of BOARDS) {
+      const seats = lineup[board.id] ?? [null, null];
+      const mySeat = seats.indexOf(playerId);
+      if (mySeat >= 0) games.push({ opponentTeamId, board: board.id, partnerId: seats[1 - mySeat] ?? null });
     }
   }
   return games;
@@ -154,12 +169,12 @@ export function gamesOfPlayer(lineups: Record<string, Partial<Lineup>>, opponent
  */
 export function takenForBoard(lineup: Lineup, boardId: BoardId, seat: 0 | 1): Record<string, string> {
   const taken: Record<string, string> = {};
-  const block = boardDef(boardId).block;
-  for (const def of BOARDS.filter((b) => b.block === block && b.id !== boardId)) {
-    for (const id of seatIds(lineup[def.id])) taken[id] = def.label;
+  const board = boardDef(boardId);
+  for (const other of BOARDS.filter((candidate) => candidate.block === board.block && candidate.id !== boardId)) {
+    for (const id of seatIds(lineup[other.id])) taken[id] = other.label;
   }
-  const other = lineup[boardId][1 - seat];
-  if (other) taken[other] = boardDef(boardId).label;
+  const partnerId = lineup[boardId][1 - seat];
+  if (partnerId) taken[partnerId] = board.label;
   return taken;
 }
 
@@ -179,19 +194,18 @@ export function orderWrong(lineup: Lineup, board1: BoardId, board2: BoardId, pla
 }
 
 /** The lineup with the pairs of two boards exchanged. */
-export const swapBoards = (lineup: Lineup, a: BoardId, b: BoardId): Lineup => ({ ...lineup, [a]: lineup[b], [b]: lineup[a] });
+export const swapBoards = (lineup: Lineup, board1: BoardId, board2: BoardId): Lineup => ({
+  ...lineup,
+  [board1]: lineup[board2],
+  [board2]: lineup[board1],
+});
 
 /** Same opponents with the same seats on every board (key order does not matter; missing = free). */
 export function sameLineups(a: Record<string, Partial<Lineup>>, b: Record<string, Partial<Lineup>>): boolean {
-  const keys = Object.keys(a);
-  if (keys.length !== Object.keys(b).length) return false;
-  return keys.every(
-    (k) =>
-      !!b[k] &&
-      BOARDS.every((def) => {
-        const x = a[k][def.id] ?? [null, null];
-        const y = b[k]?.[def.id] ?? [null, null];
-        return (x[0] ?? null) === (y[0] ?? null) && (x[1] ?? null) === (y[1] ?? null);
-      })
-  );
+  const opponentIds = Object.keys(a);
+  if (opponentIds.length !== Object.keys(b).length) return false;
+  return opponentIds.every((id) => !!b[id] && BOARDS.every((board) => sameSeats(a[id][board.id], b[id][board.id])));
 }
+
+const sameSeats = (a: BoardSeats | undefined, b: BoardSeats | undefined): boolean =>
+  (a?.[0] ?? null) === (b?.[0] ?? null) && (a?.[1] ?? null) === (b?.[1] ?? null);

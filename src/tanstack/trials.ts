@@ -61,7 +61,8 @@ export const useDeactivateTrialInvite = (groupId: string) =>
 
 export const useSetTrialEventLimit = (groupId: string) =>
   useMutation({
-    mutationFn: ({ userId, limit }: { userId: string; limit: number | null }) => TrialRepository.setEventLimit(groupId, userId, limit),
+    mutationFn: ({ userId, limit }: { userId: string; limit: number | null }) =>
+      TrialRepository.setEventLimit(groupId, userId, limit),
     onSuccess: (_data, { userId }) => {
       queryClient.invalidateQueries({ queryKey: trialKeys.status(groupId, userId) });
       queryClient.invalidateQueries({ queryKey: groupKeys.single(groupId) });
@@ -71,7 +72,8 @@ export const useSetTrialEventLimit = (groupId: string) =>
 export const useSignInAsGuest = () =>
   useMutation({
     meta: { suppressErrorToast: true },
-    mutationFn: ({ name, language }: { name: string; language: string }) => TrialRepository.signInAsGuest(name, language),
+    mutationFn: ({ name, language }: { name: string; language: string }) =>
+      TrialRepository.signInAsGuest(name, language),
   });
 
 export const useLinkGuestEmail = () =>

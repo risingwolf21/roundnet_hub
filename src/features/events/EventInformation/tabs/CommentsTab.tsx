@@ -54,17 +54,22 @@ const SeriesCommentsSwitch = ({ seriesId, user }: { seriesId: string; user: User
   if (isLoading) return null;
 
   const pref =
-    prefs.findLast((p) => p.topic === COMMENT_TOPIC && p.scope_type === 'event_series' && p.scope_id === seriesId) ??
-    prefs.findLast((p) => p.topic === COMMENT_TOPIC && !p.scope_id);
+    prefs.findLast(
+      (preference) =>
+        preference.topic === COMMENT_TOPIC &&
+        preference.scope_type === 'event_series' &&
+        preference.scope_id === seriesId
+    ) ?? prefs.findLast((preference) => preference.topic === COMMENT_TOPIC && !preference.scope_id);
   const enabled = pref?.enabled ?? true;
 
   const change = (value: boolean) =>
     updatePreference.mutate(
       { topic: COMMENT_TOPIC, enabled: value, scopeType: 'event_series', scopeId: seriesId },
       {
-        onSuccess: () => toast.success(t(value ? 'events.commentsTab.seriesPushOn' : 'events.commentsTab.seriesPushOff')),
+        onSuccess: () =>
+          toast.success(t(value ? 'events.commentsTab.seriesPushOn' : 'events.commentsTab.seriesPushOff')),
         onError: () => toast.error(t('events.commentsTab.seriesPushError')),
-      },
+      }
     );
 
   return (
@@ -82,7 +87,17 @@ const SeriesCommentsSwitch = ({ seriesId, user }: { seriesId: string; user: User
   );
 };
 
-const CommentsTab = ({ event, user, comments, readOnly = false }: { event: EventsUserView; user: User; comments: FullComment[]; readOnly?: boolean }) => {
+const CommentsTab = ({
+  event,
+  user,
+  comments,
+  readOnly = false,
+}: {
+  event: EventsUserView;
+  user: User;
+  comments: FullComment[];
+  readOnly?: boolean;
+}) => {
   const { t, i18n } = useTranslation();
   const dialogs = useDialogs();
   const addCommentMutation = useAddCommentMutation(user);
@@ -91,8 +106,13 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
 
   const isOver = eventInThePast(event);
   const canComment = !readOnly && !isOver && hasPerm('event.comment');
-  const timeFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const time = (c: FullComment) => timeFormat.format(new Date(c.created_at));
+  const timeFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const time = (comment: FullComment) => timeFormat.format(new Date(comment.created_at));
 
   const submit = (commentValue: string) =>
     addCommentMutation.mutate(
@@ -112,8 +132,8 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
       <Card>
         <CardContent className="flex flex-col gap-4">
           {comments.length > 0 ? (
-            comments.map((comment, i) => (
-              <div key={comment.id} className={i > 0 ? 'border-t pt-4' : undefined}>
+            comments.map((comment, index) => (
+              <div key={comment.id} className={index > 0 ? 'border-t pt-4' : undefined}>
                 <Message
                   comment={comment}
                   time={time(comment)}
@@ -123,7 +143,12 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
                   {comment.replies.length > 0 && (
                     <div className="mt-2 flex flex-col gap-3 border-l-2 pl-3">
                       {comment.replies.map((reply) => (
-                        <Message key={reply.id} comment={reply} time={time(reply)} onOpenProfile={() => dialogs.userProfile(reply.user.id)} />
+                        <Message
+                          key={reply.id}
+                          comment={reply}
+                          time={time(reply)}
+                          onOpenProfile={() => dialogs.userProfile(reply.user.id)}
+                        />
                       ))}
                     </div>
                   )}
@@ -150,7 +175,9 @@ const CommentsTab = ({ event, user, comments, readOnly = false }: { event: Event
           placeholder={t('events.commentsTab.placeholder')}
           sendLabel={t('events.commentsTab.send')}
           cancelReplyLabel={t('events.commentsTab.cancelReply')}
-          replyingTo={replyingTo && t('events.replyTo', { name: replyingTo.user?.displayName || replyingTo.user?.name })}
+          replyingTo={
+            replyingTo && t('events.replyTo', { name: replyingTo.user?.displayName || replyingTo.user?.name })
+          }
           onCancelReply={() => setReplyingTo(null)}
           onSubmit={submit}
           pending={addCommentMutation.isPending}

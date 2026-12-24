@@ -26,11 +26,19 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 const anna = { id: 'anna', name: 'Anna' } as User;
 const ben = { id: 'ben', name: 'Ben' } as User;
 const key = (id: number, name: string, holder: User | null) =>
-  ({ id, id_uuid: `uuid-${id}`, name, current_holder: holder?.id ?? null, full_current_holder: holder }) as unknown as FullItemHolder;
+  ({
+    id,
+    id_uuid: `uuid-${id}`,
+    name,
+    current_holder: holder?.id ?? null,
+    full_current_holder: holder,
+  }) as unknown as FullItemHolder;
 
 describe('useHandoverKeyMutation', () => {
   beforeEach(() => {
-    testQueryClient.current = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    testQueryClient.current = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
     repo.giveItemToUser.mockReset();
   });
 

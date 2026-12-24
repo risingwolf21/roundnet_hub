@@ -15,6 +15,13 @@ export const JoinGroupButton = ({ group, fullWidth = false }: { group: Group; fu
 
   if (!isRequest && group.access !== 'open') return null;
 
+  const getLabel = () => {
+    if (joinGroup.isPending) return t('groups.joining');
+    if (!isRequest) return t('groups.join');
+    // The small button in the list only has room for one word.
+    return fullWidth ? t('groups.requestToJoin') : t('groups.requests');
+  };
+
   return (
     <Button
       variant={fullWidth ? 'default' : 'outline'}
@@ -23,8 +30,8 @@ export const JoinGroupButton = ({ group, fullWidth = false }: { group: Group; fu
       onClick={(event) => {
         event.stopPropagation();
         joinGroup.mutate(undefined, {
-          onError: (e) => {
-            captureException(e);
+          onError: (error) => {
+            captureException(error);
             toast.error(t('groups.joinError'));
           },
           onSuccess: () => refetchUserGrants(),
@@ -32,7 +39,7 @@ export const JoinGroupButton = ({ group, fullWidth = false }: { group: Group; fu
       }}
     >
       <UserPlus className="size-4" />
-      {joinGroup.isPending ? t('groups.joining') : !isRequest ? t('groups.join') : fullWidth ? t('groups.requestToJoin') : t('groups.requests')}
+      {getLabel()}
     </Button>
   );
 };

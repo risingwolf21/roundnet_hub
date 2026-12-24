@@ -5,14 +5,16 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { EventsUserView } from '@/types/supabaseTypes';
 
 const mutate = vi.hoisted(() => vi.fn());
-const state = vi.hoisted(() => ({ events: [] as unknown[], trainers: [] as unknown[] }));
+const state = vi.hoisted(() => ({ events: [] as unknown[], trainers: [] as unknown[], isWide: false }));
 
 vi.mock('@sentry/react', () => ({ captureException: vi.fn(), withProfiler: (c: unknown) => c }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/features/auth/GrantsContext', () => ({ useGrants: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/components/ui/appbar', () => ({ AppBar: () => <header /> }));
-vi.mock('@/components/PullToRefresh', () => ({ PullToRefresh: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
-vi.mock('@/hooks/use-mobile', () => ({ useIsWide: () => false }));
+vi.mock('@/components/PullToRefresh', () => ({
+  PullToRefresh: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+vi.mock('@/hooks/use-mobile', () => ({ useIsWide: () => state.isWide }));
 vi.mock('@/tanstack/items', () => ({ useAllItems: () => ({ data: [] }) }));
 vi.mock('@/tanstack/events', () => ({
   useCoachingEvents: () => ({ data: state.events, isLoading: false, error: null, refetch: vi.fn() }),
@@ -20,6 +22,7 @@ vi.mock('@/tanstack/events', () => ({
   useUpdateAttendanceMutation: () => ({ mutate, isPending: false, isPaused: false }),
 }));
 
+import { toast } from 'sonner';
 import CoachingPage from '@/features/coaching/CoachingPage';
 
 const start = addDays(new Date(), 2);
@@ -51,6 +54,8 @@ const renderPage = () =>
 
 beforeEach(() => {
   mutate.mockReset();
+  vi.mocked(toast.success).mockReset();
+  state.isWide = false;
   state.events = [
     event('covered', 'Training Gruppe A'),
     event('open', 'Anfängertraining'),
@@ -108,5 +113,34 @@ describe('CoachingPage', () => {
     renderPage();
     fireEvent.click(screen.getByRole('radio', { name: /Ohne Trainer/ }));
     expect(screen.getByText('Alle Trainings haben einen Trainer')).toBeInTheDocument();
+  });
+
+  test('taking a training can be undone, back to the answer from before', () => {
+    mutate.mockImplementation((_answer, { onSuccess }) => onSuccess?.());
+    renderPage();
+    fireEvent.click(within(row('Offenes Training')).getByRole('button', { name: 'Als Trainer übernehmen' }));
+    const [, options] = vi.mocked(toast.success).mock.calls[0] as unknown as [string, { action: { onClick(): void } }];
+    options.action.onClick();
+    expect(mutate.mock.calls.map(([answer]) => answer.newState)).toEqual(['AttendingAsTrainer', 'Attending']);
+  });
+
+  test('a started training cannot be taken, a cancelled one shows no coaches', () => {
+    state.events = [
+      event('started', 'Läuft schon', { startingDateTime: new Date(Date.now() - 60_000).toISOString() }),
+      event('cancelled', 'Fällt aus', { isCancelled: true }),
+    ];
+    renderPage();
+    expect(within(row('Läuft schon')).getByRole('button', { name: 'Als Trainer übernehmen' })).toBeDisabled();
+    expect(within(row('Fällt aus')).queryByRole('button', { name: 'Als Trainer übernehmen' })).not.toBeInTheDocument();
+    expect(within(row('Fällt aus')).queryByText('Noch kein Trainer')).not.toBeInTheDocument();
+  });
+
+  test('wide screens show the trainings in a table', () => {
+    state.isWide = true;
+    renderPage();
+    const tableRow = screen.getByRole('row', { name: /Anfängertraining/ });
+    expect(within(tableRow).getByText('Noch kein Trainer')).toBeInTheDocument();
+    fireEvent.click(within(tableRow).getByRole('button', { name: 'Als Trainer übernehmen' }));
+    expect(mutate).toHaveBeenCalledTimes(1);
   });
 });

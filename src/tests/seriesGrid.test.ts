@@ -1,4 +1,4 @@
-import { gridWeeks, rhythmOf, weekCells } from '@/features/events/seriesGrid';
+import { gridWeeks, rhythmOf, weekCells } from '@/features/events/recurring/seriesGrid';
 import { describe, expect, it } from 'vitest';
 
 describe('rhythmOf', () => {
@@ -29,7 +29,16 @@ describe('weekCells', () => {
   });
 
   it('shows an every-3-weeks series in every third column', () => {
-    expect(weekCells([occ(14), occ(14 + 21), occ(14 + 42)], weeks)).toEqual(['on', 'off', 'off', 'on', 'off', 'off', 'on', 'off']);
+    expect(weekCells([occ(14), occ(14 + 21), occ(14 + 42)], weeks)).toEqual([
+      'on',
+      'off',
+      'off',
+      'on',
+      'off',
+      'off',
+      'on',
+      'off',
+    ]);
   });
 
   it('marks cancelled and separately edited occurrences', () => {

@@ -23,8 +23,8 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement,
   }),
 });
 
-const Fallback = (e: { error: unknown; componentStack: string; eventId: string; resetError(): void }) => (
-  <ErrorScreen error={e.error} eventId={e.eventId || undefined} />
+const Fallback = (crash: { error: unknown; componentStack: string; eventId: string; resetError(): void }) => (
+  <ErrorScreen error={crash.error} eventId={crash.eventId || undefined} />
 );
 
 // Ends the app start's hold on the splash; outside the error boundary so its fallback is never hidden.
@@ -34,18 +34,20 @@ const SplashReady = () => {
 };
 
 // The splash stays until the texts of the user's language are loaded (they are no longer part of the start-up code).
-i18nReady.finally(() => root.render(
-  <>
-    <SplashReady />
-    <Sentry.ErrorBoundary fallback={Fallback}>
-      <div aria-hidden className="top-edge bg-background" />
-      <Suspense fallback={<LoadingScreen />}>
-        <ThemeProvider>
-          <FeatureToggleProvider>
-            <App />
-          </FeatureToggleProvider>
-        </ThemeProvider>
-      </Suspense>
-    </Sentry.ErrorBoundary>
-  </>
-));
+i18nReady.finally(() =>
+  root.render(
+    <>
+      <SplashReady />
+      <Sentry.ErrorBoundary fallback={Fallback}>
+        <div aria-hidden className="top-edge bg-background" />
+        <Suspense fallback={<LoadingScreen />}>
+          <ThemeProvider>
+            <FeatureToggleProvider>
+              <App />
+            </FeatureToggleProvider>
+          </ThemeProvider>
+        </Suspense>
+      </Sentry.ErrorBoundary>
+    </>
+  )
+);
