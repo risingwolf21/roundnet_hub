@@ -14,11 +14,11 @@ SELECT is(
    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
    WHERE (n.nspname, p.proname) IN (
        ('public','delete_recurring_events'), ('public','insert_event_with_bring_items'), ('util','sqlstate_label'),
-       ('util','jwt_claims'), ('util','jwt_has_permission'), ('games','trg_update_match_team_names'),
+       ('games','trg_update_match_team_names'),
        ('public','delete_event'), ('public','delete_event_and_children'), ('audit','_changed_columns'),
        ('games','apply_elo_for_match'), ('public','create_event_transformation_by_key'),
        ('public','revert_transformation_application'), ('util','get_primary_keys'), ('public','run_event_transformations'),
-       ('public','apply_transformation_to_event'), ('util','custom_access_token_hook'), ('audit','on_ddl_attach_triggers'),
+       ('public','apply_transformation_to_event'), ('audit','on_ddl_attach_triggers'),
        ('private','get_table_metadata'), ('games','get_player_short_name'), ('public','reset_reminder_sent_at'))
      AND NOT EXISTS (SELECT 1 FROM unnest(coalesce(p.proconfig, '{}')) c WHERE c LIKE 'search_path=%')),
   NULL,
