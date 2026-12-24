@@ -240,7 +240,7 @@ describe('BundesligaTeamPage', () => {
     render(<BundesligaTeamPage />);
     await userEvent.click(screen.getByRole('button', { name: 'bundesliga.team.otherTeam' }));
     await userEvent.click(screen.getByRole('combobox', { name: 'bundesliga.team.team' }));
-    await userEvent.click(screen.getByRole('option', { name: 'Heidelberg' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Heidelberg' }));
 
     expect(screen.getByRole('heading', { name: 'Heidelberg' })).toBeInTheDocument();
     expect(screen.queryByText('bundesliga.team.myTeam')).not.toBeInTheDocument();

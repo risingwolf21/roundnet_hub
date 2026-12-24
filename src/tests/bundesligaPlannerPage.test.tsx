@@ -253,7 +253,7 @@ describe('BundesligaPlannerPage', () => {
 
     const [, firstSeat] = screen.getAllByRole('combobox'); // the first one is the league
     await userEvent.click(firstSeat);
-    await userEvent.click(screen.getByRole('option', { name: /Karl/ }));
+    await userEvent.click(await screen.findByRole('option', { name: /Karl/ }));
     expect(screen.getByText('Änderungen nicht veröffentlicht')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Änderungen veröffentlichen' })).toBeEnabled();
   });
