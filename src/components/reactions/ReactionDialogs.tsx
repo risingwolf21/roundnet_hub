@@ -1,11 +1,10 @@
-import { ListError, ListSkeleton, SegmentedControl } from '@/components/list/ListParts';
+import { SegmentedControl } from '@/components/list/ListParts';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DialogProps } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { cn } from '@/lib/utils';
-import { ANNOUNCEMENT_REACTIONS } from '@/repository/AnnouncementRepository';
-import { useAnnouncementReactions } from '@/tanstack/announcements';
+import { type Reaction, REACTIONS } from '@/repository/reactions';
 import { getInitials } from '@/utils';
 import { Users } from 'lucide-react';
 import { useState } from 'react';
@@ -22,7 +21,7 @@ export const ReactionPickerDialog = ({
   return (
     <SwipeSheet open={open} onClose={() => onClose(null)} title={t('announcements.reactions.pickerTitle')}>
       <div role="radiogroup" aria-label={t('announcements.reactions.pickerLabel')} className="grid grid-cols-6 gap-1.5">
-        {ANNOUNCEMENT_REACTIONS.map((emoji) => (
+        {REACTIONS.map((emoji) => (
           <button
             key={emoji}
             type="button"
@@ -50,14 +49,13 @@ export const ReactionPickerDialog = ({
   );
 };
 
-/** Who reacted with what, filterable by emoji. Everyone who sees the announcement may look. */
-export const ReactorsDialog = ({ payload: { id }, open, onClose }: DialogProps<{ id: string }>) => {
+/** Who reacted with what, filterable by emoji. Everyone who sees the reactions may look. */
+export const ReactorsDialog = ({ payload: { reactions }, open, onClose }: DialogProps<{ reactions: Reaction[] }>) => {
   const { t } = useTranslation();
   const { user } = useGrants();
-  const { data: reactions = [], isLoading, error, refetch } = useAnnouncementReactions(id);
   const [tab, setTab] = useState<string>('all');
 
-  const used = ANNOUNCEMENT_REACTIONS.filter((emoji) => reactions.some((reaction) => reaction.emoji === emoji));
+  const used = REACTIONS.filter((emoji) => reactions.some((reaction) => reaction.emoji === emoji));
   const shown = tab === 'all' ? reactions : reactions.filter((reaction) => reaction.emoji === tab);
   const title = t('announcements.reactions.title', { count: reactions.length });
 
@@ -76,15 +74,6 @@ export const ReactorsDialog = ({ payload: { id }, open, onClose }: DialogProps<{
           })),
         ]}
       />
-      {isLoading && <ListSkeleton rows={3} />}
-      {error && (
-        <ListError
-          title={t('announcements.reactions.loadError')}
-          description={error.message}
-          retryLabel={t('challenge.list.retry')}
-          onRetry={() => refetch()}
-        />
-      )}
       <ul className="flex flex-col">
         {shown.map((entry) => (
           <li key={entry.user_id} className="flex items-center gap-3 py-2">

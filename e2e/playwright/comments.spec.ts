@@ -128,6 +128,46 @@ test.describe('Kommentare', () => {
     await expect(page.getByRole('tab', { name: /^Chat\s*2$/ })).toBeVisible();
   });
 
+  test('a member sends a photo and another one reacts', { annotation: flow('comments.photo') }, async ({ browser }) => {
+    const text = `So sieht die Halle aus ${stamp}`;
+    const open = async (email: string) => {
+      const page = await (await browser.newContext()).newPage();
+      await signIn(page, email);
+      await openComments(page);
+      return page;
+    };
+
+    const writer = await open(WRITER.email);
+    const png = await writer.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 48;
+      canvas.getContext('2d')!.fillRect(0, 0, 64, 48);
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    await writer
+      .locator('#comment-photos')
+      .setInputFiles({ name: 'halle.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    await expect(writer.getByRole('button', { name: 'Bild 1 entfernen' })).toBeVisible();
+    await writer.getByPlaceholder('Nachricht schreiben…').fill(text);
+    await writer.getByRole('button', { name: 'Nachricht senden' }).click();
+    await expect(writer.getByRole('button', { name: 'Bild 1 von 1 öffnen' })).toBeVisible();
+    await expect(writer.getByRole('button', { name: 'Bild 1 entfernen' })).toHaveCount(0);
+
+    const reader = await open(REPLIER.email);
+    const message = reader.getByRole('article').filter({ hasText: text });
+    // The file loads for another member, not only for its uploader.
+    const photo = message.getByRole('button', { name: 'Bild 1 von 1 öffnen' }).locator('img');
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(64);
+
+    await message.getByRole('button', { name: 'Reaktion hinzufügen' }).click();
+    await reader.getByRole('dialog').getByRole('radio', { name: 'Party' }).click();
+    await expect(message.getByRole('button', { name: 'Party, 1, du hast reagiert' })).toBeVisible();
+    await writer.reload();
+    await writer.getByRole('tab', { name: /Chat/ }).click();
+    await expect(writer.getByRole('button', { name: 'Party, 1', exact: true })).toBeVisible();
+  });
+
   test(
     'a member opens the writer profile picture large',
     { annotation: flow('profile.avatarView') },

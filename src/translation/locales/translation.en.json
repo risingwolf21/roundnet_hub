@@ -591,6 +591,8 @@
       "requestedHint": "Asked after the answer deadline"
     },
     "commentsTab": {
+      "addPhotos": "Add photos",
+      "tooManyPhotos": "At most {{max}} photos per message.",
       "addError": "Comment could not be added.",
       "placeholder": "Write a message…",
       "emptyTitle": "No messages yet",
@@ -2455,7 +2457,7 @@
           "title": "2. Data we process",
           "body": [
             "Account: first and last name, display name, email address and a password (stored as a hash only). Optional: profile picture and language.",
-            "Usage: group memberships, RSVPs to events, comments, drink and payment entries, game results and rankings, optionally a link to your Playerzone profile.",
+            "Usage: group memberships, RSVPs to events, comments with their photos and reactions, drink and payment entries, game results and rankings, optionally a link to your Playerzone profile.",
             "Device data: if you allow push notifications, we store the technical address of your device or browser at its push service.",
             "Technical data: IP address, time and browser/device information appear in server logs. On errors, technical error reports are sent without your name and email address, but with your account ID."
           ]
@@ -2854,7 +2856,6 @@
       "chip": "{{name}}, {{count}}",
       "chipOwn": "{{name}}, {{count}}, you reacted",
       "you": "{{name}} (you)",
-      "loadError": "Could not load reactions",
       "names": {
         "👍": "Thumbs up",
         "❤️": "Heart",

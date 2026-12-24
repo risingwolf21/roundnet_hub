@@ -2082,6 +2082,45 @@ export type Database = {
           },
         ]
       }
+      event_comment_reactions: {
+        Row: {
+          comment: string
+          created_at: string
+          emoji: string
+          id: string
+          user: string
+        }
+        Insert: {
+          comment: string
+          created_at?: string
+          emoji: string
+          id?: string
+          user?: string
+        }
+        Update: {
+          comment?: string
+          created_at?: string
+          emoji?: string
+          id?: string
+          user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_comment_reactions_comment_fkey"
+            columns: ["comment"]
+            isOneToOne: false
+            referencedRelation: "event_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_comment_reactions_user_fkey"
+            columns: ["user"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_comments: {
         Row: {
           comment: string
@@ -2090,6 +2129,7 @@ export type Database = {
           edited: boolean
           event: string
           id: string
+          images: string[]
           last_update: string
           reply_to: string | null
           user: string
@@ -2101,6 +2141,7 @@ export type Database = {
           edited?: boolean
           event?: string
           id?: string
+          images?: string[]
           last_update?: string
           reply_to?: string | null
           user?: string
@@ -2112,6 +2153,7 @@ export type Database = {
           edited?: boolean
           event?: string
           id?: string
+          images?: string[]
           last_update?: string
           reply_to?: string | null
           user?: string
@@ -4124,6 +4166,12 @@ export type Database = {
           p_group: string
         }
         Returns: boolean
+      }
+      event_comment_orphan_images: {
+        Args: {
+          p_limit?: number
+        }
+        Returns: string[]
       }
       event_access_info: {
         Args: { p_event: string }

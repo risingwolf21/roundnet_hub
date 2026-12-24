@@ -35,6 +35,7 @@ vi.mock('@/tanstack/notifications', () => ({
   useNotificationTags: () => ({ data: [], isLoading: false }),
   useUpdateNotificationPreferences: () => ({ mutate: vi.fn() }),
 }));
+vi.mock('@/tanstack/eventChat', () => ({ useReactToComment: () => ({ mutate: vi.fn() }) }));
 vi.mock('@/tanstack/events', () => {
   const list = (data: unknown[] = []) => ({ data, isLoading: false, refetch: vi.fn() });
   return {

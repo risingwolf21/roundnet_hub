@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 import { getInitials } from '@/utils';
 import { SendHorizontal, X } from 'lucide-react';
 
@@ -16,6 +17,8 @@ export const CommentMessage = ({
   onOpenProfile,
   replyLabel,
   onReply,
+  photos,
+  reactions,
   actions,
   children,
 }: {
@@ -29,6 +32,10 @@ export const CommentMessage = ({
   onOpenProfile: () => void;
   replyLabel?: string;
   onReply?: () => void;
+  /** Shown under the text. */
+  photos?: React.ReactNode;
+  /** Shown next to the reply button. */
+  reactions?: React.ReactNode;
   /** Extra buttons on the right, e.g. delete. */
   actions?: React.ReactNode;
   children?: React.ReactNode;
@@ -49,18 +56,22 @@ export const CommentMessage = ({
           {time}
         </time>
       </div>
-      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">{text}</p>
-      {onReply && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="-ml-2 self-start text-muted-foreground"
-          onClick={onReply}
-        >
-          {replyLabel}
-        </Button>
-      )}
+      {text && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">{text}</p>}
+      {photos && <div className="my-1">{photos}</div>}
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
+        {reactions}
+        {onReply && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className={cn('text-muted-foreground', !reactions && '-ml-2')}
+            onClick={onReply}
+          >
+            {replyLabel}
+          </Button>
+        )}
+      </div>
       {children}
     </div>
     {actions && <div className="-mt-2 -mr-2 shrink-0">{actions}</div>}
@@ -78,6 +89,9 @@ export const CommentComposer = ({
   onSubmit,
   pending,
   maxLength,
+  photoButton,
+  photoPreviews,
+  canSendEmpty = false,
 }: {
   id: string;
   placeholder: string;
@@ -89,11 +103,16 @@ export const CommentComposer = ({
   onSubmit: (text: string) => void;
   pending: boolean;
   maxLength?: number;
+  /** Left of the field, in chats that take photos. */
+  photoButton?: React.ReactNode;
+  photoPreviews?: React.ReactNode;
+  /** Allows sending without text, e.g. when photos are picked. */
+  canSendEmpty?: boolean;
 }) => {
   const submit = (formEvent: React.FormEvent<HTMLFormElement>) => {
     formEvent.preventDefault();
-    const text = new FormData(formEvent.currentTarget).get('comment')?.toString();
-    if (!text) return;
+    const text = new FormData(formEvent.currentTarget).get('comment')?.toString() ?? '';
+    if (!text && !canSendEmpty) return;
     onSubmit(text);
     formEvent.currentTarget.reset();
   };
@@ -116,7 +135,9 @@ export const CommentComposer = ({
               </Button>
             </div>
           )}
+          {photoPreviews}
           <div className="flex items-end gap-2">
+            {photoButton}
             <label htmlFor={id} className="sr-only">
               {placeholder}
             </label>

@@ -276,6 +276,10 @@
           "title": "Auf Kommentar antworten"
         },
         {
+          "id": "comments.photo",
+          "title": "Foto senden und auf eine Nachricht reagieren"
+        },
+        {
           "id": "comments.noperm",
           "title": "Ohne event.comment keine Kommentare"
         },
