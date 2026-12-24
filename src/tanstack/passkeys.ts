@@ -4,8 +4,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 
 const passkeysKey = ['passkeys'];
 
-export const useOwnPasskeys = () =>
-  useQuery({ queryKey: passkeysKey, queryFn: PasskeyRepository.fetchOwn, meta: { suppressErrorToast: true } });
+export const useOwnPasskeys = (userId: string) =>
+  useQuery({
+    queryKey: [...passkeysKey, userId],
+    queryFn: PasskeyRepository.fetchOwn,
+    meta: { suppressErrorToast: true },
+  });
 
 export const useAddPasskey = () =>
   useMutation({

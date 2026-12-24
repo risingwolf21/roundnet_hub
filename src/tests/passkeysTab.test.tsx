@@ -22,7 +22,7 @@ const iCloud = { id: 'p1', friendly_name: 'iCloud Keychain', created_at: '2026-1
 const renderTab = () =>
   render(
     <QueryClientProvider client={queryClient}>
-      <PasskeysTab />
+      <PasskeysTab userId="u1" />
     </QueryClientProvider>
   );
 const addPasskey = async () => userEvent.click(await screen.findByRole('button', { name: 'Passkey hinzufügen' }));

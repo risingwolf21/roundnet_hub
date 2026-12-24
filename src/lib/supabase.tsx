@@ -11,6 +11,8 @@ export const supabase = createClient<Database>(supabaseUrl ?? '', supabaseKey ??
     detectSessionInUrl: false,
     experimental: { passkey: true },
   },
+  // React Query already retries failed reads; a second retry here would only delay the error screens.
+  db: { retry: false },
   global: {
     headers: {
       app_version: APP_VERSION ?? '',

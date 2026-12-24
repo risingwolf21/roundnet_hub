@@ -10,16 +10,16 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 /** The account's passkeys: see, add and remove them. */
-export const PasskeysTab = () => (
+export const PasskeysTab = ({ userId }: { userId: string }) => (
   <div className="flex flex-col gap-4">
-    <PasskeyList />
+    <PasskeyList userId={userId} />
     <AddPasskeyCard />
   </div>
 );
 
-const PasskeyList = () => {
+const PasskeyList = ({ userId }: { userId: string }) => {
   const { t } = useTranslation();
-  const { data: passkeys, isPending, isError, refetch } = useOwnPasskeys();
+  const { data: passkeys, isPending, isError, refetch } = useOwnPasskeys(userId);
 
   if (isPending) return <ListSkeleton rows={1} />;
   if (isError && !passkeys) {

@@ -5,6 +5,11 @@ Log in with Face ID, fingerprint or device PIN instead of a password, using Supa
 
 ![Mockup](mockup.png)
 
+Built (360 px Karlsruhe, 320 px Munich colours):
+
+![Karlsruhe](built-karlsruhe-360.png)
+![Munich](built-munich-320.png)
+
 ## What gets built
 
 1. **Login page:** a second button "Mit Passkey einloggen". No email needed, the device offers the account.
@@ -30,7 +35,8 @@ fingerprint sensor. Not checked: iPhone (WebKit cannot simulate one), so that ne
 ## Steps
 
 1. Update `@supabase/supabase-js` 2.93.2 → 2.121.0 (passkeys need 2.105.0 or later). One type error to fix in
-   `AnnouncementRepository.ts` → verify: type check and unit tests
+   `AnnouncementRepository.ts`. The new version also retries failed reads itself (turned off, React Query does that) and
+   reports lost live connections as errors (ignored for Sentry, as before) → verify: type check and unit tests
 2. Login button → verify: unit tests for cancel, unknown passkey and unexpected error
 3. Passkeys page → verify: unit tests, 320/360 px screenshots in both themes
 4. Playwright test with a simulated sensor: add a passkey, log out, log in with it, remove it. Turns passkeys on in

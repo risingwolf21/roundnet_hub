@@ -189,7 +189,7 @@ const User = () => {
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
           {openKey === 'account' && <AccountTab user={user} />}
           {openKey === 'password' && <ChangePasswordTab />}
-          {openKey === 'passkeys' && <PasskeysTab />}
+          {openKey === 'passkeys' && <PasskeysTab userId={user.id} />}
           {openKey === 'playerzone' && <PlayerzoneTab user={user} player_data={player_data} />}
           {openKey === 'calendar' && <CalendarTab />}
           {openKey === 'notifications' && <NotificationsTab user={user} />}

@@ -1,4 +1,4 @@
-import { NETWORK_FAILURES } from '@/lib/sentryEvent';
+import { isNetworkFailure } from '@/lib/sentryEvent';
 import { t } from 'i18next';
 
 type ErrorFields = { message: string; code: string; hint: string };
@@ -8,12 +8,6 @@ const fields = (error: unknown): ErrorFields => {
   const text = (value: unknown) => (typeof value === 'string' ? value : '');
   return { message: text(e.message), code: text(e.code), hint: text(e.hint) };
 };
-
-// Supabase answers a passkey that was removed from the account with "verification failed", not only with "not found".
-const UNKNOWN_PASSKEY_CODES = ['webauthn_credential_not_found', 'webauthn_verification_failed'];
-
-/** The device still offers a passkey the account no longer has. */
-export const isUnknownPasskey = (error: unknown) => UNKNOWN_PASSKEY_CODES.includes(fields(error).code);
 
 // Reasons the backend gives on purpose (raise exception in the database, RLS, PostgREST codes), most specific first.
 // Only our own texts reach the user; the raw message stays in Sentry.
@@ -45,7 +39,6 @@ const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
     key: 'errors.reasons.notInMatch',
   },
   { match: (error) => /(count|amount) must be > 0/.test(error.message), key: 'errors.reasons.mustBePositive' },
-  { match: (error) => UNKNOWN_PASSKEY_CODES.includes(error.code), key: 'errors.reasons.passkeyUnknown' },
   {
     match: (error) => ['webauthn_credential_exists', 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED'].includes(error.code),
     key: 'errors.reasons.passkeyExists',
@@ -64,7 +57,7 @@ const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
     match: (error) => error.code === 'PGRST202' || /schema cache/.test(error.message),
     key: 'errors.reasons.appOutdated',
   },
-  { match: (error) => NETWORK_FAILURES.some((failure) => failure.test(error.message)), key: 'errors.reasons.offline' },
+  { match: (error) => isNetworkFailure(error.message), key: 'errors.reasons.offline' },
 ];
 
 /** A message the user can act on for a known backend error, else the translated fallback. */

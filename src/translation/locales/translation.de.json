@@ -1239,7 +1239,6 @@
     "mutation": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
     "query": "Daten konnten nicht geladen werden. Bitte lade die Seite neu.",
     "reasons": {
-      "passkeyUnknown": "Dieser Passkey funktioniert nicht mehr. Logge dich mit deinem Passwort ein und füge ihn neu hinzu.",
       "passkeyExists": "Auf diesem Gerät gibt es schon einen Passkey für dein Konto.",
       "tooManyPasskeys": "Du hast schon die maximale Anzahl an Passkeys. Entferne zuerst einen alten.",
       "trialInviteInvalid": "Dieser Einladungslink ist nicht mehr gültig. Frag deine Trainer:innen nach einem neuen.",
@@ -2060,6 +2059,7 @@
     "haveAccount": "Account vorhanden? Hier einloggen.",
     "version": "Version {{version}}",
     "login": {
+      "passkeyUnknown": "Dieser Passkey funktioniert nicht mehr. Logge dich mit deinem Passwort ein und füge ihn neu hinzu.",
       "or": "oder",
       "withPasskey": "Mit Passkey einloggen",
       "failed": "Login fehlgeschlagen. Versuche es erneut!",

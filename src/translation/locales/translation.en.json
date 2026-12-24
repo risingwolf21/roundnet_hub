@@ -1239,7 +1239,6 @@
     "mutation": "An error occurred. Please try again.",
     "query": "Failed to load data. Please refresh the page.",
     "reasons": {
-      "passkeyUnknown": "This passkey no longer works. Log in with your password and add it again.",
       "passkeyExists": "This device already has a passkey for your account.",
       "tooManyPasskeys": "You already have the maximum number of passkeys. Remove an old one first.",
       "trialInviteInvalid": "This invite link is no longer valid. Ask your coaches for a new one.",
@@ -2060,6 +2059,7 @@
     "haveAccount": "Already have an account? Log in here.",
     "version": "Version {{version}}",
     "login": {
+      "passkeyUnknown": "This passkey no longer works. Log in with your password and add it again.",
       "or": "or",
       "withPasskey": "Log in with a passkey",
       "failed": "Login failed. Try again!",

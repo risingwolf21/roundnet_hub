@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
+import { PasskeyListItem } from '@supabase/supabase-js';
 
-export type Passkey = { id: string; friendly_name?: string; created_at: string; last_used_at?: string };
+export type Passkey = PasskeyListItem;
 
 /** Older browsers have no passkeys at all. */
 export const supportsPasskeys = () => 'PublicKeyCredential' in window;

@@ -1,9 +1,10 @@
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { NETWORK_FAILURES } from '@/lib/sentryEvent';
-import { isUnknownPasskey, userErrorMessage } from '@/lib/userError';
+import { isNetworkFailure } from '@/lib/sentryEvent';
+import { userErrorMessage } from '@/lib/userError';
 import { PasskeyRepository, supportsPasskeys } from '@/repository/PasskeyRepository';
 import { captureException } from '@sentry/react';
+import { AuthError } from '@supabase/supabase-js';
 import { FingerprintPattern } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,9 +22,14 @@ export const PasskeyLogin = () => {
     setError(null);
     try {
       await PasskeyRepository.signIn();
-    } catch (signInError) {
-      setError(userErrorMessage(signInError, 'auth.login.failed'));
-      if (!isExpected(signInError)) captureException(signInError);
+    } catch (caught) {
+      const signInError = caught as AuthError;
+      if (isUnknownPasskey(signInError)) {
+        setError(t('auth.login.passkeyUnknown'));
+      } else {
+        setError(userErrorMessage(signInError, 'auth.login.failed'));
+        if (!isNetworkFailure(signInError.message)) captureException(signInError);
+      }
     }
     setIsLoading(false);
   };
@@ -46,7 +52,7 @@ export const PasskeyLogin = () => {
   );
 };
 
-/** A removed passkey or no connection: nothing to fix in the app, so not reported to Sentry. */
-const isExpected = (error: unknown) =>
-  isUnknownPasskey(error) ||
-  (error instanceof Error && NETWORK_FAILURES.some((failure) => failure.test(error.message)));
+// The device still offers a passkey that was removed from the account. Supabase answers it with "verification failed",
+// not only with "not found".
+const isUnknownPasskey = (error: AuthError) =>
+  ['webauthn_credential_not_found', 'webauthn_verification_failed'].includes(error.code ?? '');

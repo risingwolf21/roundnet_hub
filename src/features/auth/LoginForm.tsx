@@ -1,4 +1,4 @@
-import { NETWORK_FAILURES } from '@/lib/sentryEvent';
+import { isNetworkFailure } from '@/lib/sentryEvent';
 import { supabase } from '@/lib/supabase';
 import { FormEvent, useState } from 'react';
 
@@ -37,8 +37,7 @@ const LoginForm = () => {
       if (result.error || !result.data.session) {
         setError(t('auth.login.failed'));
         const authError = result.error;
-        const isNetworkFailure = !!authError && NETWORK_FAILURES.some((failure) => failure.test(authError.message));
-        if (authError && authError.code !== 'invalid_credentials' && !isNetworkFailure)
+        if (authError && authError.code !== 'invalid_credentials' && !isNetworkFailure(authError.message))
           captureException(new Error('Could not sign in user.'), (scope) => {
             scope.clear();
             scope.setTag('error_code', authError.code ?? 'unknown');

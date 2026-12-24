@@ -110,8 +110,11 @@ describe('useLiveInvalidate', () => {
 
   test('does not report a socket error before the first subscribe (offline, no server refusal)', () => {
     render();
-    // realtime-js passes no reason when the WebSocket itself fails (RealtimeClient._triggerChanError).
-    act(() => supabaseMock.channels[0].statusCallback!('CHANNEL_ERROR', undefined));
+    // What realtime-js passes when the WebSocket itself fails (normalizeChannelError).
+    act(() => {
+      supabaseMock.channels[0].statusCallback!('CHANNEL_ERROR', new Error('socket closed: 1006'));
+      supabaseMock.channels[0].statusCallback!('CHANNEL_ERROR', new Error('channel error: transport failure'));
+    });
     expect(captureException).not.toHaveBeenCalled();
   });
 
