@@ -3,6 +3,7 @@ import { AppBar } from '@/components/ui/appbar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useTheme } from '@/components/ui/theme-provider';
 import { AVAILABLE_FEATURES } from '@/contexts/FeatureToggleContext';
 import { isPushActiveOnThisDevice } from '@/features/push/pushSubscription';
 import { Feature } from '@/generated/supabase-types';
@@ -20,6 +21,7 @@ import {
   LogOut,
   PanelBottom,
   RectangleEllipsis,
+  SunMoon,
   User as UserIcon,
   Volleyball,
 } from 'lucide-react';
@@ -34,9 +36,11 @@ import { NotificationsTab } from './tabs/NotificationsTab';
 import { PasskeysTab } from './tabs/PasskeysTab';
 import { PlayerzoneTab } from './tabs/PlayerzoneTab';
 import { StatsTab } from './tabs/StatsTab';
+import { AppearanceTab } from './tabs/AppearanceTab';
 import { TabBarTab } from './tabs/TabBarTab';
 import { TestLabTab } from './tabs/TestLabTab';
 import { useTabBar } from '@/components/layout/useTabBar';
+import { visibleColor } from '@/features/groups/groupColor';
 
 export type SectionItem = {
   title: string;
@@ -66,6 +70,11 @@ const sections = {
   'tab-bar': {
     title: 'profile.tabBar.title',
     icon: <PanelBottom />,
+    disabled: false,
+  },
+  appearance: {
+    title: 'profile.appearance.title',
+    icon: <SunMoon />,
     disabled: false,
   },
   playerzone: {
@@ -108,7 +117,7 @@ type SectionKey = keyof typeof sections;
 
 // Settings people come for first, then the account itself.
 const SECTION_GROUPS: SectionKey[][] = [
-  ['notifications', 'calendar', 'tab-bar', 'playerzone', 'stats'],
+  ['notifications', 'calendar', 'tab-bar', 'appearance', 'playerzone', 'stats'],
   ['account', 'password', 'passkeys', 'testlab'],
 ];
 
@@ -177,6 +186,7 @@ const User = () => {
   const isWide = useIsWide();
   const { data: player_data = null } = usePlayer(user);
   const tabBar = useTabBar();
+  const { theme } = useTheme();
 
   const groups = user.groups ?? [];
   const isVisible = (key: SectionKey) => {
@@ -203,6 +213,7 @@ const User = () => {
           {openKey === 'notifications' && <NotificationsTab user={user} />}
           {openKey === 'tab-bar' && <TabBarTab user={user} />}
           {openKey === 'stats' && <StatsTab />}
+          {openKey === 'appearance' && <AppearanceTab />}
           {openKey === 'testlab' && <TestLabTab />}
         </div>
       </main>
@@ -227,13 +238,14 @@ const User = () => {
     if (key === 'tab-bar') {
       return tabBar.slots.flatMap((slot) => (slot ? [tabBar.pages.get(slot)!.label] : [])).join(' · ');
     }
+    if (key === 'appearance') return t(`profile.appearance.${theme}`);
     const description: string | undefined = (sections[key] as SectionItem).description;
     return description && t(description);
   };
 
   const overview = (
     <div>
-      <AppBar title={t('profile.title')} />
+      <AppBar title={t('navigation.account')} />
       <main className="flex-1 size-full pb-safe-bottom">
         <div className="flex flex-col gap-4 p-4">
           <section className="flex items-center gap-4 rounded-xl border bg-card p-4">
@@ -252,7 +264,10 @@ const User = () => {
                 <div className="flex flex-wrap items-center gap-1.5">
                   {groups.slice(0, MAX_GROUP_CHIPS).map((group) => (
                     <Badge key={group.id} variant="outline" className="max-w-full">
-                      <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: group.color }} />
+                      <span
+                        className="size-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: visibleColor(group.color) }}
+                      />
                       <span className="truncate">{group.name}</span>
                     </Badge>
                   ))}

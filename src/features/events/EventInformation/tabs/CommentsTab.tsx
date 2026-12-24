@@ -1,10 +1,13 @@
 import { CommentComposer, CommentMessage } from '@/components/comments/CommentParts';
+import { ReactionBar } from '@/components/reactions/ReactionBar';
 import { Card, CardContent } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { TabsContent } from '@/components/ui/tabs';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { ToggleRow } from '@/features/events/dialogs/EventFormParts';
+import { toReaction } from '@/repository/reactions';
+import { useReactToComment } from '@/tanstack/eventChat';
 import { useAddCommentMutation } from '@/tanstack/events';
 import { useNotificationTags, useUpdateNotificationPreferences } from '@/tanstack/notifications';
 import { eventInThePast, EventsUserView, FullComment } from '@/types/supabaseTypes';
@@ -12,25 +15,33 @@ import { MessageSquare } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { MessagePhotos, PhotoButton, PhotoPreviews, usePickedPhotos } from './ChatPhotos';
 
 const Message = ({
   comment,
   time,
   onOpenProfile,
   onReply,
+  onReact,
   children,
 }: {
   comment: FullComment;
   time: string;
   onOpenProfile: () => void;
   onReply?: () => void;
+  /** Undefined when the chat is closed: reactions can then only be looked at. */
+  onReact?: (emoji: string, current: string | null) => void;
   children?: React.ReactNode;
 }) => {
   const { t } = useTranslation();
+  const reactions = (comment.reactions ?? []).map(toReaction);
+  const photos = comment.images ?? [];
+  // A message still being sent has no id to react to.
+  const canReact = onReact && !comment.pending;
   return (
     <CommentMessage
       name={comment.displayName ?? comment.user.name ?? ''}
-      avatarName={comment.user.name ?? 'User'}
+      avatarName={comment.displayName}
       avatarUrl={comment.user.avatarUrl}
       text={comment.comment}
       createdAt={comment.created_at}
@@ -38,6 +49,12 @@ const Message = ({
       onOpenProfile={onOpenProfile}
       replyLabel={t('events.reply')}
       onReply={onReply}
+      photos={photos.length > 0 && <MessagePhotos paths={photos} />}
+      reactions={
+        (canReact || reactions.length > 0) && (
+          <ReactionBar compact reactions={reactions} onReact={canReact ? onReact : undefined} />
+        )
+      }
     >
       {children}
     </CommentMessage>
@@ -102,6 +119,8 @@ const CommentsTab = ({
   const dialogs = useDialogs();
   const addCommentMutation = useAddCommentMutation(user);
   const { hasPerm } = useGrants();
+  const reactToComment = useReactToComment(event.id);
+  const pickedPhotos = usePickedPhotos();
   const [replyingTo, setReplyingTo] = useState<FullComment | null>(null);
 
   const isOver = eventInThePast(event);
@@ -116,16 +135,27 @@ const CommentsTab = ({
 
   const submit = (commentValue: string) =>
     addCommentMutation.mutate(
-      { event, comment: commentValue, reply_to: replyingTo },
+      {
+        event,
+        comment: commentValue,
+        reply_to: replyingTo,
+        photos: pickedPhotos.photos.map((photo) => photo.file),
+      },
       {
         onSuccess: () => {
           setReplyingTo(null);
+          pickedPhotos.clear();
         },
         onError: () => {
           toast.error(t('events.commentsTab.addError'));
         },
       }
     );
+
+  const reactTo = (comment: FullComment) => {
+    if (!canComment) return undefined;
+    return (emoji: string, current: string | null) => reactToComment.mutate({ commentId: comment.id, emoji, current });
+  };
 
   return (
     <TabsContent value="comments" className="m-0 flex flex-col gap-3">
@@ -139,6 +169,7 @@ const CommentsTab = ({
                   time={time(comment)}
                   onOpenProfile={() => dialogs.userProfile(comment.user.id)}
                   onReply={canComment ? () => setReplyingTo(comment) : undefined}
+                  onReact={reactTo(comment)}
                 >
                   {comment.replies.length > 0 && (
                     <div className="mt-2 flex flex-col gap-3 border-l-2 pl-3">
@@ -148,6 +179,7 @@ const CommentsTab = ({
                           comment={reply}
                           time={time(reply)}
                           onOpenProfile={() => dialogs.userProfile(reply.user.id)}
+                          onReact={reactTo(reply)}
                         />
                       ))}
                     </div>
@@ -181,6 +213,9 @@ const CommentsTab = ({
           onCancelReply={() => setReplyingTo(null)}
           onSubmit={submit}
           pending={addCommentMutation.isPending}
+          photoButton={<PhotoButton picked={pickedPhotos} disabled={addCommentMutation.isPending} />}
+          photoPreviews={<PhotoPreviews picked={pickedPhotos} sending={addCommentMutation.isPending} />}
+          canSendEmpty={pickedPhotos.photos.length > 0}
         />
       )}
 

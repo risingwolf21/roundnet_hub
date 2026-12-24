@@ -1,4 +1,4 @@
--- 20261224150000_my_stats: own visits and matches per calendar year.
+-- 20261224200000_my_stats: own visits and matches per calendar year.
 -- All data lies in 2001 to 2003, and the tests create their own users, so seed data never counts.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';

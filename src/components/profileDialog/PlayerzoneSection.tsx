@@ -49,7 +49,13 @@ const PlayerzoneItem = ({ value, label, children }: { value: string | number; la
   return (
     <Item variant="outline">
       <ItemMedia>
-        <img src={pzLogo} alt={t('profile.dialog.pzLogoAlt')} width="20" height="20" />
+        <img
+          src={pzLogo}
+          alt={t('profile.dialog.pzLogoAlt')}
+          width="20"
+          height="20"
+          className="dark:invert dark:hue-rotate-180"
+        />
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{value}</ItemTitle>

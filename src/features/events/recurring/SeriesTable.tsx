@@ -1,3 +1,4 @@
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { getISOWeek } from 'date-fns';
 import { Ban, ChevronRight } from 'lucide-react';
@@ -48,7 +49,7 @@ const WeekHeader = ({ weeks }: { weeks: Date[] }) => {
 /** One series; a tap opens its next event. */
 const SeriesTableRow = ({ row, weeks }: { row: SeriesRow; weeks: Date[] }) => {
   const navigate = useNavigate();
-  const color = row.group?.color ?? 'var(--primary)';
+  const color = visibleColor(row.group?.color) ?? 'var(--primary)';
 
   return (
     <button

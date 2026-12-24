@@ -2,6 +2,7 @@ import { SwipeSheet } from '@/components/SwipeSheet';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DialogProps } from '@/contexts/DialogsProvider';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { useAllItems } from '@/tanstack/items';
 import { ChevronRight } from 'lucide-react';
@@ -48,7 +49,7 @@ export const RequiredItemsPickerSheet = ({
                 />
                 <span
                   className="size-2.5 shrink-0 rounded-sm"
-                  style={{ backgroundColor: item.color }}
+                  style={{ backgroundColor: visibleColor(item.color) }}
                   aria-hidden="true"
                 />
                 <span className="min-w-0 flex-1">
@@ -97,7 +98,7 @@ export const RequiredItemsField = ({ value, onOpen }: { value: number[]; onOpen:
               >
                 <span
                   className="size-2 shrink-0 rounded-sm"
-                  style={{ backgroundColor: item.color }}
+                  style={{ backgroundColor: visibleColor(item.color) }}
                   aria-hidden="true"
                 />
                 <span className="truncate">{item.name}</span>

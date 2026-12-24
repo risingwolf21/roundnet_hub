@@ -103,9 +103,9 @@ test.describe('Breite Bildschirme @wide', () => {
       await signIn(page, MEMBER.email);
       await page.goto('/user');
       // The first section is open right away.
-      await expect(page.getByRole('link', { name: /Benachrichtigungen/ })).toHaveAttribute('aria-current', 'page');
+      await expect(page.getByRole('link', { name: /^Mitteilungen/ })).toHaveAttribute('aria-current', 'page');
 
-      await page.getByRole('link', { name: /^Account/ }).click();
+      await page.getByRole('link', { name: /^Profil/ }).click();
       await expect(page).toHaveURL(/\/user\/account/);
       await expect(page.locator('#multi-step-personal-info-display-name')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();

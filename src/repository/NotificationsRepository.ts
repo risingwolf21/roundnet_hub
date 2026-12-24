@@ -71,12 +71,12 @@ export const NotificationsRepository = {
     return result.count ?? 0;
   },
 
-  async dismissNotification(notificationId: string) {
+  async dismissNotifications(notificationIds: string[]) {
     const result = await supabase
       .schema('notifications')
       .from('notifications')
       .update({ dismissed_at: formatDateToDatabase(new Date()) })
-      .eq('id', notificationId)
+      .in('id', notificationIds)
       .throwOnError();
     return result;
   },

@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -78,7 +79,7 @@ const SeriesChip = ({ row, picked, onClick }: { row: SeriesRow; picked: boolean;
     ) : (
       <span
         className="size-2 shrink-0 rounded-full"
-        style={{ backgroundColor: row.group?.color ?? 'var(--primary)' }}
+        style={{ backgroundColor: visibleColor(row.group?.color) ?? 'var(--primary)' }}
       />
     )}
     <span className="truncate">{row.title}</span>

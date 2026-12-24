@@ -2,7 +2,7 @@ import { ListError, ListSectionHeader, ListSkeleton } from '@/components/list/Li
 import { PullToRefresh } from '@/components/PullToRefresh';
 import {
   useAllNotifications,
-  useDismissNotification,
+  useDismissNotifications,
   useMarkAllNotificationsRead,
   useMarkNotificationsAsRead,
 } from '@/tanstack/notifications';
@@ -12,30 +12,33 @@ import { AppBar } from '@/components/ui/appbar';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { useDialogs } from '@/contexts/DialogsProvider';
-import { format, isSameDay, subDays } from 'date-fns';
+import { isSameDay, subDays } from 'date-fns';
 import { BellOff, CheckCheck, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { type AppNotification, linkOf, NotificationRow } from './NotificationRow';
+import { groupNotifications, type NotificationGroup } from './groupNotifications';
+import { NotificationGroupRow } from './NotificationGroupRow';
+import { linkOf, NotificationRow } from './NotificationRow';
 
 const NotificationScreen = () => {
   const { t } = useTranslation();
   const { user } = useGrants();
   const navigate = useNavigate();
   const { data: notifications = [], isLoading, isError, refetch } = useAllNotifications(user);
-  const dismissNotification = useDismissNotification();
+  const dismissNotifications = useDismissNotifications();
   const dayTitle = useDayTitle();
 
-  const days = useMemo(() => groupByDay(notifications), [notifications]);
+  const days = useMemo(() => groupNotifications(notifications), [notifications]);
   const unreadCount = notifications.filter((notification) => !notification.dismissed_at).length;
 
-  const open = (notification: AppNotification) =>
-    dismissNotification.mutate(
-      { notficationId: notification.id },
+  /** Marks everything in the group as read and goes to its page. */
+  const open = (group: NotificationGroup) =>
+    dismissNotifications.mutate(
+      { notificationIds: group.map((notification) => notification.id) },
       {
         onSettled: () => {
-          const link = linkOf(notification);
+          const link = linkOf(group[0]);
           if (link !== undefined) navigate(link);
         },
       }
@@ -53,8 +56,8 @@ const NotificationScreen = () => {
       );
     }
     if (notifications.length === 0) return <NoNotifications />;
-    return days.map((notificationsOfDay, index) => {
-      const day = new Date(notificationsOfDay[0].created_at);
+    return days.map((groupsOfDay, index) => {
+      const day = new Date(groupsOfDay[0][0].created_at);
       const isFirst = index === 0;
       return (
         <section key={day.toDateString()} className="flex flex-col gap-2">
@@ -63,9 +66,14 @@ const NotificationScreen = () => {
             count={isFirst && unreadCount > 0 ? unreadCount : undefined}
             className={isFirst ? undefined : 'pt-4'}
           />
-          {notificationsOfDay.map((notification) => (
-            <NotificationRow key={notification.id} notification={notification} onOpen={() => open(notification)} />
-          ))}
+          {groupsOfDay.map((group) => {
+            // The oldest one stays the same when news arrives, so an unfolded group stays unfolded.
+            const key = group[group.length - 1].id;
+            if (group.length === 1) {
+              return <NotificationRow key={key} notification={group[0]} onOpen={() => open(group)} />;
+            }
+            return <NotificationGroupRow key={key} group={group} onOpen={() => open(group)} />;
+          })}
         </section>
       );
     });
@@ -85,15 +93,6 @@ const NotificationScreen = () => {
 };
 
 export default NotificationScreen;
-
-const groupByDay = (notifications: AppNotification[]) => {
-  const byDay = new Map<string, AppNotification[]>();
-  for (const notification of notifications) {
-    const day = format(new Date(notification.created_at), 'yyyy-MM-dd');
-    byDay.set(day, [...(byDay.get(day) ?? []), notification]);
-  }
-  return [...byDay.values()];
-};
 
 /** "Today", "yesterday", or the date of the day. */
 const useDayTitle = () => {
