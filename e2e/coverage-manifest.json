@@ -694,6 +694,11 @@
           "id": "notifications.push",
           "title": "Push-Abo wird gespeichert",
           "boundary": true
+        },
+        {
+          "id": "notifications.pushCard",
+          "title": "Push über die Karte auf der Startseite einschalten",
+          "boundary": true
         }
       ]
     },

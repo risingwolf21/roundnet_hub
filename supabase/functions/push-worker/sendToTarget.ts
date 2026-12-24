@@ -15,6 +15,9 @@ import {
 
 const MAX_TARGET_ATTEMPTS = parseInt(Deno.env.get('PUSH_WORKER_MAX_TARGET_ATTEMPTS') ?? '5', 10);
 
+// Without this, one push service that never answers would hold up the whole run.
+const ANSWER_TIMEOUT_MS = 10_000;
+
 export type TargetResult = {
   subId: string;
   ok: boolean;
@@ -33,7 +36,8 @@ export async function sendToTarget(job: Job, target: TargetRow): Promise<TargetR
     const response = await webpush.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } } as any,
       JSON.stringify({ title: job.title, body: job.body, data: job.data ?? {} }),
-      { TTL: job.ttl_seconds ?? undefined, urgency: job.urgency } as any
+      // Always 'high': phones hold back 'normal' pushes while they sleep, and each of ours shows a notification.
+      { TTL: job.ttl_seconds ?? undefined, urgency: 'high', timeout: ANSWER_TIMEOUT_MS } as any
     );
     // web-push resolves on 201/204 typically
     const status = (response as any)?.statusCode ?? 201;

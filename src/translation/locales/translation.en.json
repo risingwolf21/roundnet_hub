@@ -2299,6 +2299,17 @@
     "allAnnouncements": "All announcements"
   },
   "pwa": {
+    "push": {
+      "title": "Never miss anything",
+      "description": "Know right away when a training is cancelled or moved, or when a spot opens up for you.",
+      "action": "Turn on notifications",
+      "enabled": "Notifications are turned on",
+      "error": "Turning them on didn't work. Try again.",
+      "blockedTitle": "Notifications are blocked",
+      "blockedDescription": "Allow them in the settings of your device or browser to hear about cancellations and changes right away.",
+      "blockedAction": "Show me how",
+      "dismiss": "Hide this hint"
+    },
     "updateReady": {
       "title": "New version ready",
       "description": "A new version of the app has been downloaded. Update now to use it.",

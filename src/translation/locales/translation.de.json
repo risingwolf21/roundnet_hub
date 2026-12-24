@@ -2299,6 +2299,17 @@
     "allAnnouncements": "Alle Ankündigungen"
   },
   "pwa": {
+    "push": {
+      "title": "Nichts mehr verpassen",
+      "description": "Erfahre sofort, wenn ein Training ausfällt, verlegt wird oder ein Platz für dich frei wird.",
+      "action": "Benachrichtigungen einschalten",
+      "enabled": "Benachrichtigungen sind eingeschaltet",
+      "error": "Das Einschalten hat nicht geklappt. Versuche es noch einmal.",
+      "blockedTitle": "Benachrichtigungen sind blockiert",
+      "blockedDescription": "Erlaube sie in den Einstellungen deines Geräts oder Browsers, damit du Absagen und Änderungen sofort bekommst.",
+      "blockedAction": "So geht’s",
+      "dismiss": "Hinweis ausblenden"
+    },
     "updateReady": {
       "title": "Neue Version bereit",
       "description": "Eine neue Version der App wurde heruntergeladen. Aktualisiere jetzt, um sie zu nutzen.",

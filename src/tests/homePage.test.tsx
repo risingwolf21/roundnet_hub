@@ -36,6 +36,7 @@ vi.mock('@/components/PullToRefresh', () => ({
   PullToRefresh: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/features/trials/TrialHomeSection', () => ({ TrialHomeSection: () => null }));
+vi.mock('@/features/push/EnablePushCard', () => ({ EnablePushCard: () => null }));
 vi.mock('@/features/pwa/InstallAppCard', () => ({ InstallAppCard: () => null }));
 vi.mock('@/features/announcements/AnnouncementHomeCard', () => ({ AnnouncementHomeCard: () => null }));
 vi.mock('@/features/bundesliga/BundesligaHomeRow', () => ({ BundesligaHomeRow: () => null }));
