@@ -4,7 +4,7 @@ import { FormSection } from '@/features/events/dialogs/EventFormParts';
 import { eventTimeRange, isUnanswered } from '@/features/events/eventStatus';
 import { placeName } from '@/features/events/place';
 import { UPCOMING_WEEKS } from '@/repository/EventRepository';
-import { useEvents } from '@/tanstack/events';
+import { useVisibleEvents } from '@/tanstack/events';
 import type { EventsUserView } from '@/types/supabaseTypes';
 import { CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,8 @@ const PREVIEW_LIMIT = 3;
 /** The next events the subscription would add, so people know what they get before they subscribe. */
 export const PreviewCard = ({ scope }: { scope: FeedScope }) => {
   const { t } = useTranslation();
-  const { data: upcoming, isError, refetch } = useEvents('upcoming');
+  // Not only the own groups: a coach can have accepted a training of a subgroup they are no member of.
+  const { data: upcoming, isError, refetch } = useVisibleEvents();
 
   if (!upcoming && isError) return <LoadError title={t('profile.calendar.eventsLoadError')} onRetry={refetch} />;
   if (!upcoming) return <ListSkeleton rows={PREVIEW_LIMIT} />;

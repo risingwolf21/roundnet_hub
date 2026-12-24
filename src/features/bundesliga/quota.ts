@@ -5,7 +5,7 @@
 import { seatIds, type PlayerMap } from './lineup';
 import { BOARDS, type Exception, type Lineup, type Player } from './types';
 
-const REQUIRED_PERCENT = 70;
+export const REQUIRED_PERCENT = 70;
 
 /** The exceptions a league limits: both in the 1. Bundesliga, only legionnaires in the 2., none below. */
 export function limitedExceptions(leagueName: string): Exception[] {

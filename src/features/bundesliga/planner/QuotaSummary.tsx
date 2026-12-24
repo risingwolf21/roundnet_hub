@@ -1,6 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { Quota } from '../quota';
+import { type Quota, REQUIRED_PERCENT } from '../quota';
 
 /** The league's 70 % rules for one encounter: a big red box per broken rule, a quiet count for the others. */
 export const QuotaSummary = ({ quotas }: { quotas: Quota[] }) => {
@@ -36,7 +36,7 @@ const BrokenQuota = ({ quota }: { quota: Quota }) => {
         {t(`bundesliga.quota.${exception}.brokenTitle`)}
       </p>
       <p>
-        {t(`bundesliga.quota.${exception}.broken`, shareOf(quota))}{' '}
+        {t(`bundesliga.quota.${exception}.broken`, { ...shareOf(quota), required: REQUIRED_PERCENT })}{' '}
         {t(`bundesliga.quota.${exception}.max`, { count: maxExceptions })}
       </p>
       <p className="text-xs">

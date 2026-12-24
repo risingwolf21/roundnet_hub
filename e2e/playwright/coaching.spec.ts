@@ -127,6 +127,20 @@ test.describe('Coach page', () => {
   );
 
   test(
+    'the calendar preview shows a training taken in a subgroup the coach is no member of',
+    { annotation: flow('profile.calendar') },
+    async ({ page }) => {
+      await admin
+        .from('event_attendance_user_mapping')
+        .upsert({ event: EVENT_SUB, user: coachId, state: 'AttendingAsTrainer' })
+        .throwOnError();
+      await signIn(page, coachEmail);
+      await page.goto('/user/calendar');
+      await expect(page.getByRole('listitem').filter({ hasText: TITLE_SUB })).toBeVisible();
+    }
+  );
+
+  test(
     'a coach who is no member of the subgroup withdraws on the event page',
     { annotation: flow('attendance.coaching.withdraw') },
     async ({ page }) => {

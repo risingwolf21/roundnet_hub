@@ -19,8 +19,8 @@ export const eventKeys = {
   all: ['events'] as const,
   list: (fetchMode: 'past' | 'upcoming') => [...eventKeys.all, fetchMode] as const,
   other: () => [...eventKeys.all, 'other'] as const,
-  coaching: () => [...eventKeys.all, 'coaching'] as const,
-  coachingTrainers: (ids: string[]) => [...eventKeys.coaching(), 'trainers', ids] as const,
+  visible: () => [...eventKeys.all, 'visible'] as const,
+  coachingTrainers: (ids: string[]) => [...eventKeys.visible(), 'trainers', ids] as const,
   event: (id?: string) => [...eventKeys.all, id] as const,
   eventComments: (id?: string) => [...eventKeys.event(id), 'comments'] as const,
   eventBringOverview: (id?: string) => [...eventKeys.event(id), 'bringOverview'] as const,
@@ -33,8 +33,8 @@ export const eventKeys = {
 
 const EVENT_LIST_MODES = ['past', 'upcoming'] as const;
 
-/** The cached event lists an answer changes: both list modes and the coach page. */
-const eventListKeys = () => [...EVENT_LIST_MODES.map((mode) => eventKeys.list(mode)), eventKeys.coaching()];
+/** The cached event lists an answer changes: both list modes and all visible events. */
+const eventListKeys = () => [...EVENT_LIST_MODES.map((mode) => eventKeys.list(mode)), eventKeys.visible()];
 
 type EventListSnapshot = Array<[ReturnType<typeof eventListKeys>[number], EventsUserView[] | undefined]>;
 
@@ -52,7 +52,7 @@ const invalidateEventLists = () =>
   Promise.all([
     ...EVENT_LIST_MODES.map((mode) => queryClient.invalidateQueries({ queryKey: eventKeys.list(mode), exact: true })),
     // Prefix match: the coach page's events and its trainers.
-    queryClient.invalidateQueries({ queryKey: eventKeys.coaching() }),
+    queryClient.invalidateQueries({ queryKey: eventKeys.visible() }),
   ]);
 
 const cancelEventLists = () =>
@@ -111,11 +111,11 @@ export const useOtherEvents = (enabled: boolean) =>
     queryFn: () => EventRepository.fetchOtherEvents(),
   });
 
-/** Coach page: upcoming events of all groups the user can see. */
-export const useCoachingEvents = () =>
+/** Upcoming events of all groups the user can see, also subgroups they are no member of. */
+export const useVisibleEvents = () =>
   useQuery<EventsUserView[]>({
-    queryKey: eventKeys.coaching(),
-    queryFn: () => EventRepository.fetchCoachingEvents(),
+    queryKey: eventKeys.visible(),
+    queryFn: () => EventRepository.fetchVisibleEvents(),
   });
 
 /** Trainers of the given events. */

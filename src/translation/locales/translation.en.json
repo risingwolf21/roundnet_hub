@@ -2201,7 +2201,7 @@
         "meaning": "not a member of the club.",
         "countLabel": "Club members",
         "brokenTitle": "Too few club members",
-        "broken": "Only {{regular}} of {{total}} players used are in the club ({{percent}}%, 70% needed).",
+        "broken": "Only {{regular}} of {{total}} players used are in the club ({{percent}}%, {{required}}% needed).",
         "max_one": "At most {{count}} external player is allowed.",
         "max_other": "At most {{count}} external players are allowed."
       },
@@ -2210,7 +2210,7 @@
         "meaning": "neither main residence in Germany nor German citizenship.",
         "countLabel": "No legionnaires",
         "brokenTitle": "Too many legionnaires",
-        "broken": "Only {{regular}} of {{total}} players used live in Germany or are German citizens ({{percent}}%, 70% needed).",
+        "broken": "Only {{regular}} of {{total}} players used live in Germany or are German citizens ({{percent}}%, {{required}}% needed).",
         "max_one": "At most {{count}} legionnaire is allowed.",
         "max_other": "At most {{count}} legionnaires are allowed."
       }
