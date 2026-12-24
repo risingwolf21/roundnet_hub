@@ -2049,7 +2049,11 @@
       "unreadCount_one": "{{count}} unread",
       "unreadCount_other": "{{count}} unread",
       "readAll": "Mark all read",
-      "clearShort": "Clear all"
+      "clearShort": "Clear all",
+      "groupCount_one": "{{count}} notification",
+      "groupCount_other": "{{count}} notifications",
+      "latest": "Latest: {{text}}",
+      "open": "Open"
     }
   },
   "auth": {

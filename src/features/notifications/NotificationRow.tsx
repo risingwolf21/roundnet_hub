@@ -4,8 +4,9 @@ import { onEnterOrSpace } from '@/lib/onEnterOrSpace';
 import { cn } from '@/lib/utils';
 import type { useAllNotifications } from '@/tanstack/notifications';
 import type { Json } from '@/types/supabase-generated.types';
-import { Bell, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { TopicIcon } from './TopicIcon';
 
 export type AppNotification = NonNullable<ReturnType<typeof useAllNotifications>['data']>[number];
 
@@ -33,7 +34,7 @@ export const NotificationRow = ({ notification, onOpen }: Props) => {
       onKeyDown={onEnterOrSpace(onOpen)}
     >
       <ItemMedia variant="icon">
-        <Bell className={cn(!isUnread && 'text-muted-foreground')} />
+        <TopicIcon topic={notification.topic} className={cn(!isUnread && 'text-muted-foreground')} />
       </ItemMedia>
       <ItemContent>
         <ItemTitle className={cn(!isUnread && 'font-normal text-muted-foreground')}>{title}</ItemTitle>

@@ -2049,7 +2049,11 @@
       "unreadCount_one": "{{count}} ungelesen",
       "unreadCount_other": "{{count}} ungelesen",
       "readAll": "Alle gelesen",
-      "clearShort": "Alle löschen"
+      "clearShort": "Alle löschen",
+      "groupCount_one": "{{count}} Mitteilung",
+      "groupCount_other": "{{count}} Mitteilungen",
+      "latest": "Zuletzt: {{text}}",
+      "open": "Öffnen"
     }
   },
   "auth": {
