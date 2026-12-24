@@ -36,7 +36,8 @@ fingerprint sensor. Not checked: iPhone (WebKit cannot simulate one), so that ne
 
 1. Update `@supabase/supabase-js` 2.93.2 → 2.121.0 (passkeys need 2.105.0 or later). One type error to fix in
    `AnnouncementRepository.ts`. The new version also retries failed reads itself (turned off, React Query does that) and
-   reports lost live connections as errors (ignored for Sentry, as before) → verify: type check and unit tests
+   reports lost live connections as errors (ignored for Sentry, as before). It
+   also logs out the device before asking the server, so our own fallback in `signOut.ts` is gone → verify: type check and unit tests
 2. Login button → verify: unit tests for cancel, unknown passkey and unexpected error
 3. Passkeys page → verify: unit tests, 320/360 px screenshots in both themes
 4. Playwright test with a simulated sensor: add a passkey, log out, log in with it, remove it. Turns passkeys on in

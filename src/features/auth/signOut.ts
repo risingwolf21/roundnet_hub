@@ -1,27 +1,17 @@
-import { queryClient } from '@/lib/queryClient';
 import { supabase } from '@/lib/supabase';
 import { captureException } from '@sentry/react';
 
 /**
- * Logs the current user out resiliently.
+ * Logs out this device only (`scope: 'local'`), the expected behaviour for a Logout button.
  *
- * Uses `scope: 'local'` (logs out this device only — the expected behaviour for
- * a Logout button, and it avoids the global token-revocation round-trip). If the
- * upstream `/logout` endpoint is unavailable (e.g. a 502 "invalid response from
- * upstream server" from the auth gateway), supabase-js leaves the session in
- * place — so we fall back to clearing the persisted session and cached data
- * ourselves and reload, guaranteeing the user is signed out client-side either way.
+ * supabase-js removes the session first, whatever the server answers, and onAuthStateChange('SIGNED_OUT') then clears
+ * the caches and shows the login. An error only means the server didn't revoke the token. Don't clean up again here:
+ * the answer can come late, when somebody has already logged in again.
  */
 export async function signOut(): Promise<void> {
   await unbindPushSubscription();
-  try {
-    const { error } = await supabase.auth.signOut({ scope: 'local' });
-    if (error) throw error;
-    // Success: onAuthStateChange('SIGNED_OUT') clears caches and routes to login.
-  } catch (error: unknown) {
-    captureException(error);
-    forceLocalSignOut();
-  }
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+  if (error) captureException(error);
 }
 
 /**
@@ -42,21 +32,4 @@ async function unbindPushSubscription(): Promise<void> {
   } catch (error: unknown) {
     captureException(error);
   }
-}
-
-/**
- * Drops the persisted Supabase session and cached data, then reloads so the app
- * boots into the unauthenticated state. Used when the server-side logout fails.
- */
-function forceLocalSignOut(): void {
-  try {
-    // Default supabase-js storage key is `sb-<project-ref>-auth-token`.
-    Object.keys(window.localStorage)
-      .filter((key) => key.startsWith('sb-') && key.endsWith('-auth-token'))
-      .forEach((key) => window.localStorage.removeItem(key));
-  } catch (storageError) {
-    captureException(storageError);
-  }
-  queryClient.clear();
-  window.location.assign('/');
 }

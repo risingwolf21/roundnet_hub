@@ -188,4 +188,17 @@ describe('signOut', () => {
     expect(op(revoke, 'update')?.[0]).toHaveProperty('revoked_at');
     expect(calls).toEqual(['web_push_subscriptions', 'auth.signOut']);
   });
+
+  test('a late server error keeps the session of somebody who already logged in again', async () => {
+    Object.assign(supabaseClientMock.auth, {
+      signOut: vi.fn(async () => {
+        localStorage.setItem('sb-local-auth-token', 'new session');
+        return { error: new Error('Bad Gateway') };
+      }),
+    });
+
+    await signOut();
+
+    expect(localStorage.getItem('sb-local-auth-token')).toBe('new session');
+  });
 });

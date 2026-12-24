@@ -89,5 +89,5 @@ export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: 
   }, [enabled, name, id, tablesKey, keysKey, qc]);
 }
 
-/** realtime-js describes a failed or closed WebSocket with these texts (its normalizeChannelError). */
-const isConnectionLoss = (error: Error) => /^(socket closed|channel error): /.test(error.message);
+/** What realtime-js reports for a failed, closed or silent WebSocket (its normalizeChannelError and heartbeat). */
+const isConnectionLoss = (error: Error) => /^(socket closed: |channel error: |heartbeat timeout)/.test(error.message);
