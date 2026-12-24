@@ -63,6 +63,10 @@
           "title": "Event-Link ohne Gruppe: Beitritt anfragen, Anfrage bleibt sichtbar"
         },
         {
+          "id": "events.noaccess.list",
+          "title": "Terminliste ohne Gruppe: Beitritt anfragen, Startseite zeigt die Anfrage"
+        },
+        {
           "id": "events.noaccess.hidden",
           "title": "Event-Link einer versteckten Gruppe: Admin fragen"
         },

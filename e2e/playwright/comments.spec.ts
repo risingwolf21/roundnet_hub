@@ -124,6 +124,8 @@ test.describe('Kommentare', () => {
 
     await expect(page.getByText(REPLY, { exact: true })).toBeVisible();
     await expect.poll(async () => (await comments()).find((c) => c.comment === REPLY)?.reply_to).toBe(parent.id);
+    // Without a photo, the picture shows the writer's initials.
+    await expect(page.locator('[data-slot="avatar-fallback"]').getByText(/^EK/).first()).toBeVisible();
     // The tab counts comments including replies.
     await expect(page.getByRole('tab', { name: /^Chat\s*2$/ })).toBeVisible();
   });
