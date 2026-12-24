@@ -599,6 +599,10 @@
         {
           "id": "profile.tabBar",
           "title": "Tabs der Tab-Leiste auf dem Handy wählen"
+        },
+        {
+          "id": "profile.stats",
+          "title": "Eigene Statistik nach Jahr ansehen"
         }
       ]
     },

@@ -29,6 +29,7 @@ export const eventKeys = {
   eventAttendance: (id?: string) => [...eventKeys.event(id), 'attendance'] as const,
   eventMatches: (id?: string) => [...eventKeys.event(id), 'matches'] as const,
   recurring: () => [...eventKeys.all, 'recurring'] as const,
+  myStats: () => [...eventKeys.all, 'myStats'] as const,
 };
 
 const EVENT_LIST_MODES = ['past', 'upcoming'] as const;
@@ -653,3 +654,11 @@ export const useUpdateRecurrenceMutation = () => {
     onSettled: () => invalidateEvents(),
   });
 };
+
+/** The user's own visited trainings, one row per year and one for all years (year null). */
+export const useMyTrainingStats = () =>
+  useQuery({
+    queryKey: eventKeys.myStats(),
+    queryFn: () => EventRepository.fetchMyTrainingStats(),
+    meta: { suppressErrorToast: true },
+  });
