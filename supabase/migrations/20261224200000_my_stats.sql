@@ -3,7 +3,8 @@
 -- so the page can switch between years without asking again. Years and weeks follow German time.
 -- They only ever read the caller's own answers and matches; nobody can ask for someone else.
 
--- A visit is a past, not cancelled training answered with attending (as player, trainer or trial).
+-- A visit is a past, not cancelled event answered with attending (as player, trainer or trial).
+-- Every event counts, also one that needs no trainer, like in the admin analysis.
 -- Security definer: like in the calendar feed, visits stay after leaving the group of the event.
 create function public.my_training_stats()
 returns table (
@@ -29,7 +30,6 @@ as $$
       join public.events e on e.id = a.event
      where a."user" = (select auth.uid())
        and a.state in ('Attending', 'AttendingAsTrainer', 'AttendingAsTrial')
-       and e.needs_trainer
        and not e."isCancelled"
        and e."startingDateTime" < now()
   ),

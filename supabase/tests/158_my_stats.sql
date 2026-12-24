@@ -26,10 +26,11 @@ INSERT INTO public.events("key","title","description","startingDateTime","endDat
   -- Same week as the one before: one more visit, not one more week.
   ('ms-b2', 'Vereinstraining', '', '2002-01-24 18:00', '2002-01-24 20:00', :'grp', false, true),
   ('ms-c1', 'Techniktraining', '', '2002-03-04 18:00', '2002-03-04 20:00', :'grp', false, true),
-  -- Not visits: cancelled, declined, a party, someone else's.
+  -- An event without a trainer counts too.
+  ('ms-p',  'Weihnachtsfeier', '', '2002-02-18 18:00', '2002-02-18 20:00', :'grp', false, false),
+  -- Not visits: cancelled, declined, someone else's, not over yet.
   ('ms-x1', 'Vereinstraining', '', '2002-02-04 18:00', '2002-02-04 20:00', :'grp', true,  true),
   ('ms-x2', 'Vereinstraining', '', '2002-02-11 18:00', '2002-02-11 20:00', :'grp', false, true),
-  ('ms-x3', 'Weihnachtsfeier', '', '2002-02-18 18:00', '2002-02-18 20:00', :'grp', false, false),
   ('ms-x4', 'Vereinstraining', '', '2002-02-25 18:00', '2002-02-25 20:00', :'grp', false, true),
   ('ms-x5', 'Vereinstraining', '', now() + interval '1 day', now() + interval '2 days', :'grp', false, true),
   -- 23:30 in UTC on New Year's Eve is already 2002 in Germany.
@@ -40,7 +41,7 @@ INSERT INTO public.event_attendance_user_mapping("user", event, state)
 SELECT tests.get_supabase_uid(s.u), e.id, s.state::public."EventAttendance"
 FROM (VALUES ('ms_me','ms-a1','Attending'), ('ms_me','ms-a2','AttendingAsTrainer'), ('ms_me','ms-b1','Attending'),
              ('ms_me','ms-b2','AttendingAsTrial'), ('ms_me','ms-c1','Attending'),
-             ('ms_me','ms-x1','Attending'), ('ms_me','ms-x2','Declined'), ('ms_me','ms-x3','Attending'),
+             ('ms_me','ms-x1','Attending'), ('ms_me','ms-x2','Declined'), ('ms_me','ms-p','Attending'),
              ('ms_other','ms-x4','Attending'), ('ms_me','ms-x5','Attending'),
              ('ms_me','ms-ny','Attending'), ('ms_me','ms-old','Attending')) AS s(u, "key", state)
 JOIN public.events e ON e."key" = s."key";
@@ -50,11 +51,11 @@ SELECT set_config('request.jwt.claims', NULL, true);
 SELECT tests.authenticate_as('ms_me');
 SELECT results_eq(
   $$ SELECT year, attended FROM public.my_training_stats() $$,
-  $$ VALUES (2002, 6), (2001, 1), (NULL, 7) $$,
-  'counts past, not cancelled trainings the user attended as player, trainer or trial, per year and in total');
-SELECT is((SELECT month_counts FROM public.my_training_stats() WHERE year = 2002), ARRAY[5,0,1,0,0,0,0,0,0,0,0,0],
+  $$ VALUES (2002, 7), (2001, 1), (NULL, 8) $$,
+  'counts past, not cancelled events the user attended as player, trainer or trial, per year and in total');
+SELECT is((SELECT month_counts FROM public.my_training_stats() WHERE year = 2002), ARRAY[5,1,1,0,0,0,0,0,0,0,0,0],
   'visits per month in German time');
-SELECT is((SELECT month_counts FROM public.my_training_stats() WHERE year IS NULL), ARRAY[5,0,1,0,0,1,0,0,0,0,0,0],
+SELECT is((SELECT month_counts FROM public.my_training_stats() WHERE year IS NULL), ARRAY[5,1,1,0,0,1,0,0,0,0,0,0],
   'visits per month over all years');
 SELECT results_eq(
   $$ SELECT year, attended_year_before FROM public.my_training_stats() $$,
