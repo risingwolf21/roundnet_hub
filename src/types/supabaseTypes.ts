@@ -1,3 +1,4 @@
+import type { ReactionRow } from '@/repository/reactions';
 import { isAfter, isBefore } from 'date-fns';
 import { EventTable, History } from 'types/supabase';
 import { Tables } from './helpers';
@@ -92,6 +93,9 @@ export type FullComment = Modify<
     user: User;
     userId: string;
     pending: boolean | null;
+    // Both are missing in a list kept on the device from before the chat had photos and reactions.
+    images?: string[];
+    reactions?: ReactionRow[];
   }
 > & {
   replies: FullComment[];

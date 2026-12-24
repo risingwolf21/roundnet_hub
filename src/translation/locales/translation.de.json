@@ -591,6 +591,8 @@
       "requestedHint": "Nach der Antwortfrist angefragt"
     },
     "commentsTab": {
+      "addPhotos": "Fotos hinzufügen",
+      "tooManyPhotos": "Höchstens {{max}} Fotos pro Nachricht.",
       "addError": "Kommentar konnte nicht hinzugefügt werden.",
       "placeholder": "Nachricht schreiben…",
       "emptyTitle": "Noch keine Nachrichten",
@@ -2455,7 +2457,7 @@
           "title": "2. Welche Daten wir verarbeiten",
           "body": [
             "Konto: Vor- und Nachname, Anzeigename, E-Mail-Adresse und ein Passwort (nur als Hash gespeichert). Optional: Profilbild und Sprache.",
-            "Nutzung: Gruppenmitgliedschaften, Zu- und Absagen zu Veranstaltungen, Kommentare, Getränke- und Zahlungseinträge, Spielergebnisse und Ranglisten, optional ein Link zu deinem Playerzone-Profil.",
+            "Nutzung: Gruppenmitgliedschaften, Zu- und Absagen zu Veranstaltungen, Kommentare samt Fotos und Reaktionen, Getränke- und Zahlungseinträge, Spielergebnisse und Ranglisten, optional ein Link zu deinem Playerzone-Profil.",
             "Geräte-Daten: Wenn du Push-Benachrichtigungen erlaubst, speichern wir die technische Adresse deines Geräts oder Browsers bei dessen Push-Dienst.",
             "Technische Daten: Beim Aufruf fallen IP-Adresse, Zeitpunkt und Browser-/Geräteinformationen in Server-Protokollen an. Bei Fehlern werden technische Fehlerberichte ohne Name und E-Mail-Adresse, aber mit deiner Konto-ID, übermittelt."
           ]
@@ -2854,7 +2856,6 @@
       "chip": "{{name}}, {{count}}",
       "chipOwn": "{{name}}, {{count}}, du hast reagiert",
       "you": "{{name}} (du)",
-      "loadError": "Reaktionen konnten nicht geladen werden",
       "names": {
         "👍": "Daumen hoch",
         "❤️": "Herz",

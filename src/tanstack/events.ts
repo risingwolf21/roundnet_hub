@@ -7,6 +7,8 @@ import { t } from 'i18next';
 import { DeleteEventType, EVENT_DATE_FIELDS } from '@/features/events/types';
 import { attendanceMutationKey, AttendanceVariables, queryClient } from '@/lib/queryClient';
 import { liveSetsOf, useLiveInvalidate } from '@/lib/useLiveInvalidate';
+import { compressImage } from '@/features/announcements/imageResize';
+import { EventChatRepository } from '@/repository/EventChatRepository';
 import { EventRepository } from '@/repository/EventRepository';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { Tables, TablesInsert, TablesUpdate } from '@/types/supabase-generated.types';
@@ -407,23 +409,34 @@ export const useUpdateAttendanceMutation = () => {
 export const useAddCommentMutation = (user: User) => {
   return useMutation({
     meta: { suppressErrorToast: true },
-    mutationFn: ({
+    mutationFn: async ({
       event,
       comment,
       reply_to,
+      photos,
     }: {
       event: EventsUserView;
       comment: string;
       reply_to: FullComment | null;
+      photos: File[];
     }) => {
-      return EventRepository.insertComment(user, event.id, comment, reply_to?.id ?? null);
+      const paths = await Promise.all(
+        photos.map(async (photo) => EventChatRepository.uploadPhoto(event.id, await compressImage(photo)))
+      );
+      try {
+        return await EventRepository.insertComment(user, event.id, comment, reply_to?.id ?? null, paths);
+      } catch (error) {
+        await EventChatRepository.removePhotos(paths);
+        throw error;
+      }
     },
+    // The text shows at once; photos follow when they are uploaded.
     onMutate: async ({ event, comment, reply_to }) => {
       await queryClient.cancelQueries({ queryKey: eventKeys.eventComments(event.id) });
 
       const previousComments = queryClient.getQueryData<FullComment[]>(eventKeys.eventComments(event.id));
 
-      if (previousComments) {
+      if (previousComments && comment) {
         const newComment = {
           comment,
           user,
