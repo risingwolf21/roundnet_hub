@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { generateRound, type GenPlayer } from '@/features/events/dialogs/constellations/generateRound';
+import { matchCost } from '@/features/events/dialogs/constellations/matchCosts';
 import { historyStats, matchStats, pairKey, roundsFromGames } from '@/features/events/dialogs/constellations/rounds';
 import type { Match } from '@/features/events/dialogs/constellations/types';
 
@@ -51,6 +52,26 @@ describe('generateRound', () => {
       }
       expect(repeats / total, level).toBeLessThan(0.03);
     }
+  });
+
+  test('rotates who is at a net: few players meet again right in the next round', () => {
+    const meetings = (round: Match[]) =>
+      round.flatMap((match) => {
+        const four = match.flat();
+        return four.flatMap((id, index) => four.slice(index + 1).map((otherId) => pairKey(id, otherId)));
+      });
+    let repeats = 0;
+    let total = 0;
+    for (let i = 0; i < 10; i++) {
+      const { history } = simulate(players(22), 5, 'homogeneous');
+      for (let r = 1; r < history.length; r++) {
+        const lastMeetings = new Set(meetings(history[r - 1]));
+        const newMeetings = meetings(history[r]);
+        repeats += newMeetings.filter((pair) => lastMeetings.has(pair)).length;
+        total += newMeetings.length;
+      }
+    }
+    expect(repeats / total).toBeLessThan(0.22);
   });
 
   test('players who sat out play next round, and sit-outs rotate', () => {
@@ -239,6 +260,28 @@ describe('generateRound', () => {
       const women = m.flat().filter((id) => Number(id.slice(1)) < 8).length;
       expect([0, 4]).toContain(women);
     });
+  });
+});
+
+describe('matchCost', () => {
+  test('meeting again at a net costs the same as partner-turned-opponent and as opponent again', () => {
+    const stats = historyStats([
+      [
+        [
+          ['a', 'b'],
+          ['c', 'd'],
+        ],
+      ],
+    ]);
+    const costOf = (match: Match) =>
+      matchCost(match, { level: 'mixed', genderMode: 'any', stats, rating: () => 1000, isWoman: () => false });
+    const versus = (opponent: string): Match => [
+      ['a', 'x'],
+      [opponent, 'y'],
+    ];
+    expect(costOf(versus('z'))).toBe(0);
+    expect(costOf(versus('b'))).toBeGreaterThan(0);
+    expect(costOf(versus('b'))).toBe(costOf(versus('c')));
   });
 });
 
