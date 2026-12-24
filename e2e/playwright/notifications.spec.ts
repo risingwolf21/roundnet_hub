@@ -93,7 +93,7 @@ const activeDevices = async (endpoint: string) => {
 
 test.describe.configure({ mode: 'serial' });
 
-test.describe('Benachrichtigungen', () => {
+test.describe('Mitteilungen', () => {
   test.beforeAll(async () => {
     admin = adminClient();
     userId = await ensureUser(admin, EMAIL, `E2E Benachrichtigt ${stamp}`);
@@ -157,7 +157,7 @@ test.describe('Benachrichtigungen', () => {
       await stubPush(page, `https://push.e2e.invalid/topics-${stamp}`);
       await signIn(page, EMAIL);
       await page.goto('/user');
-      await page.getByRole('main').getByRole('link', { name: 'Benachrichtigungen' }).click();
+      await page.getByRole('main').getByRole('link', { name: /^Mitteilungen/ }).click();
       const topic = page.getByRole('switch', { name: 'Event abgesagt' });
       await expect(topic).toHaveAttribute('aria-checked', 'true');
       await topic.click();
@@ -180,7 +180,7 @@ test.describe('Benachrichtigungen', () => {
     await stubPush(page, endpoint);
     await signIn(page, EMAIL);
     await page.goto('/user');
-    await page.getByRole('main').getByRole('link', { name: 'Benachrichtigungen' }).click();
+    await page.getByRole('main').getByRole('link', { name: /^Mitteilungen/ }).click();
     // Depending on timing the app may already have registered in the background (WebPushKeeper).
     const enable = page
       .getByRole('button', { name: /Benachrichtigungen aktivieren|Gerät registrieren|Neu koppeln/ })
@@ -198,12 +198,12 @@ test.describe('Benachrichtigungen', () => {
       await stubPush(page, endpoint, 'default');
       await signIn(page, EMAIL);
       await page.goto('/home');
-      const turnOn = page.getByRole('button', { name: 'Benachrichtigungen einschalten' });
+      const turnOn = page.getByRole('button', { name: 'Mitteilungen einschalten' });
       await expect(turnOn).toBeVisible();
       expect(await activeDevices(endpoint)).toBe(0);
 
       await turnOn.click();
-      await expect(page.getByText('Benachrichtigungen sind eingeschaltet')).toBeVisible();
+      await expect(page.getByText('Mitteilungen sind eingeschaltet')).toBeVisible();
       await expect(turnOn).toHaveCount(0);
       await expect.poll(() => activeDevices(endpoint)).toBe(1);
     }

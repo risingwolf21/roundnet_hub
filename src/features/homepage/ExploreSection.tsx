@@ -1,6 +1,6 @@
 import type { Feature } from '@/generated/supabase-types';
 import { Has } from '@/hooks/useGrants';
-import { Euro, Receipt, ShoppingBag, Swords, Target, Trophy, Users, Volleyball } from 'lucide-react';
+import { CalendarDays, Euro, Medal, Receipt, ShoppingBag, Swords, Target, Trophy, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -9,7 +9,10 @@ import { SectionHeader } from './SectionParts';
 
 type Tile = { path: string; label: string; icon: ReactNode; feature?: Feature };
 
-/** Tiles to the app's pages; each only for people who have its feature. */
+/**
+ * Tiles to the app's pages; each only for people who have its feature.
+ * The icons are the same as in components/layout/navigation.tsx.
+ */
 export const ExploreSection = () => {
   const { t } = useTranslation();
   const canSeeRanking = useCanSeeRanking();
@@ -17,11 +20,11 @@ export const ExploreSection = () => {
   const ranking: Tile = {
     path: '/matches/leaderboard',
     label: t('navigation.leaderboard'),
-    icon: <Trophy />,
+    icon: <Medal />,
     feature: 'games',
   };
   const tiles: Tile[] = [
-    { path: '/training/list', label: t('navigation.training'), icon: <Volleyball />, feature: 'events' },
+    { path: '/training/list', label: t('navigation.training'), icon: <CalendarDays />, feature: 'events' },
     { path: '/groups/list', label: t('navigation.groups'), icon: <Users /> },
     { path: '/matches/list', label: t('navigation.matches'), icon: <Swords />, feature: 'games' },
     ...(canSeeRanking ? [ranking] : []),

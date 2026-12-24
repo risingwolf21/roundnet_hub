@@ -310,7 +310,7 @@ Who has opened an announcement. Only its author and the admins of its groups see
 
 **Notification**:
 A message from the app about something that concerns the user. It appears in the inbox and, if push is on, also on the device.
-_In the app_: Benachrichtigung, Mitteilung / Notification, Inbox
+_In the app_: Mitteilung / Notification
 
 **Push**:
 A notification shown by the phone or computer itself. Switched on per device.

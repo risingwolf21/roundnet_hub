@@ -34,8 +34,8 @@ const openHome = () =>
       </Routes>
     </MemoryRouter>
   );
-const turnOnButton = () => screen.queryByRole('button', { name: 'Benachrichtigungen einschalten' });
-const blockedTitle = () => screen.queryByText('Benachrichtigungen sind blockiert');
+const turnOnButton = () => screen.queryByRole('button', { name: 'Mitteilungen einschalten' });
+const blockedTitle = () => screen.queryByText('Mitteilungen sind blockiert');
 const savedDevices = () => supabaseMock.queries.filter((query) => query.rpc === 'upsert_webpush_subscription');
 
 beforeEach(() => {

@@ -224,7 +224,7 @@ const User = () => {
 
   const overview = (
     <div>
-      <AppBar title={t('profile.title')} />
+      <AppBar title={t('navigation.account')} />
       <main className="flex-1 size-full pb-safe-bottom">
         <div className="flex flex-col gap-4 p-4">
           <section className="flex items-center gap-4 rounded-xl border bg-card p-4">

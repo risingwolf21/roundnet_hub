@@ -678,7 +678,7 @@
     "notifications": "Notifications",
     "leaderboard": "Leaderboard",
     "matches": "Matches",
-    "training": "Training",
+    "training": "Events",
     "groups": "Groups",
     "costs": "Tournament Costs",
     "bundesliga": "Bundesliga",
@@ -690,9 +690,6 @@
     "tabs": {
       "label": "Main navigation",
       "home": "Home",
-      "events": "Events",
-      "notifications": "Inbox",
-      "account": "Account",
       "more": "More",
       "moreAttention": "Open tasks",
       "moreDescription": "All other sections of the app",
@@ -1201,7 +1198,7 @@
       },
       "language": {
         "title": "Language",
-        "description": "Under Account you choose German or English."
+        "description": "Under Account → Profile you choose German or English."
       }
     },
     "faq": {
@@ -1231,7 +1228,7 @@
       },
       "deleteAccount": {
         "title": "How do I delete my account?",
-        "answer": "Under Account you find “Delete account” in the danger zone. Your account is then anonymised, which cannot be undone."
+        "answer": "Under Account → Profile you find “Delete account” in the danger zone. Your account is then anonymised, which cannot be undone."
       }
     }
   },
@@ -1609,7 +1606,7 @@
     },
     "title": "Profile",
     "tabs": {
-      "account": "Account",
+      "account": "Profile",
       "playerzone": "Playerzone profile",
       "testlab": "Test lab"
     },
@@ -2501,7 +2498,7 @@
         {
           "title": "8. Deleting your account",
           "body": [
-            "You can delete your account at any time in the app under Profile → Account → “Delete account”. The steps are also listed on the “Delete account” page of this website."
+            "You can delete your account at any time in the app under Account → Profile → “Delete account”. The steps are also listed on the “Delete account” page of this website."
           ]
         },
         {
@@ -2525,7 +2522,7 @@
           "title": "In the app",
           "body": [
             "1. Sign in to “{{app}}”.",
-            "2. Open your profile and choose the “Account” tab.",
+            "2. Open “Account” and tap “Profile”.",
             "3. Tap “Delete account” and confirm with your password."
           ]
         },

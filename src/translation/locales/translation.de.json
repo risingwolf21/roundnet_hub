@@ -133,7 +133,7 @@
     "manageGroups": "Gruppen verwalten",
     "managePayments": "Zahlungen verwalten",
     "manageUsers": "Benutzer verwalten",
-    "notifications": "Benachrichtigungen",
+    "notifications": "Mitteilungen",
     "payment": "Zahlung",
     "postgresClient": "Postgres Client",
     "auditLogs": "Audit Logs",
@@ -415,7 +415,7 @@
     "secondaryTextWithEnd": "- {{end, HH:mm}}",
     "secondaryTextWithPlace": " am {{place}}",
     "list": {
-      "title": "Events Übersicht",
+      "title": "Termine",
       "past": "Vergangene Events",
       "upcoming": "Kommende Events",
       "empty": "Keine Events",
@@ -675,24 +675,21 @@
     "browse": "Browse",
     "challenges": "Challenges",
     "drinks": "Getränke",
-    "notifications": "Benachrichtigungen",
-    "training": "Training",
+    "notifications": "Mitteilungen",
+    "training": "Termine",
     "matches": "Spiele",
     "leaderboard": "Rangliste",
     "groups": "Gruppen",
     "costs": "Turnierkosten",
     "bundesliga": "Bundesliga",
     "home": "Home",
-    "account": "Account",
+    "account": "Konto",
     "adminHeader": "Admin",
     "help": "Hilfe und Information",
     "refresh": "Aktualisieren",
     "tabs": {
       "label": "Hauptnavigation",
       "home": "Start",
-      "events": "Termine",
-      "notifications": "Mitteilungen",
-      "account": "Konto",
       "more": "Mehr",
       "moreAttention": "Offene Aufgaben",
       "moreDescription": "Alle weiteren Bereiche der App",
@@ -1040,7 +1037,7 @@
     "topics": {
       "start": "Erste Schritte",
       "install": "App installieren",
-      "push": "Benachrichtigungen",
+      "push": "Mitteilungen",
       "groups": "Gruppen",
       "events": "Trainings und Events",
       "more": "Weitere Bereiche",
@@ -1058,7 +1055,7 @@
         "description": "Dann startest du direkt vom Startbildschirm. Auf dem iPhone bekommst du nur so Push-Benachrichtigungen."
       },
       "push": {
-        "title": "Benachrichtigungen erlauben",
+        "title": "Mitteilungen erlauben",
         "description": "So erfährst du sofort von neuen Events, Absagen und Nachrichten im Chat."
       },
       "events": {
@@ -1095,7 +1092,7 @@
       "unsupportedHint": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Auf dem iPhone installiere zuerst die App.",
       "enable": {
         "title": "Ein- und ausschalten",
-        "description": "Unter Account → Benachrichtigungen schaltest du Push für dieses Gerät ein und wählst, worüber du informiert wirst."
+        "description": "Unter Konto → Mitteilungen schaltest du Push für dieses Gerät ein und wählst, worüber du informiert wirst."
       },
       "ios": {
         "title": "iPhone und iPad",
@@ -1107,7 +1104,7 @@
       },
       "inbox": {
         "title": "Nichts verpassen",
-        "description": "Alle Benachrichtigungen findest du auch im Menü unter „Benachrichtigungen“. Auf vielen Geräten zeigt das App-Icon, wie viele noch ungelesen sind."
+        "description": "Alle Mitteilungen findest du auch im Menü unter „Mitteilungen“. Auf vielen Geräten zeigt das App-Icon, wie viele noch ungelesen sind."
       },
       "action": "Zu den Einstellungen"
     },
@@ -1157,7 +1154,7 @@
       },
       "calendar": {
         "title": "Im eigenen Kalender",
-        "description": "Unter Account → Kalender holst du alle Events, zu denen du zugesagt hast, in deinen Kalender."
+        "description": "Unter Konto → Kalender holst du alle Events, zu denen du zugesagt hast, in deinen Kalender."
       },
       "pageTitle": "Auf der Eventseite",
       "tabs": {
@@ -1197,17 +1194,17 @@
       },
       "shortcuts": {
         "title": "Schnellzugriff am App-Icon",
-        "description": "Halte das Icon der installierten App gedrückt, um direkt zu Benachrichtigungen oder Gruppen zu springen. Das geht auf Android und am Computer."
+        "description": "Halte das Icon der installierten App gedrückt, um direkt zu Mitteilungen oder Gruppen zu springen. Das geht auf Android und am Computer."
       },
       "language": {
         "title": "Sprache",
-        "description": "Unter Account stellst du Deutsch oder Englisch ein."
+        "description": "Unter Konto → Profil stellst du Deutsch oder Englisch ein."
       }
     },
     "faq": {
       "push": {
         "title": "Warum bekomme ich keine Push-Benachrichtigungen?",
-        "answer": "Schau unter Account → Benachrichtigungen, ob Push für dieses Gerät eingeschaltet ist. Auf dem iPhone muss die App installiert sein. Hast du Mitteilungen blockiert, erlaube sie in den Einstellungen deines Geräts. Zeigt die Seite einen Fehler, tippe auf „Neu koppeln“."
+        "answer": "Schau unter Konto → Mitteilungen, ob Push für dieses Gerät eingeschaltet ist. Auf dem iPhone muss die App installiert sein. Hast du Mitteilungen blockiert, erlaube sie in den Einstellungen deines Geräts. Zeigt die Seite einen Fehler, tippe auf „Neu koppeln“."
       },
       "missingEvent": {
         "title": "Ich sehe ein Training nicht.",
@@ -1227,11 +1224,11 @@
       },
       "password": {
         "title": "Ich habe mein Passwort vergessen.",
-        "answer": "Melde dich ab und tippe beim Anmelden auf „Passwort vergessen?“. Angemeldet änderst du es unter Account → Passwort ändern."
+        "answer": "Melde dich ab und tippe beim Anmelden auf „Passwort vergessen?“. Angemeldet änderst du es unter Konto → Passwort ändern."
       },
       "deleteAccount": {
         "title": "Wie lösche ich mein Konto?",
-        "answer": "Unter Account findest du im Gefahrenbereich „Konto löschen“. Dein Konto wird dann anonymisiert, das lässt sich nicht rückgängig machen."
+        "answer": "Unter Konto → Profil findest du im Gefahrenbereich „Konto löschen“. Dein Konto wird dann anonymisiert, das lässt sich nicht rückgängig machen."
       }
     }
   },
@@ -1609,7 +1606,7 @@
     },
     "title": "Profil",
     "tabs": {
-      "account": "Account",
+      "account": "Profil",
       "playerzone": "Playerzone Profil",
       "testlab": "Test-Labor"
     },
@@ -2039,13 +2036,13 @@
   },
   "notifications": {
     "screen": {
-      "title": "Benachrichtigungen",
-      "empty": "Du hast keine neuen Benachrichtigungen.",
-      "clearTitle": "Alle Benachrichtigungen löschen?",
-      "clearDescription": "Alle deine Benachrichtigungen werden entfernt. Das kann nicht rückgängig gemacht werden.",
+      "title": "Mitteilungen",
+      "empty": "Du hast keine neuen Mitteilungen.",
+      "clearTitle": "Alle Mitteilungen löschen?",
+      "clearDescription": "Alle deine Mitteilungen werden entfernt. Das kann nicht rückgängig gemacht werden.",
       "clearConfirm": "Alle löschen",
-      "loadError": "Benachrichtigungen konnten nicht geladen werden",
-      "emptyDescription": "Neue Benachrichtigungen zu Terminen, Spielen und Gruppen erscheinen hier.",
+      "loadError": "Mitteilungen konnten nicht geladen werden",
+      "emptyDescription": "Neue Mitteilungen zu Terminen, Spielen und Gruppen erscheinen hier.",
       "unreadCount_one": "{{count}} ungelesen",
       "unreadCount_other": "{{count}} ungelesen",
       "readAll": "Alle gelesen",
@@ -2318,8 +2315,8 @@
     "greetingEvening": "Guten Abend",
     "unanswered_one": "{{count}} Termin wartet auf deine Antwort",
     "unanswered_other": "{{count}} Termine warten auf deine Antwort",
-    "unreadNotifications_one": "{{count}} ungelesene Benachrichtigung",
-    "unreadNotifications_other": "{{count}} ungelesene Benachrichtigungen",
+    "unreadNotifications_one": "{{count}} ungelesene Mitteilung",
+    "unreadNotifications_other": "{{count}} ungelesene Mitteilungen",
     "upcoming": "Demnächst",
     "explore": "Entdecken",
     "newAnnouncement": "Neue Ankündigung",
@@ -2332,10 +2329,10 @@
     "push": {
       "title": "Nichts mehr verpassen",
       "description": "Erfahre sofort, wenn ein Training ausfällt, verlegt wird oder ein Platz für dich frei wird.",
-      "action": "Benachrichtigungen einschalten",
-      "enabled": "Benachrichtigungen sind eingeschaltet",
+      "action": "Mitteilungen einschalten",
+      "enabled": "Mitteilungen sind eingeschaltet",
       "error": "Das Einschalten hat nicht geklappt. Versuche es noch einmal.",
-      "blockedTitle": "Benachrichtigungen sind blockiert",
+      "blockedTitle": "Mitteilungen sind blockiert",
       "blockedDescription": "Erlaube sie in den Einstellungen deines Geräts oder Browsers, damit du Absagen und Änderungen sofort bekommst.",
       "blockedAction": "So geht’s",
       "dismiss": "Hinweis ausblenden"
@@ -2501,7 +2498,7 @@
         {
           "title": "8. Konto löschen",
           "body": [
-            "Du kannst dein Konto jederzeit in der App unter Profil → Konto → „Konto löschen“ löschen. Alternativ siehst du die Schritte unter „Konto löschen“ auf dieser Website."
+            "Du kannst dein Konto jederzeit in der App unter Konto → Profil → „Konto löschen“ löschen. Alternativ siehst du die Schritte unter „Konto löschen“ auf dieser Website."
           ]
         },
         {
@@ -2525,7 +2522,7 @@
           "title": "In der App",
           "body": [
             "1. Melde dich in „{{app}}“ an.",
-            "2. Öffne dein Profil und wähle den Reiter „Konto“.",
+            "2. Öffne „Konto“ und tippe auf „Profil“.",
             "3. Tippe auf „Konto löschen“ und bestätige mit deinem Passwort."
           ]
         },
