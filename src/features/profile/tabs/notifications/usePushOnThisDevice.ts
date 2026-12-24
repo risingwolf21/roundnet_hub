@@ -22,14 +22,16 @@ export function usePushOnThisDevice() {
     isPushActiveOnThisDevice().then(setSubscribed);
   }, []);
 
-  /** Runs one change, with the spinner while it runs and the error if it fails. */
+  /** Runs one change, with the spinner while it runs and the error if it fails. Resolves to whether it worked. */
   const run = async (change: () => Promise<void>) => {
     setError(null);
     setBusy(true);
     try {
       await change();
+      return true;
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
+      return false;
     } finally {
       setBusy(false);
     }

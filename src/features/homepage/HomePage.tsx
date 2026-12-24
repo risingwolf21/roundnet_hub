@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { AnnouncementHomeCard } from '../announcements/AnnouncementHomeCard';
 import { useGrants } from '../auth/GrantsContext';
 import { BundesligaHomeRow } from '../bundesliga/BundesligaHomeRow';
+import { EnablePushCard } from '../push/EnablePushCard';
 import { InstallAppCard } from '../pwa/InstallAppCard';
 import { TrialHomeSection } from '../trials/TrialHomeSection';
 import { AttentionRows } from './AttentionRows';
@@ -42,6 +43,7 @@ const HomePage = () => {
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4">
             <Greeting name={user.displayName} now={now} />
             <TrialHomeSection />
+            <EnablePushCard />
             <InstallAppCard />
             <AnnouncementHomeCard />
             <AttentionRows unansweredCount={unansweredCount} unreadCount={unreadCount} />

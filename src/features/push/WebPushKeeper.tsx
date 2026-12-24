@@ -2,7 +2,13 @@ import { getDeviceId } from '@/hooks/useDeviceId';
 import { captureException } from '@sentry/react';
 import type { Session } from '@supabase/supabase-js';
 import { type PropsWithChildren, useEffect } from 'react';
-import { hasOtherVapidKey, PUSH_OPTED_OUT_KEY, savePushSubscription, subscribeToPush } from './pushSubscription';
+import {
+  hasOtherVapidKey,
+  isPushSupported,
+  PUSH_OPTED_OUT_KEY,
+  savePushSubscription,
+  subscribeToPush,
+} from './pushSubscription';
 
 type Props = PropsWithChildren & {
   session: Session | null;
@@ -27,9 +33,10 @@ export default function WebPushKeeper({ children, session, vapidPublicKey }: Pro
 }
 
 async function keepSubscribed(vapidPublicKey: string) {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  if (!isPushSupported()) return;
   if (localStorage.getItem(PUSH_OPTED_OUT_KEY)) return;
-  if (!(await isAllowedToNotify())) return;
+  // Not allowed yet: the home page card asks (EnablePushCard), because iPhones only allow asking after a tap.
+  if (Notification.permission !== 'granted') return;
 
   const registration = await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
@@ -50,12 +57,6 @@ async function keepSubscribed(vapidPublicKey: string) {
     await savePushSubscription(await subscribeToPush(registration, vapidPublicKey));
   }
 }
-
-/** Asks for the permission if the person has not decided yet. */
-const isAllowedToNotify = async () => {
-  if (Notification.permission !== 'default') return Notification.permission === 'granted';
-  return (await Notification.requestPermission()) === 'granted';
-};
 
 /** The push worker stores the push service's last answer; 400 to 403 mean that it rejects the subscription. */
 const wasRejected = (lastStatus: number | null | undefined) => !!lastStatus && lastStatus >= 400 && lastStatus <= 403;

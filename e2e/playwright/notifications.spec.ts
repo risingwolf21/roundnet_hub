@@ -27,52 +27,69 @@ const notifications = async () => {
  * browser vendor's push service. Stub serviceWorker/PushManager so the app's own code path
  * (permission → subscribe → upsert_webpush_subscription) runs and we can check what it stores.
  */
-async function stubPush(page: Page, endpoint: string) {
+async function stubPush(page: Page, endpoint: string, startPermission: NotificationPermission = 'granted') {
   await page.context().grantPermissions(['notifications']);
-  await page.addInitScript((ep) => {
-    // Headless Chromium in CI keeps Notification.permission at "denied" despite grantPermissions,
-    // so pin the browser-side permission as well (the user having allowed notifications).
-    try {
-      Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'granted' });
-      Notification.requestPermission = async () => 'granted';
-    } catch {
-      /* ignore */
-    }
-    const key = (n: number) => new Uint8Array(Array.from({ length: n }, (_, i) => (i * 7 + 3) % 256)).buffer;
-    let current: unknown = null;
-    const subscription = {
-      endpoint: ep,
-      expirationTime: null,
-      getKey: (name: string) => (name === 'p256dh' ? key(65) : key(16)),
-      unsubscribe: async () => {
-        current = null;
-        return true;
-      },
-      toJSON: () => ({ endpoint: ep }),
-    };
-    const registration = {
-      pushManager: {
-        getSubscription: async () => current,
-        subscribe: async () => (current = subscription),
-        permissionState: async () => 'granted',
-      },
-      showNotification: async () => undefined,
-      update: async () => undefined,
-    };
-    Object.defineProperty(navigator, 'serviceWorker', {
-      configurable: true,
-      value: {
-        ready: Promise.resolve(registration),
-        controller: null,
-        register: async () => registration,
-        getRegistration: async () => registration,
-        getRegistrations: async () => [registration],
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-      },
-    });
-  }, endpoint);
+  await page.addInitScript(
+    ({ ep, startPermission }) => {
+      // Headless Chromium in CI keeps Notification.permission at "denied" despite grantPermissions,
+      // so pin the browser-side permission as well (by default: the user has allowed notifications).
+      let permission = startPermission;
+      try {
+        Object.defineProperty(Notification, 'permission', { configurable: true, get: () => permission });
+        Notification.requestPermission = async () => (permission = 'granted');
+      } catch {
+        /* ignore */
+      }
+      const key = (n: number) => new Uint8Array(Array.from({ length: n }, (_, i) => (i * 7 + 3) % 256)).buffer;
+      let current: unknown = null;
+      const subscription = {
+        endpoint: ep,
+        expirationTime: null,
+        getKey: (name: string) => (name === 'p256dh' ? key(65) : key(16)),
+        unsubscribe: async () => {
+          current = null;
+          return true;
+        },
+        toJSON: () => ({ endpoint: ep }),
+      };
+      const registration = {
+        pushManager: {
+          getSubscription: async () => current,
+          subscribe: async () => (current = subscription),
+          permissionState: async () => 'granted',
+        },
+        showNotification: async () => undefined,
+        update: async () => undefined,
+      };
+      Object.defineProperty(navigator, 'serviceWorker', {
+        configurable: true,
+        value: {
+          ready: Promise.resolve(registration),
+          controller: null,
+          register: async () => registration,
+          getRegistration: async () => registration,
+          getRegistrations: async () => [registration],
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        },
+      });
+    },
+    { ep: endpoint, startPermission }
+  );
 }
+
+/** How many devices of the user get pushes at this endpoint. */
+const activeDevices = async (endpoint: string) => {
+  const { count } = await admin
+    .schema('notifications')
+    .from('web_push_subscriptions')
+    .select('id', { count: 'exact', head: true })
+    .eq('user', userId)
+    .eq('endpoint', endpoint)
+    .is('revoked_at', null)
+    .throwOnError();
+  return count;
+};
 
 test.describe.configure({ mode: 'serial' });
 
@@ -170,21 +187,27 @@ test.describe('Benachrichtigungen', () => {
       .first();
     await enable.click();
 
-    await expect
-      .poll(async () => {
-        const { data } = await admin
-          .schema('notifications')
-          .from('web_push_subscriptions')
-          .select('endpoint, revoked_at')
-          .eq('user', userId);
-        return (data ?? []).filter(
-          (r) =>
-            (r as { endpoint: string; revoked_at: string | null }).endpoint === endpoint &&
-            !(r as { revoked_at: string | null }).revoked_at
-        ).length;
-      })
-      .toBe(1);
+    await expect.poll(() => activeDevices(endpoint)).toBe(1);
   });
+
+  test(
+    'the home page card turns push on after a tap @mobile',
+    { annotation: flow('notifications.pushCard') },
+    async ({ page }) => {
+      const endpoint = `https://push.e2e.invalid/card-${test.info().project.name}-${stamp}`;
+      await stubPush(page, endpoint, 'default');
+      await signIn(page, EMAIL);
+      await page.goto('/home');
+      const turnOn = page.getByRole('button', { name: 'Benachrichtigungen einschalten' });
+      await expect(turnOn).toBeVisible();
+      expect(await activeDevices(endpoint)).toBe(0);
+
+      await turnOn.click();
+      await expect(page.getByText('Benachrichtigungen sind eingeschaltet')).toBeVisible();
+      await expect(turnOn).toHaveCount(0);
+      await expect.poll(() => activeDevices(endpoint)).toBe(1);
+    }
+  );
 
   test.afterAll(async () => {
     try {

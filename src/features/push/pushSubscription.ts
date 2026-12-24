@@ -10,6 +10,10 @@ import { NotificationsRepository } from '@/repository/NotificationsRepository';
 // subscribed automatically.
 export const PUSH_OPTED_OUT_KEY = 'push:optedOut';
 
+/** Whether this browser can get pushes at all. An iPhone can only do so in the installed app. */
+export const isPushSupported = () =>
+  'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+
 /** Asks the browser for a new subscription. The VAPID key tells the push service which server may use it. */
 export const subscribeToPush = (registration: ServiceWorkerRegistration, vapidPublicKey: string) =>
   registration.pushManager.subscribe({

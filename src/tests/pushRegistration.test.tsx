@@ -142,6 +142,18 @@ describe('WebPushKeeper', () => {
     expect(subscribe).not.toHaveBeenCalled();
   });
 
+  test('does not ask for the permission at the start of the app', async () => {
+    const requestPermission = vi.fn(async () => 'granted');
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission });
+
+    render(<WebPushKeeper session={{ user: { id: 'anna' } } as Session} vapidPublicKey="BKey" />);
+
+    // Let the effect run to completion before checking that it did nothing.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(requestPermission).not.toHaveBeenCalled();
+    expect(supabaseMock.queries).toEqual([]);
+  });
+
   test('leaves the device alone after the person turned push off', async () => {
     localStorage.setItem(PUSH_OPTED_OUT_KEY, '1');
     const session = { user: { id: 'anna' } } as Session;

@@ -23,7 +23,9 @@ const VAPID_PRIVATE_KEY = Deno.env.get('VAPID_PRIVATE_KEY')!;
 const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:admin@example.com';
 
 const BATCH = parseInt(Deno.env.get('PUSH_WORKER_BATCH') ?? '100', 10);
-/** To how many devices a push is sent at the same time. */
+/** How many jobs (one per person) are handled at the same time. */
+const JOB_CONCURRENCY = 10;
+/** To how many devices of one person a push is sent at the same time. */
 const CONCURRENCY = 10;
 
 // Wrap VAPID setup with error handling to catch configuration issues early
@@ -52,20 +54,8 @@ async function handleRun(): Promise<Response> {
 
   const summary: any = { scanned: due.length, claimed: 0, ok: 0, fail: 0, jobs: [] as any[] };
 
-  for (const job of due) {
-    const claimed = await claimJob(job.id);
-    if (!claimed) continue;
-    summary.claimed++;
-    try {
-      const result = await processJob(job);
-      summary.ok += result.sent ? 1 : 0;
-      summary.fail += result.sent ? 0 : 1;
-      summary.jobs.push(result);
-    } catch (e: any) {
-      summary.fail++;
-      summary.jobs.push({ jobId: job.id, error: e?.message ?? String(e) });
-      await retryJobLater(job.id, job.attempt_count + 1);
-    }
+  for (let start = 0; start < due.length; start += JOB_CONCURRENCY) {
+    await Promise.all(due.slice(start, start + JOB_CONCURRENCY).map((job) => claimAndProcess(job, summary)));
   }
 
   reportAuthFailures(summary.jobs.flatMap((job: any) => job.results ?? []));
@@ -75,6 +65,22 @@ async function handleRun(): Promise<Response> {
     headers: { 'content-type': 'application/json' },
     status: 200,
   });
+}
+
+async function claimAndProcess(job: Job, summary: any) {
+  const claimed = await claimJob(job.id);
+  if (!claimed) return;
+  summary.claimed++;
+  try {
+    const result = await processJob(job);
+    summary.ok += result.sent ? 1 : 0;
+    summary.fail += result.sent ? 0 : 1;
+    summary.jobs.push(result);
+  } catch (e: any) {
+    summary.fail++;
+    summary.jobs.push({ jobId: job.id, error: e?.message ?? String(e) });
+    await retryJobLater(job.id, job.attempt_count + 1);
+  }
 }
 
 async function processJob(job: Job) {
