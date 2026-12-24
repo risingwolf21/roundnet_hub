@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Item, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import type { ChallengeWithGroup } from '@/repository/ChallengeRepository';
 import { format } from 'date-fns';
@@ -32,7 +33,7 @@ export const ChallengeRow = ({
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
           {group && (
             <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: group.color }} />
+              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: visibleColor(group.color) }} />
               <span className="truncate">{group.name}</span>
             </span>
           )}

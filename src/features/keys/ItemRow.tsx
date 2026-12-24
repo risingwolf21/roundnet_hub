@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { Spinner } from '@/components/ui/spinner';
 import { useDialogs } from '@/contexts/DialogsProvider';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { getInitials } from '@/utils';
 import { TriangleAlert } from 'lucide-react';
@@ -53,7 +54,7 @@ export const ItemRow = ({
       <ItemMedia>
         <span
           className="grid size-10 place-items-center rounded-lg bg-[color:var(--item-color)]/15 text-[color:var(--item-color)]"
-          style={{ '--item-color': item.color || 'var(--primary)' } as CSSProperties}
+          style={{ '--item-color': visibleColor(item.color) ?? 'var(--primary)' } as CSSProperties}
         >
           <ItemIcon icon={item.icon} className="size-5" />
         </span>

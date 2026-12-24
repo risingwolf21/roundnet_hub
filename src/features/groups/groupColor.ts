@@ -87,3 +87,10 @@ export function hslToHex(hue: number, saturation: number, lightness: number): st
   };
   return `#${channel(0)}${channel(8)}${channel(4)}`;
 }
+
+/**
+ * CSS for a colour somebody picked (group, item) used as text, dot or border. Dark mode lifts dark colours to a
+ * lightness that shows on dark cards; light mode shows them as picked (--picked-color-min-lightness in global.css).
+ */
+export const visibleColor = (color: string | null | undefined): string | undefined =>
+  color ? `oklch(from ${color} max(l, var(--picked-color-min-lightness)) c h)` : undefined;

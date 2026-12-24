@@ -57,6 +57,7 @@ If you need a pattern that more than one screen will use (e.g. a section card), 
 ## Colour, type and tone
 
 - Only use theme tokens (`bg-card`, `text-muted-foreground`, `bg-primary/10`, `border-destructive`, …). No hard-coded hex colours; the two tenants (Karlsruhe, Munich) are themed through `src/theme/*`, and a screen must look right in both.
+- The app has a light and a dark mode (Konto → Darstellung). Theme tokens switch by themselves; a new token needs a value under `.dark` in `global.css` too. Colours people pick (groups, items) go through `visibleColor()` when used as text, dot or border, so dark ones stay visible on dark cards.
 - Primary colour marks the one important thing on screen. Use `secondary` or `outline` for everything else.
 - Type scale: section title `text-sm font-semibold`, row title `text-sm font-medium`, help text `text-xs text-muted-foreground`, keys in `<code>`. Avoid anything larger than the app bar title inside forms.
 - Icons come from `lucide-react`, size 16 px in rows and chips. Icons support text; they never replace it for important actions. Icon-only buttons need an `aria-label`.
@@ -87,7 +88,7 @@ If you need a pattern that more than one screen will use (e.g. a section card), 
 
 ## Checklist before you finish a UI change
 
-- [ ] Works at 360 px width and in both tenant themes.
+- [ ] Works at 360 px width, in both tenant themes, and in light and dark mode.
 - [ ] Every string is translated in de and en.
 - [ ] Has empty, loading and error states.
 - [ ] Optional settings are hidden behind a switch with good defaults.

@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { useDialogs } from '@/contexts/DialogsProvider';
 import { useGrants } from '@/features/auth/GrantsContext';
+import { visibleColor } from '@/features/groups/groupColor';
 import { cn } from '@/lib/utils';
 import { getInitials } from '@/utils';
 import { ChevronRight } from 'lucide-react';
@@ -32,7 +33,7 @@ export const IconField = ({ icon, color, onChange }: IconFieldProps) => {
               name === icon &&
                 'border-2 border-[color:var(--item-color)] bg-[color:var(--item-color)]/10 text-[color:var(--item-color)]'
             )}
-            style={{ '--item-color': color } as React.CSSProperties}
+            style={{ '--item-color': visibleColor(color) } as React.CSSProperties}
           >
             <Icon className="size-5" />
           </button>
@@ -59,7 +60,7 @@ export const ColorField = ({ color, onChange }: { color: string; onChange: (colo
             aria-label={option}
             onClick={() => onChange(option)}
             className={cn(
-              'size-9 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+              'size-9 rounded-full outline-none dark:border focus-visible:ring-[3px] focus-visible:ring-ring/50',
               option === color && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
             )}
             style={{ backgroundColor: option }}

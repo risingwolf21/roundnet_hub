@@ -48,7 +48,7 @@ const SearchPlacesDialog = ({ open, onClose }: DialogProps<PlaceType, PlaceType 
               watch
             />
             <MapSearchControl
-              className="w-full left-0 top-0 p-2 bg-white"
+              className="w-full left-0 top-0 p-2 bg-background"
               onPlaceSelect={(found) => setPlace(placeFromSearch(found))}
             />
             {place && <Marker position={[place.lat, place.lon]} />}
