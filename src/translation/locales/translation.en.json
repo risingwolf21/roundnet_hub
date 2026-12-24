@@ -739,6 +739,14 @@
       "title": "Trial period ended",
       "body": "Your trial at {{group}} has ended. Please contact a group admin if you'd like to stay."
     },
+    "joinFirst": {
+      "pageTitle": "Welcome",
+      "title": "Join a group first",
+      "text": "You see trainings, chat and everything else as a member of a group.",
+      "askAdmin": "You see trainings, chat and everything else as a member of a group. There is none you can join yourself right now. Ask an admin to add you.",
+      "requestedTitle": "Your request is waiting for an admin",
+      "requestedText": "Once an admin lets you in, you see everything from the group here: {{groups}}."
+    },
     "joinRequestedSheet": {
       "title": "Join request pending",
       "body": "Your join request is being reviewed. A group admin will process it shortly."

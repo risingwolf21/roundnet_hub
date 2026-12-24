@@ -41,7 +41,7 @@ const Message = ({
   return (
     <CommentMessage
       name={comment.displayName ?? comment.user.name ?? ''}
-      avatarName={comment.user.name ?? 'User'}
+      avatarName={comment.displayName}
       avatarUrl={comment.user.avatarUrl}
       text={comment.comment}
       createdAt={comment.created_at}

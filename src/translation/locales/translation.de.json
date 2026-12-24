@@ -739,6 +739,14 @@
       "title": "Probezeit abgelaufen",
       "body": "Deine Probezeit bei {{group}} ist abgelaufen. Bitte kontaktiere einen Admin der Gruppe, wenn du weiter dabei sein möchtest."
     },
+    "joinFirst": {
+      "pageTitle": "Willkommen",
+      "title": "Tritt zuerst einer Gruppe bei",
+      "text": "Trainings, Chat und alles andere siehst du als Mitglied einer Gruppe.",
+      "askAdmin": "Trainings, Chat und alles andere siehst du als Mitglied einer Gruppe. Gerade kannst du keiner selbst beitreten. Frag einen Admin, ob er dich aufnimmt.",
+      "requestedTitle": "Deine Anfrage wartet auf einen Admin",
+      "requestedText": "Sobald dich ein Admin aufnimmt, siehst du hier alles aus der Gruppe: {{groups}}."
+    },
     "joinRequestedSheet": {
       "title": "Anfrage ausstehend",
       "body": "Deine Beitrittsanfrage wird geprüft. Ein Admin wird sie in Kürze bearbeiten."
