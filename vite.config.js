@@ -190,6 +190,9 @@ export default defineConfig(async ({ mode }) => {
       globals: true,
       environment: 'jsdom',
       setupFiles: './src/tests/setupTests.ts',
+      // date-fns is hundreds of small files that every test file would load one by one (over a second each time):
+      // bundle them into one file first.
+      deps: { optimizer: { client: { enabled: true, include: ['date-fns', 'date-fns/locale'] } } },
       include: ['src/**/*.test.{ts,tsx}'],
     },
     server: {

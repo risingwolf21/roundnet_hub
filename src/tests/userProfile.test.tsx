@@ -28,7 +28,6 @@ vi.mock('@/features/auth/GrantsContext', () => ({
 vi.mock('@/tanstack/player_data', () => ({
   usePlayer: () => ({ data: state.rgId ? { rg_id: state.rgId, rg_fetch_error: state.rgFetchError } : null }),
 }));
-vi.mock('@/tanstack/events', () => ({ useUserAttendanceInMonth: () => ({ data: [] }) }));
 vi.mock('@/features/profile/tabs/NotificationsTab', () => ({
   NotificationsTab: () => <div>notifications section</div>,
 }));

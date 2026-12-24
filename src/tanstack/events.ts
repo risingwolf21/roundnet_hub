@@ -11,7 +11,7 @@ import { EventRepository } from '@/repository/EventRepository';
 import { GamesRepository } from '@/repository/GamesRepository';
 import { Tables, TablesInsert, TablesUpdate } from '@/types/supabase-generated.types';
 import { EventsUserView, FullAttendance, FullComment } from '@/types/supabaseTypes';
-import { formatDateFromDatabaseNotNull, formatDateToDatabase } from '@/utils';
+import { formatDateToDatabase } from '@/utils';
 import { onlineManager, queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 import { isBefore } from 'date-fns';
 
@@ -27,8 +27,6 @@ export const eventKeys = {
   eventBringPledges: (id?: string) => [...eventKeys.event(id), 'bringPledges'] as const,
   eventBringItems: (id?: string) => [...eventKeys.event(id), 'bringItems'] as const,
   eventAttendance: (id?: string) => [...eventKeys.event(id), 'attendance'] as const,
-  eventUserAttendanceInMonth: (userId: string, month: number) =>
-    [...eventKeys.all, 'userAttendance', userId, 'month', month] as const,
   eventMatches: (id?: string) => [...eventKeys.event(id), 'matches'] as const,
   recurring: () => [...eventKeys.all, 'recurring'] as const,
 };
@@ -242,15 +240,6 @@ export const useBringPledges = (eventId: string) =>
   useQuery<FullEventPledges[]>({
     queryKey: eventKeys.eventBringPledges(eventId),
     queryFn: () => EventRepository.fetchBringPledges(eventId),
-  });
-
-export const useUserAttendanceInMonth = (userId: string, month: number) =>
-  useQuery({
-    queryKey: eventKeys.eventUserAttendanceInMonth(userId, month),
-    queryFn: async () => {
-      const result = await EventRepository.fetchUserAttendanceInMonth(userId, month);
-      return (result ?? []).map((event) => formatDateFromDatabaseNotNull(event.eventTime.startingDateTime));
-    },
   });
 
 export const useAttendance = (eventId: string) =>

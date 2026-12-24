@@ -8,6 +8,9 @@ import { EventTable } from 'types/supabase';
 import { Json, Tables, TablesInsert, TablesUpdate } from '../types/supabase-generated.types';
 import { EventsUserView, FullAttendance, FullComment } from '../types/supabaseTypes';
 
+/** How far ahead the list of upcoming events reaches. */
+export const UPCOMING_WEEKS = 8;
+
 export const fetchEvents = () =>
   supabase
     .from('events')
@@ -253,7 +256,7 @@ export const EventRepository = {
     } else {
       query = query
         .gt('startingDateTime', formatDateToDatabase(startOfDay(new Date())))
-        .lt('startingDateTime', formatDateToDatabase(add(new Date(), { weeks: 8 })))
+        .lt('startingDateTime', formatDateToDatabase(add(new Date(), { weeks: UPCOMING_WEEKS })))
         .order('startingDateTime', { ascending: true });
     }
 
@@ -357,18 +360,6 @@ export const EventRepository = {
   async fetchBringPledges(eventId: string) {
     const result = await fetchEventBringPledges().eq('event', eventId).throwOnError();
     return result.data ?? [];
-  },
-
-  async fetchUserAttendanceInMonth(userId: string, month: number) {
-    const result = await supabase
-      .from('event_attendance_user_mapping')
-      .select('*, eventTime: events!inner(startingDateTime)')
-      .eq('user', userId)
-      .in('state', ['Attending', 'AttendingAsTrainer', 'AttendingAsTrial'])
-      .gte('events.startingDateTime', formatDateToDatabase(new Date(new Date().getFullYear(), month - 1, 1)))
-      .lte('events.startingDateTime', formatDateToDatabase(new Date(new Date().getFullYear(), month, 0, 23, 59, 59)))
-      .throwOnError();
-    return result.data;
   },
 
   async fetchAttendance(eventId: string) {

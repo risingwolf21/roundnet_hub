@@ -116,6 +116,9 @@ Deno.serve(
       const dtStart = formatDateUTC(e.startingDateTime);
       const dtEnd = formatDateUTC(e.endDateTime);
 
+      // Without the mark, an event still waiting for an answer looks like one the user said yes to.
+      const title = e.unanswered ? `${e.title ?? 'Event'} (ohne Antwort)` : (e.title ?? 'Event');
+
       const locLines = icsLocationLines(JSON.parse(e.place));
 
       ics +=
@@ -125,7 +128,7 @@ Deno.serve(
           `DTSTAMP:${dtstamp}`,
           `DTSTART:${dtStart}`,
           `DTEND:${dtEnd}`,
-          `SUMMARY:${icsEscape(e.title ?? 'Event')}`,
+          `SUMMARY:${icsEscape(title)}`,
           ...locLines,
           e.description ? `DESCRIPTION:${icsEscape(e.description)}` : null,
           `LAST-MODIFIED:${dtstamp}`,

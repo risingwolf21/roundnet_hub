@@ -3925,6 +3925,7 @@ export type Database = {
           place: string
           startingDateTime: string
           title: string
+          unanswered: boolean
         }[]
       }
       calendar_feed_token: {
