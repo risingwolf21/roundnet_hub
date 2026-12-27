@@ -28,6 +28,7 @@ test.describe('Administration', () => {
         'users.manage',
         'games.admin.merge_accounts',
         'admin.audit.view',
+        'admin.changelog.view',
         'games.admin',
         'playerzone.refresh',
       ],
@@ -148,6 +149,41 @@ test.describe('Administration', () => {
       await expect(page.getByRole('radio', { name: `Von ${member}` })).toBeVisible();
       // Filtered to the member, everything about them shows, including the rename.
       await expect(page.getByRole('button', { name: /hat ein Profil geändert/ }).first()).toBeVisible();
+    }
+  );
+
+  test(
+    'the changelog shows what each version brought, only with its own permission',
+    { annotation: flow('admin.changelog') },
+    async ({ page }) => {
+      // The page loads the file from GitHub; a fixed one keeps the test independent of releases.
+      const pr = (number: number) => `[#${number}](https://github.com/risingwolf21/roundnet_hub/pull/${number})`;
+      await page.route('https://raw.githubusercontent.com/**', (route) =>
+        route.fulfill({
+          headers: { 'access-control-allow-origin': '*' },
+          body: `# Changelog\n\n## 9.9.2 (2026-12-24 22:07)\n\n- **Newest change** (${pr(2)}): with details.\n\n## 9.9.1 (2026-12-20 10:00)\n\n- **Older change** (${pr(1)})\n`,
+        })
+      );
+      await signIn(page, BOSS.email);
+      await page.goto('/admin');
+      await page.getByText('Changelog', { exact: true }).click();
+      await expect(page).toHaveURL(/\/admin\/changelog/);
+      await expect(page.getByRole('link', { name: /Newest change/ })).toHaveAttribute('href', /\/pull\/2$/);
+      await expect(page.getByText('with details.')).toBeVisible();
+      await expect(page.getByText('Older change')).toBeHidden();
+      await page.getByRole('button', { name: /9\.9\.1/ }).click();
+      await expect(page.getByText('Older change')).toBeVisible();
+
+      await admin
+        .from('user_direct_grants')
+        .delete()
+        .match({ user: ids.BOSS, kind: 'perm', key: 'admin.changelog.view' })
+        .throwOnError();
+      await page.reload();
+      await expect(page.getByRole('heading', { name: 'Halt!' })).toBeVisible();
+      await page.goto('/admin');
+      await expect(page.getByText('Änderungsprotokoll').first()).toBeVisible();
+      await expect(page.getByText('Changelog', { exact: true })).toBeHidden();
     }
   );
 

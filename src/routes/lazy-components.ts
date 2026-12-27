@@ -46,6 +46,7 @@ export const GrantsManager = lazyWithRetry(() => import('@/features/grants/Grant
 export const AdminHistoryScreen = lazyWithRetry(() => import('@/features/admin/AdminHistoryScreen'));
 export const PaymentsPendingAdmin = lazyWithRetry(() => import('@/features/admin/PaymentsPendingAdmin'));
 export const UserPlayerMapping = lazyWithRetry(() => import('@/features/admin/UserPlayerMapping'));
+export const ChangelogScreen = lazyWithRetry(() => import('@/features/admin/ChangelogScreen'));
 export const AuditLogScreen = lazyWithRetry(() => import('@/features/admin/AuditLogScreen'));
 export const RecurringEvents = lazyWithRetry(() => import('@/features/events/RecurringEvents'));
 export const User = lazyWithRetry(() => import('@/features/profile/User'));

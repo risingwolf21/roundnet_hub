@@ -755,6 +755,10 @@
           "title": "Änderungsprotokoll: wer hat was geändert, nach Person filtern"
         },
         {
+          "id": "admin.changelog",
+          "title": "Changelog: was jede Version gebracht hat, nur mit Berechtigung"
+        },
+        {
           "id": "admin.nav.mobile",
           "title": "Handy: Admin-Werkzeuge im „Mehr“-Panel"
         },

@@ -97,7 +97,8 @@ BEGIN
     'event.signup', 'event.signup.trainer', 'games.create', 'games.admin', 'games.admin.view',
     'games.delete.own', 'games.update.score', 'games.view.own', 'groups.manage.admin',
     'items.manage', 'items.update.holder', 'supabase.admin', 'reset_user_password', 'users.manage',
-    'admin.analytics.view', 'admin.audit.view', 'games.create.guest-player',
+    'admin.analytics.view', 'admin.audit.view', 'admin.changelog.view',
+    'games.create.guest-player',
     'games.create.guest-player.with_index', 'testlab', 'games.admin.merge_accounts',
     'playerzone.refresh', 'shop.manage'
   ])
