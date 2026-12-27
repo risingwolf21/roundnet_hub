@@ -665,7 +665,6 @@
       "saveFailed": "Event konnte nicht gespeichert werden (fehlende Berechtigung oder Event nicht sichtbar).",
       "deleteFailed": "Event konnte nicht gelöscht werden (fehlende Berechtigung oder Event nicht sichtbar).",
       "deleteManyFailed": "Events konnten nicht gelöscht werden (fehlende Berechtigung oder Event nicht sichtbar).",
-      "updateFailed": "Event konnte nicht aktualisiert werden (fehlende Berechtigung oder Event nicht sichtbar).",
       "endSeriesFailed": "Serie konnte nicht beendet werden (fehlende Berechtigung oder Event nicht sichtbar)."
     }
   },
