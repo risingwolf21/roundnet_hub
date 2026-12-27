@@ -216,6 +216,7 @@ SELECT set_eq(
     'public.trial_status',
     'public.trial_invite_info',
     'public.event_access_info',
+    'public.set_event_cancelled',
     'public.admin_user_effective_grants',
     'public.calendar_feed_token',
     'public.admin_user_push_devices',

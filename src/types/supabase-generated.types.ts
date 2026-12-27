@@ -4442,6 +4442,10 @@ export type Database = {
           until: string
         }[]
       }
+      set_event_cancelled: {
+        Args: { p_cancelled: boolean; p_event: string }
+        Returns: undefined
+      }
       shop_cancel_order: { Args: { p_order: string }; Returns: undefined }
       shop_item_group: { Args: { p_item: string }; Returns: string }
       shop_my_groups: {
