@@ -148,7 +148,8 @@ function MorePanel({
   // Konto (from the header list) and every feature page that has no tab right now.
   const features = ['headerList', 'drinksList', 'mainList'].map(byKey);
   const withoutTab = (item: NavItem) => item.path !== 'home' && !tabPaths.includes(item.path ?? '');
-  const adminOverview = byKey('adminList').children[0];
+  // Only there for people with at least one admin tool.
+  const adminOverview = categories.find((category) => category.key === 'adminList')?.children[0];
   const adminTools = useAdminTools().flatMap((group) => group.items);
   const [help, refresh] = byKey('infoList').children;
 
@@ -214,7 +215,7 @@ function MorePanel({
             ))}
           </div>
 
-          {adminTools.length > 0 && (
+          {adminOverview && (
             <section className="flex flex-col gap-3 border-t pt-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
