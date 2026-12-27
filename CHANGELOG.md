@@ -5,6 +5,15 @@ Every release with the pull requests it brought, newest first. Times are German 
 <!-- Written by scripts/changelog.mjs after every release. Do not edit by hand: change the title of
      the pull request, or its line in the release pull request, and the next run picks it up. -->
 
+## 2.1.51 (2026-12-24 22:07)
+
+- **Photos and emoji reactions in the event chat** ([#278](https://github.com/risingwolf21/roundnet_hub/pull/278))
+- **People without a group see which group to join instead of a locked page** ([#273](https://github.com/risingwolf21/roundnet_hub/pull/273))
+- **Same name and icon for a page everywhere (Termine, Mitteilungen, Konto)** ([#274](https://github.com/risingwolf21/roundnet_hub/pull/274))
+- **Dark mode: follows the phone, or choose light or dark under Konto** ([#276](https://github.com/risingwolf21/roundnet_hub/pull/276))
+- **Notifications about the same thing are one entry that unfolds** ([#277](https://github.com/risingwolf21/roundnet_hub/pull/277))
+- **New page "Meine Statistik" under Konto: your trainings and matches by year** ([#275](https://github.com/risingwolf21/roundnet_hub/pull/275))
+
 ## 2.1.50 (2026-12-24 14:18)
 
 - **Changelog for every release** ([#271](https://github.com/risingwolf21/roundnet_hub/pull/271))

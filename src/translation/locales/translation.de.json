@@ -148,7 +148,8 @@
     "merge_accounts": "Account-Merge",
     "adminOverview": "Übersicht",
     "moderation": "Gemeldete Inhalte",
-    "auditLog": "Änderungsprotokoll"
+    "auditLog": "Änderungsprotokoll",
+    "changelog": "Changelog"
   },
   "cancel": "Abbrechen",
   "confirm": "Bestätigen",
@@ -1843,7 +1844,8 @@
         "history": "Alle Getränkebuchungen",
         "permissions": "Rollen und Berechtigungen",
         "analytics": "Trainer-, Teilnahme- und Getränkestatistiken",
-        "auditLog": "Wer hat was wann geändert"
+        "auditLog": "Wer hat was wann geändert",
+        "changelog": "Was jede App-Version gebracht hat"
       },
       "noEvent": "Kein Training gefunden",
       "total": "Gesamt: {{amount}} €",
@@ -1969,6 +1971,11 @@
       "removed": "Kommentar entfernt.",
       "dismissed": "Meldung abgelehnt.",
       "error": "Das hat nicht geklappt. Bitte versuche es erneut."
+    },
+    "changelog": {
+      "changes_one": "{{count}} Änderung",
+      "changes_other": "{{count}} Änderungen",
+      "loadError": "Der Changelog konnte nicht geladen werden."
     },
     "audit": {
       "title": "Änderungsprotokoll",

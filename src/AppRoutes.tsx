@@ -514,6 +514,14 @@ const createRouter = (user: UserWithGroups | null) =>
                     </Has>
                   ),
                 },
+                {
+                  path: 'changelog',
+                  element: (
+                    <Has perm={'admin.changelog.view'} fallback={<Pages.UnauthorizedRouteElement />}>
+                      <Pages.ChangelogScreen />
+                    </Has>
+                  ),
+                },
               ],
             },
             {

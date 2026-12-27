@@ -1,6 +1,7 @@
 import { queryClient } from '@/lib/queryClient';
 import { AdminDrinksRepository } from '@/repository/AdminDrinksRepository';
 import { AdminUsersRepository, AuditFilter, RpcName, UserEdited } from '@/repository/AdminUsersRepository';
+import { fetchChangelog } from '@/repository/ChangelogRepository';
 import { FullPayment, UserWithGroups } from '@/types/supabaseTypes';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
@@ -20,6 +21,7 @@ export const adminKeys = {
   analytics: (rpc: string, from: string, to: string) => [...adminKeys.all, 'analytics', rpc, from, to],
   unlinkedPlayers: () => [...adminKeys.all, 'unlinkedPlayers'],
   tableOptions: (table: string) => [...adminKeys.all, 'tableOptions', table],
+  changelog: () => [...adminKeys.all, 'changelog'] as const,
   auditLog: (filter: AuditFilter) => [...adminKeys.all, 'auditLog', filter] as const,
 };
 
@@ -29,6 +31,14 @@ export const useInfiniteAuditLog = (filter: AuditFilter) =>
     queryFn: ({ pageParam }) => AdminUsersRepository.fetchAuditLog(filter, pageParam),
     getNextPageParam: (lastPage) => lastPage.nextBefore,
     initialPageParam: undefined as number | undefined,
+  });
+
+export const useChangelog = () =>
+  useQuery({
+    queryKey: adminKeys.changelog(),
+    queryFn: fetchChangelog,
+    // The screen shows the error itself, with a retry button.
+    meta: { suppressErrorToast: true },
   });
 
 export const useUnlinkedPlayers = () =>
