@@ -119,6 +119,18 @@ describe('useLiveInvalidate', () => {
     expect(captureException).not.toHaveBeenCalled();
   });
 
+  test('does not report a join refused for an access token that expired while the app slept', () => {
+    render();
+    // realtime-js joins the server's reason into the message; the auth refresh hands realtime a new token.
+    act(() =>
+      supabaseMock.channels[0].statusCallback!(
+        'CHANNEL_ERROR',
+        new Error('InvalidJWTToken: Token has expired 1316 seconds ago')
+      )
+    );
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
   test('reports a failed Postgres Changes subscription after a successful join, once', () => {
     render();
     const ch = supabaseMock.channels[0];

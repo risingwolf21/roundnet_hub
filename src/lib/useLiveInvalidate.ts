@@ -34,8 +34,9 @@ export const liveSetsOf = (matchIds: string[]): LiveTable[] =>
  * - Filtered DELETEs never arrive; see `allDeletes`.
  * - Events missed while the socket was down are not replayed: every re-subscribe reloads.
  * - A channel the server refuses (join error before it ever subscribed, or the Postgres Changes part
- *   failing, e.g. table missing from the publication) is reported to Sentry once. Timeouts, socket errors
- *   and later drops (offline, background) are normal and only reconnect.
+ *   failing, e.g. table missing from the publication) is reported to Sentry once. Timeouts, socket errors,
+ *   later drops (offline, background) and a token that expired while the app slept are normal and only
+ *   reconnect.
  * The tables must be in the `supabase_realtime` publication (see migration 20261219110000_realtime_publication).
  */
 export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: QueryKey[], enabled = true) {
@@ -76,8 +77,14 @@ export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: 
       if (status === 'SUBSCRIBED') {
         if (subscribedBefore) invalidate();
         subscribedBefore = true;
-      } else if (status === 'CHANNEL_ERROR' && !subscribedBefore && err && !isConnectionLoss(err)) {
-        // Only a server refusal needs a fix; a failed socket (offline) just reconnects.
+      } else if (
+        status === 'CHANNEL_ERROR' &&
+        !subscribedBefore &&
+        err &&
+        !isConnectionLoss(err) &&
+        !isExpiredToken(err)
+      ) {
+        // Only a server refusal needs a fix; a failed socket (offline) or a stale token just reconnects.
         report(err);
       }
     });
@@ -91,3 +98,9 @@ export function useLiveInvalidate(name: string, tables: LiveTable[], queryKeys: 
 
 /** What realtime-js reports for a failed, closed or silent WebSocket (its normalizeChannelError and heartbeat). */
 const isConnectionLoss = (error: Error) => /^(socket closed: |channel error: |heartbeat timeout)/.test(error.message);
+
+/**
+ * The join went out with an access token that expired while the app slept. The auth refresh then hands realtime
+ * a new token (supabase-js setAuth on TOKEN_REFRESHED) and the rejoin uses it.
+ */
+const isExpiredToken = (error: Error) => /^InvalidJWTToken: Token has expired/.test(error.message);
