@@ -1,5 +1,16 @@
 import { Permission } from '@/generated/supabase-types';
-import { ChartArea, Euro, GitMerge, History, KeyRound, RefreshCw, ScrollText, Trophy, Users } from 'lucide-react';
+import {
+  ChartArea,
+  Euro,
+  GitMerge,
+  History,
+  KeyRound,
+  Newspaper,
+  RefreshCw,
+  ScrollText,
+  Trophy,
+  Users,
+} from 'lucide-react';
 import { ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGrants } from '../auth/GrantsContext';
@@ -100,6 +111,13 @@ export const useAdminTools = () => {
           icon: ScrollText,
           path: '/admin/audit_log',
           perm: 'admin.audit.view',
+        },
+        {
+          title: t('browse.changelog'),
+          description: t('admin.dashboard.tools.changelog'),
+          icon: Newspaper,
+          path: '/admin/changelog',
+          perm: 'admin.changelog.view',
         },
       ],
     },
