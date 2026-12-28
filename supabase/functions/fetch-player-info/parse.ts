@@ -15,6 +15,10 @@ export interface ScrapedProfile {
  */
 export const playerIdFromRgId = (rgId: string): string | null => /^[A-Za-z]{3}(\d+)$/.exec(rgId.trim())?.[1] ?? null;
 
+/** Why a profile request failed: 404 = no player has this number (a mistyped RG ID), anything else = Playerzone trouble. */
+export const failReasonForStatus = (status: number): 'not_found' | 'fetch_failed' =>
+  status === 404 ? 'not_found' : 'fetch_failed';
+
 /**
  * The last RG index before RG reset it (18 months without a tournament), from the `html` of Playerzone's
  * rating history. Rows are newest first with the points before the entry and its change; the reset is a row

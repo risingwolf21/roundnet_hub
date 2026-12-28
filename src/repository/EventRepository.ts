@@ -211,13 +211,7 @@ export const EventRepository = {
   },
 
   async updateCancellationForEvent(eventId: string, isCancelled: boolean): Promise<void> {
-    const result = await supabase
-      .from('events')
-      .update({ isCancelled: isCancelled })
-      .eq('id', eventId)
-      .select('id')
-      .throwOnError();
-    assertRowsAffected(result.data, t('events.repositoryErrors.updateFailed'));
+    await supabase.rpc('set_event_cancelled', { p_event: eventId, p_cancelled: isCancelled }).throwOnError();
   },
 
   /** Title, time and group of an event the user may not see, for the "join this group" page; null if it doesn't exist. */

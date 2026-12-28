@@ -5,6 +5,11 @@ Every release with the pull requests it brought, newest first. Times are German 
 <!-- Written by scripts/changelog.mjs after every release. Do not edit by hand: change the title of
      the pull request, or its line in the release pull request, and the next run picks it up. -->
 
+## 2.1.52 (2026-12-27 10:04)
+
+- **Changelog page in the admin area: what each version changed** ([#283](https://github.com/risingwolf21/roundnet_hub/pull/283))
+- **fix: don't report a realtime join with an expired token as a refused channel (Sentry ROUNDNET-KARLSRUHE-216)** ([#281](https://github.com/risingwolf21/roundnet_hub/pull/281))
+
 ## 2.1.51 (2026-12-24 22:07)
 
 - **Photos and emoji reactions in the event chat** ([#278](https://github.com/risingwolf21/roundnet_hub/pull/278))

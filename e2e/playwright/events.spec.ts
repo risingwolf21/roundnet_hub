@@ -10,6 +10,8 @@ const stamp = Date.now();
 const GROUP = randomUUID(); // per worker: desktop and mobile projects run in parallel
 const GROUP_NAME = `E2E Events Group ${stamp}`;
 const EMAIL = `e2e_events_editor_${stamp}@test.com`;
+const TRAINER_EMAIL = `e2e_events_trainer_${stamp}@test.com`;
+const TRAINER_EVENT = `E2E Trainertraining ${stamp}`;
 const SINGLE = `E2E Einzeltraining ${stamp}`;
 const SINGLE_EDITED = `E2E Einzeltraining bearbeitet ${stamp}`;
 const SERIES = `E2E Serie ${stamp}`;
@@ -17,6 +19,7 @@ const SERIES_EDITED = `E2E Serie neu ${stamp}`;
 
 let admin: SupabaseClient;
 let userId = '';
+let trainerId = '';
 
 const eventsTitled = async (title: string) => {
   const { data } = await admin
@@ -127,6 +130,36 @@ test.describe('Events verwalten', () => {
     }
   );
 
+  // Sentry ROUNDNET-KARLSRUHE-217: the menu offered cancelling, but the database wanted event.edit as well.
+  test(
+    'a trainer with only the cancel right cancels an event',
+    { annotation: flow('events.cancel') },
+    async ({ page }) => {
+      trainerId = await ensureUser(admin, TRAINER_EMAIL, `E2E Event Trainer ${stamp}`);
+      await grantUser(admin, trainerId, { perms: ['event.cancel'] });
+      await admin.from('group_user_mapping').upsert({ user: trainerId, group: GROUP, role: 'user' }).throwOnError();
+      const start = Date.now() + 5 * 864e5;
+      await admin
+        .from('events')
+        .insert({
+          title: TRAINER_EVENT,
+          description: '—',
+          group: GROUP,
+          startingDateTime: new Date(start).toISOString(),
+          endDateTime: new Date(start + 2 * 36e5).toISOString(),
+        })
+        .throwOnError();
+      const [ev] = await eventsTitled(TRAINER_EVENT);
+
+      await signIn(page, TRAINER_EMAIL);
+      await openEventMenu(page, ev.id);
+      await page.getByRole('menuitem', { name: 'Absagen' }).click();
+      await page.getByRole('button', { name: 'Bestätigen' }).click();
+
+      await expect.poll(async () => (await eventsTitled(TRAINER_EVENT))[0]?.isCancelled).toBe(true);
+    }
+  );
+
   test('an editor deletes the event', { annotation: flow('events.delete') }, async ({ page }) => {
     const [ev] = await eventsTitled(SINGLE_EDITED);
     await signIn(page, EMAIL);
@@ -204,7 +237,9 @@ test.describe('Events verwalten', () => {
       await admin.from('group_permissions').delete().eq('group', GROUP);
       await admin.from('event_group').delete().eq('id', GROUP);
       await admin.from('user_direct_grants').delete().eq('user', userId);
+      await admin.from('user_direct_grants').delete().eq('user', trainerId);
       if (userId) await admin.auth.admin.deleteUser(userId);
+      if (trainerId) await admin.auth.admin.deleteUser(trainerId);
     } catch {
       // best-effort
     }

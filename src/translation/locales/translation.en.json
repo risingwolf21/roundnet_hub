@@ -665,7 +665,6 @@
       "saveFailed": "Event could not be saved (missing permission or event not visible).",
       "deleteFailed": "Event could not be deleted (missing permission or event not visible).",
       "deleteManyFailed": "Events could not be deleted (missing permission or event not visible).",
-      "updateFailed": "Event could not be updated (missing permission or event not visible).",
       "endSeriesFailed": "Series could not be ended (missing permission or event not visible)."
     }
   },
