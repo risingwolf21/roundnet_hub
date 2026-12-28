@@ -1,3 +1,4 @@
+import { useAdminTools } from '@/features/admin/useAdminTools';
 import { useGrants } from '@/features/auth/GrantsContext';
 import { Feature, Permission } from '@/generated/supabase-types';
 import { Has } from '@/hooks/useGrants';
@@ -93,13 +94,14 @@ export function useNavCategories(): NavCategory[] {
     openJoinRequests: useOpenJoinRequests(),
     unreadNotifications: useUnreadNotifications(),
   };
+  const hasAdminTools = useAdminTools().length > 0;
   const appUpdate = useAppUpdate();
 
   return [
     homeCategory(t),
     drinksCategory(t),
     mainCategory(t, badges, canSeeRanking),
-    adminCategory(t),
+    ...(hasAdminTools ? [adminCategory(t)] : []),
     infoCategory(t, appUpdate),
   ];
 }
@@ -268,33 +270,14 @@ const mainCategory = (t: TFunction, badges: Badges, canSeeRanking: boolean): Nav
   ],
 });
 
-/** Any of these opens the admin area. */
-const ADMIN_PERMISSIONS: Permission[] = [
-  'drinks.confirm.payments',
-  'drinks.manage',
-  'users.manage',
-  'drinks.history.admin',
-  'grants.manage',
-  'supabase.admin',
-  'admin.analytics.view',
-];
-
 const adminCategory = (t: TFunction): NavCategory => ({
   key: 'adminList',
   header: t('navigation.adminHeader'),
-  permission: {
-    perm: ADMIN_PERMISSIONS,
-    any: true,
-  },
   children: [
     {
       title: t('browse.adminOverview'),
       icon: <LayoutDashboard />,
       path: 'admin',
-      permission: {
-        perm: [...ADMIN_PERMISSIONS, 'games.admin.merge_accounts'],
-        any: true,
-      },
     },
   ],
 });
