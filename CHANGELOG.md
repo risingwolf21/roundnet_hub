@@ -5,6 +5,12 @@ Every release with the pull requests it brought, newest first. Times are German 
 <!-- Written by scripts/changelog.mjs after every release. Do not edit by hand: change the title of
      the pull request, or its line in the release pull request, and the next run picks it up. -->
 
+## 2.1.53 (2026-12-28 12:48)
+
+- **Trainers with only the cancel right can cancel events again** ([#286](https://github.com/risingwolf21/roundnet_hub/pull/286))
+- **Admin section in the sidebar for everyone with an admin tool** ([#285](https://github.com/risingwolf21/roundnet_hub/pull/285))
+- **A mistyped RG ID is no longer reported as an app error** ([#287](https://github.com/risingwolf21/roundnet_hub/pull/287))
+
 ## 2.1.52 (2026-12-27 10:04)
 
 - **Changelog page in the admin area: what each version changed** ([#283](https://github.com/risingwolf21/roundnet_hub/pull/283))
