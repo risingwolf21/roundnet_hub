@@ -1,5 +1,5 @@
 import * as Sentry from 'sentry';
-import { parseLastRgIndex, parseProfile, playerIdFromRgId, PLAYERZONE } from './parse.ts';
+import { failReasonForStatus, parseLastRgIndex, parseProfile, playerIdFromRgId, PLAYERZONE } from './parse.ts';
 import { initSentry, withSentry } from '../_shared/sentry.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { createAdminClient } from '../_shared/supabaseAdmin.ts';
@@ -89,15 +89,19 @@ async function fetchAndStore(player: string, rgId: string): Promise<RefreshResul
   }
   const response = await fetch(`${PLAYERZONE}/players/${playerId}`);
   if (!response.ok) {
+    const code = failReasonForStatus(response.status);
     const body = await response.text();
-    Sentry.captureException(
-      new RgUrlFetchError('Could not fetch playerzone profile', body, response.status, response.statusText)
-    );
+    // A mistyped RG ID is the user's to fix (shown on their profile), not an error of ours.
+    if (code !== 'not_found') {
+      Sentry.captureException(
+        new RgUrlFetchError('Could not fetch playerzone profile', body, response.status, response.statusText)
+      );
+    }
     return {
       ok: false,
       status: response.status,
       reason: `Playerzone antwortet mit ${response.status}`,
-      code: response.status === 404 ? 'not_found' : 'fetch_failed',
+      code,
     };
   }
   const profile = parseProfile(await response.text());
