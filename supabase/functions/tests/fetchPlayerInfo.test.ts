@@ -2,7 +2,7 @@
 // Pure (no network), so they run without the local stack:
 //   deno test --allow-read --config supabase/functions/tests/deno.json supabase/functions/tests/fetchPlayerInfo.test.ts
 import { assertEquals } from '@std/assert';
-import { parseLastRgIndex, parseProfile, playerIdFromRgId } from '../fetch-player-info/parse.ts';
+import { failReasonForStatus, parseLastRgIndex, parseProfile, playerIdFromRgId } from '../fetch-player-info/parse.ts';
 
 const here = new URL('.', import.meta.url);
 const profileHtml = Deno.readTextFileSync(new URL('fixtures/player-info/profile.html', here));
@@ -76,4 +76,10 @@ Deno.test('playerIdFromRgId: three letters + number, nothing else', () => {
   assertEquals(playerIdFromRgId('SA221'), null);
   assertEquals(playerIdFromRgId('https://playerzone.roundnetgermany.de/players/221-sarah-kiel'), null);
   assertEquals(playerIdFromRgId('SAR221/../../admin'), null);
+});
+
+Deno.test('failReasonForStatus: only a 404 means the RG ID does not exist (not reported to Sentry)', () => {
+  assertEquals(failReasonForStatus(404), 'not_found');
+  assertEquals(failReasonForStatus(429), 'fetch_failed');
+  assertEquals(failReasonForStatus(503), 'fetch_failed');
 });
