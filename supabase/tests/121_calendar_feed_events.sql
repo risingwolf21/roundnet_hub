@@ -51,8 +51,8 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM public.calendar_feed_events('00000000-0000-0
   'cancelled events are left out, even when attending');
 SELECT ok(NOT EXISTS (SELECT 1 FROM public.calendar_feed_events('00000000-0000-0000-0000-0000000cf001', true) WHERE title = 'CF Foreign'),
   'events of groups the user is not in are left out');
-SELECT is_empty($$ SELECT * FROM public.calendar_feed_events('00000000-0000-0000-0000-0000000cf999', true) $$,
-  'an unknown token returns nothing');
+SELECT throws_ok($$ SELECT * FROM public.calendar_feed_events('00000000-0000-0000-0000-0000000cf999', true) $$,
+  'P0002', NULL, 'an unknown token raises no_data_found, so the feed answers 404');
 
 -- Trial members only see events open for trials.
 UPDATE public.group_user_mapping SET role = 'trial'
