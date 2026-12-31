@@ -1257,6 +1257,7 @@
       "challengeDayLimit": "You have already reached the maximum points for this challenge today.",
       "challengeWeekLimit": "You have already reached the maximum points for this challenge this week.",
       "challengeAutomated": "This challenge is counted automatically. You can't add points yourself.",
+      "challengePointDate": "Points can only be logged for days during the challenge, not in the future.",
       "notInMatch": "You can only enter games you played in yourself.",
       "mustBePositive": "The amount must be greater than 0.",
       "duplicate": "This already exists.",

@@ -1257,6 +1257,7 @@
       "challengeDayLimit": "Du hast heute schon die maximale Punktzahl für diese Challenge erreicht.",
       "challengeWeekLimit": "Du hast diese Woche schon die maximale Punktzahl für diese Challenge erreicht.",
       "challengeAutomated": "Diese Challenge wird automatisch gezählt. Punkte kannst du hier nicht selbst eintragen.",
+      "challengePointDate": "Punkte lassen sich nur für Tage während der Challenge eintragen, nicht in der Zukunft.",
       "notInMatch": "Du kannst nur Spiele eintragen, in denen du selbst mitgespielt hast.",
       "mustBePositive": "Die Anzahl muss größer als 0 sein.",
       "duplicate": "Das gibt es schon.",
