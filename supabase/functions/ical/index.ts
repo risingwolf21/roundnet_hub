@@ -5,7 +5,8 @@ import { buildCalendar } from './calendar.ts';
 
 const supabase = createAdminClient();
 
-initSentry(Sentry, [Sentry.supabaseIntegration({ supabaseClient: supabase })]);
+// No supabaseIntegration here: it records each query with its filters, and the feed token in them is a secret link.
+initSentry(Sentry);
 
 Deno.serve(
   withSentry(Sentry, async (req) => {
@@ -24,17 +25,10 @@ Deno.serve(
     }
     const all = fileName === 'all.ics';
 
-    const { data: feed, error: feedError } = await supabase
-      .from('calendar_feed_tokens')
-      .select('user')
-      .eq('token', token)
-      .maybeSingle();
-
-    if (feedError) return new Response('DB error', { status: 500 });
-    if (!feed) return new Response('Not Found', { status: 404 });
-
     const { data: rows, error } = await supabase.rpc('calendar_feed_events', { p_token: token, p_all: all });
 
+    // P0002: the RPC raises this for a token that doesn't exist (never created, or reset by its owner).
+    if (error?.code === 'P0002') return new Response('Not Found', { status: 404 });
     if (error) {
       Sentry.captureException(error);
       return new Response('DB error', { status: 500 });
