@@ -83,7 +83,7 @@ describe('describePlainError', () => {
 
 // Initialises the real SDK with a transport that collects the events instead of sending them.
 const captureWithRealSdk = async (
-  integrations: ReturnType<typeof Sentry.extraErrorDataIntegration>[],
+  integrations: ReturnType<typeof Sentry.extraErrorDataIntegration | typeof Sentry.eventFiltersIntegration>[],
   error: unknown
 ) => {
   const sent: ErrorEvent[] = [];

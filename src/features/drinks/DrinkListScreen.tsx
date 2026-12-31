@@ -74,7 +74,6 @@ const DrinkListScreen = () => {
           toast.error(message);
           // Reported a second time together with the chosen drinks.
           captureException(Error(message), (scope) => {
-            scope.clear();
             scope.setExtra('drinks', JSON.stringify(cart.list));
             return scope;
           });
