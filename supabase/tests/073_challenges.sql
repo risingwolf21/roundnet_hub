@@ -60,7 +60,7 @@ SELECT (g.grp).id AS other_group_id FROM g \gset
 
 -- === Deterministic timestamps =============================================
 
-SELECT date_trunc('week', now()) + interval '10 hours' AS t0 \gset
+SELECT date_trunc('week', now()) - interval '6 weeks' + interval '10 hours' AS t0 \gset
 SELECT (:'t0'::timestamptz + interval '1 day') AS t1 \gset
 SELECT (:'t0'::timestamptz + interval '2 day') AS t2 \gset
 

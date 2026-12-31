@@ -35,6 +35,11 @@ const REASONS: { match: (e: ErrorFields) => boolean; key: string }[] = [
   { match: (error) => error.message.includes('Maximum points per week'), key: 'errors.reasons.challengeWeekLimit' },
   { match: (error) => error.message.includes('challenge is automated'), key: 'errors.reasons.challengeAutomated' },
   {
+    match: (error) =>
+      ['challenge_point_future', 'challenge_point_before_start', 'challenge_point_after_end'].includes(error.hint),
+    key: 'errors.reasons.challengePointDate',
+  },
+  {
     match: (error) => /Benutzer muss selbst i[nm] Match vorkommen/.test(error.message),
     key: 'errors.reasons.notInMatch',
   },
