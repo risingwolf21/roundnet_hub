@@ -69,7 +69,6 @@ export async function signUpAccount(values: SignUpValues): Promise<SignUpResult>
 
 function reportFailedSignUp({ name, email }: SignUpValues, error: AuthError | null) {
   captureException(new Error('Could not sign up user.'), (scope) => {
-    scope.clear();
     scope.setTag('error_code', error?.code ?? 'no_user');
     scope.setExtra('displayName', name);
     scope.setExtra('email', email);

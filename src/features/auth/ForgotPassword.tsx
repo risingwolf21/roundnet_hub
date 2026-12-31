@@ -36,7 +36,6 @@ const ForgotPasswordForm = () => {
       if (authError) {
         setError(t('auth.forgot.failed'));
         captureException(new Error('Could not send password reset email.'), (scope) => {
-          scope.clear();
           scope.setTag('error_code', authError.code ?? 'unknown');
           scope.setExtra('email', email);
           scope.setExtra('error', { code: authError.code, status: authError.status, message: authError.message });

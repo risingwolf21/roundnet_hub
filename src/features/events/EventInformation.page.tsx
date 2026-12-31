@@ -28,7 +28,6 @@ const EventInformation = () => {
         return place;
       } catch (error) {
         captureException(error, (scope) => {
-          scope.clear();
           scope.setExtra('place', JSON.stringify(event.place));
           scope.setExtra('event', JSON.stringify(event));
           return scope;
